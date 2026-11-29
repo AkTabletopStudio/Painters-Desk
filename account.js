@@ -14,7 +14,7 @@ function linkify(s){s=String(s??'');let out='',last=0;for(const m of s.matchAll(
 const BYKEY=new Map(P.map(p=>[p.k,p]));
 // Paints renamed after people had already saved them: old key -> current key. Migration 0014 rewrites the stored keys;
 // until it runs, a collection still holding an old key is moved across the first time it loads.
-const RENAMED={'M|S13|Dark Sea Blue':'M|S13|Dark Sea Ben','E|E019|Pthalo Turquoise Light':'E|E019|Phthalo Turquoise Light','S||Tidal Navy':'S||Tidal Wave','d||Golfag Brown':'d||Golgfag Brown','u|72.060|':'u|72.060|Tinny Tin','6|4112|Dead Flush':'6|4112|Dead Flesh'};
+const RENAMED={'M|S13|Dark Sea Blue':'M|S13|Dark Sea Ben','E|E019|Pthalo Turquoise Light':'E|E019|Phthalo Turquoise Light','S||Tidal Navy':'S||Tidal Wave','d||Golfag Brown':'d||Golgfag Brown','u|72.060|':'u|72.060|Tinny Tin','6|4112|Dead Flush':'6|4112|Dead Flesh','K|AK17074|Us Olive Uniform':'K|AK17074|US Olive Uniform'};
 // The owned set only holds keys of paints that exist, so "N paints owned" matches what the wheel can show.
 const ownSet=ks=>new Set(ks.map(k=>RENAMED[k]||k).filter(k=>BYKEY.has(k)));
 // Water is a tutorial-only mix item (for thinning, washes and glazes). It isn't a paint, so it never goes on the wheel or in collections.
@@ -819,6 +819,13 @@ function renderPaints(){
   sugRows=[...r.mine,...r.other,...ess];
   const mixL=o=>o.mix?`<div class="sgm">Or mix it from your paints (ΔE ${o.mix.d.toFixed(0)}): ${mixParts(o.mix.m,esc)}${MIXOK?` <button type="button" class="lnk" data-smx>Save as my mix</button>`:''}</div>`:'';
   const row=sugRow=o=>`<div class="sgr${o.mix?' sgmx':''}" data-ri="${sugRows.indexOf(o)}"><span class="nsw" data-pq style="background:${o.p.h}"></span><div class="nnm"><button type="button" class="lnk sgnm" data-pq title="More about ${esc(o.p.n)}"><b>${esc(o.p.n)}</b></button><span>${esc(GL[o.p.g])}${o.p.c?' · '+esc(o.p.c):''}</span><div class="sgf">${(o.fills.length>5?o.fills.slice(0,4):o.fills).map(fl).join('')}${o.fills.length>5?`<button type="button" class="lnk sgt sgmore" data-pq>+${o.fills.length-4} more</button>`:''}</div>${mixL(o)}${o.alt.length?`<div class="sgo">Or: ${o.alt.map((a,j)=>`<button type="button" class="lnk" data-sw="${j}" title="Show ${esc(a.n)} here instead"><i style="background:${a.h}"></i>${esc(a.n)} <em>${esc(GL[a.g])}</em></button>`).join(' ')}</div>`:''}</div><div class="sga"><button class="btn" type="button" data-sa="${esc(o.p.k)}" aria-label="Add ${esc(o.p.n)} to my collection">Add</button>${wantBtn(o.p)}<button type="button" class="lnk sgx" data-sx title="Not interested: hide ${esc(o.p.n)}" aria-label="Not interested in ${esc(o.p.n)}">Not interested</button></div></div>`;
+  // Paint sets: each card says what the set would fill, how many of its paints you already own, and shows every paint (yours ticked).
+  const sets=sugSets=suggestSets(OWN,r,bi),cnt=(n,w)=>n+' '+w+(n===1?'':'s');
+  const setRow=(o,i)=>{const f=[o.cells.length?`<span class="sgt">${cnt(o.cells.length,'colour gap')}: ${esc(o.cells.slice(0,6).join(', '))}${o.cells.length>6?' and more':''}</span>`:'',o.ramp?`<span class="sgt">${cnt(o.ramp,'ramp step')}</span>`:'',o.es.length?`<span class="sgt">Essential: ${esc(o.es.join(', ').toLowerCase())}</span>`:''].join('');
+   return`<div class="sgset" data-si="${sets.indexOf(o)}"><div class="nnm"><b>${esc(o.s.n)}</b><span>${esc(o.s.b.split(' / ')[0])}${o.s.c?' · '+esc(o.s.c):''} · ${o.ps.length} paints${o.s.x?', '+esc(o.s.x):''}</span></div>
+   <div class="sgf">${f}</div><div class="sgsw">${o.ps.map(p=>`<button type="button" class="${OWN.has(p.k)?'on':''}" data-spq="${esc(p.k)}" style="background:${p.h}" title="${esc(p.n)}${OWN.has(p.k)?' (yours)':''}">${OWN.has(p.k)?'✓':''}</button>`).join('')}</div>
+   <p class="s">${o.s.un&&o.s.un.length?`Also in the box, not on the site yet: ${esc(o.s.un.join(', '))}. `:''}${o.have?`You already own ${o.have} of the ${o.ps.length}, so ${o.nw.length} would be new.`:`All ${o.ps.length} would be new to you.`} ${o.s.src?`<a href="${esc(o.s.src)}" target="_blank" rel="noopener">Where this list comes from</a>`:'List taken from the box.'}</p>
+   <div class="row">${WANTOK?`<button type="button" class="btn sm" data-swant>${o.nw.every(p=>WANT.has(p.k))?'On your shopping list':`Add the ${o.nw.length} new to my shopping list`}</button>`:''}<button type="button" class="btn sm" data-shave>I have this set</button></div></div>`};
   const gq={good:['close','Good'],fair:['fair','Fair'],weak:['loose','Weak']};
   const tq=x=>`<div class="sgq" role="button" tabindex="0" data-rq="${r.ramps.indexOf(x)}" title="Details and suggestions"><span class="sgn"><b>${esc(x.tech.name)}</b> ${esc(x.n)}</span><span class="sgs">${x.R.map(st=>`<i style="background:${st.p?st.p.h:'transparent'}" title="${esc(st.r)}: ${st.p?esc(st.p.n)+' (ΔE '+st.d.toFixed(0)+')':'nothing close'}">${st.d>=12?`<u style="background:${labHex(st.t)}"></u>`:''}</i>`).join('')}</span><span class="nq ${gq[x.grade][0]}">${gq[x.grade][1]}</span></div>`;
   // Ramps grouped: the fixed metal/glow/gem/skin ramps, then one group per technique run on your own paints.
@@ -832,6 +839,7 @@ function renderPaints(){
   <p class="s">Paints that would fill gaps in your collection, ${r.one?'from '+esc(r.brands[0])+' only':'from '+esc(r.brands.join(' and '))+' first'}. Each one lists the ramps (as built in Ramps mode on the wheel) and the colour areas it helps with. Ones you could mix from your own paints instead are at the end of each list.</p>
   ${r.mine.length?`<div class="sgl">${r.mine.map(row).join('')}</div>`:`<p class="s">Nothing more from ${esc(r.brands.join(' or '))} would close a gap.</p>`}
   ${r.other.length?`<h3>From other brands</h3><p class="s">For gaps your brands don't cover.</p><div class="sgl">${r.other.map(row).join('')}</div>`:''}
+  ${sets.length?`<h3>Paint sets that fill your gaps</h3><p class="s">Boxed sets ranked by how many gaps the paints you don't have yet would fill.${r.one?'':' Pick a brand under From to see only its sets.'}</p><div class="sgl">${sets.slice(0,3).map(setRow).join('')}</div>${sets.length>3?`<details class="sgsx"><summary>${sets.length-3} more set${sets.length===4?'':'s'}</summary><div class="sgl">${sets.slice(3).map(setRow).join('')}</div></details>`:''}`:''}
   <h3>Essentials</h3><p class="s">Basics the colour check can't see. You have ${eh} of ${r.ess.length}.</p>
   <div class="sge">${r.ess.map(x=>x.have.length?`<span class="sgk"><i style="background:${x.have[0].h}"></i><b>✓ ${esc(x.name)}</b> ${esc(x.have[0].n)}${x.have.length>1?` +${x.have.length-1}`:''}</span>`:x.by?`<span class="sgk sgk0"><i style="background:${x.by.h}"></i><b>${esc(x.name)}</b> ${esc(x.by.n)} (suggested above)</span>`:'').join('')}</div>
   ${ess.length?`<div class="sgl">${ess.map(row).join('')}</div>`:''}
@@ -841,7 +849,7 @@ function renderPaints(){
   <h3>Colour coverage</h3><p class="s">You have paints in ${cov} of ${cs.length} colour areas. Columns go round the wheel from red to pink; rows are light, mid and dark, then greys from black to white. Striped squares are areas with nothing in your collection.</p>
   <div class="sgg">${[2,1,0].map(b=>SG_HUE.map((_,h)=>cl('c'+h+'_'+b)).join('')).join('')}</div><div class="sgg sg5">${[0,1,2,3,4].map(i=>cl('n'+i)).join('')}</div>
   <p class="s">Suggestions compare swatch colours, which are estimates, so treat them as a starting point and check paints in person.</p>`};
- let sugT=0,sugRows=[],sugRow=null,sugLast=null;const sugLater=()=>{clearTimeout(sugT);if($('colDlg')&&$('colDlg').open){sugDirty=true;return}sugT=setTimeout(sugGo,600)};let sugDirty=false;
+ let sugT=0,sugRows=[],sugRow=null,sugLast=null,sugSets=[];const sugLater=()=>{clearTimeout(sugT);if($('colDlg')&&$('colDlg').open){sugDirty=true;return}sugT=setTimeout(sugGo,600)};let sugDirty=false;
  // While the collection pop-up is open the suggestions are hidden behind it, so they are worked out once when it closes instead of after every tick.
  $('colDlg').addEventListener('close',()=>{if(sugDirty){sugDirty=false;sugLater()}});
  // Tapping an alternative only swaps it into the row (the old pick becomes an alternative); only the Add button adds a paint.
@@ -876,6 +884,11 @@ function renderPaints(){
   const rq=e.target.closest('[data-rq]');if(rq&&sugLast){const x=sugLast.ramps[+rq.dataset.rq];if(x)rampD(x);return}
   const ce=e.target.closest('[data-cell]');if(ce){cellD(ce.dataset.cell);return}
   const x=e.target.closest('[data-sx]');if(x){const o=sugRows[+x.closest('.sgr').dataset.ri];if(o){const h=sgGet('pd-sugx',[]);h.push(o.p.k);sgSet('pd-sugx',h.slice(-300));sugGo()}return}
+  // Paint set cards: tap a swatch for a quick look, add the new paints to the shopping list, or mark the whole set as owned.
+  const sc=e.target.closest('.sgset'),so=sc&&sugSets[+sc.dataset.si];
+  if(so){const sp=e.target.closest('[data-spq]');if(sp){const p=BYKEY.get(sp.dataset.spq);if(p)paintLook(p,{onAdd:()=>{$('pmsg').textContent='Saving…';counts();filt();sugGo()}});return}
+   const sw=e.target.closest('[data-swant]');if(sw){setWant(so.nw.map(p=>p.k).filter(k=>!WANT.has(k)),true);sw.textContent='On your shopping list';sw.disabled=true;return}
+   const sh=e.target.closest('[data-shave]');if(sh){const ks=so.nw.map(p=>p.k);if(!ks.length)return;setOwned(ks,true);$('pmsg').textContent='Saving…';counts();filt();sugGo();return}}
   const sm=e.target.closest('[data-smx]');if(sm){const o=sugRows[+sm.closest('.sgr').dataset.ri];if(!o||!o.mix)return;sm.disabled=true;sm.textContent='Saving…';
    pdAddMix({name:o.p.n.trim()+' mix',parts:o.mix.m.map(([q,k])=>({k:q.k,parts:k})),hex:kmHex(o.mix.m)}).then(()=>{sm.textContent='Saved to My mixes'}).catch(er=>{sm.disabled=false;sm.textContent=er.message||'Could not save'});return}
   const q=e.target.closest('[data-pq]');if(q){const o=sugRows[+q.closest('.sgr').dataset.ri];if(o)pq(o);return}
