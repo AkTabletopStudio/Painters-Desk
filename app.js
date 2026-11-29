@@ -1174,6 +1174,8 @@ const SG_SETS=[
  p:['AK11405','AK11404','AK11401','AK11402','AK11403','AK11406']},
 {n:'AK 3rd Gen Panzer Crew Uniforms',b:'AK Interactive',c:'AK11622',g:'ev',
  p:['AK11029','AK11407','AK11021','AK11013','AK11062','AK11006']},
+{n:'AK 3rd Gen Pea Dot Pattern / Dot44 (Erbsenmuster)',b:'AK Interactive',c:'AK11623',g:'gv',
+ p:['AK11112','AK11408','AK11119','AK11411','AK11409','AK11410']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
