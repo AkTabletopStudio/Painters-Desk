@@ -957,6 +957,8 @@ const SG_SETS=[
  p:['Blood Red','Zealot Yellow','Orc Skin']},
 {n:'Speedpaint Marker Starter Set',b:'Army Painter',g:'S',x:'as markers (same colours as the bottles), plus 10 replacement tips',
  p:['Grim Black','Gravelord Grey','Pallid Bone','Magic Blue','Orc Skin','Zealot Yellow','Blood Red','Fire Giant Orange','Hardened Leather','Polished Silver']},
+{n:'Speedpaint Marker Expansion Set',b:'Army Painter',c:'BNDL212',g:'S',x:'as markers (same colours as the bottles)',
+ p:['Holy White','Caribbean Ocean','Runic Grey','Crusader Skin','Dark Wood','Purple Swarm','Familiar Pink','Sand Golem','Absolution Green','Hoplite Gold']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
