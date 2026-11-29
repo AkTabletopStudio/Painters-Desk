@@ -1057,7 +1057,7 @@ const SG_SETS=[
  p:['Chrome Oxide Green','Red Oxide Tint','Phthalo Turquoise Light','Quinacridone Magenta','Arylide Yellow Deep','Alizarin Crimson Hue']},
 {n:'Pro Acryl Signature Series Set 1 (Vince Venturella)',b:'Pro Acryl',g:'M',
  p:['Dark Jade','Payne’s Grey','Royal Purple','White Blue','Beige Red','Dark Yellow Green']},
-{n:'Pro Acryl Signature Series Set 2',b:'Pro Acryl',g:'M',
+{n:'Pro Acryl Signature Series Set 2 (Ninjon)',b:'Pro Acryl',g:'M',
  p:['Dark Ivory','Dark Warm Flesh','Warm Brown','Dark Magenta','Dark Plum','Red Grey']},
 {n:'Pro Acryl Signature Series Set 3 (Ben Komets)',b:'Pro Acryl',g:'M',
  p:['Dark Sea Ben','Petroleum Brown','Dark Burgundy','Green Oxide','Advanced Flesh Tone','Heavy Warm White']},
