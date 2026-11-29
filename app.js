@@ -5,15 +5,28 @@ const AB={Dark:'Dk',Bright:'Br',Yellow:'Yel',Orange:'Orng',Green:'Grn',Brown:'Br
 const RYB_K=[[0,0],[30,60],[60,120],[120,180],[180,210],[240,240],[280,300],[320,330],[360,360]],
  rybMap=(h,i,j)=>{h=(h%360+360)%360;for(let k=1;k<RYB_K.length;k++){const a=RYB_K[k-1][i],b=RYB_K[k][i];if(h<=b){const x=RYB_K[k-1][j],y=RYB_K[k][j];return x+(h-a)/(b-a)*(y-x)}}return h},
  rybH=h=>rybMap(h,0,1),hslH=w=>rybMap(w,1,0);
-// 'Traditional wheel' checkbox (localStorage pd-trad=1): W is then the plain screen hue, as before the painter's wheel. Painter's wheel is the default.
-let TRAD=false;try{TRAD=localStorage.getItem('pd-trad')==='1'}catch(e){}
-const wH=h=>TRAD?h:rybH(h),wHsl=w=>TRAD?w:hslH(w);
+// 'Wheel' picker (#trad, localStorage pd-trad): '' painter's wheel (default), '1' traditional screen-hue wheel, 'ok' perceptual OKLab wheel.
+// OKLab: W is the paint's OKLCH hue, turned so pure red sits at the top like the other wheels (a turn keeps every angle between paints).
+// OKLab spaces hues the way eyes see them, so opposite and evenly spaced points (complements, triads) fall on balanced colours.
+let TRAD=false,OKW=false;try{const v=localStorage.getItem('pd-trad');TRAD=v==='1';OKW=v==='ok'}catch(e){}
+// OKLab from a hex colour (also used by the centre disc blends).
+const okLab=h=>{const n=parseInt(h.slice(1),16),l=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),
+ L=Math.cbrt(.4122214708*l[0]+.5363325363*l[1]+.0514459929*l[2]),M=Math.cbrt(.2119034982*l[0]+.6806995451*l[1]+.1073969566*l[2]),S=Math.cbrt(.0883024619*l[0]+.2817188376*l[1]+.6299787005*l[2]);
+ return[.2104542553*L+.793617785*M-.0040720468*S,1.9779984951*L-2.428592205*M+.4505937099*S,.0259040371*L+.7827717662*M-.808675766*S]};
+const OK_R=29.23,okW=hex=>{const[,a,b]=okLab(hex);return((Math.atan2(b,a)*180/Math.PI-OK_R)%360+360)%360},
+ // Screen colour for an OKLab wheel angle at lightness L and chroma C (chroma eased down until it fits the screen's colours).
+ okCol=(w,L,C)=>{const h=(w+OK_R)*Math.PI/180;for(let c=C;;c*=.92){const a=c*Math.cos(h),b=c*Math.sin(h),l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3,
+  v=[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];
+  if(c<.005||v.every(x=>x>=-.001&&x<=1.001))return'#'+v.map(x=>{x=Math.min(1,Math.max(0,x));x=x<=.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055;return Math.round(x*255).toString(16).padStart(2,'0')}).join('')}};
+const wH=(h,hex)=>OKW&&hex?okW(hex):TRAD?h:rybH(h),wHsl=w=>TRAD?w:hslH(w),
+ // Background colour for a wheel angle: l is 0-1 lightness (shade .28, pure .5, tint .74).
+ wCol=(w,l,sat)=>OKW?okCol(w,.2+l*.9,l<.3?.09:l>.65?.1:.15):`hsl(${Math.round(wHsl(((w%360)+360)%360))} ${sat||(l<.3?70:85)}% ${Math.round(l*100)}%)`;
 let g='M';const P=[];
 RAW.split('\n').forEach(l=>{if(l[0]==='#'){g=l[1];return}const[n,c,h]=l.split('|');const r=parseInt(h.slice(1,3),16)/255,gg=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255;
 const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),d=mx-mn,L=(mx+mn)/2;let H=0;
 if(d){H=mx===r?((gg-b)/d)%6:mx===gg?(b-r)/d+2:(r-gg)/d+4;H=(H*60+360)%360}
 const S=d?d/(1-Math.abs(2*L-1)):0;
-P.push({n,c,h,g,H,W:wH(H),S,L,lum:.299*r+.587*gg+.114*b,k:g+'|'+c+'|'+n,i:P.length})});
+P.push({n,c,h,g,H,W:wH(H,h),S,L,lum:.299*r+.587*gg+.114*b,k:g+'|'+c+'|'+n,i:P.length})});
 // Signed-in user's paint collection (set of paint keys), filled in by account.js. null when signed out.
 let OWN=null,ONLY_MINE=false;const own=p=>!!p.mix||!!OWN&&OWN.has(p.k),star=p=>own(p)?'<b class="own" title="In your collection">★</b> ':'';
 let CH=[],NE=[],U=h=>h;const on={p:1},CX=500,CY=500;
@@ -357,9 +370,6 @@ nmmUI();
 // neighbours the other; each runs evenly dark to light, and at each shade its colour is the paints of about that shade averaged (the selected
 // paint counts triple), so muted and bright paints of the same shade blend instead of striping. The two ramps meet where their shades are closest.
 // Colours are mixed in OKLab (like blended paint, not muddy RGB) and big colour changes get more room on the disc.
-const okLab=h=>{const n=parseInt(h.slice(1),16),l=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),
- L=Math.cbrt(.4122214708*l[0]+.5363325363*l[1]+.0514459929*l[2]),M=Math.cbrt(.2119034982*l[0]+.6806995451*l[1]+.1073969566*l[2]),S=Math.cbrt(.0883024619*l[0]+.2817188376*l[1]+.6299787005*l[2]);
- return[.2104542553*L+.793617785*M-.0040720468*S,1.9779984951*L-2.428592205*M+.4505937099*S,.0259040371*L+.7827717662*M-.808675766*S]};
 const okHex=([L,a,b])=>{const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
  return'#'+[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s].map(v=>{v=Math.max(0,Math.min(1,v));v=v>.0031308?1.055*v**(1/2.4)-.055:12.92*v;return Math.round(v*255).toString(16).padStart(2,'0')}).join('')};
 const okD=(a,b,w)=>Math.hypot(w*(a[0]-b[0]),a[1]-b[1],a[2]-b[2]);
@@ -518,10 +528,10 @@ schUI();
 
 function draw(){let s='';OFF=[];
 for(let h=0;h<360;h+=10){const a0=U(h-5)*Math.PI/180-Math.PI/2,a1=U(h+5)*Math.PI/180-Math.PI/2,R=480,r=110;
-s+=`<path d="M${CX+r*Math.cos(a0)} ${CY+r*Math.sin(a0)}L${CX+R*Math.cos(a0)} ${CY+R*Math.sin(a0)}A${R} ${R} 0 0 1 ${CX+R*Math.cos(a1)} ${CY+R*Math.sin(a1)}L${CX+r*Math.cos(a1)} ${CY+r*Math.sin(a1)}A${r} ${r} 0 0 0 ${CX+r*Math.cos(a0)} ${CY+r*Math.sin(a0)}Z" fill="hsl(${Math.round(wHsl(h))},65%,50%)" opacity=".16"/>`}
+s+=`<path d="M${CX+r*Math.cos(a0)} ${CY+r*Math.sin(a0)}L${CX+R*Math.cos(a0)} ${CY+R*Math.sin(a0)}A${R} ${R} 0 0 1 ${CX+R*Math.cos(a1)} ${CY+R*Math.sin(a1)}L${CX+r*Math.cos(a1)} ${CY+r*Math.sin(a1)}A${r} ${r} 0 0 0 ${CX+r*Math.cos(a0)} ${CY+r*Math.sin(a0)}Z" fill="${wCol(h,.5,65)}" opacity=".16"/>`}
 [.2,.5,.8].forEach(l=>s+=`<circle cx="${CX}" cy="${CY}" r="${140+l*300}" fill="none" stroke="currentColor" opacity=".18" stroke-dasharray="4 6"/>`);
 if(!sel)s+=`<text x="${CX}" y="${CY-8}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="15">darker ←</text><text x="${CX}" y="${CY+14}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="15">→ lighter (rim)</text>`;
-const hn=TRAD?{0:'Red',30:'Orange',60:'Yellow',120:'Green',180:'Cyan',240:'Blue',280:'Violet',320:'Magenta'}:{0:'Red',60:'Orange',120:'Yellow',180:'Green',240:'Blue',300:'Violet',330:'Magenta'};
+const hn=OKW?{0:'Red',24:'Orange',81:'Yellow',113:'Green',166:'Cyan',235:'Blue',278:'Violet',321:'Magenta'}:TRAD?{0:'Red',30:'Orange',60:'Yellow',120:'Green',180:'Cyan',240:'Blue',280:'Violet',320:'Magenta'}:{0:'Red',60:'Orange',120:'Yellow',180:'Green',240:'Blue',300:'Violet',330:'Magenta'};
 for(const h in hn){const a=U(+h)*Math.PI/180-Math.PI/2;s+=`<text x="${CX+492*Math.cos(a)}" y="${CY+492*Math.sin(a)+4}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">${hn[h]}</text>`}
 let comp=[],ana=[];const NBp=MODE==='nmm'?NB:null,R=NBp?nmmRamp(NBp):null,MB=MODE==='mix'?NB:null;
 if(MB&&(!BL||BL.b!==MB))blendSeed(MB);if(MB)blendAuto();const MX=MB?BL.s.map(x=>x.p):null;
@@ -556,7 +566,7 @@ if(MODE==='mix'){document.getElementById('sel').innerHTML='<b>Tap the first pain
 document.getElementById('sel').innerHTML=sel?`<b>Selected:</b> <div class="chips">${chip(sel)}</div><h2>Complements (opposite on the wheel)</h2><div class="chips">${comp.length?comp.map(chip).join(''):'<span class="s">Neutral: no true opposite. Try a cool or warm grey.</span>'}</div><h2>Analogous neighbors</h2><div class="chips">${ana.map(chip).join('')}</div><p class="s">Underpainting tip: complements make strong shadow or contrast underlayers and tone down saturation; analogous neighbors make smooth glazes and transitions.</p>`+matchHTML(sel):SEL0;if(sel){wireMatch(sel);window.pdRecipesFor&&pdRecipesFor(sel)}}
 function pick(p){window.pdHaptic&&pdHaptic();if(MODE==='mix'&&blendFill(p))return;sel=p===sel?null:p;NB=sel;nmmSkip=[];draw()}
 document.getElementById('lab').onchange=draw;
-(()=>{const t=document.getElementById('trad');if(!t)return;t.checked=TRAD;t.onchange=()=>{TRAD=t.checked;try{TRAD?localStorage.setItem('pd-trad','1'):localStorage.removeItem('pd-trad')}catch(e){}P.forEach(p=>p.W=wH(p.H));layout();draw()}})();
+(()=>{const t=document.getElementById('trad');if(!t)return;t.value=OKW?'ok':TRAD?'1':'';t.onchange=()=>{const v=t.value;TRAD=v==='1';OKW=v==='ok';try{v?localStorage.setItem('pd-trad',v):localStorage.removeItem('pd-trad')}catch(e){}P.forEach(p=>p.W=wH(p.H,p.h));layout();draw()}})();
 function renderNeu(){document.getElementById('neu').innerHTML=NE.map((p,i)=>`<span class="chip" data-i="${p.i}"><i style="background:${p.h}"></i>${star(p)}${p.n} <span style="color:var(--mut)">${p.c}</span></span>`).join('');
 document.querySelectorAll('#neu .chip').forEach(e=>e.onclick=()=>neutralShow(P[+e.dataset.i]));neuMark()}
 // Marks the neutrals list chips that the ramp or blend on the wheel uses, and counts them in the panel header.
@@ -729,7 +739,7 @@ const P0=P.length,KEY={};P.forEach(p=>{if(!KEY[p.k])KEY[p.k]=p});
 let MIXL=[],CUSL=[];const CUS_T=['op','met','pearl','con','wash','ink','fx','tech'];
 function extraPaint(x,h,o){const r=parseInt(h.slice(1,3),16)/255,gg=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),d=mx-mn,L=(mx+mn)/2;
  let H=0;if(d){H=mx===r?((gg-b)/d)%6:mx===gg?(b-r)/d+2:(r-gg)/d+4;H=(H*60+360)%360}
- const p={h,H,W:wH(H),S:d?d/(1-Math.abs(2*L-1)):0,L,lum:.299*r+.587*gg+.114*b,i:P.length,lab:hexLab(h),...o};
+ const p={h,H,W:wH(H,h),S:d?d/(1-Math.abs(2*L-1)):0,L,lum:.299*r+.587*gg+.114*b,i:P.length,lab:hexLab(h),...o};
  Object.defineProperty(p,'on',{get:()=>true,set(){},enumerable:true});P.push(p);return p}
 window.pdSetMixes=list=>{MIXL=list||[];extraBuild()};
 window.pdSetCustom=list=>{CUSL=list||[];extraBuild()};
@@ -1637,32 +1647,35 @@ const TOUR_ON=false;
   'Tap two paints on the wheel. The blend fills in the steps between them and one past each end with real paints. In the panel, tap a slot, then a paint on the wheel to swap it. <b>📌</b> pins a step, and the rest fill in around your pins.')));
  $('hSch').addEventListener('click',()=>{const d=$('schDlg');const w=()=>d.open?setTimeout(w,300):later(()=>tip('scheme',$('hSch'),'Colour schemes',
   'The wheel now marks a hue band for each colour in the scheme and suggests a paint for each one. Tap another paint to rebuild the scheme around it.'));setTimeout(w,300)});
- $('trad').addEventListener('change',e=>{if(e.target.checked)later(()=>tip('trad',e.target.closest('label'),'Traditional wheel',
-  'This is the screen-colour wheel, where red sits opposite cyan and yellow opposite blue. Untick it to go back to the painter\'s red, yellow and blue wheel, where red sits opposite green.'))});
+ $('trad').addEventListener('change',e=>{const v=e.target.value;if(v==='1')later(()=>tip('trad',e.target.closest('label'),'Traditional wheel',
+  'This is the screen-colour wheel, where red sits opposite cyan and yellow opposite blue. Pick Painter\'s to go back to the red, yellow and blue wheel, where red sits opposite green.'));
+  if(v==='ok')later(()=>tip('okw',e.target.closest('label'),'OKLab wheel',
+  'Hues are spaced the way eyes see colour, so complements and triads land on balanced colours. Yellow sits opposite blue-violet and blue opposite orange. Pick Painter\'s to go back.'))});
  new MutationObserver(()=>{if($('w').classList.contains('zm'))tip('zoom',document.querySelector('#wzw .wzb'),'Zoomed in',
   'Drag to move around the wheel, '+(matchMedia('(pointer:coarse)').matches?'pinch':'use Ctrl + scroll')+' or the <b>+</b> and <b>−</b> buttons to zoom, and <b>⤢</b> shows the whole wheel again.')}).observe($('w'),{attributes:true,attributeFilter:['class']});
 })();
-/* Colour theory wheel (🎡 Theory wheel button, #twDlg). A classic 12-slice wheel (painter's red-yellow-blue, or the screen wheel when
-   'Traditional wheel' is ticked) with shade / pure / tint rings, and a see-through dial on top that you spin: drag it, scroll, use the arrow
+/* Colour theory wheel (🎡 Theory wheel button, #twDlg). A classic 12-slice wheel (painter's red-yellow-blue, or the screen or OKLab
+   wheel when picked in the Wheel menu) with shade / pure / tint rings, and a see-through dial on top that you spin: drag it, scroll, use the arrow
    keys or the ◀ ▶ buttons. The dial marks the colours of the chosen scheme and each mark lists the closest paints from your collection
    (all paints when signed out, or when 'All paints' is picked). Saved in localStorage pd-tw {a,s,v,all}. */
 (()=>{const btn=document.getElementById('twBtn'),dlg=document.getElementById('twDlg');if(!btn||!dlg)return;
  const g=id=>document.getElementById(id),E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const NM_R=['Red','Red-orange','Orange','Yellow-orange','Yellow','Yellow-green','Green','Blue-green','Blue','Blue-violet','Violet','Red-violet'],
   NM_T=['Red','Orange','Yellow','Chartreuse','Green','Spring green','Cyan','Azure','Blue','Violet','Magenta','Rose'],
-  KIND_R=['Primary','Tertiary','Secondary','Tertiary'],nm=w=>(TRAD?NM_T:NM_R)[Math.round(((w%360)+360)%360/30)%12],
+  NM_O=['Red','Orange','Amber','Yellow','Green','Teal','Cyan','Sky blue','Blue','Violet','Purple','Magenta'],
+  KIND_R=['Primary','Tertiary','Secondary','Tertiary'],nm=w=>(OKW?NM_O:TRAD?NM_T:NM_R)[Math.round(((w%360)+360)%360/30)%12],
   VAL={any:{n:'Any',r:62},dk:{n:'Shade',r:43,L:32,l:.28},md:{n:'Pure',r:62,L:55,l:.5},lt:{n:'Tint',r:81,L:78,l:.74}},
   RG=[['dk',34,52],['md',52,72],['lt',72,90]],SL=['comp','split','ana','triad','rect','square','mono'];
  let S={a:0,s:SCH,v:'any',all:false};try{const o=JSON.parse(localStorage.getItem('pd-tw'));if(o)S={...S,...o}}catch(e){}
  if(!HSC[S.s])S.s='comp';if(!VAL[S.v])S.v='any';
  const save=()=>{try{localStorage.setItem('pd-tw',JSON.stringify(S))}catch(e){}};
- const col=(w,l)=>`hsl(${Math.round(wHsl(((w%360)+360)%360))} ${l<.3?70:85}% ${Math.round(l*100)}%)`;
+ const col=(w,l)=>wCol(w,l);
  const pt=(r,w)=>{const a=(w-90)*Math.PI/180;return[r*Math.cos(a),r*Math.sin(a)]},f=n=>n.toFixed(2);
  function cell(r0,r1,w){const[a,b]=pt(r0,w-15),[c,d]=pt(r1,w-15),[e,h]=pt(r1,w+15),[i,j]=pt(r0,w+15);
   return`M${f(a)} ${f(b)}L${f(c)} ${f(d)}A${r1} ${r1} 0 0 1 ${f(e)} ${f(h)}L${f(i)} ${f(j)}A${r0} ${r0} 0 0 0 ${f(a)} ${f(b)}Z`}
  // The fixed colour ring: 12 slices x 3 rings, plus names round the outside (primaries in bold on the painter's wheel).
  function ring(){let s='';for(let k=0;k<12;k++){const w=k*30;RG.forEach(([v,r0,r1])=>{s+=`<path class="twc" d="${cell(r0,r1,w)}" fill="${col(w,VAL[v].l)}" data-w="${w}" data-v="${v}"><title>${nm(w)}, ${VAL[v].n.toLowerCase()}</title></path>`});
-  const sd=Math.sin(w*Math.PI/180),[x,y]=pt(Math.abs(sd)>.6?94:99,w),t=nm(w).split(/[- ]/),pri=!TRAD&&k%4===0;s+=`<text class="twn${pri?' twp':''}" text-anchor="${sd>.6?'start':sd<-.6?'end':'middle'}" x="${f(x)}" y="${f(y-(t.length-1)*3.2)}">${t.map((u,i)=>`<tspan x="${f(x)}" dy="${i?6.4:0}">${E(u)}${i<t.length-1&&/-/.test(nm(w))?'-':''}</tspan>`).join('')}</text>`}
+  const sd=Math.sin(w*Math.PI/180),[x,y]=pt(Math.abs(sd)>.6?94:99,w),t=nm(w).split(/[- ]/),pri=!TRAD&&!OKW&&k%4===0;s+=`<text class="twn${pri?' twp':''}" text-anchor="${sd>.6?'start':sd<-.6?'end':'middle'}" x="${f(x)}" y="${f(y-(t.length-1)*3.2)}">${t.map((u,i)=>`<tspan x="${f(x)}" dy="${i?6.4:0}">${E(u)}${i<t.length-1&&/-/.test(nm(w))?'-':''}</tspan>`).join('')}</text>`}
   return s}
  let A=S.a,anim=0,drag=null,lastSlice=null;
  const offs=()=>HSC[S.s].offs;
@@ -1672,7 +1685,7 @@ const TOUR_ON=false;
   o.forEach((x,i)=>{const[px,py]=ps[i],[tx,ty]=pt(r,x);s+=`<g transform="translate(${f(px)} ${f(py)})"><circle class="twm${x?'':' twm0'}" r="${x?9:10.5}"/><text class="twmn" transform="rotate(${f(-A)})" y="3.2">${i+1}</text></g>`});
   return s}
  function paint(){g('twDial').setAttribute('transform',`rotate(${f(A)})`);g('twPtr').setAttribute('transform',`rotate(${f(A)})`);g('twDial').innerHTML=dial();
-  const w=snap(A);g('twHue').textContent=nm(w);svg.setAttribute('aria-valuetext',nm(w));g('twKind').textContent=TRAD?'Screen wheel':KIND_R[(Math.round(w/30)%12+12)%4]+' colour'}
+  const w=snap(A);g('twHue').textContent=nm(w);svg.setAttribute('aria-valuetext',nm(w));g('twKind').textContent=OKW?'OKLab wheel':TRAD?'Screen wheel':KIND_R[(Math.round(w/30)%12+12)%4]+' colour'}
  const snap=a=>((Math.round(a/30)*30)%360+360)%360;
  // Paints for one mark: in that slice (±15°, widened to ±25° when nothing fits), on the wheel (not greys), types the wheel shows.
  function pool(all){return P.filter(p=>!p.mix&&p.g!=='B'&&onWheel(p)&&shown(p)&&(all||own(p)))}
@@ -1717,7 +1730,7 @@ const TOUR_ON=false;
  g('twGo').onclick=()=>{const ps=[...new Set(SHOWN)];if(!ps.length)return;dlg.close();
   const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from the theory wheel.`);
   if(document.getElementById('v-wheel').hidden){location.hash='#/';setTimeout(go,60)}else go()};
- btn.onclick=()=>{g('twRing').innerHTML=ring();g('twType').textContent=TRAD?'Traditional (screen colour) wheel: red opposite cyan.':'Painter\'s wheel: red, yellow and blue primaries, red opposite green.';
+ btn.onclick=()=>{g('twRing').innerHTML=ring();g('twType').textContent=OKW?'OKLab (perceptual) wheel: hues spaced the way eyes see them, so scheme points land on balanced colours: yellow opposite blue-violet.':TRAD?'Traditional (screen colour) wheel: red opposite cyan.':'Painter\'s wheel: red, yellow and blue primaries, red opposite green.';
   // Start on the selected paint's slice when one is picked on the wheel.
   if(typeof sel!=='undefined'&&sel&&sel.W!=null)A=S.a=snap(sel.W);else A=S.a;
   schUI();valUI();lists.force=true;paint();lists();dlg.showModal();svg.focus({preventScroll:true})};
