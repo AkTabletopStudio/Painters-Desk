@@ -1069,6 +1069,8 @@ const SG_SETS=[
  p:['Orange Red','Dark Hot Pink','Bright Green','Dark Turquoise','Ultramarine','Bismuth Yellow']},
 {n:'Pro Acryl AdeptiCon Paint Set (Spray Team)',b:'Pro Acryl',g:'MWX',
  p:['Red Oxide','Orange Oxide','Satin Black','Drab Brown','Bright Shadow Flesh','Magnesium']},
+{n:'Pro Acryl AMP Colors Cosmic Paint Set #1',b:'Pro Acryl',g:'MW',
+ p:['Cool Grey','Black Red','Dark Navy Blue','Beige Grey','Orange Yellow','Peach Flesh','Bright Green Blue','Magenta Wash','Petroleum Brown Wash']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
