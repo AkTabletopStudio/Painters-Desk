@@ -607,7 +607,7 @@ const dE=(a,b)=>de00(a.lab,b.lab);
 // Match closeness scale (ΔE between two swatch estimates), shared by every tag on the site; worker/seo.js closeness() uses the same cut-offs.
 const MQS=[[1.5,'perfect','Perfect'],[4,'vclose','Very close'],[7,'close','Close'],[11,'fair','Fair'],[15,'loose','Loose'],[22,'vloose','Very loose'],[1/0,'poor','Poor']],
  mq=d=>{const r=MQS.find(x=>d<x[0]);return[r[1],r[2]]},MQ_TXT='ΔE2000: Perfect = under 1.5, Very close under 4, Close under 7, Fair under 11, Loose under 15, Very loose under 22, Poor 22 or more';
-const MSRC={t:'Two Thin Coats comparison chart',m:'AMMO ATOM user guide chart',f:'Army Painter Fanatic conversion chart',h:'Herrick Games paint comparison chart',k:'AK 3rd Generation equivalence chart',w:'Army Painter Historical to Fanatic chart',L:'Army Painter Warpaints Fanatic conversion chart',r:'AK Real Colors conversion chart',v:'Vallejo Mecha Color chart'};
+const MSRC={t:'Two Thin Coats comparison chart',m:'AMMO ATOM user guide chart',f:'Army Painter Fanatic conversion chart',h:'Herrick Games paint comparison chart',k:'AK 3rd Generation equivalence chart',w:'Army Painter Historical to Fanatic chart',L:'Army Painter Warpaints Fanatic conversion chart',r:'AK Real Colors conversion chart',v:'Vallejo Mecha Color chart',G:'Army Painter Gamemaster to Fanatic chart'};
 // Metallic and pearl paints only match each other, and other paints only match other paints: a gold is never a yellow's match.
 // The other finish is listed apart (Metallic matches / Non-metallic colours), one nearest per brand plus any chart pairs.
 const isMetT=p=>{const t=paintType(p);return t==='met'||t==='pearl'};
@@ -974,7 +974,7 @@ const SG_SETS=[
 {n:'Gamemaster Desert & Arid Wastes Terrain Kit',b:'Army Painter',c:'GM4001',g:'AŴ',x:'plus terrain primer, tufts, sand and razor wire',
  p:['Troll Claws','Dry Rust','Brainmatter Beige','Corpse Pale','Mid Brown']},
 // Gamemaster role-playing sets: their own paints are group Ǥ; bottles that share a Warpaints Fanatic name use the Fanatic paint.
-{n:'Gamemaster Adventure Starter Role-Playing Paint Set',b:'Army Painter',g:'AĦǤ',x:'plus brush-on primer, 5 miniatures and a brush',
+{n:'Gamemaster Adventure Starter Role-Playing Paint Set',b:'Army Painter',g:'AǤ',x:'plus brush-on primer, 5 miniatures and a brush',
  p:['Chaotic Black','Lawful White','Soft Leather','Neutral Red','Wildfire Orange','Fresh Blood','Kraken Blue','Orc Grey','Rosy Skin','Elven Green','Angelic Yellow','Dwarf Gold','Plate Mail Metal','Strong Tone']},
 {n:'Gamemaster Wandering Monsters Role-Playing Paint Set',b:'Army Painter',g:'AǤ',x:'plus brush-on primer, a miniature and a brush',
  p:['Rigid Leather','Magic Missile','Skeleton Bones','Zombie Flesh','Warlock Hex','Copper Coin','Mutant Purple','Dungeon Fungus','Gorgon Skin','Lycanthrope Grey','Phantasmal Illusion','Cursed Weapon','Dark Tone','True Rust']},
