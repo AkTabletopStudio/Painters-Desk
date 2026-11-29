@@ -980,6 +980,17 @@ const SG_SETS=[
  p:['Rigid Leather','Magic Missile','Skeleton Bones','Zombie Flesh','Warlock Hex','Copper Coin','Mutant Purple','Dungeon Fungus','Gorgon Skin','Lycanthrope Grey','Phantasmal Illusion','Cursed Weapon','Dark Tone','True Rust']},
 {n:'Gamemaster Wilderness Adventures Role-Playing Paint Set',b:'Army Painter',g:'AǤ',x:'plus brush-on primer, 2 miniatures, a painting guide and a drybrush',
  p:['Bear Brown','Polymorph Green','Poisoned Leaf','Aesir Gem','Wyrm Blood','Swamp Tone','Carnelian Skin','Topaz Skin','Fire Dragon','Dryad Green','Hobgoblin Yellow','Meteorite Metal','Rust Tone','Cauldron Ooze']},
+// John Blanche Masterclass: each volume's 10 paints, as printed on its box; the bundle is Volumes 1-4 plus a pin badge.
+{n:'John Blanche Masterclass Volume 1',b:'Army Painter',g:'C',
+ p:['The Darkness','Ivory White','Moonbeam Yellow','Ironclad Grey','Blighted Green','Banshee Brown','Bloodmoon Red','Warm Skin Shade','Grimdark Shadow','Emperor Gold']},
+{n:'John Blanche Masterclass Volume 2',b:'Army Painter',g:'C',
+ p:['Fiery Vermilion','Blanched Berry','Sunburst Ochre','Midnight Olive','Tainted Garden','Ruddy Terra','Turnbull Turquoise','Voodoo Shade','Grim Rust','Heavy Metal']},
+{n:'John Blanche Masterclass Volume 3',b:'Army Painter',g:'C',
+ p:['Frostveil','Skyshard','Moonpetal','Ashroot','Shadow Thorn','Bramble Grove','Dewpath','Iceborn','Pine Hollow Shade','Nightroot Shade']},
+{n:'John Blanche Masterclass Volume 4',b:'Army Painter',g:'C',
+ p:['Emberveil','Gladeshard','Sunpetal','Umberroot','Blood Thorn','Thicket Grove','Rootpath','Hearthborn','Grove Hollow Shade','Vineroot Shade']},
+{n:'John Blanche Masterclass Bundle (Volumes 1-4)',b:'Army Painter',g:'C',x:'plus a John Blanche pin badge',
+ p:['The Darkness','Ivory White','Moonbeam Yellow','Ironclad Grey','Blighted Green','Banshee Brown','Bloodmoon Red','Warm Skin Shade','Grimdark Shadow','Emperor Gold','Fiery Vermilion','Blanched Berry','Sunburst Ochre','Midnight Olive','Tainted Garden','Ruddy Terra','Turnbull Turquoise','Voodoo Shade','Grim Rust','Heavy Metal','Frostveil','Skyshard','Moonpetal','Ashroot','Shadow Thorn','Bramble Grove','Dewpath','Iceborn','Pine Hollow Shade','Nightroot Shade','Emberveil','Gladeshard','Sunpetal','Umberroot','Blood Thorn','Thicket Grove','Rootpath','Hearthborn','Grove Hollow Shade','Vineroot Shade']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
