@@ -909,6 +909,8 @@ const cells={};all.forEach(p=>{const c=sgCell(p);(cells[c]=cells[c]||{c,ps:[],ow
 const med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
 Object.values(cells).forEach(c=>{c.ok=c.ps.length>=4;c.t=[0,1,2].map(i=>med(c.ps.map(p=>p.lab[i])));c.name=sgCellName(c.c);
  c.best=c.own.slice().sort((a,b)=>d76(a.lab,c.t)-d76(b.lab,c.t))[0]||null;if(c.ok&&!c.own.length)gaps.push({kind:'cov',g:'Colour gap',role:c.name,cell:c.c,t:c.t})});
+// Untouched copy of the gaps for the paint set check (the greedy pick below marks the ones it closes).
+const gap0=gaps.map(x=>({...x}));
 // How much a candidate closes a gap: a ramp step counts if it lands close (ΔE under 7) and clearly beats what's owned; a colour area counts if the paint is in it.
 const gain=(p,x,c)=>x.kind==='cov'?(c===x.cell?12+Math.max(0,8-d76(p.lab,x.t))/2:0):(()=>{const d=d76(p.lab,x.t);return d<7&&d<x.d-4?Math.min(x.d,25)-d:0})();
 // Paints from a range the user already has get a small lead, and a paint name is only suggested once (some ranges repeat names).
@@ -930,7 +932,37 @@ const pref=p=>one?(BR_OF[p.g]===opt.brand?2:0):(myG.has(p.g)?2:myB.has(BR_OF[p.g
 // An essential that one of the suggestions already covers is tagged on that suggestion instead of getting its own row.
 const ess=sgEss(ownSet,pref,new Set([...hide,...P.filter(p=>taken.has(p.n.trim().toLowerCase())).map(p=>p.k)]));
 ess.forEach(x=>{if(x.have.length)return;const ok=SG_ESS.find(e=>e[0]===x.id)[3],o=[...mine,...other].find(o=>ok(o.p));if(o){o.fills.push({g:'Essential',r:[x.name]});x.by=o.p;x.p=null}});
-return{ramps,cells,mine:opt.noMix?mine:mx(mine),other:opt.noMix?other:mx(other),ess,left:gaps.filter(x=>!x.done).length,brands:one?[one[0]]:[...myB].map(i=>BRANDS[i][0]),one:!!one}}
+return{ramps,cells,gaps:gap0,gain,mine:opt.noMix?mine:mx(mine),other:opt.noMix?other:mx(other),ess,left:gaps.filter(x=>!x.done).length,brands:one?[one[0]]:[...myB].map(i=>BRANDS[i][0]),one:!!one}}
+/* ---------- Paint sets that fill gaps (My paints, under Suggested paints) ----------
+   Real boxed sets, each list copied from a product page that prints the box contents (src). Only sets whose every paint is on the site
+   are listed, so a set never claims paints we can't place. g = the paint groups to look names up in; an entry matches a paint's code or name. */
+const SG_SETS=[
+{n:'Warpaints Fanatic Starter Set',b:'Army Painter',c:'WP8066',g:'A',src:'https://www.dickblick.com/items/the-army-painter-warpaint-fanatics-acrylic-paints-set-of-11-starter-set-18-ml-bottles/',
+ x:'plus a brush-on primer, brush and miniature',p:['Matt Black','Matt White','Leather Brown','Ultramarine Blue','Greenskin','Daemonic Yellow','Pure Red','Plate Mail Metal','Greedy Gold','Strong Tone']},
+{n:'Speedpaint Starter Set 2.0',b:'Army Painter',c:'WP8059',g:'S',src:'https://www.dickblick.com/items/the-army-painter-acrylic-speedpaints-set-of-10-starter-2-0/',
+ x:'plus a brush',p:['Grim Black','Beowulf Blue','Orc Skin','Pallid Bone','Zealot Yellow','Slaughter Red','Purple Swarm','Peachy Flesh','Satchel Brown','Broadsword Silver']},
+{n:'Warhammer 40,000 Paints + Tools Set',b:'Citadel / Warhammer',g:'bslct',src:'https://www.waylandgames.co.uk/warhammer-40-000-paints-tools-set-52170199001',
+ x:'plus clippers, mould line remover and brush',p:['Abaddon Black','Corax White','Wraithbone','Naggaroth Night','Macragge Blue','Leadbelcher','Balthasar Gold',"Bugman's Glow",'Mephiston Red','Thunderhawk Blue','Magos Purple','Agrax Earthshade','Armageddon Dust']},
+{n:'Age of Sigmar Paints + Tools Set',b:'Citadel / Warhammer',g:'bslct',src:'https://www.wargamesusa.com/products/warhammer-age-of-sigmar-paints-and-tools-set-2024-version',
+ x:'plus tools',p:['Corax White','Abaddon Black','Averland Sunset','Leadbelcher','Kantor Blue','Khorne Red','Rakarth Flesh','Retributor Armour','Waaagh! Flesh',"Bugman's Glow",'Steel Legion Drab','Astrogranite','Agrax Earthshade']},
+{n:'Pro Acryl Base Set',b:'Pro Acryl',c:'MPA-SET-BASE',g:'M',src:'https://www.miniaturemarket.com/Monument-Hobbies-Pro-Acryl-Base-Set/MH-MPA-SET-BASE',
+ p:['Bold Titanium White','Coal Black','Bold Pyrrole Red','Green','Blue','Golden Yellow','Orange','Burnt Red','Mahogany','Purple','Magenta','Sky Blue','Faded Ultramarine','Dark Grey Blue','Bright Warm Grey','Dark Warm Grey','Golden Brown','Light Umber','Dark Umber','Camo Green','Jade','Bright Ivory','Ivory','Tan Flesh']},
+{n:'Pro Acryl Expansion Set #1',b:'Pro Acryl',c:'MPA-SET-001',g:'M',src:'https://www.miniaturemarket.com/Monument-Hobbies-Pro-Acryl-Expansion-Set-1/MH-MPA-SET-001',
+ p:['Dark Purple','Dark Blue','Burnt Orange','Yellow Ochre','Dark Neutral Grey','Bright Neutral Grey','Black Brown','Shadow Flesh','Olive Flesh','Pale Pink','Bright Yellow Green','Dark Camo Green']},
+{n:'Game Color Intro Set',b:'Vallejo',c:'72.299',g:'Vu',src:'https://www.hobbyco.com.au/products/vallejo-72299-game-colour-introduction-16-colour-set-acrylic-paint',
+ p:['72.001','72.006','72.008','72.010','72.022','72.028','72.030','72.034','72.036','72.040','72.043','72.049','72.051','72.052','72.054','72.055']},
+{n:'Game Color Advanced Set',b:'Vallejo',c:'72.298',g:'Vu',src:'https://www.dickblick.com/items/vallejo-game-color-acrylic-paint-set-of-16-advanced-colors-18-ml/',
+ p:['72.004','72.005','72.011','72.015','72.016','72.019','72.021','72.026','72.035','72.039','72.044','72.045','72.050','72.056','72.059','72.060']}];
+const sgSetPaints=s=>s.ps||(s.ps=s.p.map(x=>{const l=x.toLowerCase();return P.find(q=>s.g.includes(q.g)&&(q.c===x||q.n.toLowerCase()===l))}).filter(Boolean));
+// Scores each set by the gaps its paints you don't own would close: colour areas with nothing in them (the main thing), ramp steps with
+// nothing close, and missing essentials. Sets from a brand you already use get the same small lead as single paints (×1.25).
+// Ties go to the set with fewer paints you already own. r = suggestPaints() result.
+function suggestSets(ownSet,r,brand){if(!r||!r.gaps)return[];const miss=r.ess.filter(x=>!x.have.length),myB=new Set(r.brands);
+ return SG_SETS.filter(s=>brand==null||s.b===BRANDS[brand][0]).map(s=>{const ps=sgSetPaints(s),nw=ps.filter(p=>!ownSet.has(p.k)),ok=nw.filter(sgOK);
+  const cells=[],ramp=new Set();r.gaps.forEach(x=>{if(ok.some(p=>r.gain(p,x,sgCell(p))>0)){if(x.kind==='cov')cells.push(x.role);else ramp.add(x.g+'|'+x.role)}});
+  const es=miss.filter(x=>{const t=SG_ESS.find(e=>e[0]===x.id)[3];return nw.some(t)}).map(x=>x.name);
+  return{s,ps,nw,have:ps.length-nw.length,cells,ramp:ramp.size,es,score:(cells.length*12+ramp.size*2+es.length*8)*(myB.has(s.b)?1.25:1)}})
+ .filter(o=>o.score>0).sort((a,b)=>b.score-a.score||a.have-b.have)}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 // Site theme picker. The choice lives in localStorage pd-look; an inline script in index.html applies it before first paint.

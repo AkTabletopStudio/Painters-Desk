@@ -418,10 +418,13 @@ button.bsw{cursor:pointer;padding:0}.bsw:hover{outline:3px solid var(--yel)}.bbt
 @media (max-width:520px){.brow{grid-template-columns:52px 32px minmax(0,1fr)}}
 #sugd>summary{font-size:17px}#sugd>summary b{font:400 20px var(--hf)}#sugd h3{font-size:16px}
 .sgl{display:grid;gap:8px;margin:10px 0}
+.sgset{min-width:0;overflow-wrap:anywhere;padding:10px;border:2px solid var(--ink);border-radius:14px;background:var(--soft)}.sgset .nnm>span{display:block;white-space:normal;font-size:13px;color:var(--mut)}.sgset .row{margin-top:6px;gap:6px;flex-wrap:wrap}.sgset .row .btn{white-space:normal}.sgset>p.s{margin:6px 0 0}
+.sgsw{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.sgsw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);padding:0;cursor:pointer;font:700 13px/1 var(--bf,inherit);color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.sgsw button.on{outline:2px solid var(--ink);outline-offset:1px}
+.sgsx>summary{cursor:pointer;font-weight:700;font-size:14px}
 .sgr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px;border:2px solid var(--ink);border-radius:14px;background:var(--soft)}
 .sgr .btn{padding:6px 14px;font-size:14px}
 .sgf{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.nnm .sgt{display:inline-block;white-space:normal;overflow:visible;color:var(--fg);font-size:12px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--card)}
+.nnm .sgt,.sgset .sgt{display:inline-block;white-space:normal;overflow:visible;color:var(--fg);font-size:12px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;background:var(--card)}
 .sgbar{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 4px}.sgbar label{font-size:14px;font-weight:700;display:flex;gap:6px;align-items:center}.sgbar select{font:inherit;font-weight:400;padding:4px 8px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--fg);max-width:60vw}
 .sgq[data-rq],.sgc[data-cell]{cursor:pointer}.sgq[data-rq]{border-radius:8px;padding:2px 4px;margin:0 -4px}.sgq[data-rq]:hover,.sgq[data-rq]:focus-visible{background:var(--soft);outline:2px solid var(--ink)}.sgc[data-cell]:hover,.sgc[data-cell]:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
 .sgds{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}.sgdt{width:28px;height:28px;border-radius:8px;border:2px solid var(--ink)}.sgdi{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:4px}.sgdi.big{width:22px;height:22px;vertical-align:-6px;margin-right:8px}
@@ -1030,6 +1033,7 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <p class="s">The main changes to The Painters Desk, newest first. Found a bug or have an idea? Use the Feedback button on any page.</p>
 <div class="panel cl"><h2>29 November 2026</h2><ul>
 <li data-a="wheel"><span class="tg nw">New</span><b>Colour theory wheel you can spin.</b> Tap <b>🎡 Theory wheel</b> next to Challenge for a classic 12-slice colour wheel with shade, pure and tint rings. Pick a scheme, then drag, scroll or tap to spin the dial: each numbered mark lists the closest paints from your collection (or all paints), and one tap shows them on the main wheel.</li>
+<li data-a="paints"><span class="tg nw">New</span><b>Paint sets that fill your gaps.</b> Suggested paints on My paints now ranks real boxed sets from Army Painter, Citadel, Pro Acryl and Vallejo by how many gaps in your collection they would fill, says how many of each set you already own, and can add the new paints to your shopping list in one tap.</li>
 </ul></div>
 <div class="panel cl"><h2>28 November 2026</h2><ul>
 <li data-a="community"><span class="tg up">Better</span><b>Chat shows everyone who has the site open.</b> The online list in chat now includes painters who have the site open but haven't used it for a while, under <b>Away</b> with an amber dot. Painters stay green for 15 minutes after they last used the site (was 5), and switching to another tab or app for up to 5 minutes no longer counts as away. Closing the site still takes you off the list.</li>
