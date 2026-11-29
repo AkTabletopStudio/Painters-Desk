@@ -1101,6 +1101,8 @@ const SG_SETS=[
  p:['Light Yellow','Turquoise Green','Vivid Flesh','Light Grey Shadow']},
 {n:'AK Quick Gen Forest and Jungle',b:'AK Interactive',c:'AK17513',g:'K',
  p:['Forest Green','Leaf Green','Wood']},
+{n:'AK Quick Gen Desert',b:'AK Interactive',c:'AK17514',g:'K',
+ p:['Orange Brown','Camel Brown','Desert Yellow']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
