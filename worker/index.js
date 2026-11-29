@@ -3593,8 +3593,9 @@ async function chatMute(request, env, id) {
 
 // The live side of chat. It keeps no data of its own: it holds a connection from every signed-in page (asleep between
 // events, thanks to WebSocket hibernation), keeps the list of who is online, and passes on what the Worker hands it.
-// A page says 'active' or 'idle' as its visitor comes and goes; online means at least one active page. Changes to the
-// list are sent at most every PRESENCE_WAIT, so a burst of page loads makes one update.
+// A page says 'active' or 'idle' as its visitor comes and goes. Everyone with a page open is listed: active if any of
+// their pages is active, away otherwise (active first). Changes to the list are sent at most every PRESENCE_WAIT, so
+// a burst of page loads makes one update.
 // (The class is still called ChatRoom because the deployed Durable Object kept that name.)
 const PRESENCE_WAIT = 2000;
 export class ChatRoom {
@@ -3622,14 +3623,17 @@ export class ChatRoom {
   send(text) {
     for (const ws of this.ctx.getWebSockets()) try { ws.send(text); } catch (e) {}
   }
-  // Everyone with at least one active page, once each however many tabs they have.
+  // Everyone with the site open, once each however many tabs they have; active if any of their pages is.
   online(skip) {
     const seen = new Map();
     for (const ws of this.ctx.getWebSockets()) if (ws !== skip) {
       const u = ws.deserializeAttachment();
-      if (u?.active && !seen.has(u.id)) seen.set(u.id, { id: u.id, name: u.name, avatar: u.avatar });
+      if (!u?.id) continue;
+      const was = seen.get(u.id);
+      if (!was) seen.set(u.id, { id: u.id, name: u.name, avatar: u.avatar, active: !!u.active });
+      else if (u.active) was.active = true;
     }
-    return [...seen.values()];
+    return [...seen.values()].sort((a, b) => b.active - a.active);
   }
   async changed() {
     if (await this.ctx.storage.getAlarm() == null) await this.ctx.storage.setAlarm(Date.now() + PRESENCE_WAIT);

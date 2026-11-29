@@ -1943,9 +1943,10 @@ async function forumThread(id){
 // Chat is a popup over whatever page you're on, opened and closed with 💬 in the nav. It stays open from page to page
 // until it is closed. Links to #/chat/<room>?m=<message> (from Messages) open it on that message and leave the page as it was.
 // Every signed-in page keeps one live connection to the site. It brings new messages, edits and reactions in any room,
-// and says who is online: signed in, with the site open and used in the last ACTIVE_MS (a tab hidden for over
-// HIDDEN_MS counts as away). While the connection is down, the open popup fetches new messages every 5 seconds instead.
-const C_PHOTOS=4,C_PAINTS=6,CHK='pd-chat',CHO='pd-chat-open',ACTIVE_MS=5*60000,HIDDEN_MS=60000;
+// and says who is online: everyone signed in with the site open. They're active (green) when it was used in the last
+// ACTIVE_MS and away (amber) otherwise, or when the tab has been hidden for over HIDDEN_MS; closing the site takes them
+// off the list. While the connection is down, the open popup fetches new messages every 5 seconds instead.
+const C_PHOTOS=4,C_PAINTS=6,CHK='pd-chat',CHO='pd-chat-open',ACTIVE_MS=15*60000,HIDDEN_MS=5*60000;
 const CT={ready:false,open:false,pending:null,ws:null,poll:0,rooms:[],room:null,msgs:[],pins:[],more:false,online:[],blocks:new Set(),emoji:[],why:'',live:false,
  reply:null,images:[],paints:[],ment:new Map(),cache:new Map(),boxFor:null,pre:false,busy:0,readT:0,seq:0,act:Date.now(),hidAt:0,state:'active'};
 const chatTime=t=>{const d=new Date(t),hm=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?hm:d.toLocaleDateString([],{month:'short',day:'numeric'})+', '+hm};
@@ -1982,8 +1983,10 @@ function chatDraw(stick){
 function chatPins(){const B=$('chPinB'),P=$('chPins');if(!B)return;B.hidden=!CT.pins.length;B.textContent=`📌 ${CT.pins.length}`;B.title=`${CT.pins.length} pinned`;
  P.innerHTML=CT.pins.map(m=>`<button type="button" data-jump="${esc(m.id)}"><b>${esc(m.author.name)}:</b> ${esc(m.body||'(photo)')}</button>`).join('');if(!CT.pins.length)P.hidden=true}
 function chatOnline(){const O=$('chOn'),B=$('chOnB');if(!O)return;
- O.innerHTML=`<h2>Online now · ${CT.online.length}</h2>${CT.online.map(u=>`<a class="u" href="#/u/${esc(u.id)}">${avHTML(u)}<span>${esc(u.name)}</span></a>`).join('')||`<p class="s">${CT.live?'Connecting…':'Live updates are off, so new messages arrive every few seconds.'}</p>`}`;
- B.textContent=`● ${CT.online.length} online`}
+ // An older hub sends no active flag: everyone it lists is active.
+ const on=CT.online,act=on.filter(u=>u.active!==false),away=on.filter(u=>u.active===false),row=u=>`<a class="u${u.active===false?' away':''}" href="#/u/${esc(u.id)}" title="${u.active===false?'Away: site open but not used for a while':'Active now'}">${avHTML(u)}<span>${esc(u.name)}</span></a>`;
+ O.innerHTML=`<h2>${away.length?'Active':'Online now'} · ${act.length}</h2>${act.map(row).join('')}${away.length?`<h2>Away · ${away.length}</h2>${away.map(row).join('')}`:''}${on.length?'':`<p class="s">${CT.live?'Connecting…':'Live updates are off, so new messages arrive every few seconds.'}</p>`}`;
+ B.textContent=`● ${on.length} online`;B.title=away.length?`${act.length} active, ${away.length} away`:''}
 function chatRooms(){const R=$('chRooms');if(!R)return;
  R.innerHTML=CT.rooms.filter(r=>!r.archived||ME.admin).map(r=>`<button type="button" class="croom${r.id===CT.room?.id?' on':''}${r.unread&&r.id!==CT.room?.id?' new':''}${r.archived?' arch':''}" data-room="${esc(r.id)}"><span># ${esc(r.name)}</span>${r.id!==CT.room?.id&&r.mentions?`<b class="bdg" title="Mentions you">${r.mentions}</b>`:r.unread&&r.id!==CT.room?.id?'<i title="New messages"></i>':''}</button>`).join('')}
 function chatTop(){const r=CT.room,T=$('chTopic');if(!T||!r)return;
