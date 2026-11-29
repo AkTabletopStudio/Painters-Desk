@@ -1121,7 +1121,7 @@ const SG_SETS=[
  p:['Gold','Copper','Dark Steel','Old Gold','Bronze','Cold Steel']},
 {n:'AK Quick Gen Purple Soldiers',b:'AK Interactive',c:'AK17523',g:'K',
  p:['Necromancer Purple','Pink Flesh','Space Green','Black']},
-{n:'AK Quick Gen Quick Starter Set',b:'AK Interactive',c:'AK17525',g:'K',x:'Also Quick Gen Medium (AK17080) and a round brush',
+{n:'AK Quick Gen Quick Starter Set',b:'AK Interactive',c:'AK17525',g:'K',x:'plus Quick Gen Medium (AK17080) and a round brush',
  p:['Space Magenta','Warm Yellow','Vivid Green','Power Blue','Vivid Flesh','Infernal Red','Black','Dark Steel']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
