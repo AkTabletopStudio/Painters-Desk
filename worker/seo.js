@@ -196,6 +196,16 @@ export function parse(data, app) {
     const l = p.g === 'Ŵ' && (MT[p.i] || []).find(m => m[1] === 'L');
     if (l) { p.t = P[l[0]].t; p.ramp = P[l[0]].ramp; p.now = P[l[0]] }
   });
+  // Warpaints Fanatic Flexible Triads (FT_N in app.js): the first 162 Fanatic paints in data.js, six per triad, dark to light.
+  // Old Warpaints, Historical and Gamemaster names use the triad of the Fanatic paint their chart link points to.
+  const ftN = JSON.parse(((app.match(/const FT_N=(\[.*?\]);/) || [])[1] || '[]').replace(/'/g, '"'));
+  const ftA = P.filter(q => q.g === 'A');
+  ftA.forEach((q, k) => { if (k < ftN.length * 6) { const b = k - k % 6; q.tri = { n: ftN[b / 6], s: k % 6 + 1, f: q, ps: ftA.slice(b, b + 6) } } });
+  P.forEach(p => {
+    if (p.g === 'A' || p.tri) return;
+    const t = (MT[p.i] || []).find(m => /^[LwG]$/.test(m[1]) && P[m[0]].g === 'A' && P[m[0]].tri);
+    if (t) p.tri = P[t[0]].tri;
+  });
   // Paint slugs: the name, or name + code (then range) when a brand has two paints with the same name.
   // data.js only ever grows at the end, so the first paint with a name keeps the plain address.
   P.forEach(p => {
@@ -549,15 +559,18 @@ function paintPage(D, p, rs, ph) {
   const desc = `The closest matches to ${brandName} ${p.n}${p.c ? ' (' + p.c + ')' : ''}: ` +
     pick.map(o => `${short(o.br)} ${o.m.p.n}`).join(', ') +
     (best.length > pick.length ? `, plus matches in ${best.length - pick.length} more brands` : '') + '. Swatch colours are estimates.';
+  const triHTML = q => { const t = q.tri, step = x => `<li><i class="sw" style="background:${x.h}"></i><span>${x === t.f ? '<b>' : ''}<a href="${paintUrl(x)}">${esc(x.n)}</a>${x === t.f ? '</b>' : ''}<em>Step ${t.ps.indexOf(x) + 1} of 6</em></span></li>`;
+    return `<h2 class="sec">Flexible Triad: ${esc(t.n)}</h2><p>Army Painter sorts Warpaints Fanatic into 27 Flexible Triads of six paints from the same root colour, dark to light. ${t.f === q ? `${esc(q.n)} is step ${t.s} of 6` : `${esc(q.n)} is the same paint as Warpaints Fanatic ${esc(t.f.n)}, step ${t.s} of 6`} in the ${esc(t.n)} triad. For a ramp, pick three: neighbours give a smooth blend, darkest + middle + lightest the most contrast.</p><section class="panel br"><ul class="m">${t.ps.map(step).join('')}</ul></section>` };
   const item = (m, k) => `<li><i class="sw" style="background:${m.p.h}"></i><span>${k ? `<span class="ck" title="${esc(D.msrc[m.s] || 'Conversion chart')}">✓</span> ` : '≈ '}<a href="${paintUrl(m.p)}">${esc(label(m.p))}</a><em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${hueOff(p, m.p) ? ', different hue' : ''}${k ? ' · listed in ' + esc(D.msrc[m.s] || 'a conversion chart') : ''}</em></span></li>`;
   const xgrid = grid('xch', 'xnear');
   const nAll = mCount(mdAll), allHTML = nAll > mCount(md) ? `<details class="allm"><summary>Show all ${nAll} matches, including loose ones</summary><p class="s">Every paint a conversion chart lists, however far its swatch is from ${esc(p.n)}'s, plus the 2 or 3 nearest swatches in every brand.</p>${grid('ch', 'near', mdAll)}${grid('xch', 'xnear', mdAll) ? `<h3>${mt ? 'Non-metallic colours' : 'Metallic matches'}</h3>${grid('xch', 'xnear', mdAll)}` : ''}</details>` : '';
   const body = `<h1>${esc(p.n)} equivalent and alternatives</h1>
 <div class="panel hero"><div class="big" style="background:${p.h}" role="img" aria-label="Estimated swatch colour ${p.h}"></div>
-<dl><dt>Brand</dt><dd><a href="/paints/${br.slug}">${esc(br.name)}</a></dd><dt>Range</dt><dd>${esc(range)}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd><dt>Swatch</dt><dd>${p.h} (estimate)</dd></dl></div>
+<dl><dt>Brand</dt><dd><a href="/paints/${br.slug}">${esc(br.name)}</a></dd><dt>Range</dt><dd>${esc(range)}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd>${p.tri ? `<dt>Flexible Triad</dt><dd>${esc(p.tri.n)}, step ${p.tri.s} of 6</dd>` : ''}<dt>Swatch</dt><dd>${p.h} (estimate)</dd></dl></div>
 <p>Looking for a substitute for ${esc(brandName)} ${esc(p.n)}? These are the closest paints in each other brand on The Painters Desk.
 <span class="ck">✓</span> means a manufacturer or community conversion chart lists it as an equivalent; ≈ means it is the nearest swatch colour.
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Swatches are estimates, so check the real paints before you commit.</p>
+${p.tri ? triHTML(p) : ''}
 ${p.now ? `<p>${esc(p.n)} is an old Army Painter Warpaints colour. Army Painter's Warpaints Fanatic conversion chart lists <a href="${paintUrl(p.now)}">${esc(p.now.n)}</a> as its replacement in Warpaints Fanatic, a close match but not always exact. The swatch shown here is ${esc(p.now.n)}'s.</p>` : ''}
 <p><a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}">See ${esc(p.n)} on the colour wheel</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;own=1" rel="nofollow">＋ Add ${esc(p.n)} to My paints</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;want=1" rel="nofollow">☆ Add to shopping list</a></p>
 ${stdLinksHTML(D, p)}

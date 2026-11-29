@@ -640,7 +640,21 @@ const CONV_G={'Citadel / Warhammer':['guides','Conversion charts'],'Army Painter
 const brSlug=n=>n==='Citadel / Warhammer'?'citadel':n.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
 function guideLinks(p){if(p.g==='B'||p.mix)return'';const bn=BRANDS[BR_OF[p.g]][0],cv=CONV_G[bn]||['guides/conversion-chart?from='+brSlug(bn),'Conversion chart for '+bn.replace(' / Warhammer','')],o=window.pdOwnBtn?pdOwnBtn(p):'',w=window.pdWantBtn?pdWantBtn(p):'';
  return`<p class="s glinks">${o?o+'<br>':''}${w?w+' · ':''}<a href="paints/find?k=${encodeURIComponent(p.g+'|'+p.c+'|'+p.n)}">Paint page for ${p.n.replace(/[&<>"]/g,'')} →</a>${cv?` · <a href="${cv[0]}">${cv[1]} →</a>`:''}</p>`}
-function matchHTML(p){return guideLinks(p)+mixHTML(p)+mtHTML(p)}
+// Warpaints Fanatic Flexible Triads: Army Painter's 27 six-paint colour families, each dark to light (sold as WP3217P-WP3243P).
+// data.js lists the first 162 Fanatic paints (group A) in triad order, six at a time, so a paint's triad is its place in group A.
+// Old Warpaints, Historical and Gamemaster names follow their chart link (MT L / w / G) to the Fanatic paint inside the bottle.
+const FT_N=['Black & Greys','Warm Greys & White','Desaturated Blue-Greys','Strong Pale Blues','Vivid Blues','Deep Green-Blues','Turquoises','Teals','Deep Greens','Vibrant Greens','Desaturated Cool Greens','Olive Greens','Browns','Ochres & Tans','Light Neutrals','Yellows','Oranges','Warm Reds','Ruddy Browns','Cool Reds','Pinks','Purples','Magentas','Desaturated Violets','Rose Skin Tones','Warm Skin Tones','Deep Skin Tones'];
+let FT_A;
+function triadOf(p){let f=p;if(p.g!=='A'){const t=(MT[p.i]||[]).find(m=>/^[LwG]$/.test(m[1])&&P[m[0]].g==='A');if(!t)return null;f=P[t[0]]}
+ FT_A=FT_A||P.filter(q=>q.g==='A');const k=FT_A.indexOf(f);if(k<0||k>=FT_N.length*6)return null;const b=k-k%6;return{n:FT_N[b/6],s:k%6+1,f,ps:FT_A.slice(b,b+6)}}
+// Three-paint ramps inside the triad, as Army Painter's triad guide describes them: neighbours for a smooth blend, every other step,
+// or darkest + middle + lightest for the most contrast.
+function triadRamps(t){const a=Math.min(Math.max(t.s-2,0),3);return[['Smooth blend',[a,a+1,a+2]],['Two steps apart',t.s%2?[0,2,4]:[1,3,5]],['Most contrast',[0,2,5]]]}
+function triadHTML(p){const t=triadOf(p);if(!t)return'';const esc=x=>x.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ const ch=q=>`<span class="chip${q===t.f?' cur':''}" data-mi="${q.i}" title="Step ${t.ps.indexOf(q)+1} of 6"><i style="background:${q.h}"></i>${esc(q.n)}</span>`;
+ return`<div class="mt ftri"><h2>Flexible Triad: ${esc(t.n)}</h2><p class="s">Army Painter sorts Warpaints Fanatic into 27 Flexible Triads of six paints, dark to light. ${t.f===p?`${esc(p.n)} is step ${t.s} of 6.`:`${esc(p.n)} is Warpaints Fanatic ${esc(t.f.n)}, step ${t.s} of 6.`} Pick any three for a ramp: neighbours give a smooth blend, gaps give more contrast. Tap a paint to add it to the wheel.</p><div class="chips">${t.ps.map(ch).join('')}</div>`+
+ triadRamps(t).map(([l,ix])=>`<div class="br2"><div class="bl">${l}</div><div class="chips">${ix.map(j=>ch(t.ps[j])).join('')}<button type="button" data-ftr="${ix.join(',')}">Add these 3</button></div></div>`).join('')+'</div>'}
+function matchHTML(p){return guideLinks(p)+mixHTML(p)+triadHTML(p)+mtHTML(p)}
 function mtHTML(p){const md=matchData(p);let h='<div class="mt"><h2>Matches in other ranges</h2><p class="s"><b style="color:#2a9d5c">✓</b> = listed as an equivalent in a manufacturer / community conversion chart. ≈ = closest swatch colour, with its ΔE (colour difference: '+MQ_TXT+'). For a tinted paint the ≈ pick keeps its hue where it can; one marked <i>different hue</i> is only closest in lightness and strength. Swatches are estimates, so even a Perfect match is worth checking in person. Tap a chip to add it to the wheel.</p>'+(MATCH_ALL?'<p class="s">Showing every match, including loose ones.</p>':'<p class="s">Showing the best match from each range: the nearest paint of the same type within ΔE '+M_NEAR+', plus chart ✓ matches within ΔE '+M_TICK+'.</p>');
 const c=(m,k)=>`<span class="chip${k?' ck':''}" data-mi="${m.p.i}" title="${k?MSRC[m.s]+' · ':''}${GL[m.p.g]} · ΔE ${m.d.toFixed(1)} · ${mq(m.d)[1]} match${hueOff(p,m.p)?' · different hue: the nearest by lightness and strength, not by tint':''}"><i style="background:${m.p.h}"></i>${k?'<b>✓</b> ':'≈ '}${star(m.p)}${m.p.n} <em>${GL[m.p.g]} · ΔE ${m.d.toFixed(0)}${hueOff(p,m.p)?' · different hue':''}</em></span>`;
 const rows=(a,b)=>md.map(o=>!o[a].length&&!o[b].length?'':`<div class="br2"><div class="bl">${o.bn}</div><div class="chips">${o[a].map(m=>c(m,1)).join('')}${o[b].map(m=>c(m,0)).join('')}</div></div>`).join('');
@@ -750,9 +764,10 @@ function showP(p){if(MODE==='nmm'){NB=p;sel=CH.includes(p)?p:null;draw()}else if
 function wireMatch(p){wireMix(p);wireMt(p)}
 function wireMt(p){const el=document.getElementById('sel');
 el.querySelectorAll('.mt .chip').forEach(e=>e.onclick=()=>{const q=P[+e.dataset.mi];addOn([q],q)});
+el.querySelectorAll('[data-ftr]').forEach(e=>e.onclick=()=>{const t=triadOf(p);if(t)addOn(e.dataset.ftr.split(',').map(j=>t.ps[+j]),p)});
 const md=matchData(p),a=document.getElementById('mAddDoc'),b=document.getElementById('mAddAll');
 if(a)a.onclick=()=>addOn(md.flatMap(o=>[...o.ch,...o.xch].map(m=>m.p)),p);if(b)b.onclick=()=>addOn(md.flatMap(o=>[...o.ch,...o.near,...o.xch,...o.xnear].map(m=>m.p)),p);
-const mo=document.getElementById('mMore');if(mo)mo.onclick=()=>{MATCH_ALL=!MATCH_ALL;const t=el.querySelector('.mt');if(t){t.outerHTML=mtHTML(p);wireMt(p)}}}
+const mo=document.getElementById('mMore');if(mo)mo.onclick=()=>{MATCH_ALL=!MATCH_ALL;const t=el.querySelector('.mt:not(.ftri)');if(t){t.outerHTML=mtHTML(p);wireMt(p)}}}
 function neutralShow(p){if(MODE==='mix'&&blendFill(p))return;if(MODE==='nmm'||MODE==='mix'){sel=null;NB=p;nmmSkip=[];draw();return}document.getElementById('sel').innerHTML=`<b>Selected:</b> <div class="chips"><span class="chip"><i style="background:${p.h}"></i>${p.n} <span style="color:var(--mut)">${p.c}</span></span></div><p class="s">Neutral paint: it sits outside the hue wheel. Use it to dull a neighboring color or set value in an underpainting; warm greys pair with oranges and flesh, cool greys with blues.</p>`+matchHTML(p);wireMatch(p);window.pdRecipesFor&&pdRecipesFor(p)}
 // Last wheel selection: {t,g:[fully ticked ranges],k:[other ticked paint keys]}, kept in this browser and (via account.js) on the account.
 const WK='pd-wheel',GS=[...new Set(P.map(p=>p.g))];
