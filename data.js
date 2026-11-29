@@ -1203,7 +1203,7 @@ Cold Steel|AK17070|#4f5d6b
 German Grey|AK17071|#505864
 Field Grey|AK17072|#5d6061
 Dak Green|AK17073|#5e6754
-Us Olive Uniform|AK17074|#65604e
+US Olive Uniform|AK17074|#65604e
 Ochre Green|AK17075|#845e40
 British Uniform|AK17076|#735641
 Russian Uniform|AK17077|#616460
