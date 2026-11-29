@@ -1194,6 +1194,8 @@ const SG_SETS=[
  p:['AK11411','AK11412','AK11418','AK11149','AK11114','AK11434']},
 {n:'AK 3rd Gen WWII French Uniform Colors',b:'AK Interactive',c:'AK11633',g:'gv',
  p:['AK11427','AK11436','AK11435','AK11422','AK11111','AK11120']},
+{n:'AK 3rd Gen WWII US Army Soldier Uniform Colors',b:'AK Interactive',c:'AK11634',g:'v',
+ p:['AK11421','AK11422','AK11434','AK11433','AK11435','AK11436']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
