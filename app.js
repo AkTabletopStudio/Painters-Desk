@@ -1003,6 +1003,11 @@ const SG_SETS=[
  p:['Ultramarine Blue','Baron Blue','Ancient Stone','Angelic Red','Greedy Gold','Gun Metal','Dark Blue Tone']},
 {n:'Warpaints Fanatic Colour Scheme: Free State of Prussia',b:'Army Painter',g:'CĦ',x:'plus a miniature (sold online only)',
  p:['Moonbeam Yellow','Fiery Vermilion','Mid Feldgrau','Banshee Brown','Mid Khaki Drill','Emperor Gold','Grimdark Shadow']},
+// Pro Acryl 1-Step sets: names as printed on the boxes; codes 500-523 are the 1-Step range's own numbers, so g is '1' only.
+{n:'Pro Acryl 1-Step Set One',b:'Pro Acryl',g:'1',
+ p:['Blue','Royal Purple','Crimson','Dark Blue Black','Warm Yellow','Dark Green','Shadow Flesh','Graphite Green','Graphite Grey','Dark Green Brown','Warm Brown','Orange']},
+{n:'Pro Acryl 1-Step Set Two',b:'Pro Acryl',g:'1',
+ p:['Rust','Scarlet Red','Olive Yellow','Dark Purple','Dark Brown','Dark Green Blue','Bright Slate Grey','Yellow Green','Deep Blue','Bronze Yellow','Dark Turquoise','Black']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
