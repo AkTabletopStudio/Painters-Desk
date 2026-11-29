@@ -1046,6 +1046,8 @@ const SG_SETS=[
  p:['Silver','Light Bronze','Copper','Rich Gold','White Gold','Dark Silver','Bright Gold','Bronze','Metallic Medium']},
 {n:'Pro Acryl Fluorescents Set',b:'Pro Acryl',g:'F',
  p:['Fluorescent Red','Fluorescent Orange','Fluorescent Yellow','Fluorescent Green','Fluorescent Purple','Fluorescent Pink']},
+{n:'Pro Acryl Intro Set',b:'Pro Acryl',g:'MXW',x:'plus a black brush-on primer and 3 brushes',
+ p:['Bold Titanium White','Coal Black','Burnt Red','Dark Grey Blue','Dark Golden Brown','Yellow Green','Tan Flesh','Yellow Ochre','Silver','Burnt Orange','Black Wash']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
