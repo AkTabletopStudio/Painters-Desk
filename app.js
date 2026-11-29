@@ -1228,6 +1228,8 @@ const SG_SETS=[
  p:['AK11348','AK11347','AK11028']},
 {n:'AK 3rd Gen IDF AFV Colors',b:'AK Interactive',c:'AK11650',g:'o',
  p:['AK11352','AK11353','AK11354']},
+{n:'AK 3rd Gen Afrika Korps Colors 1941-43',b:'AK Interactive',c:'AK11652',g:'o',
+ p:['AK11331','AK11317','AK11327','AK11316','AK11313']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
