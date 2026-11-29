@@ -1232,6 +1232,8 @@ const SG_SETS=[
  p:['AK11331','AK11317','AK11327','AK11316','AK11313']},
 {n:'AK 3rd Gen MERDC Camouflage Colors',b:'AK Interactive',c:'AK11653',g:'go',
  p:['AK11342','AK11335','AK11343','AK11344','AK11337','AK11346','AK11338','AK11001']},
+{n:'AK 3rd Gen 1945 Panzer Colors',b:'AK Interactive',c:'AK11654',g:'o',
+ p:['AK11318','AK11319','AK11309','AK11328','AK11330','AK11372']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
