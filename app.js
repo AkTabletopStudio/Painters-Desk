@@ -1001,6 +1001,8 @@ const SG_SETS=[
  p:['Greenskin','Leather Brown','Wild Green','Resplendent Red','Daemonic Yellow','Gun Metal','Dark Tone']},
 {n:'Warpaints Fanatic Colour Scheme: Noble Relic Armour',b:'Army Painter',g:'A',x:'plus a miniature (sold online only)',
  p:['Ultramarine Blue','Baron Blue','Ancient Stone','Angelic Red','Greedy Gold','Gun Metal','Dark Blue Tone']},
+{n:'Warpaints Fanatic Colour Scheme: Free State of Prussia',b:'Army Painter',g:'CĦ',x:'plus a miniature (sold online only)',
+ p:['Moonbeam Yellow','Fiery Vermilion','Mid Feldgrau','Banshee Brown','Mid Khaki Drill','Emperor Gold','Grimdark Shadow']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
