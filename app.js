@@ -1180,6 +1180,8 @@ const SG_SETS=[
  p:['AK11414','AK11016','AK11033','AK11415','AK11419','AK11158']},
 {n:'AK 3rd Gen Oak Leaf, Palm Tree and Plane Tree Patterns (Autumn/Winter)',b:'AK Interactive',c:'AK11625',g:'egv',
  p:['AK11418','AK11416','AK11017','AK11112','AK11417','AK11100']},
+{n:'AK 3rd Gen Wehrmacht (Heer) Field Grey Uniforms',b:'AK Interactive',c:'AK11627',g:'ev',
+ p:['AK11153','AK11425','AK11424','AK11025','AK11423','AK11426']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
