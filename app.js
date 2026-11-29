@@ -961,6 +961,8 @@ const SG_SETS=[
  p:['Holy White','Caribbean Ocean','Runic Grey','Crusader Skin','Dark Wood','Purple Swarm','Familiar Pink','Sand Golem','Absolution Green','Hoplite Gold']},
 {n:'Speedpaint Marker Metallics Set',b:'Army Painter',g:'S',x:'as markers (same colours as the bottles), plus 10 replacement tips',
  p:['Golden Armour','Talos Bronze','Brazen Copper','Hoplite Gold','Glittering Loot','Polished Silver','Enchanted Steel','Hoard Bronze','Aztec Gold','Broadsword Silver']},
+{n:'Warpaints Air Starter Set',b:'Army Painter',c:'AW8001',g:'R',x:'plus a 100 ml Matt Grey Air primer',
+ p:['Matt Black','Matt White','Uniform Grey','Pure Red','Daemonic Yellow','Barbarian Flesh','Alien Purple','Ultramarine Blue','Greenskin','Leather Brown','Skeleton Bone','Plate Mail Metal']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
