@@ -1162,6 +1162,8 @@ const SG_SETS=[
  p:['AK11093','AK11102','AK11055','AK11052']},
 {n:'AK 3rd Gen Zombie Skin and Decomposed Flesh',b:'AK Interactive',c:'AK1076',g:'ej',
  p:['AK11073','AK11125','AK11058','AK11057']},
+{n:'AK 3rd Gen Non Metallic Metal Gold',b:'AK Interactive',c:'AK1077',g:'e',
+ p:['AK11098','AK11127','AK11042','AK11004']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
