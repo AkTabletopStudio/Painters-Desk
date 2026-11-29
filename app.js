@@ -1166,6 +1166,8 @@ const SG_SETS=[
  p:['AK11098','AK11127','AK11042','AK11004']},
 {n:'AK 3rd Gen Emeralds and Green Gems',b:'AK Interactive',c:'AK1078',g:'egj',
  p:['AK11160','AK11144','AK11131','AK11001']},
+{n:'AK 3rd Gen Orcs and Green Models',b:'AK Interactive',c:'AK11600',g:'eg',
+ p:['AK11133','AK11146','AK11142','AK11141','AK11147','AK11139']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
