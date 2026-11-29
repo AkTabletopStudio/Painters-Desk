@@ -1085,6 +1085,8 @@ const SG_SETS=[
  p:['British Uniform','Desert Sand','Camel Brown']},
 {n:'AK Quick Gen Soviet Uniforms WWII',b:'AK Interactive',c:'AK17504',g:'K',x:'Recommended for Bolt Action',
  p:['Russian Uniform','Russian Blue','Brown Black']},
+{n:'AK Quick Gen Human Flesh',b:'AK Interactive',c:'AK17506',g:'K',
+ p:['Pink Flesh','Reddish Flesh','Human Flesh','Dark Flesh']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
