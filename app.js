@@ -1170,6 +1170,8 @@ const SG_SETS=[
  p:['AK11133','AK11146','AK11142','AK11141','AK11147','AK11139']},
 {n:'AK 3rd Gen Leather and Buckles',b:'AK Interactive',c:'AK11620',g:'egm',
  p:['AK11110','AK11078','AK11058','AK11026','AK11193','AK11210']},
+{n:'AK 3rd Gen Flesh and Skin',b:'AK Interactive',c:'AK11621',g:'v',
+ p:['AK11405','AK11404','AK11401','AK11402','AK11403','AK11406']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
