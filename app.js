@@ -1040,6 +1040,8 @@ const SG_SETS=[
  p:['Transparent Blue','Transparent Red','Transparent Green','Transparent Yellow','Transparent Orange','Transparent Purple','Transparent Brown','Transparent Black','Transparent White']},
 {n:'Pro Acryl Expansion Set #3',b:'Pro Acryl',g:'M',
  p:['Turquoise','Grey Blue','Blue Black','Black Green','Bright Pale Green','Burnt Sienna','Pale Yellow','Dark Golden Brown','Faded Plum']},
+{n:'Pro Acryl Expansion Set #4',b:'Pro Acryl',g:'M',
+ p:['Khaki','Yellow Green','Faded Green','Bright Jade','Dark Flesh','Burgundy','Plum','Pink','Warm Yellow','Warm Flesh','Warm Grey','Neutral Grey']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
