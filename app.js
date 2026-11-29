@@ -1091,6 +1091,8 @@ const SG_SETS=[
  p:['Rotten Green','Orc Flesh','Dark Steel','Leather']},
 {n:'AK Quick Gen Zombies',b:'AK Interactive',c:'AK17508',g:'K',
  p:['Purple Flesh','Necromancer Purple','Putrid White','Vampire Flesh']},
+{n:'AK Quick Gen Demons',b:'AK Interactive',c:'AK17509',g:'K',
+ p:['Demon Purple','Orange','Infernal Red','Blue Black']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
