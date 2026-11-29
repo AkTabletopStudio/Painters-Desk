@@ -934,13 +934,16 @@ const ess=sgEss(ownSet,pref,new Set([...hide,...P.filter(p=>taken.has(p.n.trim()
 ess.forEach(x=>{if(x.have.length)return;const ok=SG_ESS.find(e=>e[0]===x.id)[3],o=[...mine,...other].find(o=>ok(o.p));if(o){o.fills.push({g:'Essential',r:[x.name]});x.by=o.p;x.p=null}});
 return{ramps,cells,gaps:gap0,gain,mine:opt.noMix?mine:mx(mine),other:opt.noMix?other:mx(other),ess,left:gaps.filter(x=>!x.done).length,brands:one?[one[0]]:[...myB].map(i=>BRANDS[i][0]),one:!!one}}
 /* ---------- Paint sets that fill gaps (My paints, under Suggested paints) ----------
-   Real boxed sets, each list copied from a product page that prints the box contents (src). Only sets whose every paint is on the site
+   Real boxed sets, each list copied from a product page that prints the box contents (src), or with no src, read off the box
+   photos the owner sent (kept in project files data/paint-sets). Only sets whose every paint is on the site
    are listed, so a set never claims paints we can't place. g = the paint groups to look names up in; an entry matches a paint's code or name. */
 const SG_SETS=[
 {n:'Warpaints Fanatic Starter Set',b:'Army Painter',c:'WP8066',g:'A',src:'https://www.dickblick.com/items/the-army-painter-warpaint-fanatics-acrylic-paints-set-of-11-starter-set-18-ml-bottles/',
  x:'plus a brush-on primer, brush and miniature',p:['Matt Black','Matt White','Leather Brown','Ultramarine Blue','Greenskin','Daemonic Yellow','Pure Red','Plate Mail Metal','Greedy Gold','Strong Tone']},
 {n:'Speedpaint Starter Set 2.0',b:'Army Painter',c:'WP8059',g:'S',src:'https://www.dickblick.com/items/the-army-painter-acrylic-speedpaints-set-of-10-starter-2-0/',
  x:'plus a brush',p:['Grim Black','Beowulf Blue','Orc Skin','Pallid Bone','Zealot Yellow','Slaughter Red','Purple Swarm','Peachy Flesh','Satchel Brown','Broadsword Silver']},
+{n:'Speedpaint Most Wanted Set 2.0',b:'Army Painter',g:'S',x:'plus Speedpaint Medium and a brush',
+ p:['Grim Black','Gravelord Grey','Holy White','Beowulf Blue','Tidal Wave','Plasmatic Bolt','Absolution Green','Shamrock Green','Forest Sprite','Pallid Bone','Zealot Yellow','Nuclear Sunrise','Bright Red','Slaughter Red','Murder Scene','Familiar Pink','Purple Swarm','Crusader Skin','Warrior Skin','Dark Wood','Desolate Brown','Hoplite Gold','Broadsword Silver']},
 {n:'Warhammer 40,000 Paints + Tools Set',b:'Citadel / Warhammer',g:'bslct',src:'https://www.waylandgames.co.uk/warhammer-40-000-paints-tools-set-52170199001',
  x:'plus clippers, mould line remover and brush',p:['Abaddon Black','Corax White','Wraithbone','Naggaroth Night','Macragge Blue','Leadbelcher','Balthasar Gold',"Bugman's Glow",'Mephiston Red','Thunderhawk Blue','Magos Purple','Agrax Earthshade','Armageddon Dust']},
 {n:'Age of Sigmar Paints + Tools Set',b:'Citadel / Warhammer',g:'bslct',src:'https://www.wargamesusa.com/products/warhammer-age-of-sigmar-paints-and-tools-set-2024-version',
