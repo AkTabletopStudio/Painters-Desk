@@ -1065,6 +1065,8 @@ const SG_SETS=[
  p:['Dark Crimson','Dark Emerald','Heavy Titanium White','Brown Grey','Bone','Dark Bronze']},
 {n:'Pro Acryl Signature Series Set 5 (Flameon Miniatures)',b:'Pro Acryl',g:'M',
  p:['Dark Green Brown','Dark Orange Brown','Orange Brown','Caramel Brown','Bright Yellow Ochre','Bright Pale Yellow']},
+{n:'Pro Acryl Signature Series Set 6 (Rogue Hobbies)',b:'Pro Acryl',g:'MX',
+ p:['Orange Red','Dark Hot Pink','Bright Green','Dark Turquoise','Ultramarine','Bismuth Yellow']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
