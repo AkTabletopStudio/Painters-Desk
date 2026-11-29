@@ -1236,6 +1236,8 @@ const SG_SETS=[
  p:['AK11318','AK11319','AK11309','AK11328','AK11330','AK11372']},
 {n:'AK 3rd Gen Iraq and Afghanistan',b:'AK Interactive',c:'AK11655',g:'o',
  p:['AK11361','AK11362','AK11349','AK11326','AK11325','AK11323']},
+{n:'AK 3rd Gen 1937-44 Panzer Colors',b:'AK Interactive',c:'AK11656',g:'o',
+ p:['AK11315','AK11316','AK11318','AK11309','AK11310','AK11330']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
