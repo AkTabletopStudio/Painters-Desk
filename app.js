@@ -1305,3 +1305,83 @@ const TOUR_ON=false;
  new MutationObserver(()=>{if($('w').classList.contains('zm'))tip('zoom',document.querySelector('#wzw .wzb'),'Zoomed in',
   'Drag to move around the wheel, '+(matchMedia('(pointer:coarse)').matches?'pinch':'use Ctrl + scroll')+' or the <b>+</b> and <b>−</b> buttons to zoom, and <b>⤢</b> shows the whole wheel again.')}).observe($('w'),{attributes:true,attributeFilter:['class']});
 })();
+/* Colour theory wheel (🎡 Theory wheel button, #twDlg). A classic 12-slice wheel (painter's red-yellow-blue, or the screen wheel when
+   'Traditional wheel' is ticked) with shade / pure / tint rings, and a see-through dial on top that you spin: drag it, scroll, use the arrow
+   keys or the ◀ ▶ buttons. The dial marks the colours of the chosen scheme and each mark lists the closest paints from your collection
+   (all paints when signed out, or when 'All paints' is picked). Saved in localStorage pd-tw {a,s,v,all}. */
+(()=>{const btn=document.getElementById('twBtn'),dlg=document.getElementById('twDlg');if(!btn||!dlg)return;
+ const g=id=>document.getElementById(id),E=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const NM_R=['Red','Red-orange','Orange','Yellow-orange','Yellow','Yellow-green','Green','Blue-green','Blue','Blue-violet','Violet','Red-violet'],
+  NM_T=['Red','Orange','Yellow','Chartreuse','Green','Spring green','Cyan','Azure','Blue','Violet','Magenta','Rose'],
+  KIND_R=['Primary','Tertiary','Secondary','Tertiary'],nm=w=>(TRAD?NM_T:NM_R)[Math.round(((w%360)+360)%360/30)%12],
+  VAL={any:{n:'Any',r:62},dk:{n:'Shade',r:43,L:32,l:.28},md:{n:'Pure',r:62,L:55,l:.5},lt:{n:'Tint',r:81,L:78,l:.74}},
+  RG=[['dk',34,52],['md',52,72],['lt',72,90]],SL=['comp','split','ana','triad','rect','square','mono'];
+ let S={a:0,s:SCH,v:'any',all:false};try{const o=JSON.parse(localStorage.getItem('pd-tw'));if(o)S={...S,...o}}catch(e){}
+ if(!HSC[S.s])S.s='comp';if(!VAL[S.v])S.v='any';
+ const save=()=>{try{localStorage.setItem('pd-tw',JSON.stringify(S))}catch(e){}};
+ const col=(w,l)=>`hsl(${Math.round(wHsl(((w%360)+360)%360))} ${l<.3?70:85}% ${Math.round(l*100)}%)`;
+ const pt=(r,w)=>{const a=(w-90)*Math.PI/180;return[r*Math.cos(a),r*Math.sin(a)]},f=n=>n.toFixed(2);
+ function cell(r0,r1,w){const[a,b]=pt(r0,w-15),[c,d]=pt(r1,w-15),[e,h]=pt(r1,w+15),[i,j]=pt(r0,w+15);
+  return`M${f(a)} ${f(b)}L${f(c)} ${f(d)}A${r1} ${r1} 0 0 1 ${f(e)} ${f(h)}L${f(i)} ${f(j)}A${r0} ${r0} 0 0 0 ${f(a)} ${f(b)}Z`}
+ // The fixed colour ring: 12 slices x 3 rings, plus names round the outside (primaries in bold on the painter's wheel).
+ function ring(){let s='';for(let k=0;k<12;k++){const w=k*30;RG.forEach(([v,r0,r1])=>{s+=`<path class="twc" d="${cell(r0,r1,w)}" fill="${col(w,VAL[v].l)}" data-w="${w}" data-v="${v}"><title>${nm(w)}, ${VAL[v].n.toLowerCase()}</title></path>`});
+  const sd=Math.sin(w*Math.PI/180),[x,y]=pt(Math.abs(sd)>.6?94:99,w),t=nm(w).split(/[- ]/),pri=!TRAD&&k%4===0;s+=`<text class="twn${pri?' twp':''}" text-anchor="${sd>.6?'start':sd<-.6?'end':'middle'}" x="${f(x)}" y="${f(y-(t.length-1)*3.2)}">${t.map((u,i)=>`<tspan x="${f(x)}" dy="${i?6.4:0}">${E(u)}${i<t.length-1&&/-/.test(nm(w))?'-':''}</tspan>`).join('')}</text>`}
+  return s}
+ let A=S.a,anim=0,drag=null,lastSlice=null;
+ const offs=()=>HSC[S.s].offs;
+ function dial(){const r=VAL[S.v].r,o=offs(),ps=o.map(x=>pt(r,x));let s='';
+  if(o.length>1)s+=`<path class="twsh" d="M${ps.map(p=>f(p[0])+' '+f(p[1])).join('L')}${o.length>2?'Z':''}"/>`;
+  
+  o.forEach((x,i)=>{const[px,py]=ps[i],[tx,ty]=pt(r,x);s+=`<g transform="translate(${f(px)} ${f(py)})"><circle class="twm${x?'':' twm0'}" r="${x?9:10.5}"/><text class="twmn" transform="rotate(${f(-A)})" y="3.2">${i+1}</text></g>`});
+  return s}
+ function paint(){g('twDial').setAttribute('transform',`rotate(${f(A)})`);g('twPtr').setAttribute('transform',`rotate(${f(A)})`);g('twDial').innerHTML=dial();
+  const w=snap(A);g('twHue').textContent=nm(w);svg.setAttribute('aria-valuetext',nm(w));g('twKind').textContent=TRAD?'Screen wheel':KIND_R[(Math.round(w/30)%12+12)%4]+' colour'}
+ const snap=a=>((Math.round(a/30)*30)%360+360)%360;
+ // Paints for one mark: in that slice (±15°, widened to ±25° when nothing fits), on the wheel (not greys), types the wheel shows.
+ function pool(all){return P.filter(p=>!p.mix&&p.g!=='B'&&onWheel(p)&&shown(p)&&(all||own(p)))}
+ function near(ps,t,n){const V=VAL[S.v];let c=ps.filter(p=>hd(p.W,t)<=15);if(!c.length)c=ps.filter(p=>hd(p.W,t)<=25);
+  const C=p=>Math.hypot(p.lab[1],p.lab[2]),sc=p=>V.L?Math.abs(p.lab[0]-V.L)+1.2*hd(p.W,t)-.15*C(p):1.5*hd(p.W,t)-.6*C(p);
+  c.sort((x,y)=>sc(x)-sc(y));const o=[],seen=new Set();for(const p of c){const k=p.n+'|'+p.h;if(seen.has(k))continue;seen.add(k);o.push(p);if(o.length>=n)break}
+  if(S.s==='mono')o.sort((x,y)=>x.lab[0]-y.lab[0]);return o}
+ let SHOWN=[];
+ function lists(){const w=snap(A);if(w===lastSlice&&!lists.force)return;lists.force=false;lastSlice=w;
+  const canMine=!!OWN&&pool(false).length>0,all=S.all||!canMine,ps=pool(all),sc=HSC[S.s],n=S.s==='mono'?8:4;
+  g('twSrc').hidden=!OWN;[['twMine',!all],['twAll',all]].forEach(([i,v])=>{g(i).setAttribute('aria-pressed',v);g(i).classList.toggle('pri',v)});
+  g('twNote').textContent=OWN?(canMine?'':'Add paints on My paints to see your own here. Showing all paints for now.'):'Showing all paints. Sign in and add your paints to see only the ones you own.';
+  SHOWN=[];const rows=sc.offs.map((o,i)=>{const t=((w+o)%360+360)%360,l=near(ps,t,n);let extra='';
+   if(!l.length&&!all){const z=near(pool(true),t,2);SHOWN.push(...z);extra=z.length?`<p class="s">None of your paints sit here. Closest from all paints:</p><div class="twl">${z.map(chip).join('')}</div>`:''}
+   SHOWN.push(...l);
+   return`<div class="twr"><div class="twrh"><b class="twb${o?'':' twb0'}">${i+1}</b><span class="twsw" style="background:${col(t,.5)}"></span><span><b>${E(nm(t))}</b> <em>${E((sc.roles||['Main','Complement'])[i])}</em></span></div>${l.length?`<div class="twl">${l.map(chip).join('')}</div>`:extra||'<p class="s">No paints here yet.</p>'}</div>`});
+  g('twList').innerHTML=rows.join('');g('twGo').disabled=!SHOWN.length;
+  g('twWhy').innerHTML=`<b>${E(sc.n)}.</b> ${E(sc.why)}${sc.tip?' '+E(sc.tip):''}`}
+ const chip=p=>`<button type="button" class="chip twp" data-k="${E(p.k)}" title="${E(p.n+' · '+(GL[p.g]||''))}"><i style="background:${p.h}"></i>${own(p)?'<b class="own">★</b>':''}${E(p.n)} <em>${E(GL[p.g]||'')}</em></button>`;
+ function setA(a,go){A=a;paint();lists();if(go){S.a=snap(A);save()}}
+ // Settle on the nearest slice with a short ease (none when the person prefers less motion).
+ function settle(to){cancelAnimationFrame(anim);const from=A,d=((to-from)%360+540)%360-180;if(matchMedia('(prefers-reduced-motion: reduce)').matches||Math.abs(d)<.5){setA(from+d,1);return}
+  const t0=performance.now(),st=n=>{const k=Math.min(1,(n-t0)/180),e=1-Math.pow(1-k,3);A=from+d*e;paint();lists();if(k<1)anim=requestAnimationFrame(st);else setA(from+d,1)};anim=requestAnimationFrame(st)}
+ const step=k=>settle(Math.round(A/30)*30+k*30);
+ const svg=g('twSvg'),ang=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))*180/Math.PI};
+ svg.addEventListener('pointerdown',e=>{cancelAnimationFrame(anim);drag={a0:ang(e),A0:A,moved:false,t:e.target,id:e.pointerId};svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const d=((ang(e)-drag.a0)%360+540)%360-180;if(Math.abs(d)>3)drag.moved=true;if(drag.moved){A=drag.A0+d;paint();lists()}});
+ const up=e=>{if(!drag)return;const t=drag.t,m=drag.moved;drag=null;
+  if(!m&&t&&t.dataset&&t.dataset.w!==undefined){if(S.v!==t.dataset.v&&S.v!=='any'||S.v==='any'&&t.dataset.v!=='md'){S.v=t.dataset.v;valUI();lists.force=true}settle(+t.dataset.w);return}
+  settle(Math.round(A/30)*30)};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ svg.addEventListener('wheel',e=>{e.preventDefault();step(e.deltaY>0||e.deltaX>0?1:-1)},{passive:false});
+ svg.addEventListener('keydown',e=>{const k={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(k){e.preventDefault();step(k)}});
+ g('twL').onclick=()=>step(-1);g('twR').onclick=()=>step(1);
+ function schUI(){g('twSch').innerHTML=SL.map(k=>`<button type="button" class="btn twsb${k===S.s?' pri':''}" data-s="${k}" aria-pressed="${k===S.s}">${hIcon(HSC[k].offs)}${E(HSC[k].n)}</button>`).join('')}
+ function valUI(){g('twVal').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===S.v);b.classList.toggle('pri',b.dataset.v===S.v)})}
+ g('twSch').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.s=b.dataset.s;save();schUI();lists.force=true;paint();lists()};
+ g('twVal').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;S.v=b.dataset.v;save();valUI();lists.force=true;paint();lists()};
+ g('twMine').onclick=()=>{S.all=false;save();lists.force=true;lists()};g('twAll').onclick=()=>{S.all=true;save();lists.force=true;lists()};
+ g('twList').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const p=P.find(q=>q.k===b.dataset.k);if(!p)return;
+  if(window.pdPaintLook)pdPaintLook(p,{onWheel:()=>dlg.close()});else{dlg.close();if(!p.on){p.on=true;sync()}showP(p)}};
+ g('twGo').onclick=()=>{const ps=[...new Set(SHOWN)];if(!ps.length)return;dlg.close();
+  const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from the theory wheel.`);
+  if(document.getElementById('v-wheel').hidden){location.hash='#/';setTimeout(go,60)}else go()};
+ btn.onclick=()=>{g('twRing').innerHTML=ring();g('twType').textContent=TRAD?'Traditional (screen colour) wheel: red opposite cyan.':'Painter\'s wheel: red, yellow and blue primaries, red opposite green.';
+  // Start on the selected paint's slice when one is picked on the wheel.
+  if(typeof sel!=='undefined'&&sel&&sel.W!=null)A=S.a=snap(sel.W);else A=S.a;
+  schUI();valUI();lists.force=true;paint();lists();dlg.showModal();svg.focus({preventScroll:true})};
+ window.pdTheoryWheel=()=>btn.onclick()})();

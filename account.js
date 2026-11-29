@@ -121,6 +121,7 @@ function paintLook(p,o={}){const d=$('pqDlg'),ql=x=>mq(x.d)[0],
  $('pqW').href='#/?paint='+encodeURIComponent(p.k);$('pqW').onclick=()=>{d.close();if(o.onWheel)o.onWheel()};$('pqP').href='paints/find?k='+encodeURIComponent(p.g+'|'+p.c+'|'+p.n);
  if(!p.mix&&p.g!=='B')paintPhotosInto($('pqB'),p.k,p.n,{h:'h3',before:$('pqB').firstChild,onGo:()=>d.close()});
  d.onclose=()=>{$('pqB').innerHTML=''};d.showModal();d.querySelector('.pqx').focus()}
+window.pdPaintLook=paintLook;
 // Tapping the dimmed page outside a look-only pop-up (quick look, details, Change paints, theme, photo palette) closes it.
 // Only a tap outside the frame counts, not one on its padding. Forms and confirm boxes are left out so typed text isn't lost.
 document.addEventListener('click',e=>{const d=e.target;if(!(d instanceof HTMLDialogElement)||!d.open||!d.matches('.pqd,.pickdlg,.th,.phd'))return;
