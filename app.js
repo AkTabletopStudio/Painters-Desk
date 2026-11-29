@@ -1214,6 +1214,8 @@ const SG_SETS=[
  p:['AK11026','AK11024','AK11019','AK11010']},
 {n:'AK 3rd Gen US Olive Drab Modulation',b:'AK Interactive',c:'AK11643',g:'eo',
  p:['AK11339','AK11334','AK11151','AK11345']},
+{n:'AK 3rd Gen WWI British Khaki Brown Modulation',b:'AK Interactive',c:'AK11644',g:'ego',
+ p:['AK11111','AK11301','AK11122','AK11115']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
