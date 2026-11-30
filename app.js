@@ -1389,6 +1389,7 @@ const SG_SETS=[
 {n:'Squidmar Dark Future Set',b:'Vallejo',c:'72.202',g:'ZVxu',x:'plus a miniature',p:['70.858','72.006','72.112','70.945','70.812','70.898','70.808','72.024','72.417','72.042','72.052','72.054']},
 {n:'Squidmar Essential Paint Set',b:'Vallejo',c:'72.201',g:'ZVi',x:'plus a miniature',p:['70.951','70.928','72.099','70.845','72.093','72.044','70.814','72.083','70.771','70.986','70.923','70.950']},
 {n:'Ultimate Miniature Set: Paint & Brushes (with Escoda)',b:'Vallejo',c:'72.206',g:'Vw',x:'plus 5 Escoda brushes',p:['72.001','72.006','72.106','72.021','72.051','73.200']},
+{n:'Squidmar Fantasy Paint Set',b:'Vallejo',c:'72.203',g:'ZVu',x:'plus a miniature',p:['70.918','72.005','72.009','72.106','72.011','70.954','70.827','72.032','72.067','72.028','72.056','72.060']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
