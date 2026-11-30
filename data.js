@@ -8039,6 +8039,8 @@ Camo Ochre Brown|SW12|#d0ad60
 Camo Grey Brown|SW13|#6c523b
 Camo Highlights|SW14|#fab864
 Flat Black|SW15|#1d1d1b
+Camo Grey|SW16|#7a6c5a
+Camo Red Brown|SW17|#8d5032
 Camo Dark Brown|SW18|#200c07
 Camo Golden Brown|SW19|#f59f01
 Camo Italian Green|SW20|#405132
