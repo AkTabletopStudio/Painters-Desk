@@ -1556,6 +1556,11 @@ const SG_SETS=[
 {n:'Jet Exhaust',b:'Vallejo',c:'77.602',g:'ƈ',p:['77.701','77.704','77.711','77.713']},
 {n:'Aluminium Dope',b:'Vallejo',c:'77.603',g:'ƈ',p:['77.706','77.707','77.716','77.717']},
 {n:'Engine',b:'Vallejo',c:'77.604',g:'ƈ',p:['77.702','77.710','77.720','77.723']},
+{n:'Matte Classics (The Essentials)',b:'FolkArt',c:'5211',g:'Ƙ',x:'12 bottles, two of each colour',p:['Titanium White','Apple Red','Yellow Lemon','Green','True Blue','Licorice']},
+{n:'Multi-Surface Basics',b:'FolkArt',c:'7508',g:'ƙƚ',p:['Wicker White','Engine Red','Daffodil Yellow','Bright Green','Ink Spot','Lavender','Camel','Bark Brown','Dove Gray','Licorice']},
+{n:'Multi-Surface Brights',b:'FolkArt',c:'7507',g:'ƙƚ',p:['Baby Pink','Pink Melon','Vivid Orange','Moon Yellow','Lime Green','Patina','Cayman Blue','Medium Blue','Light Lavender','Lavender']},
+{n:'Multi-Surface Celebrations',b:'FolkArt',c:'7510',g:'ƙƚ',p:['Wicker White','Baby Pink','Apple Red','Pure Orange','Daffodil Yellow','Bright Green','Light Lavender','Teddy Bear Brown','14K Gold','Silver Sterling']},
+{n:'Multi-Surface Artisan',b:'FolkArt',c:'36684',g:'ƙƚ',p:['Vintage White','Fire Coral','Magenta','Canyon Sunset','Moon Yellow','Fresh Cut Grass','Thicket','Blue Peacock','Juneberry','Licorice']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
