@@ -1489,6 +1489,7 @@ const SG_SETS=[
 {n:'Model Air RAF special Battle of Britain',b:'Vallejo',c:'71.144',g:'Y',p:['71.323','71.324','71.302','71.009','71.404 No.1 Sky Blue Duck Egg Blue','71.057','71.126','71.305']},
 {n:'Fantasy Color Series Elves & Gnomes',b:'Vallejo',c:'70.242',g:'ZV',x:'plus a step-by-step guide by Ángel Giráldez and José González',p:['70.918','70.845','70.909','70.963','70.877','70.814','70.990','72.019']},
 {n:'Fantasy Color Series Face Painting',b:'Vallejo',c:'72.204',g:'Ƈ',x:'plus a step-by-step guide by Ángel Giráldez',p:['76.003','76.100','76.107','76.004','76.071','76.111','76.116','76.043']},
+{n:'Fantasy Color Series Fire Fury',b:'Vallejo',c:'70.243',g:'ZVY',x:'plus a step-by-step guide by Ángel Giráldez and José González',p:['70.918','70.858','72.005','71.083','70.909','70.985']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
