@@ -1002,7 +1002,7 @@ if(all)all.onclick=function(){var o=!rs.some(function(r){return r.open});rs.forE
 rs.forEach(function(r){r.addEventListener('toggle',lbl)});addEventListener('hashchange',function(){var r=go(location.hash);if(r)r.scrollIntoView({block:'start'})});
 var r0=go(location.hash);if(r0)setTimeout(function(){r0.scrollIntoView({block:'start'})},0);
 var raf=0;function sc(){raf=0;t.hidden=scrollY<Math.max(600,innerHeight*.9)}addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(sc)},{passive:true});sc();
-t.onclick=function(){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});var f=d.querySelector('form.psch input');if(f)f.focus({preventScroll:true})}})()</script>`;
+t.onclick=function(){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}})()</script>`;
 
 function brandPage(D, br) {
   const ids = new Set();
