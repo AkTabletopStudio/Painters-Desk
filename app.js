@@ -1571,6 +1571,7 @@ const SG_SETS=[
 {n:"Metal n' Alchemy Collection",b:'Scale75',c:'SSE-130',g:'%',x:'Plus 3 painting tutorial booklets',p:['SC63','SC64','SC65','SC66','SC67','SC68','SC69','SC70','SC71','SC72','SC73','SC74','SC75','SC76','SC77','SC78','SC87','SC88','SC89','SC90','SC91','SC92','SC93','SC94']},
 {n:'Color Forge (Metallics, Fluor & Inks, 48 colours)',b:'Scale75',g:'%*@',x:'Plus a wooden tray',p:['SC63','SC64','SC65','SC66','SC67','SC68','SC69','SC70','SC71','SC72','SC73','SC74','SC75','SC76','SC77','SC78','SC87','SC88','SC89','SC90','SC91','SC92','SC93','SC94','SC79','SC80','SC81','SC82','SC83','SC84','SC85','SC86','SC95','SC96','SC97','SC98','SC99','SC100','SC101','SC102','SFX00','SFX01','SFX02','SFX03','SFX04','SFX05','SFX06','SFX07']},
 {n:"Metal n' Alchemy Copper Series",b:'Scale75',c:'SSE-021',g:'%',p:['SC87','SC88','SC89','SC90','SC91','SC92','SC93','SC94']},
+{n:"Metal n' Alchemy Golden Series",b:'Scale75',c:'SSE-010',g:'%',p:['SC71','SC72','SC73','SC74','SC75','SC76','SC77','SC78']},
 {n:'NMM Paint Set (Non Metallic Metal, steel)',b:'Scale75',c:'SSE-001',g:'7',p:['SC01','SC02','SC03','SC04','SC05','SC06','SC07','SC08']},
 {n:'NMM Paint Set (Non Metallic Metal, gold)',b:'Scale75',c:'SSE-002',g:'7',p:['SC09','SC10','SC11','SC12','SC13','SC14','SC15','SC16']},
 {n:'Flesh Paint Set',b:'Scale75',c:'SSE-003',g:'7',p:['SC17','SC18','SC19','SC20','SC21','SC22','SC23','SC24']},
