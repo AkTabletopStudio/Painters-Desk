@@ -8034,6 +8034,7 @@ Graugrün|SW07|#9b8b46
 Camo Medium Brown|SW08|#835b2b
 Camo Dark Green|SW09|#2b331e
 Camo Medium Green|SW10|#4c5222
+Camo Light Green|SW11|#79822c
 Camo Ochre Brown|SW12|#d0ad60
 Camo Grey Brown|SW13|#6c523b
 Camo Highlights|SW14|#fab864

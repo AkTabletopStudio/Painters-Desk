@@ -8,7 +8,8 @@ Source: four Scale75 War Front swatch-grid charts (owner upload, 2026-11-30, sav
 Swatches are the median of each square (inset 20 px), so they are estimates of a digital chart, like other ranges.
 Names are as printed, with two chart typos fixed ("Filed Grey 1" -> Field Grey 1, "Flight Vblue" -> Flight Blue).
 Codes that appear on more than one chart sampled the same. The collection box back uses older/misaligned names; not used.
-Not on any chart yet: SW11, SW16, SW17, SW60.
+SW11 Camo Light Green is not on a chart: added by hand from the owner's bottle render (bottles-sw08-15.png, body median #79822c;
+the render reads within ~dE 8 of the chart for SW08/SW10/SW13). Not sourced yet: SW16, SW17, SW60.
 """
 import statistics as st, sys
 from PIL import Image
