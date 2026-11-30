@@ -1451,6 +1451,7 @@ const SG_SETS=[
 {n:'Premium Color Fluorescent Colors',b:'Vallejo',c:'62.102',g:'ƍ',p:['62.031','62.036','62.037','62.038','62.039']},
 {n:'Premium Color Metallic Colors',b:'Vallejo',c:'62.103',g:'Ǝ',p:['62.042','62.044','62.046','62.048','62.053']},
 {n:'Premium Color Candy Colors',b:'Vallejo',c:'62.104',g:'Ə',p:['62.071','62.074','62.075','62.076','62.079']},
+{n:'Model Color Wargames Basics',b:'Vallejo',c:'70.260',g:'Z',p:['70.951','70.927','70.957','70.963','70.891','70.940','70.950','70.997']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
