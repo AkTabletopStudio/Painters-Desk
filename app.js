@@ -802,7 +802,10 @@ function wChips(tot){
  el.innerHTML=WCH.length?WCH.slice(0,WCH_MAX).map((c,j)=>`<span class="wchip">${wEsc(c.l)}<button type="button" data-wc="${j}" aria-label="Take ${wEsc(c.l)} off the wheel" title="Take off the wheel">✕</button></span>`).join('')+(WCH.length>WCH_MAX?`<button type="button" class="wchip more" id="wMore">+${WCH.length-WCH_MAX} more</button>`:''):'<span class="s">no paints yet. Tap Change paints to pick some.</span>';
  document.getElementById('wClr').hidden=!tot;
  document.getElementById('cnt2').textContent=tot?tot+(tot>1?' paints':' paint'):'';
- const m=document.getElementById('wMore');if(m)m.onclick=openPick}
+ const m=document.getElementById('wMore');if(m)m.onclick=openPick;
+ // Screen readers hear what the wheel actually shows (the default is Citadel Tone Pro, not a fixed brand).
+ const ls=WCH.slice(0,3).map(c=>c.l).join(', ')+(WCH.length>3?' and more':'');
+ svg.setAttribute('aria-label',tot?'Colour wheel: '+tot+(tot>1?' paints':' paint')+' ('+ls+') arranged by hue and lightness':'Colour wheel, no paints picked yet')}
 document.getElementById('wchips').addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(!b)return;WCH[+b.dataset.wc].ps.forEach(i=>P[i].on=false);sync()});
 const pickDlg=document.getElementById('pickDlg');
 function openPick(){pickDlg.showModal();document.getElementById('q').focus()}
