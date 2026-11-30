@@ -1433,6 +1433,7 @@ const SG_SETS=[
 {n:'Game Color Orcs & Goblins',b:'Vallejo',c:'72.192',g:'Vi',p:['72.099','72.085','72.106','72.016','72.122','72.030','72.029','72.028']},
 {n:'Game Color Fire Dragons',b:'Vallejo',c:'72.196',g:'VY',p:['72.001','72.004','72.007','72.008','72.009','71.082','72.012','72.019']},
 {n:'Game Color Fluorescent Color Set',b:'Vallejo',c:'72.214',g:'f',p:['72.103','72.156','72.157','72.158','72.159','72.160','72.104','72.161']},
+{n:'Game Color Non Metallic Metal',b:'Vallejo',c:'72.193',g:'Vi',p:['72.001','72.019','72.024','72.062','72.043','72.091','72.050','72.051']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
