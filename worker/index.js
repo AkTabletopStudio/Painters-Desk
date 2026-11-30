@@ -363,6 +363,9 @@ async function currentUser(request, env) {
     if (!(row.last_seen >= today)) {
       try { await env.DB.prepare('UPDATE users SET last_seen = ?, seen_days = seen_days + 1 WHERE id = ? AND (last_seen IS NULL OR last_seen < ?)').bind(t, row.id, today).run(); }
       catch (e) { console.error('last_seen update failed', e); }
+      // The visit before this one, for the "New since your last visit" note. Only the first request of the day
+      // (the page's /api/me?boot=1) sees it; the page keeps it for the rest of the day.
+      if (row.last_seen) row.prev_seen = row.last_seen;
     }
     delete row.last_seen;
   }

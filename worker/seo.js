@@ -461,6 +461,17 @@ dialog.pl{max-width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);
 .plx{position:sticky;top:-10px;float:right;margin:-10px -10px 4px 8px;z-index:3;width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);background:var(--card);color:var(--fg);font:700 20px/1 Rubik,sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--sh)}
 .plh{display:flex;gap:14px;align-items:center;padding-right:36px}.plh h2{margin:0}dialog.pl .plh p{margin:4px 0 0}.pls{flex:none;width:64px;height:64px;border-radius:50%;border:3px solid var(--ink)}
 dialog.pl .row{justify-content:flex-start;margin:14px 0 4px}dialog.pl h3{margin:14px 0 6px;font-size:16px}dialog.pl ul.m li{padding:4px 0}dialog.pl p.s{margin:8px 0 0;font-size:13px}.btn.pri{background:var(--yel)}
+/* Brand pages: jump-to-range chips, folding ranges, floating Back to top */
+.rjh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 10px}.rjh h2{margin:0}.rjh .s{margin:0}
+.rgall{margin-left:auto;font:700 14px Rubik,sans-serif;background:var(--soft);color:var(--fg);border:2px solid var(--ink);border-radius:10px;padding:5px 10px;cursor:pointer}.rgall:hover{background:var(--yel);color:#1b1b1b}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}.rchips a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:14px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:4px 10px 4px 5px;background:var(--soft);color:var(--fg)}
+.rchips a:hover,.rchips a:focus-visible{background:var(--yel);color:#1b1b1b}.rchips i.sw{width:16px;height:16px;border-width:1.5px;margin:0}.rchips .n{font-size:12px;font-weight:400;color:inherit;opacity:.75}
+:root[data-look=grim] :is(.rchips a,.rgall,.totop){border-radius:3px}:root[data-look=dwarf] :is(.rchips a,.rgall,.totop){border-radius:2px}
+details.rg{scroll-margin-top:calc(12px + env(safe-area-inset-top,0px))}details.rg>summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;list-style:none;border-radius:8px}details.rg>summary::-webkit-details-marker{display:none}
+details.rg>summary::before{content:"";flex:none;align-self:center;width:0;height:0;border:7px solid transparent;border-left:10px solid currentColor;border-right:0;transition:transform .15s;margin-right:2px}details.rg[open]>summary::before{transform:rotate(90deg)}
+details.rg>summary h2{margin:0}details.rg>summary .s{margin:0 0 0 auto;white-space:nowrap}details.rg[open]>summary{margin-bottom:10px}details.rg>summary:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;font:700 15px Rubik,sans-serif;background:var(--yel);color:#1b1b1b;border:3px solid var(--ink);border-radius:999px;padding:9px 15px;box-shadow:3px 3px 0 var(--sh);cursor:pointer}.totop[hidden]{display:none}
+@media (max-width:700px){.totop{bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:8px 13px}}@media (prefers-reduced-motion:reduce){details.rg>summary::before{transition:none}}
 .legal h2{margin:20px 0 6px}.legal h2:first-child{margin-top:0}.legal p.s{margin:0 0 12px}
 ${THEME.css}</style></head>
 <body><div class="wrap navw">${path === '/' || path === '/about' || path === '/privacy' || path === '/terms' ? THEME.nav : THEME.nav.replace(`data-v="${path.startsWith('/guides') && path !== '/guides/' + ALL_SLUG ? 'guides' : 'list'}"`, '$& class="on"')}</div><div class="wrap">
@@ -979,17 +990,35 @@ ${BRAND_INFO[br.slug] ? `<p>${esc(BRAND_INFO[br.slug])}</p>` : ''}
 ${others.map(o => D.brands.find(b => b.slug === o)).filter(Boolean).map(o => compareHTML(D, br, o)).join('')}`;
 }
 
+// Brand pages: ranges fold away (details.rg), the jump list opens a range before scrolling to it, Collapse all / Expand all,
+// and a Back to top button that shows once the reader is a screen or so down the page.
+const RANGE_JS = `<button type="button" id="toTop" class="totop" aria-label="Back to top" hidden><span aria-hidden="true">↑</span> Top</button>
+<script>(function(){var d=document,rs=[].slice.call(d.querySelectorAll('details.rg')),all=d.getElementById('rgAll'),t=d.getElementById('toTop');
+function lbl(){if(all)all.textContent=rs.some(function(r){return r.open})?'Collapse all':'Expand all'}
+function go(h){var r=h&&h.length>1&&d.getElementById(decodeURIComponent(h.slice(1)));if(r&&r.tagName==='DETAILS'){r.open=true;lbl();return r}}
+d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.rjump a[href^="#"]');if(!a)return;var r=go(a.getAttribute('href'));if(!r)return;e.preventDefault();
+ r.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});try{history.replaceState(null,'',a.getAttribute('href'))}catch(_){}var s=r.querySelector('summary');if(s)s.focus({preventScroll:true})});
+if(all)all.onclick=function(){var o=!rs.some(function(r){return r.open});rs.forEach(function(r){r.open=o});lbl()};
+rs.forEach(function(r){r.addEventListener('toggle',lbl)});addEventListener('hashchange',function(){var r=go(location.hash);if(r)r.scrollIntoView({block:'start'})});
+var r0=go(location.hash);if(r0)setTimeout(function(){r0.scrollIntoView({block:'start'})},0);
+var raf=0;function sc(){raf=0;t.hidden=scrollY<Math.max(600,innerHeight*.9)}addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(sc)},{passive:true});sc();
+t.onclick=function(){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}})()</script>`;
+
 function brandPage(D, br) {
-  const groups = br.groups.map(g => ({ g, ps: br.paints.filter(p => p.g === g) })).filter(x => x.ps.length);
+  const ids = new Set();
+  const groups = br.groups.map(g => ({ g, ps: br.paints.filter(p => p.g === g) })).filter(x => x.ps.length)
+    .map(x => { let id = 'r-' + (slug(D.GL[x.g]) || 'range'), k = 2; while (ids.has(id)) id = id.replace(/-\d+$/, '') + '-' + k++; ids.add(id); return { ...x, id } });
   const guides = GUIDES.filter(g => g.conv && g.conv.includes(br.slug));
   const title = `${br.name} paint equivalents and conversion chart`;
   const desc = `Find the closest ${D.brands.filter(b => b !== br).slice(0, 4).map(short).join(', ')} and other matches for all ${br.paints.length} ${br.name} paints, and how the range compares. Swatch colours are estimates.`;
   const body = `<h1>${esc(br.name)} paint equivalents</h1>
 <p>Every ${esc(br.name)} paint on The Painters Desk (${br.paints.length} in all). Pick one to see its closest matches in the other brands. Swatch colours are estimates.</p>
 <p class="s" id="wsH" hidden>Tap ☆ next to any paint to put it on your shopping list, then carry on down the list. <a href="/#/paints?shop=1">See my shopping list</a></p>
+${groups.length > 1 ? `<nav class="panel rjump" aria-label="Jump to a range"><div class="rjh"><h2>Jump to a range</h2><span class="s">${groups.length} ranges</span><button type="button" class="rgall" id="rgAll" aria-controls="${groups.map(x => x.id).join(' ')}">Collapse all</button></div><div class="rchips">${groups.map(x => `<a href="#${x.id}"><i class="sw" style="background:${x.ps[0].h}"></i>${esc(D.GL[x.g])} <span class="n">${x.ps.length}</span></a>`).join('')}</div></nav>` : ''}
 ${brandGuide(D, br)}
 <section class="panel"><h2>Conversion charts</h2><ul class="m"><li><a href="/guides/${ALL_SLUG}?from=${br.slug}">${esc(short(br))} to every other brand</a></li>${guides.map(g => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a></li>`).join('')}</ul></section>
-${groups.map(x => `<section class="panel"><h2>${esc(D.GL[x.g])}</h2><ul class="list">${x.ps.map(p => `<li data-k="${esc(p.g + '|' + p.c + '|' + p.n)}"><i class="sw" style="background:${p.h}"></i><a href="${paintUrl(p)}">${esc(label(p))}</a></li>`).join('')}</ul></section>`).join('')}`;
+${groups.map(x => `<details class="panel rg" id="${x.id}" open><summary><h2>${esc(D.GL[x.g])}</h2><span class="s">${x.ps.length} paint${x.ps.length === 1 ? '' : 's'}</span></summary><ul class="list">${x.ps.map(p => `<li data-k="${esc(p.g + '|' + p.c + '|' + p.n)}"><i class="sw" style="background:${p.h}"></i><a href="${paintUrl(p)}">${esc(label(p))}</a></li>`).join('')}</ul></details>`).join('')}
+${RANGE_JS}`;
   return page({
     title, desc, path: '/paints/' + br.slug, body,
     crumbs: [['Paints', '/paints'], [br.name, '/paints/' + br.slug]],

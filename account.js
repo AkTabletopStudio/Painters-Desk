@@ -207,7 +207,7 @@ async function loadMe(){
  // Feedback sent from this browser while signed out moves to the account on sign-in (in the background, so it doesn't hold up the page).
  if(ME&&INFO.messages&&fbToken())api('/inbox/claim',{method:'POST'}).then(()=>{localStorage.removeItem(FBT);unread()}).catch(()=>{});
  unread();
- askUpdates();
+ newSince();askUpdates();
  window.pdOwnNow();window.pdWantNow();
  renderNeu();draw()}
 // Collections edited on another device: when this tab comes back after a minute or more, fetch the collection again.
@@ -407,7 +407,37 @@ async function annPanel(){let n=0;
  await info()}
 
 // Ask signed-in users once whether they'd like emails about new features. Either answer stops the question.
-function askUpdates(){const bar=$('updAsk');bar.hidden=!(ME&&INFO.mail&&ME.email&&!ME.updates_asked)}
+// It waits while the "New since your last visit" note is showing, so the two bars don't sit on top of each other.
+function askUpdates(){const bar=$('updAsk');bar.hidden=!(ME&&INFO.mail&&ME.email&&!ME.updates_asked)||!$('newBar').hidden}
+
+/* ---------- New since your last visit ---------- */
+// Signed-in painters back after 3 or more days get one line listing the newest What's new items since their last visit.
+// The server sends prev_seen (the visit before today) only on the first request of the day, so the note is kept in
+// localStorage pd-new {u: user id, d: day of last visit, t: when it was first shown} until it's closed or the day is out.
+// PR test sites can try it with ?newsince=2026-11-20 in the address.
+const NEWK='pd-new',DAY=864e5;
+function clDay(t){const d=Date.parse(t+' UTC');return isNaN(d)?null:d}
+function clSince(d){return [...document.querySelectorAll('#v-changelog .panel.cl')].filter(p=>{const t=clDay(p.querySelector('h2')?.textContent||'');return t!=null&&t>=d})}
+function newSince(){
+ const bar=$('newBar'),now=Date.now(),today=now-now%DAY;bar.hidden=true;
+ document.querySelectorAll('#v-changelog .clnew').forEach(p=>p.classList.remove('clnew'));
+ if(!ME)return;
+ let st=null;try{st=JSON.parse(localStorage.getItem(NEWK)||'null')}catch(e){}
+ if(st&&(st.u!==ME.id||now-st.t>DAY))st=null;
+ let test=null;if(INFO.devLogin){const q=new URLSearchParams(location.search).get('newsince');if(q)test=clDay(q)}
+ const prev=test??(ME.prev_seen?ME.prev_seen-ME.prev_seen%DAY:null);
+ if(prev!=null&&today-prev>=3*DAY&&!(st&&st.d===prev)){st={u:ME.id,d:prev,t:now};try{localStorage.setItem(NEWK,JSON.stringify(st))}catch(e){}}
+ if(!st||st.x)return;
+ const ps=clSince(st.d);if(!ps.length)return;
+ ps.forEach(p=>p.classList.add('clnew'));
+ const its=ps.flatMap(p=>[...p.querySelectorAll('li')].map(li=>(li.querySelector('b')?.textContent||'').trim().replace(/[.:]$/,'')).filter(Boolean));
+ if(!its.length)return;
+ const top=its.slice(0,3),more=its.length-top.length,when=new Date(st.d).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'});
+ $('newM').innerHTML='<b>New since your last visit</b> ('+esc(when)+'): '+top.map(esc).join(' · ')+(more?' <span class="s">and '+more+' more</span>':'');
+ bar.hidden=false;$('updAsk').hidden=true}
+function newDone(){$('newBar').hidden=true;try{const st=JSON.parse(localStorage.getItem(NEWK)||'null');if(st){st.x=1;localStorage.setItem(NEWK,JSON.stringify(st))}}catch(e){}askUpdates()}
+$('newGo').onclick=()=>{newDone();location.hash='#/changelog'};
+$('newX').onclick=newDone;
 $('updYes').onclick=$('updNo').onclick=async e=>{const on=e.target.id==='updYes';$('updAsk').hidden=true;
  try{ME=(await api('/me/updates',{method:'PUT',body:{on}})).user;INFO.user=ME;if(location.hash.startsWith('#/account'))renderAccount()}catch(err){}};
 
@@ -713,6 +743,7 @@ async function loadPlanRecs(){if(PLRECS)return;const m=new Map();
 const PTABS='<nav class="ctabs ptabs" aria-label="Paints"><a href="/paints">All paints</a><a href="#/paints" class="on" aria-current="page">My paints</a><a href="#/backlog">Backlog</a><a href="/guides/conversion-chart"><span class="lg">Conversion chart</span><span class="sh">Chart</span></a></nav>';
 // Suggested paints for the last collection seen, so going back to the Paints tab doesn't work them out again.
 let SUGC=null,SUGT=0;
+let OWC=new Set();try{OWC=new Set(JSON.parse(localStorage.getItem('pd-owc')||'[]'))}catch(e){}
 function renderPaints(){
  const el=$('v-paints');
  if(!ME){el.innerHTML=PTABS+'<h1>My paints</h1>'+signInLink('Your collection is saved to your account.');return}
@@ -776,8 +807,10 @@ function renderPaints(){
   $('ownN').textContent=OWN.size?'('+OWN.size+(qOn()?', '+pots+' pot'+(pots===1?'':'s'):'')+')':'';if(!d.open){box.innerHTML='';return}
   const by=new Map();P.forEach(p=>{if(p.mix||!OWN.has(p.k))return;const b=BR_OF[p.g];if(!by.has(b))by.set(b,new Map());const g=by.get(b);if(!g.has(p.g))g.set(p.g,[]);g.get(p.g).push(p)});
   box.innerHTML=[...by.keys()].sort((a,b)=>a-b).map(b=>{const gs=by.get(b),n=[...gs.values()].reduce((a,l)=>a+l.length,0);
-   return`<section class="owg"><h3 class="owb">${esc(BRANDS[b][0])} <span class="s">${n} paint${n===1?'':'s'}</span></h3>`+[...gs].map(([g,ps])=>`<div class="owr"><div class="owl">${esc(GL[g])} <span class="owc">${ps.length}</span></div><div class="chips">${ps.sort((x,y)=>x.n.localeCompare(y.n)).map(p=>{const ch=`<button type="button" class="chip${WANT.has(p.k)?' rs':''}" data-ok="${esc(p.k)}" title="More about ${esc(p.n)}${WANT.has(p.k)?' (on your shopping list to restock)':''}"><i style="background:${p.h}"></i>${esc(p.n)}${p.c?` <span class="s">${esc(p.c)}</span>`:''}</button>`,q=qtyOf(p.k);
-    return qOn()?`<span class="owq">${ch}<span class="qst"><button type="button" data-qd="${esc(p.k)}" aria-label="One less pot of ${esc(p.n)}"${q<=1?' disabled':''}>−</button><b aria-label="${q} pots">${q}</b><button type="button" data-qu="${esc(p.k)}" aria-label="One more pot of ${esc(p.n)}">+</button></span></span>`:ch}).join('')}</div></div>`).join('')+'</section>'}).join('')};
+   return`<details class="owg" data-ob="${esc(BRANDS[b][0])}"${OWC.has(BRANDS[b][0])?'':' open'}><summary class="owb"><h3>${esc(BRANDS[b][0])}</h3> <span class="s">${n} paint${n===1?'':'s'}</span></summary>`+[...gs].map(([g,ps])=>`<div class="owr"><div class="owl">${esc(GL[g])} <span class="owc">${ps.length}</span></div><div class="chips">${ps.sort((x,y)=>x.n.localeCompare(y.n)).map(p=>{const ch=`<button type="button" class="chip${WANT.has(p.k)?' rs':''}" data-ok="${esc(p.k)}" title="More about ${esc(p.n)}${WANT.has(p.k)?' (on your shopping list to restock)':''}"><i style="background:${p.h}"></i>${esc(p.n)}${p.c?` <span class="s">${esc(p.c)}</span>`:''}</button>`,q=qtyOf(p.k);
+    return qOn()?`<span class="owq">${ch}<span class="qst"><button type="button" data-qd="${esc(p.k)}" aria-label="One less pot of ${esc(p.n)}"${q<=1?' disabled':''}>−</button><b aria-label="${q} pots">${q}</b><button type="button" data-qu="${esc(p.k)}" aria-label="One more pot of ${esc(p.n)}">+</button></span></span>`:ch}).join('')}</div></div>`).join('')+'</details>'}).join('')};
+ // Brands in the list fold away; the ones you closed stay closed (by brand name, saved in this browser).
+ $('ownL').addEventListener('toggle',e=>{const g=e.target;if(!g.matches||!g.matches('details.owg'))return;const b=g.dataset.ob;if(g.open)OWC.delete(b);else OWC.add(b);try{localStorage.setItem('pd-owc',JSON.stringify([...OWC]))}catch(x){}},true);
  {const d=$('ownd');try{const v=localStorage.getItem('pd-ownd');d.open=v==null?OWN.size<=40:v==='1'}catch(e){d.open=OWN.size<=40}
   d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-ownd',d.open?'1':'0')}catch(e){}ownList()});
   {const qb=$('ownQ');if(qb){try{qb.checked=localStorage.getItem('pd-qty')==='1'}catch(e){}qb.onchange=()=>{try{localStorage.setItem('pd-qty',qb.checked?'1':'0')}catch(e){}ownList()}}}
