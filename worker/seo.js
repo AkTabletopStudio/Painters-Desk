@@ -847,10 +847,16 @@ function searchIndex(D) {
 // (or appear inside the name); names that start with what was typed come first.
 function findPaints(L, q, max) {
   var norm = function (t) { return String(t).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').trim() };
+  // Other names people search a brand by: the company that makes it, or a common short form.
+  var A = { 'Pro Acryl': 'monument hobbies', 'Citadel': 'games workshop gw warhammer', 'Army Painter': 'the army painter tap warpaints',
+    'Vallejo': 'acrylicos vallejo', 'AK Interactive': 'ak', 'AMMO by Mig': 'mig jimenez', 'Mr. Hobby': 'gsi creos mr color mr hobby',
+    'Formula P3': 'privateer press p3', 'Scale75': 'scale 75 scalecolor', 'Green Stuff World': 'gsw', 'Two Thin Coats': 'duncan rhodes ttc',
+    'Turbo Dork': 'turbodork', 'Warcolours': 'war colours warcolors', 'Kimera Kolors': 'kimera', 'FolkArt': 'folk art plaid', 'NicPro': 'nic pro',
+    'Golden': 'golden artist colors', 'Reaper': 'reaper miniatures', 'Nocturna Models': 'nocturna' };
   var w = norm(q), ws = w.split(' ').filter(Boolean), out = [];
   if (!ws.length) return out;
   for (var i = 0; i < L.length; i++) {
-    var e = L[i], n = norm(e[0]), c = norm(e[1]), hay = ' ' + n + ' ' + c + ' ' + norm(e[2] + ' ' + e[3]), ok = true;
+    var e = L[i], n = norm(e[0]), c = norm(e[1]), hay = ' ' + n + ' ' + c + ' ' + norm(e[2] + ' ' + e[3] + ' ' + (A[e[2]] || '')), ok = true;
     for (var k = 0; k < ws.length && ok; k++) ok = hay.indexOf(' ' + ws[k]) >= 0 || (ws[k].length > 2 && n.indexOf(ws[k]) >= 0);
     if (!ok) continue;
     var s = n === w || c === w ? 0 : n.indexOf(w) === 0 || c.indexOf(w) === 0 ? 1 : (' ' + n).indexOf(' ' + ws[0]) >= 0 ? 2 : 3;
