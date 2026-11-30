@@ -1372,6 +1372,7 @@ const SG_SETS=[
 {n:'True Metallic Metal Arcane Gold Paint Set',b:'Vallejo',c:'77.268',g:'L',p:['77.117 Light','77.137 Base','77.157 Shade','77.177 Airbrush']},
 {n:'True Metallic Metal Rusty Metal Paint Set',b:'Vallejo',c:'77.269',g:'L',p:['77.118 Light','77.138 Base','77.158 Shade','77.178 Airbrush']},
 {n:'True Metallic Metal Obsidian Black Paint Set',b:'Vallejo',c:'77.270',g:'L',p:['77.120 Light','77.140 Base','77.160 Shade','77.180 Airbrush']},
+{n:'Squidmar Color The Essentials',b:'Vallejo',c:'74.303',g:'žſ',p:['74.201','74.203','74.204','74.207','74.208','74.210','74.212','74.214','74.217','74.220','74.221','74.225','74.226','74.229','74.230','74.232','74.234','74.235','74.239','74.240','74.241','74.243','74.244','74.246','74.248','74.250','74.251','74.253','74.254','74.255']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
