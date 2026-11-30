@@ -1442,6 +1442,8 @@ const SG_SETS=[
 {n:'Model Color Rust, Stain & Streaking',b:'Vallejo',c:'70.183',g:'ZY',p:['70.872','70.822','70.771','70.981','70.818','71.130','71.077','74.505 Light Rust']},
 {n:'Model Air Basic Colors',b:'Vallejo',c:'71.174',g:'Y',p:['71.001','71.002','71.003','71.004','71.007','71.057','71.063','71.066']},
 {n:'Model Air Basic Colors (16)',b:'Vallejo',c:'71.178',g:'Y',p:['71.001','71.002','71.003','71.004','71.005','71.007','71.008','71.013','71.027','71.031','71.033','71.036','71.037','71.040','71.050','71.057']},
+{n:'Model Air Starter Set',b:'Vallejo',c:'71.647',g:'Y',x:'plus 70.601 Grey primer, 71.261 Airbrush Thinner, an exclusive Nova Wing I sci-fi miniature and a step-by-step guide',p:['71.119','71.244','71.078','71.269','71.042','71.006','71.004','71.063','71.072','71.057']},
+{n:'Model Air Star Fighters Colors',b:'Vallejo',c:'71.612',g:'YƇ',p:['71.002','71.103','71.119','71.296','71.269','71.065','71.073','76.047']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
