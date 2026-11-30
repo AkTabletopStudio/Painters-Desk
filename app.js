@@ -1464,6 +1464,7 @@ const SG_SETS=[
 {n:'Utility Paint Set WWII & WWIII',b:'Vallejo',c:'70.201',g:'Zw',p:['70.819','70.875','70.955','70.801','70.984','70.865','73.200','73.201']},
 {n:'Model Air WWII USAAF Aircraft',b:'Vallejo',c:'71.185',g:'Y',p:['71.016','71.031','71.051','71.057','71.062','71.097','71.107','71.108','71.124','71.125','71.137','71.139','71.140','71.294','71.296','71.316']},
 {n:'Model Air WWII British RAF & FAA',b:'Vallejo',c:'71.189',g:'Y',p:['71.031','71.057','71.062','71.078','71.108','71.109','71.110','71.126','71.273','71.279','71.302','71.307','71.309','71.323','71.324','71.407 Sky Grey']},
+{n:'Model Air RLM Colors',b:'Vallejo',c:'71.193',g:'Y',p:['71.055','71.258','71.259','71.257','71.264','71.022','71.011','71.103','71.042','71.104','71.260','71.255','71.021','71.015','71.044','71.078']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
