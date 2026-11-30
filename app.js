@@ -1381,6 +1381,7 @@ const SG_SETS=[
 {n:'Squidmar Color Ork Skin Set',b:'Vallejo',c:'74.307',g:'žſƀƁ',p:['74.202','74.232','74.233','74.234']},
 {n:'Squidmar Color Fairy Skin Set',b:'Vallejo',c:'74.306',g:'žſƀƁ',p:['74.203','74.205','74.207','74.214']},
 {n:'Squidmar Color Dark Skin Set',b:'Vallejo',c:'74.305',g:'žſƀƁ',p:['74.203','74.215','74.240','74.243']},
+{n:'Squidmar Color Elven Skin Set',b:'Vallejo',c:'74.304',g:'žſƀƁ',p:['74.202','74.204','74.206','74.244']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
