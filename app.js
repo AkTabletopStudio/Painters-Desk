@@ -1606,6 +1606,7 @@ const SG_SETS=[
 {n:'ATOM Basic Wargames Colors II',b:'AMMO by Mig',c:'ATOM-20707',g:'_',p:['ATOM-20002','ATOM-20016','ATOM-20022','ATOM-20032','ATOM-20034','ATOM-20042','ATOM-20045','ATOM-20058','ATOM-20092','ATOM-20108','ATOM-20114','ATOM-20150']},
 {n:'Pure Pigments Base Set',b:'Kimera Kolors',g:'Ç',x:'Plus a Satin medium',p:['The White','Carbon Black','Violet','Phthalo Green','Phthalo Blue GS','Phthalo Blue RS','Magenta','The Red','Red Oxide','Yellow Oxide','Orange','Warm Yellow','Cold Yellow']},
 {n:'Pure Pigments Expansion Set 1: Colors of Nature',b:'Kimera Kolors',g:'Ç',x:'Plus a 24-page booklet with mixing charts and a skintone tutorial',p:['Oxide Brown Dark','Oxide Brown Medium','Oxide Brown Light','Mars Orange','Dark Ochre','Honey Moon Yellow','Diarylide Yellow','Alizarin Crimson','Royal Brown','Ultramarine Blue','Toluidine Red','Purple','Oxide Green','Cobalt Bluegreen']},
+{n:'Pure Pigments Shifted Primaries',b:'Kimera Kolors',g:'Ç',p:['Turquoise Deep','Indigo','Perylene Violet','Scarlet','Permanent Yellow','Emerald Green']},
 {n:'Signature: Danilo Cartacci, Never Without',b:'Kimera Kolors',g:'Ð',p:['Cartacci Red','Golden Brown','Kiwi Brown','Caucasian Skin','Samurai Green','Silver Grey']},
 {n:'Signature: Michal Pisarski, Non Metallic Metal',b:'Kimera Kolors',g:'Ð',p:['Iron Hue','Cloudy Sky','Sun Ray','Ground Brown','Morning Sky','Fallen Grass']},
 {n:'Signature: Fabrizio Russo (Rusto)',b:'Kimera Kolors',g:'Ð',p:['Darkness','Deep Rusto','Viridian Grim','Poison Green','Bone Khaki','Dark Honey']},
