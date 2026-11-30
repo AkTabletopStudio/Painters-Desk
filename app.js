@@ -1417,6 +1417,7 @@ const SG_SETS=[
 {n:'Game Color Red Set',b:'Vallejo',c:'72.377',g:'V',p:['72.110','72.106','72.011','72.112']},
 {n:'Game Color Yellow Set',b:'Vallejo',c:'72.378',g:'V',p:['72.109','72.005','72.006','72.007']},
 {n:'Game Color Skin Set',b:'Vallejo',c:'72.379',g:'V',p:['72.003','72.100','72.107','72.108']},
+{n:'Game Color Flesh Set',b:'Vallejo',c:'72.380',g:'V',p:['72.098','72.099','72.004','72.071']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
