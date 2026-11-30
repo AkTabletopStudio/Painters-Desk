@@ -1589,6 +1589,7 @@ const SG_SETS=[
 {n:'Fantasy & Games Steam and Punk',b:'Scale75',g:'8',p:['SFG34','SFG35','SFG36','SFG37','SFG38','SFG39','SFG40','SFG41']},
 {n:'Fantasy & Games Makeup',b:'Scale75',g:'8',p:['SFG01','SFG04','SFG11','SFG16','SFG19','SFG32','SFG42','SFG46']},
 {n:'Fantasy & Games Basic Colors',b:'Scale75',g:'8',p:['SFG00','SFG01','SFG03','SFG08','SFG14','SFG23','SFG30','SFG35']},
+{n:'Fantasy & Games Basic Colors II',b:'Scale75',g:'8',p:['SFG06','SFG17','SFG19','SFG20','SFG26','SFG27','SFG33','SFG38']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
