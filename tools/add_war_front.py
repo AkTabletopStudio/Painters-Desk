@@ -10,7 +10,7 @@ Names are as printed, with two chart typos fixed ("Filed Grey 1" -> Field Grey 1
 Codes that appear on more than one chart sampled the same. The collection box back uses older/misaligned names; not used.
 SW11 Camo Light Green is not on a chart: added by hand from the owner's bottle render (bottles-sw08-15.png, body median #79822c;
 the render reads within ~dE 8 of the chart for SW08/SW10/SW13). SW16 Camo Grey (#7a6c5a) and SW17 Camo Red Brown (#8d5032) likewise from bottles-sw16-23.png (this render reads
-darker than the chart for light colours, so treat them as rough). Not sourced yet: SW60.
+darker than the chart for light colours, so treat them as rough). SW60 Ocean Blue (#152238) from bottles-sw56-61.png. All 64 SW codes are now in.
 """
 import statistics as st, sys
 from PIL import Image

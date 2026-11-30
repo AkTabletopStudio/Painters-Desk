@@ -8083,6 +8083,7 @@ Light Sky|SW56|#788fb7
 Shadow Blue|SW57|#2a3246
 White|SW58|#ffffff
 Orange|SW59|#eb6709
+Ocean Blue|SW60|#152238
 Deep Ocean|SW61|#000b2e
 Winter Shadow|SW62|#3a3b38
 Winter Grey|SW63|#6f6f6f`;
