@@ -1566,6 +1566,7 @@ const SG_SETS=[
 {n:'Color Modulation Set German Gray Version',b:'Mr. Hobby',c:'CS583',g:'Ǳ',p:['German Gray','GG Highlight 1','GG Highlight 2','GG Shadow']},
 {n:'Color Modulation Set Russian Green Version',b:'Mr. Hobby',c:'CS584',g:'Ǳ',p:['RG CM Base','RG Highlight 1','RG Highlight 2','RG Shadow']},
 {n:'Bishoujo Figure Flesh Set',b:'Mr. Hobby',c:'CS551',g:'ǯ',p:['Pale Orange','Carrot Orange','Milky Peach','Coral Pink']},
+{n:'Scalecolor Collection (all 63 colours)',b:'Scale75',c:'SSE-SC',g:'7',p:['SC00','SC01','SC02','SC03','SC04','SC05','SC06','SC07','SC08','SC09','SC10','SC11','SC12','SC13','SC14','SC15','SC16','SC17','SC18','SC19','SC20','SC21','SC22','SC23','SC24','SC25','SC26','SC27','SC28','SC29','SC30','SC31','SC32','SC33','SC34','SC35','SC36','SC37','SC38','SC39','SC40','SC41','SC42','SC43','SC44','SC45','SC46','SC47','SC48','SC49','SC50','SC51','SC52','SC53','SC54','SC55','SC56','SC57','SC58','SC59','SC60','SC61','SC62']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
