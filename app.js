@@ -1604,6 +1604,12 @@ const SG_SETS=[
 {n:'ATOM Russian Tanks Colors WWII',b:'AMMO by Mig',c:'ATOM-20705',g:'_',p:['ATOM-20000','ATOM-20029','ATOM-20063','ATOM-20069','ATOM-20071','ATOM-20072','ATOM-20073','ATOM-20083','ATOM-20092','ATOM-20098','ATOM-20163','ATOM-20177']},
 {n:'ATOM Basic Wargames Colors I',b:'AMMO by Mig',c:'ATOM-20706',g:'_',p:['ATOM-20000','ATOM-20018','ATOM-20027','ATOM-20029','ATOM-20033','ATOM-20041','ATOM-20051','ATOM-20055','ATOM-20084','ATOM-20110','ATOM-20151','ATOM-20163']},
 {n:'ATOM Basic Wargames Colors II',b:'AMMO by Mig',c:'ATOM-20707',g:'_',p:['ATOM-20002','ATOM-20016','ATOM-20022','ATOM-20032','ATOM-20034','ATOM-20042','ATOM-20045','ATOM-20058','ATOM-20092','ATOM-20108','ATOM-20114','ATOM-20150']},
+{n:'Signature: Danilo Cartacci, Never Without',b:'Kimera Kolors',g:'Ð',p:['Cartacci Red','Golden Brown','Kiwi Brown','Caucasian Skin','Samurai Green','Silver Grey']},
+{n:'Signature: Michal Pisarski, Non Metallic Metal',b:'Kimera Kolors',g:'Ð',p:['Iron Hue','Cloudy Sky','Sun Ray','Ground Brown','Morning Sky','Fallen Grass']},
+{n:'Signature: Fabrizio Russo (Rusto)',b:'Kimera Kolors',g:'Ð',p:['Darkness','Deep Rusto','Viridian Grim','Poison Green','Bone Khaki','Dark Honey']},
+{n:'Signature: Robert Karlsson',b:'Kimera Kolors',g:'Ð',p:['Salmon Skin','Pink Skin','Fuchsia Skin','Sea Blue','Blue Black','Gold 79']},
+{n:'Signature: Massimiliano Richiero (Max)',b:'Kimera Kolors',g:'Ð',p:['Dark Mud','Soft Green','Cold Armour','Cherry Wood','Peach Skin','Tooth and Nails']},
+{n:'Signature: Marc Masclans',b:'Kimera Kolors',g:'Ð',p:['Pale Carmine Red','Middle Brown','Pumpkin','Shiny Skintone','Black Skintone','Ivory Light']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
