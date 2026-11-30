@@ -1582,6 +1582,7 @@ const SG_SETS=[
 {n:'Essentials 2 Basic Colors Set',b:'Scale75',c:'SSE-076',g:'7',p:['SC05','SC08','SC11','SC19','SC30','SC43','SC55','SC61']},
 {n:'Highland Tartans Paint Set',b:'Scale75',g:'7',p:['SC37','SC42','SC54','SC11','SC00','SC41','SC52','SC35']},
 {n:'Fantasy & Games Shades of Doom',b:'Scale75',g:'8',p:['SFG00','SFG42','SFG43','SFG44','SFG45','SFG46','SFG47','SFG01']},
+{n:'Fantasy & Games Creatures from Hell',b:'Scale75',g:'8',p:['SFG02','SFG03','SFG04','SFG05','SFG06','SFG07','SFG08','SFG09']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
