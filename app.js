@@ -1478,6 +1478,7 @@ const SG_SETS=[
 {n:'Model Air RAF Day Fighters 1941-1945 & P.R.U.',b:'Vallejo',c:'71.162',g:'Y',p:['71.273','71.324','71.307','71.302','71.109','71.408 PRU Pink','71.057','71.279']},
 {n:'Model Air RAF Desert Scheme & M.T.O. 1940-1945',b:'Vallejo',c:'71.163',g:'Y',p:['71.306','71.108','71.113','71.313','71.324','71.323','71.302','71.031']},
 {n:'Model Air Luftwaffe Maritime & Tropical',b:'Vallejo',c:'71.164',g:'Y',p:['71.255','71.263','71.256','71.101','71.278','71.265','71.044','71.055']},
+{n:'Model Air US Navy & USMC 1940-1945',b:'Vallejo',c:'71.157',g:'Y',p:['71.109','71.298','71.279','71.295','71.299','71.121','71.277','71.300']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
