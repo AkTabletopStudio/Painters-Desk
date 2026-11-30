@@ -713,6 +713,7 @@ async function loadPlanRecs(){if(PLRECS)return;const m=new Map();
 const PTABS='<nav class="ctabs ptabs" aria-label="Paints"><a href="/paints">All paints</a><a href="#/paints" class="on" aria-current="page">My paints</a><a href="#/backlog">Backlog</a><a href="/guides/conversion-chart"><span class="lg">Conversion chart</span><span class="sh">Chart</span></a></nav>';
 // Suggested paints for the last collection seen, so going back to the Paints tab doesn't work them out again.
 let SUGC=null,SUGT=0;
+let OWC=new Set();try{OWC=new Set(JSON.parse(localStorage.getItem('pd-owc')||'[]'))}catch(e){}
 function renderPaints(){
  const el=$('v-paints');
  if(!ME){el.innerHTML=PTABS+'<h1>My paints</h1>'+signInLink('Your collection is saved to your account.');return}
@@ -776,8 +777,10 @@ function renderPaints(){
   $('ownN').textContent=OWN.size?'('+OWN.size+(qOn()?', '+pots+' pot'+(pots===1?'':'s'):'')+')':'';if(!d.open){box.innerHTML='';return}
   const by=new Map();P.forEach(p=>{if(p.mix||!OWN.has(p.k))return;const b=BR_OF[p.g];if(!by.has(b))by.set(b,new Map());const g=by.get(b);if(!g.has(p.g))g.set(p.g,[]);g.get(p.g).push(p)});
   box.innerHTML=[...by.keys()].sort((a,b)=>a-b).map(b=>{const gs=by.get(b),n=[...gs.values()].reduce((a,l)=>a+l.length,0);
-   return`<section class="owg"><h3 class="owb">${esc(BRANDS[b][0])} <span class="s">${n} paint${n===1?'':'s'}</span></h3>`+[...gs].map(([g,ps])=>`<div class="owr"><div class="owl">${esc(GL[g])} <span class="owc">${ps.length}</span></div><div class="chips">${ps.sort((x,y)=>x.n.localeCompare(y.n)).map(p=>{const ch=`<button type="button" class="chip${WANT.has(p.k)?' rs':''}" data-ok="${esc(p.k)}" title="More about ${esc(p.n)}${WANT.has(p.k)?' (on your shopping list to restock)':''}"><i style="background:${p.h}"></i>${esc(p.n)}${p.c?` <span class="s">${esc(p.c)}</span>`:''}</button>`,q=qtyOf(p.k);
-    return qOn()?`<span class="owq">${ch}<span class="qst"><button type="button" data-qd="${esc(p.k)}" aria-label="One less pot of ${esc(p.n)}"${q<=1?' disabled':''}>−</button><b aria-label="${q} pots">${q}</b><button type="button" data-qu="${esc(p.k)}" aria-label="One more pot of ${esc(p.n)}">+</button></span></span>`:ch}).join('')}</div></div>`).join('')+'</section>'}).join('')};
+   return`<details class="owg" data-ob="${esc(BRANDS[b][0])}"${OWC.has(BRANDS[b][0])?'':' open'}><summary class="owb"><h3>${esc(BRANDS[b][0])}</h3> <span class="s">${n} paint${n===1?'':'s'}</span></summary>`+[...gs].map(([g,ps])=>`<div class="owr"><div class="owl">${esc(GL[g])} <span class="owc">${ps.length}</span></div><div class="chips">${ps.sort((x,y)=>x.n.localeCompare(y.n)).map(p=>{const ch=`<button type="button" class="chip${WANT.has(p.k)?' rs':''}" data-ok="${esc(p.k)}" title="More about ${esc(p.n)}${WANT.has(p.k)?' (on your shopping list to restock)':''}"><i style="background:${p.h}"></i>${esc(p.n)}${p.c?` <span class="s">${esc(p.c)}</span>`:''}</button>`,q=qtyOf(p.k);
+    return qOn()?`<span class="owq">${ch}<span class="qst"><button type="button" data-qd="${esc(p.k)}" aria-label="One less pot of ${esc(p.n)}"${q<=1?' disabled':''}>−</button><b aria-label="${q} pots">${q}</b><button type="button" data-qu="${esc(p.k)}" aria-label="One more pot of ${esc(p.n)}">+</button></span></span>`:ch}).join('')}</div></div>`).join('')+'</details>'}).join('')};
+ // Brands in the list fold away; the ones you closed stay closed (by brand name, saved in this browser).
+ $('ownL').addEventListener('toggle',e=>{const g=e.target;if(!g.matches||!g.matches('details.owg'))return;const b=g.dataset.ob;if(g.open)OWC.delete(b);else OWC.add(b);try{localStorage.setItem('pd-owc',JSON.stringify([...OWC]))}catch(x){}},true);
  {const d=$('ownd');try{const v=localStorage.getItem('pd-ownd');d.open=v==null?OWN.size<=40:v==='1'}catch(e){d.open=OWN.size<=40}
   d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-ownd',d.open?'1':'0')}catch(e){}ownList()});
   {const qb=$('ownQ');if(qb){try{qb.checked=localStorage.getItem('pd-qty')==='1'}catch(e){}qb.onchange=()=>{try{localStorage.setItem('pd-qty',qb.checked?'1':'0')}catch(e){}ownList()}}}
