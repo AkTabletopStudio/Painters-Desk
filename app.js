@@ -1578,6 +1578,7 @@ const SG_SETS=[
 {n:'Human Eyes',b:'Scale75',c:'SSE-056',g:'8',x:'Plus a Paint Retarder (medium)',p:['SFG00','SFG01','SFG04','SFG17','SFG20','SFG26','SFG35']},
 {n:'Velvet Skin',b:'Scale75',c:'SSE-059',g:'87',p:['SFG04','SFG14','SFG15','SFG19','SFG35','SFG40','SC17','SC18']},
 {n:'Essentials Basic Colors Set',b:'Scale75',c:'SSE-075',g:'7',p:['SC00','SC01','SC13','SC20','SC28','SC36','SC40','SC51']},
+{n:'Essentials 2 Basic Colors Set',b:'Scale75',c:'SSE-076',g:'7',p:['SC05','SC08','SC11','SC19','SC30','SC43','SC55','SC61']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
