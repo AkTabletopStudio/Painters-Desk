@@ -1447,6 +1447,7 @@ const SG_SETS=[
 {n:'Game Color Purple Dragons',b:'Vallejo',c:'72.194',g:'Vi',x:'plus a step-by-step guide by Ángel Giráldez',p:['72.099','72.007','72.011','72.087','72.015','72.020','72.095','72.051']},
 {n:'Game Color Aztec Dragons',b:'Vallejo',c:'72.195',g:'Vi',x:'plus a step-by-step guide by Ángel Giráldez',p:['72.098','72.100','72.006','72.011','72.014','72.029','72.061','72.094']},
 {n:'Premium Color Opaque Basics',b:'Vallejo',c:'62.101',g:'ƌ',p:['62.001','62.003','62.005','62.010','62.020']},
+{n:'Game Color Leather and Metal',b:'Vallejo',c:'72.189',g:'Viu',p:['72.098','72.061','72.063','72.062','72.036','72.042','72.044','72.091','72.094','72.052','72.053','72.054','72.055','72.056','72.057','72.060']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
