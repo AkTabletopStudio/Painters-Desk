@@ -1456,6 +1456,7 @@ const SG_SETS=[
 {n:'Model Color Napoleonic Colors French & British 1789-1815',b:'Vallejo',c:'70.149',g:'Z',p:['70.951','70.820','70.955','70.953','70.947','70.957','70.899','70.891','70.896','70.976','70.940','70.836','70.950','70.865','70.878','70.801']},
 {n:'WWII Soviet Armour & Infantry',b:'Vallejo',c:'70.202',g:'Z',p:['70.886','70.924','70.890','70.894','70.988','70.880']},
 {n:'WWII American Armour & Infantry',b:'Vallejo',c:'70.203',g:'Z',p:['70.886','70.893','70.988','70.887','70.879','70.873']},
+{n:'WWII British Armour & Infantry',b:'Vallejo',c:'70.204',g:'Z',p:['70.897','70.924','70.988','70.921','70.914','70.983']},
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
