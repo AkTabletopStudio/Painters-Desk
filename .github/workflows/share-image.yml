@@ -1,0 +1,62 @@
+# Keeps the social link preview (icons/og-image-*.jpg) in step with the site.
+# On every pull request that touches paints (data.js), brands (app.js), themes (index.html, themes/)
+# or the card itself, it re-renders the image with tools/og/make_og.mjs and, if the picture
+# changed, commits the new image and the updated og:image / twitter:image links to the PR branch.
+# Nothing reaches the live site until the PR is merged as usual.
+# Run it by hand on any branch: Actions > "Share image" > Run workflow.
+name: Share image
+
+on:
+  pull_request:
+    paths:
+      - data.js
+      - app.js
+      - index.html
+      - themes/**
+      - icons/themes/**
+      - fonts/**
+      - tools/og/**
+      - tools/site_counts.mjs
+      - .github/workflows/share-image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: share-image-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    # A fork's branch can't be pushed to from here, so only same-repo PRs.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright + Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Render share image if anything changed
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+        run: node tools/og/make_og.mjs
+      - name: Commit the new image to this branch
+        run: |
+          if [ -z "$(git status --porcelain -- 'icons/og-image*' index.html worker/seo.js)" ]; then
+            echo "Share image already up to date."; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- 'icons/og-image*' index.html worker/seo.js
+          git commit -m "Refresh share image (paint, brand and theme counts)"
+          git push
+      - name: Check written counts (meta descriptions, manifest, share image)
+        run: node tools/check_counts.mjs
