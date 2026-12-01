@@ -298,7 +298,7 @@ const label = p => p.n + (p.c ? ' (' + p.c + ')' : '');
 const closeness = d => d < 1.5 ? 'perfect' : d < 4 ? 'very close' : d < 7 ? 'close' : d < 11 ? 'fair' : d < 15 ? 'loose' : d < 22 ? 'very loose' : 'poor';
 const CLOSE_TXT = 'under 1.5 is a perfect match (you’d struggle to tell them apart), under 4 very close, under 7 close, under 11 fair, under 15 loose, under 22 very loose, and 22 or more a poor match';
 
-const OG_IMAGE = SITE + '/icons/og-image-2026-11-17.jpg';
+const OG_IMAGE = SITE + '/icons/og-image-c05367b8.jpg';
 const SITE_LD = { '@type': 'WebSite', '@id': SITE + '/#site', name: 'The Painters Desk', url: SITE + '/', publisher: { '@id': SITE + '/#org' } };
 const FB_PAGE = 'https://www.facebook.com/profile.php?id=61596527891779';
 const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'AK Tabletop Studio', url: SITE + '/', logo: SITE + '/icons/icon-512.png', sameAs: [FB_PAGE] };
