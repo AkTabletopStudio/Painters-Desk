@@ -1145,6 +1145,8 @@ ${guideLinks(g)}`;
 // - a ✓ only where one conversion chart names that exact pair (no chaining through a third brand);
 // - a chart made by one of the two brands before anyone else's (CHART_MAKER), then the nearer swatch;
 // - when the chart pick is ΔE 5+ further than the nearest same-type swatch, that swatch is shown too ("closer by colour");
+//   when that swatch keeps the hue (so it is Fair or better and the same hue), it goes first and the chart pick second
+//   (owner, 2026-12-01); a "closer in tone, different hue" swatch stays under the chart pick;
 // - without a chart link, the nearest same-type swatch under ΔE 11 (Fair or better), else the cell is left empty.
 // Warpaints Legacy (old names) are never an answer, and Citadel Tone Pro only answers for other Tone Pro paints.
 const allTarget = (p, q) => q.slug && q.g !== 'Ŵ' && (q.g !== 'p' || p.g === 'p') && clearOf(q) === clearOf(p);
@@ -1185,7 +1187,11 @@ function allCell(D, p, bi) {
   const near = n && n.q, nd = n ? n.d : 1e9, off = !!near && hueOff(p, near);
   const doc = (links(D).get(p.i) || []).map(([j, s]) => ({ p: D.P[j], s, d: dE(p, D.P[j]) }))
     .filter(m => m.p.b === bi && allTarget(p, m.p)).sort((a, b) => allOwn(D, b.s, p, bi) - allOwn(D, a.s, p, bi) || a.d - b.d)[0];
-  if (doc) { doc.off = hueOff(p, doc.p); return { m: doc, alt: near && near !== doc.p && nd < ALL_NEAR && (doc.d - nd >= ALL_ALT || doc.off && !off) ? { p: near, d: nd, off } : null } }
+  if (doc) {
+    doc.off = hueOff(p, doc.p);
+    const alt = near && near !== doc.p && nd < ALL_NEAR && (doc.d - nd >= ALL_ALT || doc.off && !off) ? { p: near, d: nd, off } : null;
+    return { m: doc, alt, first: !!alt && !off };
+  }
   return near && nd < ALL_NEAR ? { m: { p: near, d: nd, off } } : null;
 }
 // Rows for every paint of one brand: cells[bi] for each other brand (null for its own brand or no match). Cached per Worker.
@@ -1195,11 +1201,15 @@ function allRows(D, fi) {
   return D.allRows.get(fi);
 }
 const allSw = p => `<i class="sw" style="background:${p.h}"></i>`;
+// A cell is the pick plus, when there is one, the closer swatch: underneath, or first when it keeps the hue (c.first).
 function allCellHTML(D, c) {
   if (!c) return '<td class="nm">–</td>';
   const { m, alt } = c;
   const src = m.s ? esc(D.msrc[m.s] || 'a conversion chart') : '';
-  return `<td>${allSw(m.p)}${m.s ? `<span class="ck" role="button" tabindex="0" title="Listed in ${src}">✓</span> ` : '≈ '}<a href="${m.p.url}">${esc(label(m.p))}</a><em><span class="rn">${esc(D.GL[m.p.g])} · </span>ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${m.off ? ', different hue' : ''}${m.s ? '<span class="src"> · ' + src + '</span>' : ''}</em>${alt ? `<span class="alt">${allSw(alt.p)}≈ <a href="${alt.p.url}">${esc(label(alt.p))}</a><em>${alt.off ? 'closer in tone, different hue' : 'closer by colour'} · ΔE ${alt.d.toFixed(0)}, ${closeness(alt.d)}</em></span>` : ''}</td>`;
+  const main = `${allSw(m.p)}${m.s ? `<span class="ck" role="button" tabindex="0" title="Listed in ${src}">✓</span> ` : '≈ '}<a href="${m.p.url}">${esc(label(m.p))}</a><em><span class="rn">${esc(D.GL[m.p.g])} · </span>ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${m.off ? ', different hue' : ''}${m.s ? '<span class="src"> · ' + src + '</span>' : ''}</em>`;
+  if (!alt) return `<td>${main}</td>`;
+  const near = `${allSw(alt.p)}≈ <a href="${alt.p.url}">${esc(label(alt.p))}</a><em>${alt.off ? 'closer in tone, different hue' : 'closer by colour'} · ΔE ${alt.d.toFixed(0)}, ${closeness(alt.d)}</em>`;
+  return c.first ? `<td>${near}<span class="alt">${main}</span></td>` : `<td>${main}<span class="alt">${near}</span></td>`;
 }
 function allStats(D) {
   if (D.allStats) return D.allStats;
@@ -1219,7 +1229,7 @@ function allChartPage(D, g, url) {
   const opt = (b, sel) => `<option value="${b.slug}"${sel ? ' selected' : ''}>${esc(b.name)}</option>`;
   const body = `<h1>${esc(title)}</h1>
 <div class="prose"><p>Every paint on The Painters Desk against every other brand, in one chart. Pick the brand you're converting from, then tick the brands you want to see. A <span class="ck">✓</span> means a manufacturer or community conversion chart lists that pairing. ≈ means no chart covers it, so it shows the nearest swatch colour of the same paint type (shade for shade, metallic for metallic).</p>
-<p>When a chart's pick is well away from the nearest swatch (ΔE 5 or more), the nearer paint is shown underneath as <b>closer by colour</b>. For a tinted paint the nearest pick keeps its hue (within 30°) where one is close enough; otherwise it is marked <b>different hue</b>, meaning it is only closest in lightness and strength. Either the chart pairing is a loose one or our swatch estimate is off, so compare them in person. Where two charts disagree, a chart made by one of the two brands wins over another company's chart, then the nearer swatch. A – means no chart link and nothing in that brand within ΔE ${ALL_NEAR}.</p>
+<p>When a chart's pick is well away from the nearest swatch (ΔE 5 or more), the nearer paint is shown too, as <b>closer by colour</b>, and it goes first with the chart's pick underneath. For a tinted paint the nearest pick keeps its hue (within 30°) where one is close enough; otherwise it is marked <b>closer in tone, different hue</b>, meaning it is only closest in lightness and strength, and then the chart's pick stays first. Either the chart pairing is a loose one or our swatch estimate is off, so compare them in person. Where two charts disagree, a chart made by one of the two brands wins over another company's chart, then the nearer swatch. A – means no chart link and nothing in that brand within ΔE ${ALL_NEAR}.</p>
 <p>ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Swatch colours are estimates, so treat every match as close, never exact. ${st.linked.toLocaleString('en')} paints have at least one conversion-chart equivalent in another brand. ${esc(st.noChart.slice(0, -1).join(', ') + ' and ' + st.noChart.slice(-1))} have no conversion chart yet, so their matches are all by colour.</p></div>
 <section class="panel" id="acc"><h2>Choose the chart</h2>
 <form class="acf" method="get" action="${path}"><label>Convert from <select name="from" id="acFrom">${D.brands.map(b => opt(b, b === from)).join('')}</select></label>
@@ -1248,8 +1258,9 @@ function e(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charC
 function cl(x){return x<1.5?'perfect':x<4?'very close':x<7?'close':x<11?'fair':x<15?'loose':x<22?'very loose':'poor'}
 function sw(p){return'<i class="sw" style="background:'+p[2]+'"></i>'}
 function lk(p){return'<a href="'+p[3]+'">'+e(p[0]+(p[1]?' ('+p[1]+')':''))+'</a>'}
-function cell(c){if(!c)return'<td class="nm">–</td>';var p=X.p[c[0]],s=c[1]?X.s[c[1]]||'a conversion chart':'',h='<td>'+sw(p)+(c[1]?'<span class="ck" role="button" tabindex="0" title="Listed in '+e(s)+'">✓</span> ':'≈ ')+lk(p)+'<em><span class="rn">'+e(p[4])+' · </span>ΔE '+Math.round(c[2])+', '+cl(c[2])+(c[5]&1?', different hue':'')+(c[1]?'<span class="src"> · '+e(s)+'</span>':'')+'</em>';
- if(c[3]!=null){var a=X.p[c[3]];h+='<span class="alt">'+sw(a)+'≈ '+lk(a)+'<em>'+(c[5]&2?'closer in tone, different hue':'closer by colour')+' · ΔE '+Math.round(c[4])+', '+cl(c[4])+'</em></span>'}return h+'</td>'}
+function cell(c){if(!c)return'<td class="nm">–</td>';var p=X.p[c[0]],s=c[1]?X.s[c[1]]||'a conversion chart':'',h=sw(p)+(c[1]?'<span class="ck" role="button" tabindex="0" title="Listed in '+e(s)+'">✓</span> ':'≈ ')+lk(p)+'<em><span class="rn">'+e(p[4])+' · </span>ΔE '+Math.round(c[2])+', '+cl(c[2])+(c[5]&1?', different hue':'')+(c[1]?'<span class="src"> · '+e(s)+'</span>':'')+'</em>';
+ if(c[3]==null)return'<td>'+h+'</td>';var a=X.p[c[3]],n=sw(a)+'≈ '+lk(a)+'<em>'+(c[5]&2?'closer in tone, different hue':'closer by colour')+' · ΔE '+Math.round(c[4])+', '+cl(c[4])+'</em>';
+ return c[5]&4?'<td>'+n+'<span class="alt">'+h+'</span></td>':'<td>'+h+'<span class="alt">'+n+'</span></td>'}
 var TO=d.getElementById('acTo'),PH=window.matchMedia('(max-width:700px)');
 function cols(){if(PH.matches&&TO.value)return[TO.value];return[].map.call(d.querySelectorAll('.acb input:checked'),function(i){return i.value})}
 function toOpts(x){var k=TO.value,c=d.querySelector('.acb input:checked');TO.innerHTML=x.b.map(function(b,i){return i===x.fi?'':'<option value="'+b+'">'+e(x.bn[i])+'</option>'}).join('');if(x.b.indexOf(k)>=0&&k!==x.b[x.fi])TO.value=k;else if(c)TO.value=c.value}
@@ -1276,10 +1287,10 @@ ${guideLinks(g)}`;
   return q.toString() ? html.replace('<meta name="description"', '<meta name="robots" content="noindex, follow"><meta name="description"') : html;
 }
 // The same chart as data for the page's brand picker: rows [paint, range, cells by brand], cells [paint, source, ΔE, alt paint, alt ΔE,
-// hue flags (1 = pick is a different hue, 2 = alt is)]; alt slots are null when there is no alt but a flag follows.
+// flags (1 = pick is a different hue, 2 = alt is, 4 = alt goes first)]; alt slots are null when there is no alt but a flag follows.
 function allChartJSON(D, from) {
   const fi = D.brands.indexOf(from), used = new Map(), id = p => { if (!used.has(p)) used.set(p, used.size); return used.get(p) };
-  const rows = allRows(D, fi).map(r => [id(r.p), r.p.g, r.cells.map(c => { if (!c) return 0; const f = (c.m.off ? 1 : 0) | (c.alt && c.alt.off ? 2 : 0), a = [id(c.m.p), c.m.s || '', +c.m.d.toFixed(1)]; if (c.alt || f) a.push(c.alt ? id(c.alt.p) : null, c.alt ? +c.alt.d.toFixed(1) : null); if (f) a.push(f); return a })]);
+  const rows = allRows(D, fi).map(r => [id(r.p), r.p.g, r.cells.map(c => { if (!c) return 0; const f = (c.m.off ? 1 : 0) | (c.alt && c.alt.off ? 2 : 0) | (c.first ? 4 : 0), a = [id(c.m.p), c.m.s || '', +c.m.d.toFixed(1)]; if (c.alt || f) a.push(c.alt ? id(c.alt.p) : null, c.alt ? +c.alt.d.toFixed(1) : null); if (f) a.push(f); return a })]);
   const p = [...used.keys()].map(q => [q.n, q.c, q.h, q.url, D.GL[q.g]]);
   const gs = from.groups.filter(g => from.paints.some(q => q.g === g));
   return JSON.stringify({ fi, name: short(from), b: D.brands.map(b => b.slug), bn: D.brands.map(short), gs, gl: Object.fromEntries(gs.map(g => [g, D.GL[g]])), s: D.msrc, p, rows });
@@ -1290,14 +1301,16 @@ function allChartCSV(D, from) {
   const txt = c => {
     if (!c) return '';
     const { m, alt } = c;
-    return (m.s ? '✓ ' : '≈ ') + label(m.p) + ' · ΔE ' + m.d.toFixed(0) + ' ' + closeness(m.d) + (m.off ? ', different hue' : '') + (m.s ? ' · ' + (D.msrc[m.s] || 'conversion chart') : ' · nearest colour')
-      + (alt ? (alt.off ? ' | closer in tone, different hue: ' : ' | closer by colour: ') + label(alt.p) + ' · ΔE ' + alt.d.toFixed(0) : '');
+    const main = (m.s ? '✓ ' : '≈ ') + label(m.p) + ' · ΔE ' + m.d.toFixed(0) + ' ' + closeness(m.d) + (m.off ? ', different hue' : '') + (m.s ? ' · ' + (D.msrc[m.s] || 'conversion chart') : ' · nearest colour');
+    // A same-hue closer swatch leads, as on the page: "≈ closer by colour: X · ΔE n | ✓ chart pick".
+    if (c.first) return '≈ closer by colour: ' + label(alt.p) + ' · ΔE ' + alt.d.toFixed(0) + ' ' + closeness(alt.d) + ' | ' + main;
+    return main + (alt ? (alt.off ? ' | closer in tone, different hue: ' : ' | closer by colour: ') + label(alt.p) + ' · ΔE ' + alt.d.toFixed(0) : '');
   };
   const fis = from ? [D.brands.indexOf(from)] : D.brands.map((_, i) => i);
   const head = ['Brand', 'Range', 'Paint', 'Code', 'Swatch', ...D.brands.map(b => b.name)];
   const lines = [head.map(q).join(',')];
   fis.forEach(fi => allRows(D, fi).forEach(r => lines.push([D.brands[fi].name, D.GL[r.p.g], r.p.n, r.p.c, r.p.h, ...r.cells.map(txt)].map(v => q(String(v))).join(','))));
-  return '﻿' + 'The Painters Desk conversion chart (paintersdesk.com/guides/conversion-chart). ✓ = listed in a conversion chart; ≈ = nearest swatch colour. Swatch colours are estimates.\n' + lines.join('\n') + '\n';
+  return '﻿' + 'The Painters Desk conversion chart (paintersdesk.com/guides/conversion-chart). ✓ = listed in a conversion chart; ≈ = nearest swatch colour. A closer same-hue swatch comes first, before the chart pick. Swatch colours are estimates.\n' + lines.join('\n') + '\n';
 }
 
 // Technique ramps: the same targets as the Ramps mode on the wheel (TQ in app.js, 7 steps, no tint).
