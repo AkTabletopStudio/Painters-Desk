@@ -228,6 +228,7 @@ function route(){
  const h=location.hash.replace(/^#\/?/,''),[v,id,sub]=h.split(/[/?]/);
  // #/chat links open the chat popup over the page you were on.
  if(v==='chat'){const mm=h.match(/[?&]m=([\w-]+)/);history.replaceState(null,'',PREV||'#/');if(!id&&!mm&&CT.open)chatHide();else chatShow(id,mm?.[1]);if(PREV)return;return route()}
+ if(v==='collection'){history.replaceState(null,'',colSide());return route()}
  PREV=location.hash||'#/';
  let view=v||'wheel';
  if(view==='recipe'&&sub==='edit')view='edit';else if(view==='new')view='edit';else if(view==='u')view='profile';
@@ -740,15 +741,21 @@ async function loadPlanRecs(){if(PLRECS)return;const m=new Map();
  for(const sc of['mine','saved']){try{(await api('/recipes?scope='+sc)).recipes.forEach(r=>{if(!m.has(r.id))m.set(r.id,r)})}catch(e){}}
  PLRECS=m;renderPlan()}
 // Paints sub-tabs, the same strip worker/seo.js puts on /paints and /guides/conversion-chart.
-const PTABS='<nav class="ctabs ptabs" aria-label="Paints"><a href="/paints">All paints</a><a href="#/paints" class="on" aria-current="page">My paints</a><a href="#/backlog">Backlog</a><a href="/guides/conversion-chart"><span class="lg">Conversion chart</span><span class="sh">Chart</span></a></nav>';
+// My collection holds two sides, Paints (#/paints) and Models (the backlog, #/backlog), switched by a small toggle.
+// #/collection opens the side used last (pd-col), so the tab and the Paints nav button go back to where you were.
+const PTABS='<nav class="ctabs ptabs" aria-label="Paints"><a href="/paints">All paints</a><a href="#/collection" class="on" aria-current="page">My collection</a><a href="/guides/conversion-chart">Conversion chart</a></nav>';
+function colTabs(side){try{localStorage.setItem('pd-col',side)}catch(e){}
+ const b=(s,h,l)=>`<a class="btn${s===side?' pri" aria-current="page':''}" href="${h}">${l}</a>`;
+ return PTABS+`<div class="colh"><h1>My collection</h1><span class="seg coltg" role="group" aria-label="Show in my collection">${b('paints','#/paints','Paints')}${b('models','#/backlog','Models')}</span></div>`}
+const colSide=()=>{try{return localStorage.getItem('pd-col')==='models'?'#/backlog':'#/paints'}catch(e){return '#/paints'}};
 // Suggested paints for the last collection seen, so going back to the Paints tab doesn't work them out again.
 let SUGC=null,SUGT=0;
 let OWC=new Set();try{OWC=new Set(JSON.parse(localStorage.getItem('pd-owc')||'[]'))}catch(e){}
 function renderPaints(){
  const el=$('v-paints');
- if(!ME){el.innerHTML=PTABS+'<h1>My paints</h1>'+signInLink('Your collection is saved to your account.');return}
+ if(!ME){el.innerHTML=colTabs('paints')+signInLink('Your collection is saved to your account.');return}
  // Layout like the wheel page: a summary of the collection up top (editing happens in a pop-up), then the tools, most used first.
- el.innerHTML=PTABS+`<h1>My paints</h1>
+ el.innerHTML=colTabs('paints')+`
  <div class="panel psum"><div class="psh"><b id="pcnt"></b> <span class="s" id="pmsg"></span></div><div class="chips pbr" id="pbr"></div>
  <div class="row"><button class="btn pri" id="pEdit" type="button">Edit my collection</button><button class="btn" id="pWheel" type="button">Show on wheel</button><button class="btn" id="pScan" type="button">Scan paints</button><button class="btn" id="pCus" type="button" hidden>Add custom paint</button><button class="btn" id="pCsv" type="button">Import from CSV</button><button class="btn" id="pRst" type="button">Restore a backup</button></div>
  <p class="s">Your paints get a ★ on the wheel and in matches. Changes save automatically.</p></div>
@@ -975,13 +982,13 @@ function blSug(inp,k,picked){const box=document.createElement('div');box.classNa
  inp.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){e.stopPropagation();e.preventDefault();box.hidden=true}});return show}
 function renderBacklog(){
  const el=$('v-backlog');
- if(!ME){el.innerHTML=blTabs()+'<h1>My backlog</h1><p>Keep track of the pile of models waiting to be built and painted, for any game.</p>'+signInLink('Your backlog is saved to your account.');return}
- if(!BLI){el.innerHTML=blTabs()+'<h1>My backlog</h1><p class="s">Loading…</p>';api('/backlog').then(r=>{BLI=r.items;BLOFF=!!r.unavailable;if(!$('v-backlog').hidden)renderBacklog()}).catch(e=>{el.innerHTML=blTabs()+`<h1>My backlog</h1><p class="err">${esc(e.message)}</p>`});return}
- if(BLOFF){el.innerHTML=blTabs()+'<h1>My backlog</h1><p class="s">The backlog is almost ready and will switch on shortly. Please check back soon.</p>';return}
+ if(!ME){el.innerHTML=blTabs()+'<p>Keep track of the pile of models waiting to be built and painted, for any game.</p>'+signInLink('Your backlog is saved to your account.');return}
+ if(!BLI){el.innerHTML=blTabs()+'<p class="s">Loading…</p>';api('/backlog').then(r=>{BLI=r.items;BLOFF=!!r.unavailable;if(!$('v-backlog').hidden)renderBacklog()}).catch(e=>{el.innerHTML=blTabs()+`<p class="err">${esc(e.message)}</p>`});return}
+ if(BLOFF){el.innerHTML=blTabs()+'<p class="s">The backlog is almost ready and will switch on shortly. Please check back soon.</p>';return}
  const items=BLI,S=blSum(items),tot=items.reduce((a,x)=>a+x.qty,0),done=S.painted+S.based;
  let gsel='',hide=false,q='';try{gsel=localStorage.getItem('pd-blg')||'';hide=localStorage.getItem('pd-blh')==='1'}catch(e){}
  const games=[...new Set(items.map(x=>x.game||''))].sort((a,b)=>(a||'~').localeCompare(b||'~'));if(gsel&&!games.includes(gsel==='-'?'':gsel))gsel='';
- el.innerHTML=blTabs()+`<h1>My backlog</h1>
+ el.innerHTML=blTabs()+`
  <div class="panel blsum">${tot?`<div class="psh"><b>${plural(tot,'model')}</b> <span class="s">${done.toLocaleString()} painted (${Math.round(done*100/tot)}%) · ${plural(items.length,'entry').replace('entrys','entries')}</span></div>${blBar(S,tot)}<div class="chips blleg">${BL_ST.map(([k,l,c])=>`<span class="chip"><i style="background:${c}"></i>${l} ${S[k].toLocaleString()}</span>`).join('')}</div>`:'<p class="s" style="margin:0 0 8px">Your pile of shame starts here. Add the kits and units you own, for any game, and move them along from unbuilt to based as you go.</p>'}
  <div class="row"><button class="btn pri" type="button" id="blAdd">Add models</button></div></div>
  ${items.length?`<div class="bar blfil"><input id="blQ" type="search" placeholder="Search your backlog" class="inp"><select id="blGs" class="inp"><option value="">All games</option>${games.map(g=>`<option value="${esc(g||'-')}"${(g||'-')===gsel?' selected':''}>${esc(g||'No game set')}</option>`).join('')}</select><label class="s"><input type="checkbox" id="blH"${hide?' checked':''}> Hide finished</label></div><div id="blL"></div>`:''}
@@ -1010,7 +1017,7 @@ function renderBacklog(){
   $('blL').querySelectorAll('.chip[data-k]').forEach(c=>c.onclick=()=>{const p=BYKEY.get(c.dataset.k);if(p)paintLook(p)})};
  $('blQ').oninput=draw;$('blGs').onchange=()=>{try{localStorage.setItem('pd-blg',$('blGs').value)}catch(e){}draw()};$('blH').onchange=()=>{try{localStorage.setItem('pd-blh',$('blH').checked?'1':'0')}catch(e){}draw()};
  draw()}
-const blTabs=()=>PTABS.replace(' class="on" aria-current="page"','').replace('href="#/backlog"','href="#/backlog" class="on" aria-current="page"');
+const blTabs=()=>colTabs('models');
 function blRowHTML(x){const fin=x.stages.based>=x.qty,nx=BL_ST.findIndex(([k])=>x.stages[k]>0);
  return `<div class="bli${fin?' fin':''}${x.photo?' hasph':''}">${x.photo?`<a class="blpa" href="${imgURL(x.photo)}" data-big="${esc(x.photo)}" target="_blank" rel="noopener" title="Show the photo"><img class="blph" src="${imgURL(x.photo)}" alt="${esc(x.name)}" loading="lazy"></a>`:''}<div class="blt"><b>${esc(x.name)}</b>${x.qty>1?` <span class="tag">×${x.qty}</span>`:''}${x.recipe?` <a class="tag" href="#/recipe/${esc(x.recipe)}">Tutorial / recipe →</a>`:''}</div>
  ${blBar(x.stages,x.qty)}<div class="s blsx">${esc(blStTxt(x.stages))}</div>
