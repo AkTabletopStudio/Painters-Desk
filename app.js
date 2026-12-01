@@ -1746,7 +1746,7 @@ $('phUndoB').onclick=()=>{clearTimeout(tm);bar.hidden=true;if(!prev)return;const
 const PL=typeof PALETTES==='undefined'?[]:PALETTES,TAGS=[...new Set(PL.flatMap(x=>x.t))];
 PL.forEach(x=>x.c.forEach(c=>c.lab=hexLab(c.h)));
 // Inspiration circles (MOODS in palettes.js): one harmony each with a lead colour, a support and an accent, each with its share of the model.
-const MD=typeof MOODS==='undefined'?[]:MOODS;MD.forEach(x=>{x.mood=1;x.t=[];x.c.forEach(c=>c.lab=hexLab(c.h))});
+const MD=typeof MOODS==='undefined'?[]:MOODS;MD.forEach(x=>{x.mood=1;x.c.forEach(c=>c.lab=hexLab(c.h))});
 const MD_TIP='Paint the lead colour on the biggest areas first, keep the support colour to the next biggest, and save the accent for the few small details you want people to look at.';
 const MD_RYB=['#d7262b','#e5532a','#f08a24','#f6b42c','#f2d630','#9cc63b','#2f9e4a','#1f8f8a','#2a5ea8','#44439a','#6d3b93','#a8326e'];
 const mdPt=(r,a)=>{const t=(a-90)*Math.PI/180;return[100+r*Math.cos(t),100+r*Math.sin(t)]},mdF=n=>n.toFixed(2),
@@ -1756,7 +1756,7 @@ const mdPt=(r,a)=>{const t=(a-90)*Math.PI/180;return[100+r*Math.cos(t),100+r*Mat
 // Gallery card: a ring cut by each colour's share, with the name and harmony in the middle.
 function mdRing(x){let a=0,s='',lab='';const sn=(HSC[x.sch]||{}).n||'';x.c.forEach(c=>{const w=c.q*3.6,[tx,ty]=mdPt(75,a+w/2);s+=mdArc(58,92,a+.8,a+w-.8,c.h);
   lab+=`<text x="${mdF(tx)}" y="${mdF(ty+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="${mdLum(c.h)>150?'#16161a':'#fbf8f0'}">${c.q}%</text>`;a+=w});
- return`<svg viewBox="0 0 200 200" aria-hidden="true">${s}${lab}<circle cx="100" cy="100" r="54" style="fill:var(--card);stroke:var(--ink)"/><text class="mdn" x="100" y="99" text-anchor="middle" font-size="${x.n.length>8?17:20}" style="fill:var(--fg)">${esc(x.n)}</text><text x="100" y="117" text-anchor="middle" font-size="${sn.length>14?8:9.5}" letter-spacing=".4" style="fill:var(--mut)">${esc(sn.toUpperCase())}</text></svg>`}
+ return`<svg viewBox="0 0 200 200" aria-hidden="true">${s}${lab}<circle cx="100" cy="100" r="54" style="fill:var(--card);stroke:var(--ink)"/><text class="mdn" x="100" y="99" text-anchor="middle" font-size="${Math.min(20,Math.round(158/x.n.length*10)/10)}" style="fill:var(--fg)">${esc(x.n)}</text><text x="100" y="117" text-anchor="middle" font-size="${sn.length>14?8:9.5}" letter-spacing=".4" style="fill:var(--mut)">${esc(sn.toUpperCase())}</text></svg>`}
 // Detail picture: a faint 12-slice painter's wheel with the harmony shape, a dot per colour at its hue sized by its share (the lead ringed),
 // and a pie of the shares in the middle.
 function mdWheel(x){let s='';for(let i=0;i<12;i++)s+=mdArc(70,92,i*30-15,i*30+15,MD_RYB[i],.6,.3);
@@ -1786,14 +1786,26 @@ function bar(){const o=BRANDS.map(([n],i)=>`<option value="${i}"${ST.b===String(
 // cards painters have shared. Shows 8 cards until 'Show all' (or a theme filter) is used.
 let ALL=false;
 function gallery(el){const xs=PL.filter(x=>!ST.t||x.t.includes(ST.t)),sh=ALL||ST.t?xs:xs.slice(0,8);
- el.innerHTML=(MD.length?`<h2>Inspiration</h2><p class="s">Colours that work together, each built on a colour harmony with one colour leading: the lead covers most of the model, a support colour less and an accent just the small details. The percentages are a guide, not a rule. Tap one for paints to match.</p><div class="mdg">${MD.map(x=>`<a class="mdc" href="#/palettes/${x.s}" aria-label="${esc(x.n+', '+((HSC[x.sch]||{}).n||'')+', '+x.c.map(c=>c.r+' '+c.q+'%').join(', '))}">${mdRing(x)}</a>`).join('')}</div>`:'')+
+ el.innerHTML=(MD.length?`<h2>Inspiration</h2><p class="s">${MD.length} sets of colours that work together, each built on a colour harmony with one colour leading: the lead covers most of the model, a support colour less and an accent just the small details. The percentages are a guide, not a rule. Tap one for paints to match.</p><div id="mdBox"></div>`:'')+
  `<h2>Themed palettes</h2><p class="s">${PL.length} colour schemes to get you started, our own ideas made for The Painters Desk. Pick one and every colour is matched to the nearest paints, from the brands you like or the paints you already own. Paint matches come from swatch estimates, so check the real paints first.</p>`+
  `<div class="chips pltags" role="group" aria-label="Filter by theme">${['',...TAGS].map(t=>`<button type="button" class="chip${ST.t===t?' on':''}" data-t="${esc(t)}" aria-pressed="${ST.t===t}">${t?esc(t):'All'}</button>`).join('')}</div>`+
  `<div class="plg">${sh.map(x=>`<a class="plc panel" href="#/palettes/${x.s}">${strip(x)}<h3>${esc(x.n)}</h3><p>${esc(x.b)}</p><span class="s">${x.t.map(esc).join(' · ')}</span></a>`).join('')}</div>`+
  (sh.length<xs.length?`<p><button type="button" class="btn" id="plAll">Show all ${xs.length} palettes</button></p>`:'');
  el.querySelector('.pltags').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;ST.t=b.dataset.t;save();gallery(el)};
- const A=el.querySelector('#plAll');if(A)A.onclick=()=>{ALL=true;gallery(el)}}
+ const A=el.querySelector('#plAll');if(A)A.onclick=()=>{ALL=true;gallery(el)};mdBox(el.querySelector('#mdBox'))}
 window.pdPalGallery=gallery;
+// Inspiration circles with Harmony, Feel and Theme filters (saved in pd-pal as mh / mf / mt). Shows 12 until 'Show all' or a filter is used.
+const MD_SCH=['comp','split','ana','triad','square','mono'].filter(k=>MD.some(x=>x.sch===k)),
+ MD_FEEL=['Warm','Cool','Bright','Dark','Muted','Calm','Earthy'].filter(t=>MD.some(x=>x.t.includes(t))),MD_THEME=['Fantasy','Sci-fi','Horror','Grim','Nature','Historical','Seasons'].filter(t=>MD.some(x=>x.t.includes(t)));
+let MD_ALL=false;
+function mdBox(el){if(!el)return;if(!HSC[ST.mh])ST.mh='';if(!MD_FEEL.includes(ST.mf))ST.mf='';if(!MD_THEME.includes(ST.mt))ST.mt='';
+ const xs=MD.filter(x=>(!ST.mh||x.sch===ST.mh)&&(!ST.mf||x.t.includes(ST.mf))&&(!ST.mt||x.t.includes(ST.mt))),f=ST.mh||ST.mf||ST.mt,sh=MD_ALL||f?xs:xs.slice(0,12);
+ const chips=(k,vals,lab)=>`<div class="chips mdf" role="group" aria-label="${lab}"><span class="s">${lab}</span>${['',...vals].map(v=>`<button type="button" class="chip${ST[k]===v?' on':''}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${ST[k]===v}">${v?esc(k==='mh'?HSC[v].n:v):'All'}</button>`).join('')}</div>`;
+ el.innerHTML=chips('mh',MD_SCH,'Harmony')+chips('mf',MD_FEEL,'Feel')+chips('mt',MD_THEME,'Theme')+
+  (xs.length?`<div class="mdg">${sh.map(x=>`<a class="mdc" href="#/palettes/${x.s}" aria-label="${esc(x.n+', '+((HSC[x.sch]||{}).n||'')+', '+x.c.map(c=>c.r+' '+c.q+'%').join(', '))}">${mdRing(x)}</a>`).join('')}</div>`
+   :`<p class="s">No circles match all of these filters. <button type="button" class="btn sm" id="mdClr">Clear filters</button></p>`)+
+  (sh.length<xs.length?`<p><button type="button" class="btn" id="mdAll">Show all ${xs.length} circles</button></p>`:f?`<p class="s">${xs.length} circle${xs.length===1?'':'s'}.</p>`:'');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='mdAll')MD_ALL=true;else if(b.id==='mdClr'){ST.mh=ST.mf=ST.mt='';save()}else if(b.dataset.k){ST[b.dataset.k]=b.dataset.v;save()}else return;mdBox(el)}}
 function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).length,sc=HSC[x.sch]||{};CUR={x,R};
  const top=x.mood?`<div class="mdd"><div class="mdw">${mdWheel(x)}</div><div><p class="s mdk">${esc(sc.n||'')} · lead colour ${x.c[0].q}%</p>${strip(x)}<p class="lead">${esc(x.b)}</p>${sc.why?`<p><b>${esc(sc.n)}:</b> ${esc(sc.why)}</p>`:''}<p><b>Tip:</b> ${esc(MD_TIP)}</p></div></div>`
   :`${strip(x)}<p class="lead">${esc(x.b)}</p><p><b>Tip:</b> ${esc(x.tip)}</p>`;
