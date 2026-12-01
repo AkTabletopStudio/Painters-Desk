@@ -1745,6 +1745,28 @@ $('phUndoB').onclick=()=>{clearTimeout(tm);bar.hidden=true;if(!prev)return;const
 {const $=id=>document.getElementById(id),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PL=typeof PALETTES==='undefined'?[]:PALETTES,TAGS=[...new Set(PL.flatMap(x=>x.t))];
 PL.forEach(x=>x.c.forEach(c=>c.lab=hexLab(c.h)));
+// Inspiration circles (MOODS in palettes.js): one harmony each with a lead colour, a support and an accent, each with its share of the model.
+const MD=typeof MOODS==='undefined'?[]:MOODS;MD.forEach(x=>{x.mood=1;x.t=[];x.c.forEach(c=>c.lab=hexLab(c.h))});
+const MD_TIP='Paint the lead colour on the biggest areas first, keep the support colour to the next biggest, and save the accent for the few small details you want people to look at.';
+const MD_RYB=['#d7262b','#e5532a','#f08a24','#f6b42c','#f2d630','#9cc63b','#2f9e4a','#1f8f8a','#2a5ea8','#44439a','#6d3b93','#a8326e'];
+const mdPt=(r,a)=>{const t=(a-90)*Math.PI/180;return[100+r*Math.cos(t),100+r*Math.sin(t)]},mdF=n=>n.toFixed(2),
+ mdLum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return .299*v[0]+.587*v[1]+.114*v[2]},
+ mdArc=(r1,r2,a0,a1,fill,sw,op)=>{const L=a1-a0>180?1:0,[x0,y0]=mdPt(r2,a0),[x1,y1]=mdPt(r2,a1),[x2,y2]=mdPt(r1,a1),[x3,y3]=mdPt(r1,a0);
+  return`<path d="M${mdF(x0)} ${mdF(y0)}A${r2} ${r2} 0 ${L} 1 ${mdF(x1)} ${mdF(y1)}L${mdF(x2)} ${mdF(y2)}A${r1} ${r1} 0 ${L} 0 ${mdF(x3)} ${mdF(y3)}Z" fill="${fill}" style="stroke:var(--ink)" stroke-width="${sw||1.2}"${op?` opacity="${op}"`:''}/>`};
+// Gallery card: a ring cut by each colour's share, with the name and harmony in the middle.
+function mdRing(x){let a=0,s='',lab='';const sn=(HSC[x.sch]||{}).n||'';x.c.forEach(c=>{const w=c.q*3.6,[tx,ty]=mdPt(75,a+w/2);s+=mdArc(58,92,a+.8,a+w-.8,c.h);
+  lab+=`<text x="${mdF(tx)}" y="${mdF(ty+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="${mdLum(c.h)>150?'#16161a':'#fbf8f0'}">${c.q}%</text>`;a+=w});
+ return`<svg viewBox="0 0 200 200" aria-hidden="true">${s}${lab}<circle cx="100" cy="100" r="54" style="fill:var(--card);stroke:var(--ink)"/><text class="mdn" x="100" y="99" text-anchor="middle" font-size="${x.n.length>8?17:20}" style="fill:var(--fg)">${esc(x.n)}</text><text x="100" y="117" text-anchor="middle" font-size="${sn.length>14?8:9.5}" letter-spacing=".4" style="fill:var(--mut)">${esc(sn.toUpperCase())}</text></svg>`}
+// Detail picture: a faint 12-slice painter's wheel with the harmony shape, a dot per colour at its hue sized by its share (the lead ringed),
+// and a pie of the shares in the middle.
+function mdWheel(x){let s='';for(let i=0;i<12;i++)s+=mdArc(70,92,i*30-15,i*30+15,MD_RYB[i],.6,.3);
+ const mono=x.sch==='mono',U=x.c.map((c,i)=>({c,r:mono?[80,58,36][i]||80:(x.c.some((d,j)=>j<i&&d.a===c.a)?50:80)}));
+ const poly=U.filter((u,i)=>U.findIndex(v=>v.c.a===u.c.a)===i).map(u=>mdPt(80,u.c.a));
+ if(poly.length>1)s+=`<polygon points="${poly.map(p=>mdF(p[0])+','+mdF(p[1])).join(' ')}" fill="none" style="stroke:var(--ink)" stroke-width="1.4" stroke-dasharray="4 3"/>`;
+ let a=0;s+=`<circle cx="100" cy="100" r="27" style="fill:var(--card);stroke:var(--ink)"/>`;x.c.forEach(c=>{const w=c.q*3.6;s+=mdArc(.01,26,a,a+w,c.h,.8);a+=w});
+ [...U].sort((p,q)=>q.c.q-p.c.q).forEach(u=>{const[cx,cy]=mdPt(u.r,u.c.a),rr=5+Math.sqrt(u.c.q)*2.1;s+=`<circle cx="${mdF(cx)}" cy="${mdF(cy)}" r="${mdF(rr)}" fill="${u.c.h}" style="stroke:var(--ink)" stroke-width="1.6"><title>${esc(u.c.r+' '+u.c.q+'%')}</title></circle>`;
+  if(u.c.r==='Lead')s+=`<circle cx="${mdF(cx)}" cy="${mdF(cy)}" r="${mdF(rr+4)}" fill="none" stroke="#c0332a" stroke-width="1.6"/>`});
+ return`<svg viewBox="0 0 200 200" role="img" aria-label="${esc(x.n)} on the painter's colour wheel">${s}</svg>`}
 let ST={b:'',mine:0,t:''},PK={},CUR=null;try{Object.assign(ST,JSON.parse(localStorage.getItem('pd-pal')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('pd-pal',JSON.stringify(ST))}catch(e){}};
 const mine=()=>!!ST.mine&&!!OWN&&OWN.size>0;
@@ -1756,7 +1778,7 @@ function near(c){const seen=new Set(),all=pool(c).map(p=>({p,d:dE(c,p)})).sort((
  const o=all.filter(m=>own(m.p)&&m.d<=OWN_MAX).slice(0,4);return o.length>=2?o:[...o,...all.filter(m=>!own(m.p)).slice(0,4-o.length)]}
 function matchAll(x){const used=new Set();return x.c.map((c,ci)=>{const m=near(c),k=(PK[x.s]||{})[ci];let pick=m.find(q=>q.p.k===k)||m.find(q=>!used.has(q.p))||m[0]||null;
  if(pick)used.add(pick.p);return{c,m:pick&&!m.includes(pick)?[pick,...m]:m,pick}})}
-const strip=x=>`<div class="phpal">${x.c.map(c=>`<i style="background:${c.h};flex:1" title="${esc(c.r+': '+c.u)}"></i>`).join('')}</div>`;
+const strip=x=>`<div class="phpal">${x.c.map(c=>`<i style="background:${c.h};flex:${c.q||1}" title="${esc(c.r+': '+c.u)}"></i>`).join('')}</div>`;
 function bar(){const o=BRANDS.map(([n],i)=>`<option value="${i}"${ST.b===String(i)?' selected':''}>${esc(n.split(' / ')[0])}</option>`).join('');
  return`<div class="row plbar"><label>Paints from <select id="plB" class="nsel"><option value="">All brands</option>${o}</select></label>`+
   (OWN&&OWN.size?`<label><input type="checkbox" id="plMine"${ST.mine?' checked':''}> Use my paints</label>`:'')+`</div>`}
@@ -1764,20 +1786,24 @@ function bar(){const o=BRANDS.map(([n],i)=>`<option value="${i}"${ST.b===String(
 // cards painters have shared. Shows 8 cards until 'Show all' (or a theme filter) is used.
 let ALL=false;
 function gallery(el){const xs=PL.filter(x=>!ST.t||x.t.includes(ST.t)),sh=ALL||ST.t?xs:xs.slice(0,8);
- el.innerHTML=`<h2>Inspiration palettes</h2><p class="s">${PL.length} colour schemes to get you started, our own ideas made for The Painters Desk. Pick one and every colour is matched to the nearest paints, from the brands you like or the paints you already own. Paint matches come from swatch estimates, so check the real paints first.</p>`+
+ el.innerHTML=(MD.length?`<h2>Inspiration</h2><p class="s">Colours that work together, each built on a colour harmony with one colour leading: the lead covers most of the model, a support colour less and an accent just the small details. The percentages are a guide, not a rule. Tap one for paints to match.</p><div class="mdg">${MD.map(x=>`<a class="mdc" href="#/palettes/${x.s}" aria-label="${esc(x.n+', '+((HSC[x.sch]||{}).n||'')+', '+x.c.map(c=>c.r+' '+c.q+'%').join(', '))}">${mdRing(x)}</a>`).join('')}</div>`:'')+
+ `<h2>Themed palettes</h2><p class="s">${PL.length} colour schemes to get you started, our own ideas made for The Painters Desk. Pick one and every colour is matched to the nearest paints, from the brands you like or the paints you already own. Paint matches come from swatch estimates, so check the real paints first.</p>`+
  `<div class="chips pltags" role="group" aria-label="Filter by theme">${['',...TAGS].map(t=>`<button type="button" class="chip${ST.t===t?' on':''}" data-t="${esc(t)}" aria-pressed="${ST.t===t}">${t?esc(t):'All'}</button>`).join('')}</div>`+
  `<div class="plg">${sh.map(x=>`<a class="plc panel" href="#/palettes/${x.s}">${strip(x)}<h3>${esc(x.n)}</h3><p>${esc(x.b)}</p><span class="s">${x.t.map(esc).join(' · ')}</span></a>`).join('')}</div>`+
  (sh.length<xs.length?`<p><button type="button" class="btn" id="plAll">Show all ${xs.length} palettes</button></p>`:'');
  el.querySelector('.pltags').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;ST.t=b.dataset.t;save();gallery(el)};
  const A=el.querySelector('#plAll');if(A)A.onclick=()=>{ALL=true;gallery(el)}}
 window.pdPalGallery=gallery;
-function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).length;CUR={x,R};
- el.innerHTML=`${window.pdCommHead?pdCommHead('palette'):''}<p><a href="#/recipes/palette">← All palettes</a></p><h2 class="plh">${esc(x.n)}</h2>${strip(x)}<p class="lead">${esc(x.b)}</p><p><b>Tip:</b> ${esc(x.tip)}</p>`+bar()+
- `<div class="panel plrows">`+R.map((r,ci)=>`<div class="phr"><span class="phs" style="background:${r.c.h}" title="Target colour"></span><div class="plcol"><b>${esc(r.c.r)}</b> <span class="s">${esc(r.c.u)}${r.c.m?' (metallic)':''}</span><div class="chips">`+
+function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).length,sc=HSC[x.sch]||{};CUR={x,R};
+ const top=x.mood?`<div class="mdd"><div class="mdw">${mdWheel(x)}</div><div><p class="s mdk">${esc(sc.n||'')} · lead colour ${x.c[0].q}%</p>${strip(x)}<p class="lead">${esc(x.b)}</p>${sc.why?`<p><b>${esc(sc.n)}:</b> ${esc(sc.why)}</p>`:''}<p><b>Tip:</b> ${esc(MD_TIP)}</p></div></div>`
+  :`${strip(x)}<p class="lead">${esc(x.b)}</p><p><b>Tip:</b> ${esc(x.tip)}</p>`;
+ el.innerHTML=`${window.pdCommHead?pdCommHead('palette'):''}<p><a href="#/recipes/palette">← All palettes</a></p><h2 class="plh">${esc(x.n)}</h2>${top}`+bar()+
+ `<div class="panel plrows">`+R.map((r,ci)=>`<div class="phr">${r.c.q?`<span class="mdq">${r.c.q}%</span>`:''}<span class="phs" style="background:${r.c.h}" title="Target colour"></span><div class="plcol"><b>${esc(r.c.r)}</b> <span class="s">${esc(r.c.u)}${r.c.m?' (metallic)':''}</span><div class="chips">`+
   (r.m.length?r.m.map(m=>`<button type="button" class="chip${r.pick&&m.p===r.pick.p?' on':''}" data-c="${ci}" data-i="${m.p.i}" aria-pressed="${!!(r.pick&&m.p===r.pick.p)}" title="${esc(GL[m.p.g])} · ΔE ${m.d.toFixed(1)}"><i style="background:${m.p.h}"></i><span>${star(m.p)}${esc(m.p.n)}<em>${esc(BRANDS[BR_OF[m.p.g]][0].split(' / ')[0])} · ${esc(GL[m.p.g])} · ΔE ${m.d.toFixed(0)}</em></span></button>`).join(''):'<span class="s">No paints of this kind here. Try All brands.</span>')+
   `</div>${mine()&&r.m.length&&!r.m.some(m=>own(m.p))?'<p class="s">None of your paints is close to this colour, so these are the nearest paints to buy.</p>':''}</div>${r.pick&&!r.c.m?`<button type="button" class="btn sm" data-bl="${ci}" title="Open a shadow, mid and highlight for this colour in Blends">Blend</button>`:''}</div>`).join('')+
  `<p class="s">${OWN&&OWN.size?`You own ${hv} of the ${R.length} paints picked. `:''}Tap a paint to use it instead. ΔE is how far the paint is from the target colour: under about 6 is close. Swatches are estimates.</p></div>`+
- `<div class="row"><button type="button" class="btn pri" id="plShow">Show on wheel</button><button type="button" class="btn" id="plSave" title="Save these paints as a palette card in Tutorials &amp; Community (needs an account)">Save as palette card</button><a class="btn" href="/guides/palettes/${x.s}">Paints in every brand</a>${OWN?`<a class="btn" href="#/paints?plan=pal:${x.s}">Plan it with my paints</a>`:''}${window.pdShare?'<button type="button" class="btn" id="plShare">Share</button><span class="s" id="plShM"></span>':''}</div>`;
+ `<div class="row"><button type="button" class="btn pri" id="plShow">Show on wheel</button><button type="button" class="btn" id="plSave" title="Save these paints as a palette card in Tutorials &amp; Community (needs an account)">Save as palette card</button>${x.mood?(window.pdTheoryWheel?'<button type="button" class="btn" id="plTw" title="Open the theory wheel on this harmony, turned to the lead colour">🎡 Open in Theory wheel</button>':''):`<a class="btn" href="/guides/palettes/${x.s}">Paints in every brand</a>${OWN?`<a class="btn" href="#/paints?plan=pal:${x.s}">Plan it with my paints</a>`:''}${window.pdShare?'<button type="button" class="btn" id="plShare">Share</button><span class="s" id="plShM"></span>':''}`}</div>`;
+ const Tw=$('plTw');if(Tw)Tw.onclick=()=>{const l=R[0]&&R[0].pick;location.hash='#/';setTimeout(()=>pdTheoryWheel(x.sch,l?l.p.W:null),60)};
  const B=$('plB');if(B)B.onchange=()=>{ST.b=B.value;save();detail(el,x)};const M=$('plMine');if(M)M.onchange=()=>{ST.mine=M.checked?1:0;save();detail(el,x)};
  el.querySelector('.plrows').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.bl!==undefined){const m=R[+b.dataset.bl].pick.p,band=pool({}).filter(p=>hd(p.W,m.W)<=20),bl=hBlend(m,band,p=>!mine()||own(p));
@@ -1788,9 +1814,9 @@ function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).
  // Shares the palette's guide page, which has its own swatch picture for link previews.
  const Sh=$('plShare');if(Sh)Sh.onclick=async()=>{const C=window.Capacitor,o=C&&C.isNativePlatform&&C.isNativePlatform()||!/^https?:$/.test(location.protocol)?'https://paintersdesk.com':location.origin;
   const m=await pdShare({title:x.n+' colour scheme',text:`${x.n} colour scheme for miniatures on The Painters Desk`,url:o+'/guides/palettes/'+x.s});$('plShM').textContent=m==='copied'?'Link copied.':m==='fail'?'Could not share here.':''};
- const S=$('plSave');if(S)S.onclick=()=>{NMM_DRAFT={kind:'palette',title:x.n,summary:x.b,steps:R.filter(r=>r.pick).map(r=>({title:r.c.r+': '+r.c.u,text:'',image:'',recipe:'',mix:[{k:r.pick.p.k,parts:1}]}))};location.hash='#/new/palette'}}
+ const S=$('plSave');if(S)S.onclick=()=>{NMM_DRAFT={kind:'palette',title:x.n,summary:x.b,steps:R.filter(r=>r.pick).map(r=>({title:r.c.r+(r.c.q?' '+r.c.q+'%':'')+': '+r.c.u,text:'',image:'',recipe:'',mix:[{k:r.pick.p.k,parts:1}]}))};location.hash='#/new/palette'}}
 // #/palettes/<slug>: one palette, shown under the Tutorials & Community tabs. #/palettes alone goes to the Palettes tab (account.js).
-window.pdPalettes=id=>{const el=$('v-palettes');if(!el)return;const x=id&&PL.find(p=>p.s===id);if(x)detail(el,x);else location.replace('#/recipes/palette')}}
+window.pdPalettes=id=>{const el=$('v-palettes');if(!el)return;const x=id&&(PL.find(p=>p.s===id)||MD.find(p=>p.s===id));if(x)detail(el,x);else location.replace('#/recipes/palette')}}
 // Links from the paint pages (/paints/...) open the wheel at #/?paint=<paint key>: show that paint and select it.
 function paintLink(){const m=location.hash.match(/[?&]paint=([^&]*)/);if(!m)return;let k='';try{k=decodeURIComponent(m[1])}catch(e){}
  // &own=1 (the paint pages' Add to My paints button) also adds it to the collection once signed in (account.js pdOwnNow).
@@ -2121,4 +2147,5 @@ const TOUR_ON=false;
   // Start on the selected paint's slice when one is picked on the wheel.
   if(typeof sel!=='undefined'&&sel&&sel.W!=null)A=S.a=snap(sel.W);else A=S.a;
   schUI();valUI();lists.force=true;paint();lists();dlg.showModal();svg.focus({preventScroll:true})};
- window.pdTheoryWheel=()=>btn.onclick()})();
+ // pdTheoryWheel(scheme, angle): optional scheme key (HSC) and wheel angle to turn to, used by the Inspiration circles.
+ window.pdTheoryWheel=(s,a)=>{if(s&&HSC[s]){S.s=s;save()}btn.onclick();if(a!=null)setA(snap(a),true)}})();
