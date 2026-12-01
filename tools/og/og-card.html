@@ -1,0 +1,59 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Zen Old Mincho';src:url(/fonts/zen-old-mincho-700.woff2);font-weight:700}
+@font-face{font-family:Rubik;src:url(/fonts/rubik-400.woff2);font-weight:400}
+@font-face{font-family:Rubik;src:url(/fonts/rubik-700.woff2);font-weight:700}
+*{box-sizing:border-box;margin:0}
+body{width:1200px;height:630px;overflow:hidden;font-family:Rubik,sans-serif;color:#16161a;position:relative;
+background:url(/themes/ink-washi.svg) 0 0/420px,#f2ebdb}
+.mtn{position:absolute;right:-60px;top:-10px;width:1300px;height:330px;background:url(/themes/ink-mountains.svg) right top/1300px auto no-repeat;opacity:.85}
+.shore{position:absolute;left:-40px;right:-40px;bottom:-20px;height:260px;background:url(/themes/ink-shore.svg) center bottom/1280px auto no-repeat;opacity:.9}
+.fade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(242,235,219,.97) 0,rgba(242,235,219,.9) 50%,rgba(242,235,219,.35) 72%,rgba(242,235,219,0) 100%)}
+.txt{position:absolute;left:64px;top:60px;width:640px}
+.kick{font-size:19px;font-weight:700;letter-spacing:4px;color:#c0332a;text-transform:uppercase}
+h1{font-family:'Zen Old Mincho',Georgia,serif;font-weight:700;font-size:62px;line-height:1.05;margin:12px 0 20px;display:inline-block;white-space:nowrap;padding:0 .1em .34em 0;
+background:url(/themes/ink-line.svg) left bottom/100% .3em no-repeat}
+h1::before{content:"";display:inline-block;width:.34em;height:.34em;margin-right:.3em;vertical-align:.18em;background:#c0332a;border-radius:1px;transform:rotate(-3deg)}
+.lead{font-size:28px;line-height:1.3;font-weight:700;margin-bottom:24px;color:#16161a}
+.chips{display:flex;gap:14px;margin-bottom:20px}
+.chip{border:1px solid rgba(22,22,26,.82);border-radius:2px;padding:8px 16px 7px;background:#fbf8f0;box-shadow:0 1px 0 rgba(22,22,26,.5),0 12px 24px -12px rgba(22,22,26,.35)}
+.chip b{display:block;font-family:'Zen Old Mincho',Georgia,serif;font-size:31px;line-height:1.15}
+.chip span{font-size:16px;color:#5d564a;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.feat{font-size:21px;line-height:1.5;color:#3a352d}
+.feat i{font-style:normal;color:#c0332a;padding:0 7px}
+.url{position:absolute;left:64px;bottom:44px;font-family:'Zen Old Mincho',Georgia,serif;font-size:25px;padding:9px 22px 10px;border-radius:2px;color:#fbf8f0;background:#c0332a;
+box-shadow:0 1px 0 rgba(22,22,26,.5),0 12px 24px -10px rgba(22,22,26,.45)}
+canvas{position:absolute;right:30px;top:65px}
+</style></head><body>
+<div class="mtn"></div><div class="shore"></div><div class="fade"></div>
+<canvas id="c" width="1000" height="1000" style="width:500px;height:500px"></canvas>
+<div class="txt">
+<div class="kick">Free miniature paint toolkit</div>
+<h1>The Painters Desk</h1>
+<div class="lead">Colour wheel, cross-brand matches and painting guides</div>
+<div class="chips"><div class="chip"><b>__PAINTS__</b><span>paints</span></div><div class="chip"><b>__BRANDS__</b><span>brands</span></div><div class="chip"><b>__THEMES__</b><span>themes</span></div></div>
+<div class="feat">Ramps &amp; schemes<i>●</i>My paints &amp; shopping list<br>Tutorials &amp; recipes<i>●</i>Palette from a photo</div>
+</div>
+<div class="url">paintersdesk.com</div>
+<script>
+const D=__DOTS__;
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const c=document.getElementById('c'),x=c.getContext('2d');x.scale(2,2);
+const cx=250,cy=250,R=236,r0=70;
+// paper disc
+x.beginPath();x.arc(cx,cy,R+4,0,7);x.fillStyle='#fbf8f0';x.shadowColor='rgba(22,22,26,.3)';x.shadowBlur=28;x.shadowOffsetY=12;x.fill();x.shadowColor='transparent';
+// enso: one brush stroke, heavy start tapering to a dry tail, with paper-coloured bristle streaks
+const a0=-Math.PI*0.58,span=Math.PI*1.86,N=360,W=t=>(t<.04?.55+t/.04*.45:1)*(1-Math.pow(t,1.6)*.82)*20*(1+.08*Math.sin(t*23));
+const P=(t,o)=>{const a=a0+span*t,rr=R-4+o+Math.sin(t*7)*1.5;return[cx+Math.cos(a)*rr,cy+Math.sin(a)*rr]};
+x.beginPath();for(let i=0;i<=N;i++){const t=i/N,[px,py]=P(t,W(t)/2);i?x.lineTo(px,py):x.moveTo(px,py)}
+for(let i=N;i>=0;i--){const t=i/N,[px,py]=P(t,-W(t)/2);x.lineTo(px,py)}x.closePath();x.fillStyle='#16161a';x.fill();
+for(let k=0;k<14;k++){const o=(rnd()-.5)*16,t0=.25+rnd()*.6;x.beginPath();
+ for(let i=0;i<=80;i++){const t=t0+i/80*(1-t0)*(.4+rnd()*.02);if(Math.abs(o)>W(t)/2-1)break;const[px,py]=P(t,o);i?x.lineTo(px,py):x.moveTo(px,py)}
+ x.lineWidth=.6+rnd()*1.4;x.strokeStyle='rgba(251,248,240,.75)';x.stroke()}
+// thin inner line
+x.beginPath();x.arc(cx,cy,R-24,0,7);x.lineWidth=1;x.strokeStyle='rgba(22,22,26,.35)';x.stroke();
+for(const[H,L,S,h] of D){const a=H*Math.PI*2-Math.PI/2;const rr=r0+16+(L-0.12)/(0.78)*(R-r0-48)+(rnd()-.5)*8;
+ x.beginPath();x.arc(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,5.4,0,7);x.fillStyle=h;x.fill();x.lineWidth=0.8;x.strokeStyle='rgba(22,22,26,.45)';x.stroke();}
+// hub
+x.beginPath();x.arc(cx,cy,r0,0,7);x.fillStyle='#fbf8f0';x.fill();x.lineWidth=2;x.strokeStyle='#16161a';x.stroke();
+const im=new Image();im.onload=()=>{x.save();x.beginPath();x.arc(cx,cy,r0-6,0,7);x.clip();x.drawImage(im,cx-r0+6,cy-r0+6,(r0-6)*2,(r0-6)*2);x.restore();document.title='ready'};im.src='/icons/themes/ink.svg';
+</script></body></html>

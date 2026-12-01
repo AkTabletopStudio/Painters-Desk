@@ -2,22 +2,11 @@
 // Run after adding paints:  node tools/check_counts.mjs
 // The wheel counter (account.js wCount) and the /paints pages (worker/seo.js) count live,
 // so only the static text in index.html and manifest.webmanifest needs this check.
-// The share image (icons/og-image-*.jpg) is a picture: re-render it from
-// branding/og/og-source-ink.html in the project files (node render.js <dir> <paints> <brands> <themes>) when this script reports a new count.
-import { readFileSync } from 'node:fs';
-const root = new URL('..', import.meta.url);
-const read = f => readFileSync(new URL(f, root), 'utf8');
-
-const raw = read('data.js').split('const RAW=`')[1].split('`')[0];
-let g = 'M', paints = 0; const used = new Set();
-for (const l of raw.split('\n')) {
-  if (!l) continue;
-  if (l[0] === '#') { g = l[1]; continue }
-  if (g === 'B') continue; // Pro Acryl basing textures are listed but aren't paints
-  paints++; used.add(g);
-}
-const brands = [...read('app.js').match(/const BRANDS=(\[.*?\]\]\]);/)[1].matchAll(/\['([^']+)',\[([^\]]*)\]\]/g)]
-  .filter(m => [...m[2].matchAll(/'([^']*)'/g)].some(x => used.has(x[1]))).length;
+// The share image (icons/og-image-*.jpg) is checked through icons/og-image.json, which
+// tools/og/make_og.mjs writes. If it's stale, run:  node tools/og/make_og.mjs
+// (a GitHub Action does this on every pull request that touches paints, brands or themes).
+import { read, siteCounts } from './site_counts.mjs';
+const { paints, brands, themes } = siteCounts();
 const want = `${paints.toLocaleString('en')} paints from ${brands} brands`;
 console.log('data.js:', want);
 
@@ -28,6 +17,15 @@ for (const f of ['index.html', 'manifest.webmanifest']) {
     const ok = m[0].replace(' miniature', '') === want;
     if (!ok) { bad++; console.log(`${f}: "${m[0]}" should say "${want}"`) }
   }
+}
+let og = null;
+try { og = JSON.parse(read('icons/og-image.json')) } catch { }
+if (!og) { bad++; console.log('icons/og-image.json is missing: run node tools/og/make_og.mjs') }
+else if (og.paints !== paints || og.brands !== brands || og.themes !== themes) {
+  bad++; console.log(`share image says ${og.paints} paints / ${og.brands} brands / ${og.themes} themes, should be ${paints} / ${brands} / ${themes}: run node tools/og/make_og.mjs`);
+}
+for (const f of ['index.html', 'worker/seo.js']) {
+  if (og && !read(f).includes('/icons/' + og.file)) { bad++; console.log(`${f} doesn't point at icons/${og.file}: run node tools/og/make_og.mjs`) }
 }
 console.log(bad ? `${bad} stale count(s)` : 'All counts match.');
 process.exit(bad ? 1 : 0);
