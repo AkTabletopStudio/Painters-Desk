@@ -1426,7 +1426,8 @@ async function listRecipes(request, env, url) {
   const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit')) || 100));
   // Showcase scrolls on and on: newest posts first (an edit doesn't bring one back to the top), a page at a time.
   const offset = Math.min(100000, Math.max(0, parseInt(url.searchParams.get('offset')) || 0));
-  if (kind === 'desk' && scope !== 'saved') order = 'r.created_at DESC';
+  // sort=new: the Community feed, newest posts first (an edit doesn't bring one back to the top).
+  if ((kind === 'desk' || url.searchParams.get('sort') === 'new') && scope !== 'saved') order = 'r.created_at DESC';
   const rows = (await env.DB.prepare(
     `SELECT r.*, u.name AS author_name, ${AVATAR} AS author_avatar,
        (SELECT COUNT(*) FROM comments c WHERE c.recipe_id = r.id) AS comment_count,
