@@ -31,7 +31,7 @@ jobs:
   render:
     # A fork's branch can't be pushed to from here, so only same-repo PRs.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.55 has no Chromium build for newer Ubuntu
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
