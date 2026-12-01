@@ -1803,26 +1803,32 @@ window.pdPalGallery=gallery;
 const MD_SCH=['comp','split','ana','triad','rect','square','mono'].filter(k=>MD.some(x=>x.sch===k)),
  MD_FEEL=['Warm','Cool','Bright','Dark','Muted','Calm','Earthy'].filter(t=>MD.some(x=>x.t.includes(t))),MD_THEME=['Fantasy','Sci-fi','Horror','Grim','Nature','Historical','Seasons'].filter(t=>MD.some(x=>x.t.includes(t)));
 let MD_ALL=false;
-// Start from a colour (ST.mc hex, ST.mcn paint name): only circles with a colour within MD_NEAR ΔE of it, closest first, with the role that matched.
+// Start from a colour (ST.mc = a colour family key): only circles with a colour in that family, those where it leads first, with the role that matched.
 // Ready with my paints (ST.mo 'all' | 'one'): a colour counts as owned when an owned paint of the same kind is within MD_OWN ΔE.
-const MD_NEAR=10,MD_OWN=8;let MD_OC=null,MD_OK='',MD_FO=null;
+const MD_FAM=[['red','Red','#c0262b'],['orange','Orange','#e87a1f'],['yellow','Yellow','#efc52a'],['green','Green','#3a8a3f'],['blue','Blue','#2c5ea8'],['purple','Purple','#6a3d93'],['pink','Pink','#e48bb0'],['brown','Brown','#7a4b2a'],['grey','Grey','#8a8d90'],['black','Black','#1d1d22'],['white','White','#f1eee6']],
+ MD_FN=Object.fromEntries(MD_FAM.map(f=>[f[0],f[1]]));
+// Rough family of a swatch: low-chroma colours are black / grey / white by lightness; dark or dull oranges are brown; light reds and magentas are pink.
+function mdFam(c){if(c.fam)return c.fam;const[L,a,b]=c.lab,C=Math.hypot(a,b),v=[1,3,5].map(i=>parseInt(c.h.slice(i,i+2),16)/255),mx=Math.max(...v),mn=Math.min(...v),d=mx-mn;
+ let H=0;if(d){H=mx===v[0]?((v[1]-v[2])/d)%6:mx===v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4;H=(H*60+360)%360}
+ return c.fam=C<12?(L<22?'black':L>82?'white':'grey'):(H>=12&&H<48&&(L<45||C<28))?'brown':(H>=345||H<12)?(L>65?'pink':'red'):H<40?'orange':H<68?'yellow':H<168?'green':H<255?'blue':H<315?(L>68?'pink':'purple'):(L>38?'pink':'purple')}
+const MD_OWN=8;let MD_OC=null,MD_OK='',MD_FO=null;
 function mdOwned(x){const k=OWN?String(OWN.size):'';if(MD_OK!==k){MD_OK=k;MD_OC=new Map()}
  if(!OWN||!OWN.size)return null;if(MD_OC.has(x.s))return MD_OC.get(x.s);
  const mine=P.filter(p=>!p.mix&&OWN.has(p.k)),n=x.c.filter(c=>mine.some(p=>paintType(p)===(c.m?'met':'op')&&dE(c,p)<=MD_OWN)).length;MD_OC.set(x.s,n);return n}
 function mdBox(el){if(!el)return;if(MD_FO===null)MD_FO=matchMedia('(min-width:700px)').matches||['mh','mn','mf','mt','mo'].some(k=>ST[k]);
- el.innerHTML=`<div class="mdsr"><label class="mdcl">Start from a colour <input type="color" id="mdCol" value="${ST.mc||'#7a4c9e'}"></label><label class="mdcl">or a paint <input type="search" id="mdPt" class="inp" placeholder="Type a paint name" autocomplete="off" value=""></label>${typeof sel!=='undefined'&&sel&&!sel.mix?`<button type="button" class="btn sm" id="mdSel" title="Use the paint selected on the colour wheel"><i class="mdsw" style="background:${sel.h}"></i>${esc(sel.n)}</button>`:''}<button type="button" class="btn sm" id="mdRnd" title="Open a random circle from the ones shown">🎲 Surprise me</button></div><div class="chips mdps" id="mdPs"></div><div id="mdR"></div>`;
- const R=el.querySelector('#mdR'),Ps=el.querySelector('#mdPs'),Pt=el.querySelector('#mdPt');let cur=[];
- const setC=(h,n)=>{ST.mc=h;ST.mcn=n||'';save();Ps.innerHTML='';Pt.value='';upd()};
+ el.innerHTML=`<div class="mdsr"><span class="mdcl">Start from a colour</span><button type="button" class="btn sm" id="mdRnd" title="Open a random circle from the ones shown">🎲 Surprise me</button></div><div class="chips mdps" id="mdPs" role="group" aria-label="Start from a colour"></div><div id="mdR"></div>`;
+ const R=el.querySelector('#mdR'),Ps=el.querySelector('#mdPs');let cur=[];
+ const fams=()=>{Ps.innerHTML=MD_FAM.map(([k,n,h])=>`<button type="button" class="chip${ST.mc===k?' on':''}" data-fam="${k}" aria-pressed="${ST.mc===k}"><i style="background:${h}"></i><span>${n}</span></button>`).join('')};
  function upd(){if(!HSC[ST.mh])ST.mh='';if(!MD_FEEL.includes(ST.mf))ST.mf='';if(!MD_THEME.includes(ST.mt))ST.mt='';if(!['2','3','4'].includes(ST.mn))ST.mn='';
   const hasOwn=!!OWN&&OWN.size>0;if(!hasOwn||!['all','one'].includes(ST.mo))ST.mo=hasOwn&&['all','one'].includes(ST.mo)?ST.mo:'';
-  const tc=/^#[0-9a-f]{6}$/i.test(ST.mc||'')?{lab:hexLab(ST.mc)}:null;if(!tc)ST.mc='';
+  const tc=MD_FN[ST.mc]?ST.mc:'';if(!tc)ST.mc='';fams();
   let xs=MD.filter(x=>(!ST.mh||x.sch===ST.mh)&&(!ST.mf||x.t.includes(ST.mf))&&(!ST.mt||x.t.includes(ST.mt))&&(!ST.mn||x.c.length===+ST.mn));
   if(ST.mo)xs=xs.filter(x=>{const o=mdOwned(x);return ST.mo==='all'?o===x.c.length:o>=x.c.length-1});
-  const hit=new Map();if(tc){xs=xs.filter(x=>{let b=null;x.c.forEach(c=>{const d=dE(c,tc);if(d<=MD_NEAR&&(!b||d<b.d))b={d,r:c.r}});if(b)hit.set(x.s,b);return!!b}).sort((a,b)=>hit.get(a.s).d-hit.get(b.s).d)}
+  const hit=new Map();if(tc){xs=xs.filter(x=>{const i=x.c.findIndex(c=>mdFam(c)===tc);if(i>=0)hit.set(x.s,{i,r:x.c[i].r});return i>=0}).sort((a,b)=>hit.get(a.s).i-hit.get(b.s).i)}
   cur=xs;const f=ST.mh||ST.mf||ST.mt||ST.mn||ST.mo||ST.mc,sh=MD_ALL||f?xs:xs.slice(0,12);
   const chips=(k,vals,lab,nm)=>`<div class="chips mdf" role="group" aria-label="${lab}"><span class="s">${lab}</span>${['',...vals].map(v=>`<button type="button" class="chip${ST[k]===v?' on':''}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${ST[k]===v}">${v?esc(nm?nm(v):v):'All'}</button>`).join('')}</div>`;
-  const cap=x=>{const h=hit.get(x.s),o=mdOwned(x);return[h?`${h.r} matches`:'',o!=null?`You own ${o} of ${x.c.length}`:''].filter(Boolean).join(' · ')};
-  R.innerHTML=(tc?`<p class="mdon"><i class="mdsw" style="background:${ST.mc}"></i>Circles with a colour close to <b>${esc(ST.mcn||ST.mc)}</b> <button type="button" class="btn sm" id="mdCx">Clear colour</button></p>`:'')+
+  const cap=x=>{const h=hit.get(x.s),o=mdOwned(x);return[h?`${h.r} is ${MD_FN[tc].toLowerCase()}`:'',o!=null?`You own ${o} of ${x.c.length}`:''].filter(Boolean).join(' · ')};
+  R.innerHTML=(tc?`<p class="mdon">Circles with ${MD_FN[tc].toLowerCase()} in them, the ones where it leads first. <button type="button" class="btn sm" id="mdCx">Clear colour</button></p>`:'')+
    `<details class="mdfd"${MD_FO?' open':''}><summary>Filters${(n=>n?` (${n} on)`:'')(['mh','mn','mf','mt','mo'].filter(k=>ST[k]).length)}</summary>`+
    chips('mh',MD_SCH,'Harmony',v=>HSC[v].n)+chips('mn',['2','3','4'],'Colours',v=>v+' colours')+chips('mf',MD_FEEL,'Feel')+chips('mt',MD_THEME,'Theme')+
    (hasOwn?chips('mo',['all','one'],'My paints',v=>v==='all'?'Ready to paint':'Missing one at most'):'')+`</details>`+
@@ -1830,15 +1836,10 @@ function mdBox(el){if(!el)return;if(MD_FO===null)MD_FO=matchMedia('(min-width:70
     :`<p class="s">No circles match all of these filters${tc?' and that colour':''}. <button type="button" class="btn sm" id="mdClr">Clear filters</button></p>`)+
    (sh.length<xs.length?`<p><button type="button" class="btn" id="mdAll">Show all ${xs.length} circles</button></p>`:f?`<p class="s">${xs.length} circle${xs.length===1?'':'s'}.</p>`:'')}
  R.addEventListener('toggle',e=>{if(e.target.classList.contains('mdfd'))MD_FO=e.target.open},true);
- el.querySelector('#mdCol').onchange=e=>setC(e.target.value,'');
- Pt.oninput=()=>{const q=Pt.value.trim().toLowerCase();if(q.length<2){Ps.innerHTML='';return}
-  const m=P.filter(p=>!p.mix&&p.g!=='B'&&paintType(p)==='op'&&p.n.toLowerCase().includes(q)).sort((a,b)=>(b.n.toLowerCase().startsWith(q))-(a.n.toLowerCase().startsWith(q))||(own(b)-own(a))).slice(0,8);
-  Ps.innerHTML=m.length?m.map(p=>`<button type="button" class="chip" data-pi="${p.i}"><i style="background:${p.h}"></i><span>${star(p)}${esc(p.n)}<em>${esc(BRANDS[BR_OF[p.g]][0].split(' / ')[0])}</em></span></button>`).join(''):'<span class="s">No paint with that name.</span>'};
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.pi!==undefined){const p=P[+b.dataset.pi];setC(p.h,p.n);return}
-  if(b.id==='mdSel'){setC(sel.h,sel.n);return}
+  if(b.dataset.fam){ST.mc=ST.mc===b.dataset.fam?'':b.dataset.fam;save();upd();return}
   if(b.id==='mdRnd'){const xs=cur.length?cur:MD;location.hash='#/palettes/'+xs[Math.floor(Math.random()*xs.length)].s;return}
-  if(b.id==='mdAll')MD_ALL=true;else if(b.id==='mdCx'){ST.mc=ST.mcn='';save()}else if(b.id==='mdClr'){ST.mh=ST.mf=ST.mt=ST.mn=ST.mo=ST.mc=ST.mcn='';save()}else if(b.dataset.k){ST[b.dataset.k]=b.dataset.v;save()}else return;upd()};
+  if(b.id==='mdAll')MD_ALL=true;else if(b.id==='mdCx'){ST.mc='';save()}else if(b.id==='mdClr'){ST.mh=ST.mf=ST.mt=ST.mn=ST.mo=ST.mc='';save()}else if(b.dataset.k){ST[b.dataset.k]=b.dataset.v;save()}else return;upd()};
  upd()}
 function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).length,sc=HSC[x.sch]||{};CUR={x,R};
  const top=x.mood?`<div class="mdd"><div class="mdw">${mdWheel(x)}</div><div><p class="s mdk">${esc(sc.n||'')} · lead colour ${x.c[0].q}%</p>${strip(x)}<p class="lead">${esc(x.b)}</p>${sc.why?`<p><b>${esc(sc.n)}:</b> ${esc(sc.why)}</p>`:''}<p><b>Tip:</b> ${esc(x.c.length===2?MD_TIP2:MD_TIP)}</p></div></div>`
