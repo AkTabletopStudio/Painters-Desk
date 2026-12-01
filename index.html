@@ -516,6 +516,22 @@ fieldset.blst{border:3px solid var(--ink);border-radius:14px;padding:8px 12px 12
 /* No empty cells (they showed as a solid ink block): four tabs sit two by two, and a short last row stretches its tabs across. */
 .ctabs a:last-child:nth-child(3n+1){grid-column:1/-1}.ctabs a:last-child:nth-child(3n+2){grid-column:span 2}
 .ctabs:has(>a:nth-child(4):last-child){grid-template-columns:repeat(2,1fr)}.ctabs:has(>a:nth-child(4):last-child) a{grid-column:auto}}
+/* Community filter chips (All | Tutorials | Showcase | ...): one row of pills; on phones the row scrolls sideways instead of wrapping. */
+.cchips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px;position:relative}
+.cchips a{padding:6px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--fg);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}
+.cchips a.on{background:var(--ink);color:var(--bg)}.cchips a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+@media (max-width:560px){.cchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding:2px 16px 4px 0}.cchips::-webkit-scrollbar{display:none}}
+:root[data-look^=classic] .cchips a{border-width:1px}:root[data-look^=classic] .cchips a.on{background:var(--acc);color:var(--acct);border-color:var(--acc)}
+.cbar select{flex:0 0 auto;width:auto;font:inherit;font-weight:700;padding:9px 12px;border:3px solid var(--ink);border-radius:14px;background:var(--card);color:var(--fg)}
+:root[data-look^=classic] .cbar select{border-width:1px}
+/* + Create: one button whose menu lists everything you can make. */
+.cmk{position:relative}.cmk>summary{list-style:none;white-space:nowrap}.cmk>summary::-webkit-details-marker{display:none}
+.cmkl{position:absolute;right:0;top:calc(100% + 8px);z-index:55;width:290px;max-width:calc(100vw - 32px);background:var(--card);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--sh);padding:6px;display:flex;flex-direction:column}
+.cmkl a,.cmkl button{display:grid;grid-template-columns:28px 1fr;align-items:center;column-gap:8px;padding:8px 10px;border:0;border-radius:10px;background:none;color:var(--fg);text-decoration:none;font:inherit;text-align:left;cursor:pointer}
+.cmkl a:hover,.cmkl button:hover,.cmkl a:focus-visible,.cmkl button:focus-visible{background:var(--bg);outline:none}
+.cmkl span{grid-row:span 2;font-size:20px;text-align:center}.cmkl small{color:var(--mut);font-size:13px}
+:root[data-look^=classic] .cmkl{border-width:1px}
+@media (max-width:560px){.chead{position:relative}.chead .cmk{position:static}.chead .cmkl{left:0;right:0;width:auto;max-width:none}}
 /* Paints sub-tabs (All paints | My paints | Backlog | Conversion chart): .ptabs, shared by the app and the Worker paint/guide pages. Short labels on phones. */
 .ptabs .sh{display:none}@media (max-width:560px){.ptabs .lg{display:none}.ptabs .sh{display:inline}}
 /* Clear (x) button on search boxes, added by sxInit() in app.js and the paint/guide page script. */
@@ -1031,6 +1047,9 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <section id="v-changelog" hidden>
 <h1>What's new</h1>
 <p class="s">The main changes to The Painters Desk, newest first. Found a bug or have an idea? Use the Feedback button on any page.</p>
+<div class="panel cl"><h2>1 December 2026</h2><ul>
+<li data-a="recipes"><span class="tg up">Better</span><b>One feed for Tutorials &amp; Community.</b> The page now opens on <b>All</b>: tutorials, Showcase models, recipes, palettes and finished challenges together, newest first, each with a small badge saying what it is. Chips along the top narrow it to one kind, a drop-down by the search box switches between Everyone, Mine, Saved and Following, and one <b>+ Create</b> button holds everything you can make.</li>
+</ul></div>
 <div class="panel cl"><h2>30 November 2026</h2><ul>
 <li data-a="paints"><span class="tg fx">Fixed</span><b>Search by paint maker.</b> The Find a paint box on the paint pages now finds a brand by its maker or a common short name too, so <b>Monument</b> finds Pro Acryl, <b>Games Workshop</b> or <b>GW</b> finds Citadel, and <b>Privateer Press</b> finds Formula P3.</li>
 <li data-a="site"><span class="tg nw">New</span><b>A note about what changed while you were away.</b> When you come back signed in after three days or more, a short note at the bottom of the page lists the newest changes since you were last here. Tap <b>See what's new</b> for the full list (those days are marked on this page), or ✕ to close it.</li>

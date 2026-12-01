@@ -91,8 +91,8 @@ const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{year:'numeric',month:
 // A palette is a set of paints matched to a photo's colours; it is stored and shown like a recipe whose layers are its colours.
 const KIND={recipe:{c:'trec',t:'Recipe',u:'layer'},tutorial:{c:'ttut',t:'Tutorial',u:'step'},palette:{c:'tpal',t:'Palette',u:'colour'},challenge:{c:'tchal',t:'Challenge',u:'colour'},desk:{c:'tdesk',t:'Showcase',u:'photo'}},kindOf=r=>KIND[r.kind]||KIND.recipe;
 // A challenge card leads with the photo of the finished model, with the palette it was given as a strip under it.
-const cardHTML=r=>{const ch=r.kind==='challenge',rec=r.kind!=='tutorial'&&!ch,K=kindOf(r),strip=rec?stripHTML(r.layers||[],'big'):'';
- return `<a class="card${rec?' rcard':''}${ch?' chcard':''}" href="#/recipe/${esc(r.id)}">${strip||(r.cover?`<img class="thumb" src="${imgURL(r.cover)}" alt="" loading="lazy">`:'')}${ch?stripHTML(r.layers||[]):''}<h3>${esc(r.title)}</h3><span class="tag ${K.c}">${K.t}</span>${r.visibility==='private'?'<span class="tag">Private</span>':''}${r.steps?`<span class="tag">${r.steps} ${K.u}${r.steps===1?'':'s'}</span>`:''}${ch?chalTags(r.meta):rec?'':metaTags(r.meta)}${strip&&r.cover?`<img class="rthumb" src="${imgURL(r.cover)}" alt="" loading="lazy">`:''}${ch?'':`<div class="sw">${r.paints.slice(0,16).map(k=>swatch(BYKEY.get(k))).join('')}</div>`}<div class="s">${esc(r.summary)}</div><div class="n">${esc(r.author.name)} · ${fmtDate(r.updated_at)}${r.visibility==='public'?` · ${r.comments} comment${r.comments===1?'':'s'}`:''}</div>${r.visibility==='public'?`<div class="n stats">${statsHTML(r)}</div>`:''}</a>`};
+const cardHTML=r=>{const ch=r.kind==='challenge',dk=r.kind==='desk',rec=r.kind!=='tutorial'&&!ch&&!dk,K=kindOf(r),strip=rec?stripHTML(r.layers||[],'big'):'',n=dk?r.photos||1:r.steps;
+ return `<a class="card${rec?' rcard':''}${ch?' chcard':''}" href="#/recipe/${esc(r.id)}">${strip||(r.cover?`<img class="thumb" src="${imgURL(r.cover)}" alt="" loading="lazy">`:'')}${ch?stripHTML(r.layers||[]):''}<h3>${esc(r.title)}</h3><span class="tag ${K.c}">${K.t}</span>${r.visibility==='private'?'<span class="tag">Private</span>':''}${n&&!(dk&&n===1)?`<span class="tag">${n} ${K.u}${n===1?'':'s'}</span>`:''}${ch?chalTags(r.meta):rec?'':metaTags(r.meta)}${strip&&r.cover?`<img class="rthumb" src="${imgURL(r.cover)}" alt="" loading="lazy">`:''}${ch?'':`<div class="sw">${r.paints.slice(0,16).map(k=>swatch(BYKEY.get(k))).join('')}</div>`}<div class="s">${esc(r.summary)}</div><div class="n">${esc(r.author.name)} · ${fmtDate(r.updated_at)}${r.visibility==='public'?` · ${r.comments} comment${r.comments===1?'':'s'}`:''}</div>${r.visibility==='public'?`<div class="n stats">${statsHTML(r)}</div>`:''}</a>`};
 // Showcase: one tile per post, just the photo with who posted it along the bottom (and a count when there are more photos).
 // The tiles sit in columns that keep each photo's own shape, so the wall of pictures runs on without gaps.
 const deskTile=(r,me)=>`<a class="dtile" href="#/recipe/${esc(r.id)}" title="${esc(r.title)}"><img src="${imgURL(r.cover)}" alt="${esc(r.title)} by ${esc(r.author.name)}" loading="lazy">${r.photos>1?`<span class="dn" aria-label="${r.photos} photos">▣ ${r.photos}</span>`:''}${r.visibility==='private'?'<span class="dn dp">Private</span>':''}${me?'':`<span class="dwho">${avHTML(r.author)}<b>${esc(r.author.name)}</b></span>`}</a>`;
@@ -1070,14 +1070,24 @@ $('wClr').onclick=clearWheel;
 $('onlyMine').onchange=e=>{ONLY_MINE=e.target.checked;if(sel||NB)draw()};
 
 /* ---------- recipes list ---------- */
-let rScope='public',rKind='tutorial',rPaint='';
-// Tutorials & Community: one page with tabs. Tutorials, Recipes and Palettes share the card list (#/recipes/<kind>);
-// Painters is the painter list (#/people), with Takes commissions (#/painters) as a filter inside it.
-const COMM_TABS=[['tutorial','Tutorials','#/recipes/tutorial'],['desk','Showcase','#/recipes/desk'],['recipe','Recipes','#/recipes/recipe'],['palette','Palettes','#/recipes/palette'],['challenge','Challenges','#/recipes/challenge'],['people','Painters','#/people']];
+let rScope='public',rKind='all',rPaint='';
+// Tutorials & Community: one page. It opens on All, every kind of post mixed together newest first, each card with its type badge.
+// The chips filter it to one kind (#/recipes/<kind>); Painters is the painter list (#/people), with Takes commissions (#/painters)
+// inside it. One + Create menu holds everything you can make, and Everyone / Mine / Saved / Following is a drop-down by the search.
+// Chip order: Showcase first (owner's pick), then by total views on the live site (2026-12-01): Palettes, Recipes, Tutorials.
+const COMM_TABS=[['all','All','#/recipes'],['desk','Showcase','#/recipes/desk'],['palette','Palettes','#/recipes/palette'],['recipe','Recipes','#/recipes/recipe'],['tutorial','Tutorials','#/recipes/tutorial'],['challenge','Challenges','#/recipes/challenge'],['people','Painters','#/people']];
+const COMM_NEW=[['📖','Tutorial','A whole model, step by step','#/new',1],['📷','Showcase post','Photos of a model you painted','#/new/desk',1],['🎨','Recipe','One colour, layer by layer','#/new/recipe',1],['🟪','Palette','A set of paints that go together','#/new/palette',1],['🖼','Palette from a photo','Pick paints out of a picture','photo',0],['🎲','Palette challenge','A random palette to paint a model with','#/recipes/challenge',0]];
 window.pdCommHead=tab=>commHead(tab);
+const createMenu=()=>`<details class="cmk"><summary class="btn pri" title="Make a tutorial, post, recipe or palette">+ Create</summary><div class="cmkl" role="menu">${COMM_NEW.filter(x=>ME||!x[4]).map(([i,t,d,u])=>u==='photo'?(window.pdPhotoPalette?`<button type="button" role="menuitem" data-cphoto><span aria-hidden="true">${i}</span><b>${t}</b><small>${d}</small></button>`:''):`<a role="menuitem" href="${u}"><span aria-hidden="true">${i}</span><b>${t}</b><small>${d}</small></a>`).join('')}${ME?'':'<a role="menuitem" href="#/account"><span aria-hidden="true">👤</span><b>Sign in to post</b><small>Tutorials, models, recipes and palettes</small></a>'}</div></details>`;
 // The Commissions button sits beside the heading on every tab, so hiring a painter is always one tap away.
-const commHead=tab=>{const cm=tab==='commissions';if(cm)tab='people';
- return `<div class="chead"><h1>Tutorials &amp; Community</h1><a class="btn${cm?' pri':''} cmbtn" href="#/painters"${cm?' aria-current="page"':''} title="Painters you can hire to paint your models">🖌 Commissions</a></div><nav class="ctabs" aria-label="Tutorials and community sections">${COMM_TABS.map(([k,t,u])=>`<a href="${u}"${k===tab?' class="on"'+(cm?'':' aria-current="page"'):''}>${t}</a>`).join('')}</nav>`};
+// On phones the chips scroll sideways, so the one that's on is brought into view (Painters sits at the far end).
+const chipScroll=()=>setTimeout(()=>document.querySelectorAll('.cchips').forEach(n=>{const a=n.querySelector('a.on');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-(n.clientWidth-a.offsetWidth)/2)}),0);
+const commHead=tab=>{const cm=tab==='commissions';if(cm)tab='people';chipScroll();
+ return `<div class="chead"><h1>Tutorials &amp; Community</h1>${createMenu()}<a class="btn${cm?' pri':''} cmbtn" href="#/painters"${cm?' aria-current="page"':''} title="Painters you can hire to paint your models">🖌 Commissions</a></div><nav class="cchips" aria-label="Show">${COMM_TABS.map(([k,t,u])=>`<a href="${u}"${k===tab?' class="on"'+(cm?'':' aria-current="page"'):''}>${t}</a>`).join('')}</nav>`};
+// + Create menu: closes when you pick something, click elsewhere or press Escape. From a photo opens its pop-up in place.
+document.addEventListener('click',e=>{const m=e.target.closest('.cmk');document.querySelectorAll('.cmk[open]').forEach(d=>{if(d!==m)d.open=false});
+ if(!m)return;if(e.target.closest('[data-cphoto]')){m.open=false;window.pdPhotoPalette&&pdPhotoPalette()}else if(e.target.closest('a'))m.open=false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.cmk[open]').forEach(d=>{d.open=false;d.querySelector('summary').focus()})});
 /* ---------- Random palette challenge ----------
    The Challenges tab: a random palette from your paints (window.pdChal in app.js picks it), which you can reroll or swap paint by
    paint until you take it on. A taken challenge stays put (in this browser) until you post your finished model or give up.
@@ -1129,53 +1139,51 @@ function chalBox(box){
 // "Take this challenge" on someone's post: their palette becomes yours.
 function chalTake(r){CHAL={s:r.meta?.scheme||'',b:r.steps[0]?.mix[0]?.k,items:r.steps.filter(x=>x.mix[0]).map(x=>({r:x.title||'Colour',t:'',k:x.mix[0].k})),all:true,at:Date.now(),acc:Date.now(),from:r.id};chalSave();rKind='challenge';location.hash='#/recipes/challenge'}
 async function renderRecipes(k){
- if(['tutorial','recipe','palette','challenge','desk'].includes(k))rKind=k;else if(!rKind)rKind='tutorial';
+ rKind=['tutorial','recipe','palette','challenge','desk'].includes(k)?k:'all';
  if(!ME)rScope='public';
- // Accounts unreachable (e.g. a preview build with no database): keep the tabs and the Inspiration palettes, ask to sign in for the rest.
- if(!API){const el=$('v-recipes');el.innerHTML=commHead(rKind)+signInLink('Tutorials, recipes and shared palettes load from painters\' accounts.')+(rKind==='palette'&&window.pdPhotoPalette?'<div class="row"><button class="btn" id="rPhoto" type="button">📷 From a photo</button></div>':'')+(rKind==='palette'&&window.pdPalGallery?'<section id="rInsp" class="plv"></section>':'');if(rKind==='challenge'){el.insertAdjacentHTML('beforeend','<section id="chalBox" class="panel chal"></section>');chalBox($('chalBox'))}if($('rInsp'))pdPalGallery($('rInsp'));if($('rPhoto'))$('rPhoto').onclick=()=>pdPhotoPalette();return}
+ // Accounts unreachable (e.g. a preview build with no database): keep the chips and the Inspiration palettes, ask to sign in for the rest.
+ if(!API){const el=$('v-recipes');el.innerHTML=commHead(rKind)+signInLink('Tutorials, recipes and shared palettes load from painters\' accounts.')+(rKind==='palette'&&window.pdPalGallery?'<section id="rInsp" class="plv"></section>':'');if(rKind==='challenge'){el.insertAdjacentHTML('beforeend','<section id="chalBox" class="panel chal"></section>');chalBox($('chalBox'))}if($('rInsp'))pdPalGallery($('rInsp'));return}
  const el=$('v-recipes'),pp=rPaint&&BYKEY.get(rPaint);
- const T={tutorial:['tutorials','A whole model, step by step with photos and video. Steps can use recipes.','<a class="btn pri" href="#/new">+ New tutorial</a>'],
-  recipe:['recipes','One colour, layer by layer from base to highlight: bone, purple robes, rusty metal and so on.','<a class="btn pri" href="#/new/recipe">+ New recipe</a>'],
-  palette:['palettes','Palette cards painters have shared, then our themed Inspiration palettes matched to your paints. Make your own with + New palette, or let From a photo pick the paints from a picture.','<a class="btn pri" href="#/new/palette">+ New palette</a>'],
-  desk:['models','Models from painters\' desks: finished, half done or still in grey. Post yours with as much or as little as you like: a photo is all it needs, and you can tag the paints and say a few words.',ME?'<a class="btn pri" href="#/new/desk">📷 Post a model</a>':''],
-  challenge:['challenge models','Get a random palette from your own paints that still works as a colour scheme, paint a model with only those paints, then post a photo of it here with the palette you were given.',ME?'<a class="btn pri" href="#/new/challenge">+ Post my model</a>':'']}[rKind];
- // From a photo works signed out too (saving the card asks to sign in), so it shows for everyone on the Palettes tab.
- const phB=rKind==='palette'&&window.pdPhotoPalette?'<button class="btn" id="rPhoto" type="button" title="Pick the main colours out of a photo and find the closest paints">📷 From a photo</button>':'';
- el.innerHTML=`${commHead(rKind)}<p class="s ctl">${T[1]}</p>
+ const T={all:['posts',''],
+  tutorial:['tutorials','A whole model, step by step with photos and video. Steps can use recipes.'],
+  recipe:['recipes','One colour, layer by layer from base to highlight: bone, purple robes, rusty metal and so on.'],
+  palette:['palettes','Palette cards painters have shared, then our themed Inspiration palettes matched to your paints.'],
+  desk:['models','Models from painters\' desks: finished, half done or still in grey.'],
+  challenge:['challenge models','Get a random palette from your own paints, paint a model with only those paints, then post a photo of it.']}[rKind];
+ const SC=[['public','Everyone'],['mine','Mine'],['saved','☆ Saved'],['following','Following']].filter(([v])=>v==='public'||(ME&&(v!=='following'||INFO.follows)));
+ if(!SC.some(x=>x[0]===rScope))rScope='public';
+ el.innerHTML=`${commHead(rKind)}${T[1]?`<p class="s ctl">${T[1]}</p>`:''}
  ${rKind==='challenge'?'<section id="chalBox" class="panel chal"></section><h2 class="rsh">Finished challenges</h2>':''}${rKind==='palette'?'<h2 class="rsh">Shared by painters</h2>':''}
- <div class="row"><button class="btn${rScope==='public'?' pri':''}" data-s="public" type="button">Public</button>${ME?`<button class="btn${rScope==='mine'?' pri':''}" data-s="mine" type="button">Mine</button><button class="btn${rScope==='saved'?' pri':''}" data-s="saved" type="button">☆ Saved</button>${INFO.follows?`<button class="btn${rScope==='following'?' pri':''}" data-s="following" type="button">Following</button>`:''}`:''}<span class="sp" style="flex:1"></span>${phB}${ME?T[2]:'<a class="btn" href="#/account">Sign in to add yours</a>'}</div>
  ${pp?`<div class="row"><span class="chip" id="rPaintC"><i style="background:${pp.h}"></i>Using ${esc(pp.n)} <span class="x" title="Show all">×</span></span></div>`:''}
- <div class="bar"><input id="rq" type="search" placeholder="Search ${T[0]}" aria-label="Search ${T[0]}"></div><div id="rlist" class="${rKind==='desk'?'dwall':'cards'}"><p class="s">Loading…</p></div>${rKind==='desk'?'<div id="rmore" class="dmore"></div>':''}
+ <div class="bar cbar"><input id="rq" type="search" placeholder="Search ${T[0]}" aria-label="Search ${T[0]}">${SC.length>1?`<select id="rScope" class="inp" aria-label="Whose posts">${SC.map(([v,t])=>`<option value="${v}"${v===rScope?' selected':''}>${t}</option>`).join('')}</select>`:''}</div>
+ <div id="rlist" class="${rKind==='desk'?'dwall':'cards'}"><p class="s">Loading…</p></div><div id="rmore" class="dmore"></div>
  ${rKind==='palette'&&window.pdPalGallery?'<section id="rInsp" class="plv"></section>':''}`;
  if($('rInsp'))pdPalGallery($('rInsp'));
  if($('chalBox'))chalBox($('chalBox'));
- if($('rPhoto'))$('rPhoto').onclick=()=>pdPhotoPalette();
- el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{rScope=b.dataset.s;renderRecipes()});
- if($('rPaintC'))$('rPaintC').onclick=()=>{rPaint='';renderRecipes()};
- let t=0;$('rq').oninput=()=>{clearTimeout(t);t=setTimeout(load,250)};
- const what=T[0];
- async function load(){const L=$('rlist');
-  if(rKind==='desk')return loadDesk(L);
-  try{const d=await api(`/recipes?scope=${rScope}&kind=${rKind}&paint=${encodeURIComponent(rPaint)}&q=${encodeURIComponent($('rq').value)}`);
-   L.innerHTML=d.recipes.length?d.recipes.map(cardHTML).join('')
-    :`<p class="s">${rScope==='mine'?`You have not written any ${what} yet.`:rScope==='saved'?'Nothing saved yet. Press ☆ Save on one to keep it here.':rScope==='following'?'Nothing here yet. <a href="#/people">Find painters</a> and press Follow on their profile to see their new work here.':`No public ${what} yet. Be the first to share one.`}</p>`}
-  catch(e){L.innerHTML=`<p class="err">${esc(e.message)}</p>`}}
- // Showcase loads a page of photos at a time and fetches the next page as you scroll near the end.
- let dOff=0,dBusy=false,dMore=false,dGen=0,dObs=null;
- async function loadDesk(L,next){const g=next?dGen:++dGen,M=$('rmore');if(!next){dOff=0;dMore=false}else if(dBusy)return;dBusy=true;
-  try{const d=await api(`/recipes?scope=${rScope}&kind=desk&limit=30&offset=${dOff}&paint=${encodeURIComponent(rPaint)}&q=${encodeURIComponent($('rq').value)}`);
-   if(g!==dGen||!L.isConnected)return;
-   const html=d.recipes.map(x=>deskTile(x)).join('');
-   if(!next)L.innerHTML=html||`<p class="s">${rScope==='mine'?'You have not posted any models yet. Press 📷 Post a model to show one.':rScope==='saved'?'Nothing saved yet. Press ☆ Save on a post to keep it here.':rScope==='following'?'Nothing here yet. <a href="#/people">Find painters</a> and press Follow on their profile to see their new models here.':'No models posted yet. Be the first to show one.'}</p>`;
+ if($('rScope'))$('rScope').onchange=e=>{rScope=e.target.value;renderRecipes(rKind)};
+ if($('rPaintC'))$('rPaintC').onclick=()=>{rPaint='';renderRecipes(rKind)};
+ let t=0;$('rq').oninput=()=>{clearTimeout(t);t=setTimeout(()=>loadPage($('rlist')),250)};
+ const what=T[0],desk=rKind==='desk';
+ const empty=()=>rScope==='mine'?(desk?'You have not posted any models yet. Use + Create to post one.':`You have not posted any ${what} yet. Use + Create to make one.`)
+  :rScope==='saved'?'Nothing saved yet. Press ☆ Save on a post to keep it here.'
+  :rScope==='following'?`Nothing here yet. <a href="#/people">Find painters</a> and press Follow on their profile to see their new ${desk?'models':'work'} here.`
+  :$('rq').value?`No ${what} match that search.`:`No ${what} yet. Be the first to share one.`;
+ // A page of posts at a time, newest first; the next page loads as you scroll near the end (or with Show more).
+ let off=0,busy=false,more=false,gen=0,obs=null;
+ async function loadPage(L,next){const g=next?gen:++gen,M=$('rmore');if(!next){off=0;more=false}else if(busy)return;busy=true;
+  try{const d=await api(`/recipes?scope=${rScope}${rKind==='all'?'':'&kind='+rKind}&sort=new&limit=30&offset=${off}&paint=${encodeURIComponent(rPaint)}&q=${encodeURIComponent($('rq').value)}`);
+   if(g!==gen||!L.isConnected)return;
+   const html=d.recipes.map(x=>desk?deskTile(x):cardHTML(x)).join('');
+   if(!next)L.innerHTML=html||`<p class="s">${empty()}</p>`;
    else L.insertAdjacentHTML('beforeend',html);
-   dOff+=d.recipes.length;dMore=!!d.more;
-   if(M)M.innerHTML=dMore?'<button class="btn" type="button" id="rMoreB">Show more</button>':'';
-   if($('rMoreB'))$('rMoreB').onclick=()=>loadDesk(L,true);
-   dObs?.disconnect();
-   if(dMore&&M&&'IntersectionObserver' in window){dObs=new IntersectionObserver(es=>{if(!L.isConnected)return dObs.disconnect();if(es.some(e=>e.isIntersecting))loadDesk(L,true)},{rootMargin:'600px'});dObs.observe(M)}}
+   off+=d.recipes.length;more=!!d.more;
+   if(M)M.innerHTML=more?'<button class="btn" type="button" id="rMoreB">Show more</button>':'';
+   if($('rMoreB'))$('rMoreB').onclick=()=>loadPage(L,true);
+   obs?.disconnect();
+   if(more&&M&&'IntersectionObserver' in window){obs=new IntersectionObserver(es=>{if(!L.isConnected)return obs.disconnect();if(es.some(e=>e.isIntersecting))loadPage(L,true)},{rootMargin:'600px'});obs.observe(M)}}
   catch(e){if(!next)L.innerHTML=`<p class="err">${esc(e.message)}</p>`;else if(M)M.innerHTML=`<p class="err">${esc(e.message)}</p>`}
-  finally{if(g===dGen)dBusy=false}}
- load()}
+  finally{if(g===gen)busy=false}}
+ loadPage($('rlist'))}
 
 /* ---------- photos & video ---------- */
 const imgURL=id=>'/api/images/'+encodeURIComponent(id);
@@ -1251,7 +1259,7 @@ async function renderRecipe(id){
  // A recipe reads as one colour: a strip of its layers, then each layer's paints. A tutorial reads as a model, step by step.
  const layersHTML=(ls,cls='',W='Layer')=>`<ol class="layers ${cls}">${ls.map((s,i)=>{const h=layerHex(s.mix);return `<li><span class="lc"${h?` style="background:${h}"`:''}></span><div><b>${esc(s.title||W+' '+(i+1))}</b>${mixHTML(s.mix)}${s.text?`<div class="steps s">${linkify(s.text)}</div>`:''}${s.image?`<a href="${imgURL(s.image)}" target="_blank" data-big="${esc(s.image)}"><img class="ph" src="${imgURL(s.image)}" alt="${esc(s.title||'Layer '+(i+1))}" loading="lazy"></a>`:''}</div></li>`}).join('')}</ol>`;
  const linkHTML=id=>{const l=L[id];return l?`<div class="lrec"><a href="#/recipe/${esc(l.id)}">${stripHTML(l.layers.map(x=>x.mix))}<b>Recipe: ${esc(l.title)}</b> <span class="s">by ${esc(l.author.name)}</span></a>${layersHTML(l.layers,'sm')}</div>`:'<p class="s">This step used a recipe that is no longer shared.</p>'};
- el.innerHTML=`<p>${dsk?'<a href="#/recipes/desk">← Showcase</a>':'<a href="#/recipes">← Recipes &amp; tutorials</a>'}</p><h1>${esc(r.title)}</h1>
+ el.innerHTML=`<p>${dsk?'<a href="#/recipes/desk">← Showcase</a>':'<a href="#/recipes">← Community</a>'}</p><h1>${esc(r.title)}</h1>
  <p class="s"><span class="tag ${K.c}">${K.t}</span><span class="tag">${r.visibility==='public'?'Public':'Private'}</span>${chl?chalTags(r.meta):rec?'':metaTags(r.meta)}by ${who(r.author)} · updated ${fmtDate(r.updated_at)}</p>
  ${voteHTML(r,mine)}
  ${rec&&r.steps.length?stripHTML(r.steps.map(s=>s.mix),'tall'):''}
@@ -1501,7 +1509,7 @@ window.pdRecipesFor=p=>{
  const show=list=>{if(!box.isConnected)return;
   box.innerHTML=`<h2>Recipes using this paint</h2>${list.length?`<div class="rcl">${list.slice(0,6).map(r=>`<a class="rcm" href="#/recipe/${esc(r.id)}">${stripHTML(r.layers||[])}<b>${esc(r.title)}</b><span>${esc(r.author.name)} · ${bottle(1)} ${r.votes}</span></a>`).join('')}</div>`:'<p class="s">No public recipes use this paint yet.</p>'}
   ${list.length>6?`<button type="button" data-rall>See all ${list.length}</button>`:''}${ME?'<button type="button" data-rnew>+ New recipe with this paint</button>':''}`;
-  const a=box.querySelector('[data-rall]');if(a)a.onclick=()=>{rScope='public';rKind='recipe';rPaint=p.k;location.hash='#/recipes'};
+  const a=box.querySelector('[data-rall]');if(a)a.onclick=()=>{rScope='public';rKind='recipe';rPaint=p.k;location.hash='#/recipes/recipe'};
   const n=box.querySelector('[data-rnew]');if(n)n.onclick=()=>{NMM_DRAFT={kind:'recipe',title:'',steps:[{title:'Base',text:'',image:'',mix:[{k:p.k,parts:1}]}]};location.hash='#/new/recipe'}};
  if(RFOR.has(p.k)){show(RFOR.get(p.k));return}
  box.innerHTML='<h2>Recipes using this paint</h2><p class="s">Loading…</p>';
