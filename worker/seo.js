@@ -846,7 +846,7 @@ function searchIndex(D) {
 // source, so both always agree. Wrangler's bundler wraps inner functions in __name(), so the page defines a stand-in __name. Every word typed must start a word of the paint's name, code, brand or range
 // (or appear inside the name); names that start with what was typed come first.
 function findPaints(L, q, max) {
-  var norm = function (t) { return String(t).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').trim() };
+  var norm = function (t) { return String(t).normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’‘`]/g, '').replace(/[^a-z0-9.]+/g, ' ').trim() };
   // Other names people search a brand by: the company that makes it, or a common short form.
   var A = { 'Pro Acryl': 'monument hobbies', 'Citadel': 'games workshop gw warhammer', 'Army Painter': 'the army painter tap warpaints',
     'Vallejo': 'acrylicos vallejo', 'AK Interactive': 'ak', 'AMMO by Mig': 'mig jimenez', 'Mr. Hobby': 'gsi creos mr color mr hobby',

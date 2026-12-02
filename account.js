@@ -798,7 +798,7 @@ function renderPaints(){
  // The collection tree (every paint in the database, tens of thousands of elements) is only built the first time the pop-up
  // opens: building it with the page made the Paints tab slow to open on phones.
  let trOk=false;const trBuild=()=>{if(trOk)return;trOk=true;tr.innerHTML=treeHTML('data-pc','data-pb');counts();filt()};
- const q=()=>$('pq').value.trim().toLowerCase(),only=()=>$('pOwned').checked,vis=p=>(!q()||(p.n+' '+p.c).toLowerCase().includes(q()))&&(!only()||OWN.has(p.k));
+ const q=()=>sq($('pq').value.trim()),only=()=>$('pOwned').checked,vis=p=>(!q()||sq(p.n+' '+p.c).includes(q()))&&(!only()||OWN.has(p.k));
  const counts=()=>{if(trOk){tr.querySelectorAll('input[data-i]').forEach(e=>e.checked=OWN.has(P[+e.dataset.i].k));
   TREE.forEach(([bn,ss],bi)=>{let bo=0;ss.forEach(x=>bo+=x.ps.filter(i=>OWN.has(P[i].k)).length);tr.querySelector(`[data-pb="${bi}"]`).textContent=bo?'('+bo+' owned)':''});
   Object.entries(SETS).forEach(([id,x])=>{const o=x.ps.filter(i=>OWN.has(P[i].k)).length,n=x.ps.length;const cb=tr.querySelector(`input[data-r="${id}"]`);if(!cb)return;cb.checked=o===n&&o>0;cb.indeterminate=o>0&&o<n;tr.querySelector(`[data-pc="${id}"]`).textContent=o+'/'+n})}
@@ -1229,8 +1229,8 @@ function mixHTML(mix){
 function paintSearch(box,exclude,onPick,water){
  box.innerHTML=`<input class="inp" type="search" placeholder="Add a paint (search name or code)">${OWN.size?'<label class="s"><input type="checkbox"> my paints only</label>':''}<div class="res" hidden></div>`;
  const q=box.querySelector('input[type=search]'),mine=box.querySelector('input[type=checkbox]'),R=box.querySelector('.res');
- const go=()=>{const t=q.value.trim().toLowerCase();if(!t){R.hidden=true;return}const ex=exclude();
-  const hits=P.filter(p=>!p.mix&&(p.n+' '+p.c).toLowerCase().includes(t)&&!ex.includes(p.k)&&(!mine?.checked||OWN.has(p.k))).slice(0,30);
+ const go=()=>{const t=sq(q.value.trim());if(!t){R.hidden=true;return}const ex=exclude();
+  const hits=P.filter(p=>!p.mix&&sq(p.n+' '+p.c).includes(t)&&!ex.includes(p.k)&&(!mine?.checked||OWN.has(p.k))).slice(0,30);
   if(water&&!ex.includes(WATER.k)&&/^(wa(t(er?)?)?|thin|dilut)/.test(t))hits.unshift(WATER);
   R.hidden=false;R.innerHTML=hits.map(p=>p===WATER?`<div class="pi" data-k="${WATER.k}"><i style="background:${WATER.h}"></i><span>💧 Water <em>for thinning, washes and glazes</em></span></div>`:`<div class="pi" data-k="${esc(p.k)}"><i style="background:${p.h}"></i>${star(p)}<span>${esc(p.n)} <em>${esc(p.c)} · ${esc(GL[p.g])}</em></span></div>`).join('')||'<div class="s" style="padding:6px">No matches.</div>';
   R.querySelectorAll('[data-k]').forEach(d=>d.onclick=()=>onPick(d.dataset.k))};

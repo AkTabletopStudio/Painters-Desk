@@ -779,7 +779,8 @@ function remember(){const w=selNow();w.u=SEL_U;try{localStorage.setItem(WK,JSON.
 const W0=selLocal();if(W0){selApply(W0);if(W0.u)SEL_U=W0.u}else P.forEach(p=>p.on=!!on[p.g]);
 const tree=document.getElementById('tree');
 tree.innerHTML=treeHTML('data-gc','data-bc',bi=>TREE[bi][1].some(x=>x.ps.some(i=>on[P[i].g])));
-const qv=()=>document.getElementById('q').value.trim().toLowerCase(),match=(p,q)=>(p.n+' '+p.c).toLowerCase().includes(q);
+// Search text without apostrophes, so 'Tau Light Ochre' finds T'au Light Ochre.
+const sq=t=>t.toLowerCase().replace(/['’‘`]/g,''),qv=()=>sq(document.getElementById('q').value.trim()),match=(p,q)=>sq(p.n+' '+p.c).includes(q);
 const refresh=()=>{sel=null;NB=null;layout();renderNeu();draw()};
 function boxes(){
  const q=qv();tree.querySelectorAll('input[data-i]').forEach(e=>e.checked=P[+e.dataset.i].on);
