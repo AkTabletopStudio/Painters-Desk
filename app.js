@@ -1641,6 +1641,7 @@ const SG_SETS=[
 // The site lists Speedpaint 2.0 only, so this original (1.0) set is matched to the 2.0 paints of the same names.
 {n:'Speedpaint Mega Set (original 1.0)',b:'Army Painter',c:'WP8053',g:'S',x:'plus Speedpaint Medium and a brush',
  p:['Slaughter Red','Blood Red','Purple Alchemy','Hive Dweller Purple','Crusader Skin','Dark Wood','Fire Giant Orange','Zealot Yellow','Sand Golem','Hardened Leather','Pallid Bone','Malignant Green','Camo Cloak','Magic Blue','Highlord Blue','Plasmatic Bolt','Runic Grey','Grim Black','Gravelord Grey','Cloudburst Blue','Holy White','Orc Skin','Absolution Green']},
+{n:'Warhammer Tone Pro Paint Starter Set',b:'Citadel / Warhammer',g:'p',p:['Blackstone Void|T1','Blackstone Void|T5','Blue Gorkshroom|T3','Ultramar Blue|T3','Bloodtoof Red|T3','Hawkshroud Yellow|T3','Megaboss Yellow|T3','Chotec Orange|T4','Hierotek Green|T3','Lustria Green|T3','Shading Medium','Blending Medium']},
 {n:'Warhammer 40,000 Paints + Tools Set',b:'Citadel / Warhammer',g:'bslct',src:'https://www.waylandgames.co.uk/warhammer-40-000-paints-tools-set-52170199001',
  x:'plus clippers, mould line remover and brush',p:['Abaddon Black','Corax White','Wraithbone','Naggaroth Night','Macragge Blue','Leadbelcher','Balthasar Gold',"Bugman's Glow",'Mephiston Red','Thunderhawk Blue','Magos Purple','Agrax Earthshade','Armageddon Dust']},
 {n:'Age of Sigmar Paints + Tools Set',b:'Citadel / Warhammer',g:'bslct',src:'https://www.wargamesusa.com/products/warhammer-age-of-sigmar-paints-and-tools-set-2024-version',
@@ -1654,7 +1655,8 @@ const SG_SETS=[
 {n:'Game Color Advanced Set',b:'Vallejo',c:'72.298',g:'Vu',src:'https://www.dickblick.com/items/vallejo-game-color-acrylic-paint-set-of-16-advanced-colors-18-ml/',
  p:['72.004','72.005','72.011','72.015','72.016','72.019','72.021','72.026','72.035','72.039','72.044','72.045','72.050','72.056','72.059','72.060']}];
 // Entries with no paint on the site yet go in s.un, and the card names them.
-const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];return s.ps=s.p.map(x=>{const l=x.toLowerCase(),q=P.find(q=>s.g.includes(q.g)&&(q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
+// An entry is a code, a name, or 'Name|Code' when a range repeats names (Tone Pro tones T1-T5).
+const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];return s.ps=s.p.map(x=>{const[l,xc]=x.toLowerCase().split('|'),q=P.find(q=>s.g.includes(q.g)&&(xc?q.n.toLowerCase()===l&&q.c.toLowerCase()===xc:q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
 // Scores each set by the gaps its paints you don't own would close: colour areas with nothing in them (the main thing), ramp steps with
 // nothing close, and missing essentials. Sets from a brand you already use get the same small lead as single paints (×1.25).
 // Ties go to the set with fewer paints you already own. r = suggestPaints() result.
