@@ -1750,6 +1750,9 @@ window.pdShowSet=(ps,msg,o)=>{prev={on:P.filter(p=>p.on).map(p=>p.i),m:MODE,s:SC
 $('phGo').onclick=()=>{const ps=[...new Set(COLS.map(c=>c.pick).filter(Boolean))];if(!ps.length)return;dlg.close();
  const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from your photo.`,{sel:ps[0]});
  if($('v-wheel').hidden){location.hash='#/';setTimeout(go,60)}else go()};
+// ✕ closes the bar without undoing; leaving the wheel closes it too.
+$('phUndoX').onclick=()=>{clearTimeout(tm);bar.hidden=true;prev=null};
+addEventListener('hashchange',()=>{if(!bar.hidden&&!/^(#\/?)?(\?|$)/.test(location.hash)){clearTimeout(tm);bar.hidden=true;prev=null}});
 $('phUndoB').onclick=()=>{clearTimeout(tm);bar.hidden=true;if(!prev)return;const v=prev,s=new Set(v.on);P.forEach(p=>p.on=s.has(p.i));prev=null;sync();
  SCH=v.s;HTOL=v.t;HANC=v.a;{const t=$('schTol'),tv=$('schTolV');if(t)t.value=HTOL;if(tv)tv.textContent='±'+HTOL+'°'}schUI();sel=v.sel;NB=v.NB;BL=v.BL;if(MODE!==v.m)setMode(v.m);else draw()}}
 /* Show on wheel focus: after a palette, recipe, challenge or theory-wheel set is put on the wheel, select its main paint and open

@@ -491,6 +491,7 @@ function undoHost(){const T=$('undoT'),d=[...document.querySelectorAll('dialog[o
  if(d!==document.body)d.addEventListener('close',()=>{if(T.parentNode===d)document.body.appendChild(T)},{once:true})}
 function undoBar(keys,on=false){undoHost();if(undoOn!==on)undoK=[];undoOn=on;undoK=[...new Set([...undoK,...keys])];const n=undoK.length;$('undoM').textContent=`${on?'Added':'Removed'} ${n} paint${n===1?'':'s'} ${on?'to':'from'} your collection.`;$('undoT').hidden=false;
  clearTimeout(undoTm);undoTm=setTimeout(()=>{$('undoT').hidden=true;undoK=[]},10000)}
+$('undoX').onclick=()=>{clearTimeout(undoTm);$('undoT').hidden=true;undoK=[]};
 $('undoB').onclick=()=>{clearTimeout(undoTm);$('undoT').hidden=true;const ks=undoK;undoK=[];if(!OWN||!ks.length)return;if(undoOn)pendSure=true;setOwned(ks,!undoOn);if(paintsRedraw)paintsRedraw()};
 // ---------- import paints from a CSV file ----------
 // Reads a spreadsheet export (Brand, Paint Name, SKU/code, optional Range; other columns are ignored), matches each row to a paint
