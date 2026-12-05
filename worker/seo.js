@@ -7,6 +7,7 @@
 import { TECH_TEXT } from './tech-guides.js';
 import { ANATOMY, HAIR, SHAPES, JOBS, CARE, MISTAKES, PICKS } from './brush-guides.js';
 import { CRAFT, CRAFT_DATE } from './craft-guides.js';
+import { ARMY, ARMY_FAC } from './army-guides.js';
 import { cardPNG, cardResponse } from './card.js';
 import { paintPhotos, allPaintPhotos } from './photos.js';
 
@@ -1093,6 +1094,8 @@ const GUIDES = [
   // Painting basics (paint types, thinning, priming and varnishing, airbrushing, contrast paints, black and white, basing, weathering):
   // the words are in craft-guides.js, the page is craftPage.
   ...CRAFT.map(t => ({ ...t, page: craftPage })),
+  // Army colour schemes (Space Marine chapters, Orks and xenos, Chaos legions): built in army-guides.js, same page.
+  ...ARMY.map(t => ({ ...t, page: craftPage })),
 ];
 
 const brandBy = (D, s) => D.brands.find(b => b.slug === s);
@@ -1690,9 +1693,11 @@ const CRAFT_POOL = { op: [p => p.ramp, 40], con: [p => p.t === 'con', 10], met: 
 
 // The nearest paint in each brand for each target colour, as a table (brands down, targets across). Opaque picks use the
 // same lightness-weighted fit as the ramps, without repeats; contrast, metallic and wash picks only look at paints of that type.
+// A target can be a hex or a paint ('citadel/macragge-blue'), which uses that paint's swatch, so the box paint is the target.
 function picksTable(D, { steps, pool = 'op' }) {
   const [ok, min] = CRAFT_POOL[pool], grade = closeness;
-  const T = steps.map(([r, h, rx]) => ({ r, t: hexLab(h), h, rx }));
+  const hexOf = h => { if (h[0] === '#') return h; const p = bySlugPath(D, h); if (!p) throw new Error('Unknown paint in guide picks: ' + h); return p.h };
+  const T = steps.map(([r, h0, rx]) => { const h = hexOf(h0); return { r, t: hexLab(h), h, rx } });
   // A step with a name pattern (a black base should be a paint called black) takes the nearest such paint when one is
   // within ΔE 11, before the other steps are fitted.
   const fitNamed = pool => {
@@ -1777,7 +1782,8 @@ export function renderGuides(D) {
 // Inspiration palettes live in the Palettes tab of Tutorials & Community, so they are not listed with the guides.
 const guideOrder = () => [...GUIDES.filter(g => g.learn), ...GUIDES.filter(g => g.basic).sort((a, b) => a.basic - b.basic),
   ...GUIDES.filter(g => g.brush).sort((a, b) => a.brush - b.brush), ...GUIDES.filter(g => g.q).sort((a, b) => a.level - b.level),
-  ...GUIDES.filter(g => g.more).sort((a, b) => a.more - b.more), ...GUIDES.filter(g => g.col).sort((a, b) => a.col - b.col), ...GUIDES.filter(g => g.all), ...GUIDES.filter(g => g.conv)];
+  ...GUIDES.filter(g => g.more).sort((a, b) => a.more - b.more), ...GUIDES.filter(g => g.col).sort((a, b) => a.col - b.col),
+  ...GUIDES.filter(g => g.army).sort((a, b) => ARMY_FAC.findIndex(f => f[0] === a.fac) - ARMY_FAC.findIndex(f => f[0] === b.fac) || a.army - b.army), ...GUIDES.filter(g => g.all), ...GUIDES.filter(g => g.conv)];
 
 function guideLinks(cur) {
   const li = g => `<li><a href="/guides/${g.slug}">${esc(g.label)}</a></li>`;
@@ -1787,17 +1793,18 @@ function guideLinks(cur) {
 function guidesPage(D) {
   const n = D.brands.reduce((a, b) => a + b.paints.length, 0).toLocaleString('en');
   const title = 'Miniature painting guides and paint conversion charts';
-  const desc = 'Colour theory for miniature painters, how to thin paints, prime, varnish, layer, airbrush, use contrast paints, paint black and white, red and yellow, base and weather models, brush types and the best brushes for miniatures, step-by-step guides to drybrushing, edge highlighting, zenithal highlights, glazing, skin, gems, OSL and NMM with the best paints for each, wet blending, metallics, bone, leather, wood and cloth, choosing a colour scheme, first paints to buy, replacing a discontinued paint, mixing colours, military colours, and conversion charts between Citadel, Vallejo, Army Painter, Pro Acryl, AK, Two Thin Coats, Scale75 and Tamiya, plus a Tone Pro chart, built from ' + n + ' paints. Swatch colours are estimates.';
+  const desc = 'Colour theory for miniature painters, how to thin paints, prime, varnish, layer, airbrush, use contrast paints, paint black and white, red and yellow, base and weather models, brush types and the best brushes for miniatures, step-by-step guides to drybrushing, edge highlighting, zenithal highlights, glazing, skin, gems, OSL and NMM with the best paints for each, wet blending, metallics, bone, leather, wood and cloth, choosing a colour scheme, first paints to buy, replacing a discontinued paint, mixing colours, military colours, colour schemes for Space Marine chapters, Orks, xenos and Chaos legions, and conversion charts between Citadel, Vallejo, Army Painter, Pro Acryl, AK, Two Thin Coats, Scale75 and Tamiya, plus a Tone Pro chart, built from ' + n + ' paints. Swatch colours are estimates.';
   const card = g => `<li><a href="/guides/${g.slug}"><b>${esc(g.label)}</b></a>${g.q ? `<span class="chip">${RAMPS[g.q](guideBase(D, g).lab).map(x => `<i style="background:${labHex(x.t)}"></i>`).join('')}</span>` : ''}<em>${esc(g.blurb)}</em></li>`;
   const charts = (k, h) => `<div><h3>${h}</h3><ul class="m">${GUIDES.filter(g => g.conv && g.conv[k] === 'citadel').map(g => `<li><a href="/guides/${g.slug}">${esc(g.label)}</a></li>`).join('')}</ul></div>`;
   const body = `<h1>Paint guides</h1>
-<p class="prose">Guides to colour, painting basics, brushes, techniques and materials, colour schemes and your collection, and conversion charts between brands, built from the ${n} paints on The Painters Desk. Everything here comes from the same swatch estimates and conversion charts as the colour wheel, so treat matches as close, never exact.</p>
+<p class="prose">Guides to colour, painting basics, brushes, techniques and materials, colour schemes and your collection, army colour schemes, and conversion charts between brands, built from the ${n} paints on The Painters Desk. Everything here comes from the same swatch estimates and conversion charts as the colour wheel, so treat matches as close, never exact.</p>
 <section class="panel"><h2>Start here</h2><ul class="m gl">${GUIDES.filter(g => g.learn).map(card).join('')}</ul></section>
 <section class="panel"><h2>Painting basics</h2><p class="s">The groundwork every model needs: what each paint type is, thinning, priming and varnishing, layering, airbrushing, contrast paints, black and white, red and yellow, bases and weathering.</p><ul class="m gl">${guideOrder().filter(g => g.basic).map(card).join('')}</ul></section>
 <section class="panel"><h2>Brushes</h2><p class="s">What to paint with: brush types, and the brushes worth buying for each job.</p><ul class="m gl">${guideOrder().filter(g => g.brush).map(card).join('')}</ul></section>
 <section class="panel"><h2>Painting techniques</h2><p class="s">Easiest first. Each guide goes step by step, explains the colour behind the ramp and lists the best paints in every brand.</p><ul class="m gl">${guideOrder().filter(g => g.q).map(card).join('')}</ul></section>
 <section class="panel"><h2>More techniques and materials</h2><p class="s">Wet blending, metallic paints, and how to paint bone, leather, wood and cloth, with the closest paints in every brand.</p><ul class="m gl">${guideOrder().filter(g => g.more).map(card).join('')}</ul></section>
 <section class="panel"><h2>Colours, schemes and your collection</h2><p class="s">Choosing a colour scheme, the first paints to buy, replacing a paint you can't get, mixing your own colours, and military colour standards.</p><ul class="m gl">${guideOrder().filter(g => g.col).map(card).join('')}</ul></section>
+<section class="panel"><h2>Army colour schemes</h2><p class="s">The colour theory behind well-known armies, with the box (studio) scheme step by step and the closest paints in every brand. Unofficial fan guides.</p>${ARMY_FAC.map(([f, h]) => `<h3>${esc(h)}</h3><ul class="m gl">${guideOrder().filter(g => g.army && g.fac === f).map(card).join('')}</ul>`).join('')}</section>
 <section class="panel"><h2>Conversion charts</h2><p class="s">Every paint in one brand with its closest match in another.</p><p><a class="btn" href="/guides/${ALL_SLUG}">One chart for every brand</a> Pick any brand and see its closest match in all the others, or download it as a spreadsheet.</p><div class="grid">${charts(0, 'From Citadel')}${charts(1, 'To Citadel')}<div><h3>Other charts</h3><ul class="m">${GUIDES.filter(g => g.conv && !g.conv.slice(0, 2).includes('citadel')).map(g => `<li><a href="/guides/${g.slug}">${esc(g.label)}</a></li>`).join('')}</ul></div></div></section>
 <p>Looking for one paint? <a href="/paints">Browse every brand</a>.${PALS.length ? ` Looking for a colour scheme? <a href="/#/recipes/palette">Browse the ${PALS.length} inspiration palettes</a> in Tutorials &amp; Community.` : ''}</p>`;
   return page({ title, desc, path: '/guides', body, crumbs: [['Guides', '/guides']], ld: [webPage('/guides', title, desc, 'CollectionPage')] });
