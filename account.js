@@ -126,7 +126,10 @@ window.pdPaintLook=paintLook;
 // Only a tap outside the frame counts, not one on its padding. Forms and confirm boxes are left out so typed text isn't lost.
 document.addEventListener('click',e=>{const d=e.target;if(!(d instanceof HTMLDialogElement)||!d.open||!d.matches('.pqd,.pickdlg,.th,.phd'))return;
  const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
-function showOnWheel(keys){const s=new Set(keys);P.forEach(p=>p.on=s.has(p.k));sync();location.hash='#/'}
+// o (optional): what to focus once the wheel is showing, as paint keys: {sel:key or [keys], sch:scheme, blend:[keys]} (app.js pdWheelFocus).
+function showOnWheel(keys,o){const s=new Set(keys);P.forEach(p=>p.on=s.has(p.k));sync();location.hash='#/';if(!o||!window.pdWheelFocus)return;
+ const g=k=>BYKEY.get(k)||P.find(p=>p.k===k)||null,G=l=>(l||[]).map(g).filter(Boolean);
+ setTimeout(()=>pdWheelFocus({sel:Array.isArray(o.sel)?G(o.sel):g(o.sel),sch:o.sch||null,blend:G(o.blend)}),60)}
 
 /* ---------- session ---------- */
 // The wheel opens on the newest of this browser's and the account's last selection; with neither, on the user's collection.
@@ -734,7 +737,7 @@ function renderPlan(){const box=$('pln');if(!box||!OWN)return;let v='';try{v=loc
  <p class="s">Close enough and mixes are within ΔE 6 of the colour. Swatches are estimates, so test mixes and check paints in person.</p>`;
  wirePlan();
  const w=$('plnWant');if(w)w.onclick=()=>{setWant(buys.filter(k=>!WANT.has(k)),true);w.textContent='Added to your shopping list';w.disabled=true};
- $('plnWheel').onclick=()=>showOnWheel([...new Set(R.flatMap(r=>r.st==='own'?[r.t.p.k]:r.st==='close'?[r.best.q.k]:r.st==='mix'?r.mix.m.map(x=>x[0].k):r.buy?[r.buy.k]:[]))])}
+ $('plnWheel').onclick=()=>{const ks=[...new Set(R.flatMap(r=>r.st==='own'?[r.t.p.k]:r.st==='close'?[r.best.q.k]:r.st==='mix'?r.mix.m.map(x=>x[0].k):r.buy?[r.buy.k]:[]))];showOnWheel(ks,{sel:ks})}}
 function wirePlan(){const s=$('plnS');if(s)s.onchange=()=>{try{localStorage.setItem('pd-plan',s.value)}catch(e){}renderPlan()};
  const b=$('pln');if(b&&!b.dataset.w){b.dataset.w=1;b.addEventListener('click',e=>{const a=e.target.closest('[data-sa]');if(!a)return;setOwned([a.dataset.sa],true);if(paintsRedraw)paintsRedraw();renderPlan()})}}
 async function loadPlanRecs(){if(PLRECS)return;const m=new Map();
@@ -1157,7 +1160,7 @@ function chalBox(box){
  const s=q('chS');if(s)s.onchange=()=>{chalWant=s.value;CHAL=null;re()};
  const a=q('chAll');if(a)a.onchange=()=>{chalAll=a.checked;CHAL=null;re()};
  on('chGo',()=>{CHAL.acc=Date.now();chalSave();re()});
- on('chWheel',()=>{const d=box.closest('dialog');if(d)d.close();showOnWheel(CHAL.items.map(x=>x.k))});
+ on('chWheel',()=>{const d=box.closest('dialog');if(d)d.close();showOnWheel(CHAL.items.map(x=>x.k),{sel:CHAL.b,sch:CHAL.s})});
  on('chQuit',()=>{const b=q('chQuit');if(!b.dataset.c){b.dataset.c=1;b.textContent='Click again to give up';return}CHAL=null;chalSave();re()})}
 // The wheel's 🎲 Challenge button: the same palette in a pop-up, so you never leave the wheel. Links inside it close it.
 (()=>{const b=$('chBtn'),d=$('chDlg');if(!b||!d)return;
@@ -1310,7 +1313,11 @@ async function renderRecipe(id){
   ${ME?`<label class="f"><span>Add a comment</span><textarea id="cBody" maxlength="2000" style="min-height:70px" class="inp"></textarea></label><div class="row"><button class="btn pri" id="cGo" type="button">Post comment</button><span class="err" id="cErr"></span></div>`:signInLink('Registered painters can join the discussion.')}</div>`
   :(mine?'<p class="s">This is private, so only you can see it. Make it public to share it and open the discussion.</p>':'')}`;
  el.querySelectorAll('#rp .chip,.mix .chip[data-k]').forEach(c=>c.onclick=()=>{const p=BYKEY.get(c.dataset.k);if(p)paintLook(p)});
- if($('rWheel'))$('rWheel').onclick=()=>showOnWheel(r.paints);
+ // Show on wheel opens the view the post came from: a recipe's layers as a blend, a challenge on its scheme with the main colour
+ // picked, a palette or tutorial with its first colour picked.
+ if($('rWheel'))$('rWheel').onclick=()=>{const ks=r.steps.map(s=>(s.mix.find(m=>m.k!=='water')||{}).k).filter(Boolean),
+  main=chl&&(r.steps.find(s=>/^main$/i.test((s.title||'').split(':')[0].trim()))||{}).mix;
+  showOnWheel(r.paints,rec&&!pal&&ks.length>1?{sel:ks[0],blend:ks}:chl?{sel:main&&main[0]?[main[0].k,...ks]:ks,sch:r.meta&&r.meta.scheme}:{sel:ks.length?ks:r.paints})};
  if($('rTake'))$('rTake').onclick=()=>chalTake(r);
  if($('rShare'))$('rShare').onclick=async()=>{const m=await pdShare({title:r.title,text:`${r.title} by ${r.author.name} on The Painters Desk`,url:shareURL(r.id)});$('rShM').textContent=m==='copied'?'Link copied.':m==='fail'?'Could not share here.':''};
  if($('rRep'))$('rRep').onclick=()=>openReport('recipe',r.id,r.title);
