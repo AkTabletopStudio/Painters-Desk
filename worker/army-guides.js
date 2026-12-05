@@ -40,6 +40,21 @@ function army(a) {
       'For how to thin a glaze, see <a href="/guides/glazing">glazing</a>.',
     ] });
   }
+  if (a.comp) {
+    const m = a.comp, k = m.steps.map(x => `[[${x[1]}]]`);
+    sections.push({ h: 'Starting from a complementary base coat', body: [
+      `For more depth, start in the opposite colour on the wheel and build the army's colour over it. A trace of the complement stays in the deepest recesses, and because complements darken and mute each other, those shadows look deep and rich instead of flat black. ${m.why}`,
+      { ol: [
+        'Prime black or dark grey.',
+        `Basecoat ${k[0]} all over, then ${k[1]} on the raised areas.`,
+        `Glaze ${m.over || a.under.over} over everything in two or three thin coats, building up more on the raised areas, so the complement only shows in the recesses.`,
+        'Layer and edge highlight with the box scheme colours above.',
+        'If the shadows look muddy, the glazes were too thick: let more of the complement show, or use a darker complement.',
+      ] },
+      'The nearest paint in each brand for the complementary base coat:',
+      { picks: { pool: 'op', steps: m.steps } },
+    ] });
+  }
   if (a.extra) sections.push(...a.extra);
   sections.push({ h: 'Lore and variations', body: [{ ul: a.vars }] });
   sections.push({ h: 'Common mistakes', body: [{ ul: a.mistakes }] });
@@ -47,10 +62,10 @@ function army(a) {
     slug: a.slug, army: a.ord, fac: a.fac, label: a.name, date: DATE,
     title: `How to paint ${a.name}: colour theory and the box scheme`,
     blurb: a.blurb,
-    desc: `How to paint ${a.name} for Warhammer 40,000: the colour theory behind the scheme (${a.harmonyShort}), the 60/30/10 split, the box scheme step by step with Citadel paints and the closest paints in every other brand${a.con ? ', a quick contrast-paint version' : ''}${a.under ? ', an underpainting version' : ''}, lore variations and common mistakes.`,
+    desc: `How to paint ${a.name} for Warhammer 40,000: the colour theory behind the scheme (${a.harmonyShort}), the 60/30/10 split, the box scheme step by step with Citadel paints and the closest paints in every other brand${a.con ? ', a quick contrast-paint version' : ''}${a.under ? ', an underpainting version' : ''}${a.comp ? ', a complementary base coat for depth' : ''}, lore variations and common mistakes.`,
     intro: [
       ...a.intro,
-      `This guide explains why the scheme works, using the ideas in <a href="/guides/colour-theory">colour theory</a> and <a href="/guides/choosing-a-colour-scheme">choosing a colour scheme</a>, then paints the box scheme step by step. The Citadel paints are the usual recipe for the studio look; the tables find the nearest paint in every other brand. An underpainting version shows a second way to get there. Swatch colours are estimates, so check against the real pots. This is an unofficial fan guide: Warhammer 40,000 and its armies are trademarks of Games Workshop, and The Painters Desk is not linked to or endorsed by them.`,
+      `This guide explains why the scheme works, using the ideas in <a href="/guides/colour-theory">colour theory</a> and <a href="/guides/choosing-a-colour-scheme">choosing a colour scheme</a>, then paints the box scheme step by step. The Citadel paints are the usual recipe for the studio look; the tables find the nearest paint in every other brand. Underpainting and complementary base coat versions show other ways to get there, with more depth. Swatch colours are estimates, so check against the real pots. This is an unofficial fan guide: Warhammer 40,000 and its armies are trademarks of Games Workshop, and The Painters Desk is not linked to or endorsed by them.`,
     ],
     sections,
     faq: a.faq,
@@ -80,6 +95,7 @@ const RAW = [
     con: { text: ["Over a white or Grey Seer primer, one coat of a blue contrast paint does the armour, base and shade in one go. Edge highlight with a bright blue or a blue-grey afterwards."],
       steps: [['Armour', c('ultramarines-blue')], ['Black', c('black-templar')], ['Red', c('blood-angels-red')]] },
     under: { why: "A cool grey underpainting keeps the blue clean and bright.", steps: [['Dark', c('mechanicus-standard-grey')], ['Mid', c('celestra-grey')], ['Light', c('white-scar')]], over: "[[citadel/ultramarines-blue]] or thin glazes of [[citadel/macragge-blue]]" },
+    comp: { why: "Blue's complement is orange, so a warm orange-brown under the blue gives the armour warm, deep shadows.", steps: [['Complement shadow', c('mournfang-brown')], ['Complement base', c('skrag-brown')]] },
     vars: [
       "Shoulder pad trim marks the company in the Codex Astartes: 1st white or silver, 2nd gold, 3rd red, 4th green, 5th black, 6th orange, 7th purple, 8th grey, 9th blue, 10th none.",
       "The chapter icon (an inverted omega) goes on the left shoulder in white.",
@@ -110,6 +126,7 @@ const RAW = [
     con: { text: ["Over Wraithbone or white, a red contrast paint gives a bright red in one coat. Highlight with a warm orange-red afterwards."],
       steps: [['Armour', c('blood-angels-red')], ['Black', c('black-templar')], ['Bone', c('skeleton-horde')]] },
     under: { why: "Red is see-through, so a warm brown-to-orange underpainting makes it glow and shades it towards a rich, dark red instead of a dirty one.", steps: [['Dark', c('doombull-brown')], ['Mid', c('squig-orange')], ['Light', c('ungor-flesh')]], over: "[[citadel/blood-angels-red]] or thin glazes of [[citadel/mephiston-red]]" },
+    comp: { why: "Red's complement is green: a dark, muted green under red gives a rich crimson shadow, the way classic painters shade red.", steps: [['Complement shadow', c('lupercal-green')], ['Complement base', c('death-world-forest')]] },
     vars: [
       "The Death Company wear black armour with red saltires and crosses: paint black with grey edge highlights and red markings.",
       "The Sanguinary Guard wear gold armour with red robes and black wings or details.",
@@ -140,6 +157,7 @@ const RAW = [
     con: { text: ["A green contrast paint over a light grey primer gives the armour in one coat; a bone contrast does the robes."],
       steps: [['Armour', c('dark-angels-green')], ['Robes', c('skeleton-horde')], ['Red', c('blood-angels-red')], ['Black', c('black-templar')]] },
     under: { why: "A neutral grey underpainting keeps the green deep; do the robes in a brown-to-bone underpainting with a bone contrast over it.", steps: [['Dark', c('eshin-grey')], ['Mid', c('administratum-grey')], ['Light', c('pallid-wych-flesh')]], over: "[[citadel/dark-angels-green]] or thin glazes of [[citadel/caliban-green]]" },
+    comp: { why: "Green's complement is red: a burgundy under the green makes the shadows deep and slightly warm.", steps: [['Complement shadow', c('barak-nar-burgundy')], ['Complement base', c('khorne-red')]] },
     vars: [
       "Deathwing (1st company): bone armour with red, black and green details. Paint it with the robe ramp above.",
       "Ravenwing (2nd company): black armour with cold blue-grey edge highlights and red details.",
@@ -170,6 +188,7 @@ const RAW = [
     con: { text: ["Space Wolves Grey contrast over a white or Grey Seer primer gives the armour in one coat; brown contrast paints over the same primer do the pelts."],
       steps: [['Armour', c('space-wolves-grey')], ['Pelts', c('snakebite-leather')], ['Yellow', c('iyanden-yellow')], ['Red', c('blood-angels-red')]] },
     under: { why: "The armour is already a soft blue-grey, so a plain grey underpainting under a blue-grey contrast is the fastest route.", steps: [['Dark', c('mechanicus-standard-grey')], ['Mid', c('celestra-grey')], ['Light', c('ulthuan-grey')]], over: "[[citadel/space-wolves-grey]] or thin glazes of [[citadel/the-fang]]" },
+    comp: { why: "The blue-grey's complement is a muted orange-brown, which also ties the armour to the pelts and leather.", steps: [['Complement shadow', c('thondia-brown')], ['Complement base', c('balor-brown')]] },
     vars: [
       "Each Great Company has its own marking colours and icons on the shoulders; yellow and red are the most common.",
       "Wolf Guard often wear a darker or ornate armour with more gold and fur.",
@@ -199,6 +218,7 @@ const RAW = [
     con: { text: ["Imperial Fist contrast over a white primer is the fastest way to good yellow armour. Edge highlight with a pale yellow."],
       steps: [['Armour', c('imperial-fist')], ['Black', c('black-templar')], ['Red', c('blood-angels-red')]] },
     under: { why: "Yellow covers badly, but over a warm ochre underpainting it only needs to tint. The ochre also gives yellow the warm orange-brown shadows it should have.", steps: [['Dark', c('balor-brown')], ['Mid', c('tau-light-ochre')], ['Light', c('wraithbone')]], over: "[[citadel/imperial-fist]] or thin glazes of [[citadel/averland-sunset]]" },
+    comp: { why: "Yellow's complement is purple. Keep it muted (a purple-grey) and only in the deepest recesses, and layer the yellow fairly opaque, or it turns green.", steps: [['Complement shadow', c('xereus-purple')], ['Complement base', c('warpfiend-grey')]], over: "[[citadel/averland-sunset]] and then [[citadel/yriel-yellow]], thinned but not watery," },
     vars: [
       "Successors include the Crimson Fists (blue armour with red hands) and the Black Templars (black armour with white and red).",
       "Horus Heresy era VII Legion armour is a similar yellow, often with black and white heraldic trim.",
@@ -227,6 +247,7 @@ const RAW = [
     con: { text: ["A mid green contrast paint over a light primer gives the armour in one coat. Edge highlight with a yellow-green."],
       steps: [['Armour', c('karandras-green')], ['Flame', c('magmadroth-flame')], ['Black', c('black-templar')]] },
     under: { why: "A warm olive-to-khaki underpainting pushes the green towards yellow, which suits Salamanders.", steps: [['Dark', c('death-world-forest')], ['Mid', c('krieg-khaki')], ['Light', c('wraithbone')]], over: "[[citadel/karandras-green]] or thin glazes of [[citadel/warpstone-glow]]" },
+    comp: { why: "Green's complement is red, which also echoes the flame accents: a deep red under the green warms the shadows.", steps: [['Complement shadow', c('khorne-red')], ['Complement base', c('wazdakka-red')]] },
     vars: [
       "Drake-scale cloaks are often green or orange-brown with darker scale edges.",
       "Horus Heresy era XVIII Legion armour is a darker green, with black and gold details.",
@@ -255,6 +276,7 @@ const RAW = [
     con: { text: ["Black Templar contrast over a mid grey primer gives a black that already shows some shape; add the edge highlights afterwards."],
       steps: [['Armour', c('black-templar')], ['Icon', c('apothecary-white')], ['Red', c('blood-angels-red')]] },
     under: { why: "For black armour, underpaint the highlights in cold blue-grey and glaze black over them: the black then has its highlights built in.", steps: [['Dark', c('abaddon-black')], ['Mid', c('thunderhawk-blue')], ['Light', c('fenrisian-grey')]], over: "[[citadel/black-templar]] thinned with Contrast Medium" },
+    comp: { why: "Black has no complement, so start from the colour opposite the red lenses: a deep teal-blue. The black then reads cold, and the red lenses glow against it.", steps: [['Complement shadow', c('incubi-darkness')], ['Complement base', c('dark-reaper')]] },
     vars: [
       "Horus Heresy era XIX Legion armour is the same black with white details.",
       "Some painters use dark grey armour with black recesses for a softer look on the table.",
@@ -283,6 +305,7 @@ const RAW = [
     con: { text: ["Apothecary White contrast over a white primer shades the armour in one coat."],
       steps: [['Armour', c('apothecary-white')], ['Red', c('blood-angels-red')], ['Black', c('black-templar')]] },
     under: { why: "White is the one colour you can't glaze over grey, so here the underpainting is the shading: grey values first, then thin white only on the light areas.", steps: [['Dark', c('dawnstone')], ['Mid', c('celestra-grey')], ['Light', c('ulthuan-grey')]], over: "thin layers of [[citadel/white-scar]] on the upper surfaces, or [[citadel/apothecary-white]] over everything", fin: "Finish with a sharp pure white edge highlight." },
+    comp: { why: "White has no complement either, so shade it in the colour opposite the red trim: a cool blue-grey. The red then looks brighter next to it.", steps: [['Complement shadow', c('thunderhawk-blue')], ['Complement base', c('celestra-grey')]] },
     vars: [
       "Horus Heresy era V Legion armour is white with red trim, much like today's.",
       "Bikers and riders often have topknots and long moustaches: a dark hair colour adds value contrast near the face.",
@@ -313,6 +336,7 @@ const RAW = [
     con: { text: ["Ork Flesh contrast over a white or Grey Seer primer gives the skin in one coat; then add clan colour."],
       steps: [['Skin', c('ork-flesh')], ['Goffs', c('black-templar')], ['Evil Sunz', c('blood-angels-red')], ['Bad Moons', c('bad-moon-yellow')]] },
     under: { why: "A warm brown-to-bone underpainting gives Ork skin a warm, sun-baked green with dark, rich shadows.", steps: [['Dark', c('rhinox-hide')], ['Mid', c('zandri-dust')], ['Light', c('screaming-skull')]], over: "[[citadel/ork-flesh]] or thin glazes of [[citadel/warboss-green]]" },
+    comp: { why: "Green skin's complement is red: a red-brown base under the green gives the skin warm, fleshy depth.", steps: [['Complement shadow', c('doombull-brown')], ['Complement base', c('bloodreaver-flesh')]] },
     vars: [
       "Older Orks are often painted a darker, olive green; younger Boyz paler.",
       "Bad Moons are rich and show it: more gold teef and shiny metal.",
@@ -341,6 +365,7 @@ const RAW = [
     con: { text: ["A brown-ochre contrast over a light primer gives a fast armour colour; grey contrast paints do the under-suit and skin."],
       steps: [['Armour', c('snakebite-leather')], ['Under-suit', c('basilicanum-grey')], ['Skin', c('gryph-charger-grey')], ['Weapons', c('black-templar')]] },
     under: { why: "A brown-to-bone underpainting under a brown contrast gives the ochre armour its shading in one go.", steps: [['Dark', c('rhinox-hide')], ['Mid', c('karak-stone')], ['Light', c('wraithbone')]], over: "[[citadel/snakebite-leather]] or [[citadel/aggaros-dunes]]" },
+    comp: { why: "Ochre is a muted orange, so its complement is blue: a blue-grey under the ochre gives cool, deep shadows on the armour plates.", steps: [['Complement shadow', c('stormwolf-blue')], ['Complement base', c('thunderhawk-blue')]] },
     vars: [
       "Vior'la Sept: white armour with red markings.",
       "Farsight Enclaves: red armour with white.",
@@ -368,6 +393,7 @@ const RAW = [
     con: { text: ["Contrast paints over a white primer give each craftworld's armour in one coat."],
       steps: [['Alaitoc', c('talassar-blue')], ['Biel-Tan', c('aeldari-emerald')], ['Iyanden', c('iyanden-yellow')], ['Saim-Hann', c('blood-angels-red')]] },
     under: { why: "A neutral grey underpainting works for every craftworld: only the colour over the top changes.", steps: [['Dark', c('mechanicus-standard-grey')], ['Mid', c('grey-seer')], ['Light', c('white-scar')]], over: "the craftworld's contrast paint ([[citadel/talassar-blue]], [[citadel/aeldari-emerald]], [[citadel/iyanden-yellow]] or [[citadel/blood-angels-red]])" },
+    comp: { why: "For Alaitoc blue the complement is orange-brown; for Biel-Tan green use a red, for Iyanden yellow a purple, for Saim-Hann red a green.", steps: [['Complement shadow', c('mournfang-brown')], ['Complement base', c('skrag-brown')]], over: "the craftworld's contrast paint or thin glazes of its base colour" },
     vars: [
       "Biel-Tan: green armour with white helmets and trim.",
       "Iyanden: yellow armour with blue details; their wraith constructs are yellow too.",
@@ -400,6 +426,7 @@ const RAW = [
     con: { text: ["A green contrast paint over white is the fastest glow."],
       steps: [['Glow', c('warp-lightning')], ['Plates', c('black-templar')]] },
     under: { why: "For metal, the underpainting is a metallic zenithal: dark metal everywhere, bright metal from above. A dark glaze then ties it together.", steps: [['Dark', c('warplock-bronze')], ['Mid', c('leadbelcher')], ['Light', c('stormhost-silver')]], over: "a thin glaze of Nuln Oil, or a thinned green contrast for an eerie tint", fin: "Paint the plates and the glow as in the box scheme.", pool: 'met' },
+    comp: { why: "The glow is green, so a red-purple under the metal makes the recesses read warm and the green glow look even brighter by contrast.", steps: [['Complement shadow', c('doombull-brown')], ['Complement base', c('screamer-pink')]], over: "[[citadel/leadbelcher]] in thin coats, then a [[citadel/necron-compound]] drybrush," },
     vars: [
       "Szarekhan dynasty: gold and silver with green glow.",
       "Many dynasties change the glow colour (blue, red, purple) or the armour plate colour; the same rules apply.",
@@ -426,6 +453,7 @@ const RAW = [
     con: { text: ["Magos Purple is itself a contrast paint, so the flesh is already a one-coat job. Purple contrast paints also do a quick carapace."],
       steps: [['Flesh', c('magos-purple')], ['Carapace', c('leviathan-purple')], ['Weapons', c('blood-angels-red')]] },
     under: { why: "The box scheme is already an underpainting: a light primer under see-through purple. For more depth, sketch the light in purple-grey first.", steps: [['Dark', c('naggaroth-night')], ['Mid', c('warpfiend-grey')], ['Light', c('wraithbone')]], over: "[[citadel/magos-purple]] on the flesh and [[citadel/leviathan-purple]] on the carapace" },
+    comp: { why: "Purple's complement is yellow-green: a muted olive under the carapace and a pale khaki under the flesh keep the purples from going flat.", steps: [['Complement shadow', c('death-world-forest')], ['Complement base', c('krieg-khaki')]] },
     vars: [
       "Hive Fleet Behemoth: blue flesh and red carapace (a cool and warm pair).",
       "Older Leviathan art swaps it round: purple flesh and pale carapace.",
@@ -457,6 +485,7 @@ const RAW = [
     con: { text: ["Black Legion contrast over a mid grey primer gives a black with some built-in shading."],
       steps: [['Armour', c('black-legion')], ['Red', c('blood-angels-red')], ['Bone', c('skeleton-horde')]] },
     under: { why: "As with any black armour, underpaint the highlights in grey and glaze black over them.", steps: [['Dark', c('abaddon-black')], ['Mid', c('eshin-grey')], ['Light', c('dawnstone')]], over: "[[citadel/black-legion]] thinned with Contrast Medium" },
+    comp: { why: "Black has no complement, so start from the colour opposite the red and gold: a deep teal-blue. It makes the gold and red look warmer.", steps: [['Complement shadow', c('incubi-darkness')], ['Complement base', c('dark-reaper')]] },
     vars: ["Sons of Horus (Horus Heresy era): sea green armour with gold and black trim.", "Many Black Legion warbands add a second colour on shoulder pads or spikes."],
     mistakes: ["Highlights too wide: the black turns grey.", "Gold everywhere: keep it to trim."],
     faq: [['What colour are Black Legion?', 'Black armour with gold trim and red details.']],
@@ -482,6 +511,7 @@ const RAW = [
     con: { text: ["A dark red contrast over a light primer gives a quick blood red."],
       steps: [['Armour', c('flesh-tearers-red')], ['Black', c('black-templar')], ['Bone', c('skeleton-horde')]] },
     under: { why: "A dark brown-to-orange underpainting under red gives a deep blood red with warm highlights.", steps: [['Dark', c('dryad-bark')], ['Mid', c('squig-orange')], ['Light', c('ungor-flesh')]], over: "[[citadel/flesh-tearers-red]] or thin glazes of [[citadel/khorne-red]]" },
+    comp: { why: "Red's complement is green: a dark green under the red gives a deep, almost black blood red in the recesses.", steps: [['Complement shadow', c('lupercal-green')], ['Complement base', c('death-world-forest')]] },
     vars: ["Horus Heresy era World Eaters: white armour with blue trim.", "Khorne Berzerkers often add more brass and black."],
     mistakes: ["Too bright a red: it starts to look like Blood Angels.", "Too much blood effect: a little is more striking."],
     faq: [['What colour are World Eaters?', 'Deep red armour with brass and black in Warhammer 40,000; white and blue in the Horus Heresy.']],
@@ -507,6 +537,7 @@ const RAW = [
     con: { text: ["Death Guard Green is a classic speed base; a green contrast (Militarum Green) over a light primer also works."],
       steps: [['Armour', c('militarum-green')], ['Bone', c('skeleton-horde')], ['Flesh', c('plaguebearer-flesh')]] },
     under: { why: "A brown-to-khaki underpainting under green is ideal for Nurgle: the brown shows through as grime and rot.", steps: [['Dark', c('rhinox-hide')], ['Mid', c('krieg-khaki')], ['Light', c('pallid-wych-flesh')]], over: "[[citadel/militarum-green]] or thin glazes of [[citadel/death-guard-green]]" },
+    comp: { why: "Olive's complement is a muted red-purple: a bruise-coloured base under the green makes the armour look diseased.", steps: [['Complement shadow', c('screamer-pink')], ['Complement base', c('daemonette-hide')]] },
     vars: ["Horus Heresy era Death Guard: off-white or pale grey armour with green trim.", "Many Nurgle armies push the armour paler, almost bone, for an older, rotting look."],
     mistakes: ["Too much weathering: the model turns into brown mush.", "Clean, bright brass: tarnish it."],
     faq: [['What colour are Death Guard?', 'A faded olive green armour (Citadel Death Guard Green) with rust, brass and bone.']],
@@ -532,6 +563,7 @@ const RAW = [
     con: { text: ["A blue contrast over a light primer gives the armour quickly."],
       steps: [['Armour', c('leviadon-blue')], ['Pink', c('volupus-pink')], ['Red', c('blood-angels-red')]] },
     under: { why: "A cool grey underpainting keeps the turquoise clean.", steps: [['Dark', c('mechanicus-standard-grey')], ['Mid', c('celestra-grey')], ['Light', c('white-scar')]], over: "[[citadel/leviadon-blue]] or thin glazes of [[citadel/thousand-sons-blue]]" },
+    comp: { why: "Turquoise's complement is red-orange, which also echoes Magnus's red: a warm red-brown under the blue deepens the shadows.", steps: [['Complement shadow', c('mournfang-brown')], ['Complement base', c('bloodreaver-flesh')]] },
     vars: ["Horus Heresy era Thousand Sons: red armour with white or bone and gold.", "Rubric Marines often have glowing eyes in blue or green."],
     mistakes: ["Blue too pale: keep the armour deep so the gold shines.", "Flat yellow gold: shade it brown and highlight it bright."],
     faq: [['What colour are Thousand Sons?', 'Turquoise blue armour with gold in Warhammer 40,000; red in the Horus Heresy.']],
@@ -557,6 +589,7 @@ const RAW = [
     con: { text: ["Pink and purple contrast paints over a white primer give vivid armour quickly."],
       steps: [['Armour', c('volupus-pink')], ['Purple', c('shyish-purple')], ['Black', c('black-templar')]] },
     under: { why: "A purple-grey underpainting under pink and purple contrasts gives the blend from dark purple to bright pink almost for free.", steps: [['Dark', c('naggaroth-night')], ['Mid', c('slaanesh-grey')], ['Light', c('white-scar')]], over: "[[citadel/shyish-purple]] in the shadows and [[citadel/volupus-pink]] over the lights" },
+    comp: { why: "Purple-pink's complement is yellow-green: a muted olive under the purple gives deep, slightly sickly shadows that suit Slaanesh.", steps: [['Complement shadow', c('castellan-green')], ['Complement base', c('ogryn-camo')]] },
     vars: ["Horus Heresy era III Legion: deep purple with gold, before the excess.", "Noise Marines often add clashing extra colours."],
     mistakes: ["Purple too dark: it reads as black.", "Too many accent colours: keep to one or two."],
     faq: [["What colour are Emperor's Children?", 'Purple to pink armour with gold trim and black details.']],
@@ -582,6 +615,7 @@ const RAW = [
     con: { text: ["A dark blue contrast over a mid grey primer."],
       steps: [['Armour', c('ultramarines-blue')], ['Red', c('blood-angels-red')], ['Bone', c('skeleton-horde')]] },
     under: { why: "Underpaint the highlights in cold blue-grey and glaze dark blue over them for a deep midnight blue.", steps: [['Dark', c('abaddon-black')], ['Mid', c('thunderhawk-blue')], ['Light', c('fenrisian-grey')]], over: "[[citadel/ultramarines-blue]] or thin glazes of [[citadel/night-lords-blue]]" },
+    comp: { why: "Midnight blue's complement is orange: a dark orange-brown under the blue gives the armour depth and ties it to the bronze trim.", steps: [['Complement shadow', c('rhinox-hide')], ['Complement base', c('mournfang-brown')]] },
     vars: ["Horus Heresy era VIII Legion: the same midnight blue with lightning.", "Some warbands add more red, others more bone."],
     mistakes: ["Lightning too thick: keep it thin and jagged.", "Blue too dark: highlight so the armour reads."],
     faq: [['What colour are Night Lords?', 'Midnight blue armour with red lightning bolts and bronze trim.']],
@@ -606,6 +640,7 @@ const RAW = [
     metal: { text: "Brass trim. The nearest metallics in each brand:",
       steps: [['Brass', c('runelord-brass')], ['Gold', c('retributor-armour')]] },
     under: { why: "For steel, the underpainting is a metallic zenithal: dark metal everywhere, bright steel from above, then a dark glaze.", steps: [['Dark', c('warplock-bronze')], ['Mid', c('leadbelcher')], ['Light', c('stormhost-silver')]], over: "a thin glaze of Nuln Oil or a dark brown wash", fin: "Add the hazard stripes and brass as in the box scheme.", pool: 'met' },
+    comp: { why: "Steel has no colour, so use the colour opposite the yellow stripes: a deep violet under the metal makes the stripes look brighter.", steps: [['Complement shadow', c('naggaroth-night')], ['Complement base', c('xereus-purple')]], over: "[[citadel/leadbelcher]] in thin coats, then a [[citadel/ironbreaker]] drybrush," },
     vars: ["Horus Heresy era IV Legion: the same steel with hazard stripes.", "Weathering suits Iron Warriors: chips, soot and oil."],
     mistakes: ["Painting the black stripes first.", "Clean, shiny steel: add a dark wash."],
     faq: [['What colour are Iron Warriors?', 'Bare steel armour with yellow and black hazard stripes and brass.']],
@@ -631,6 +666,7 @@ const RAW = [
     con: { text: ["A dark red contrast over a light primer."],
       steps: [['Armour', c('flesh-tearers-red')], ['Black', c('black-templar')], ['Parchment', c('skeleton-horde')]] },
     under: { why: "A dark brown-to-red underpainting under a dark red contrast gives a deep, wine-red crimson.", steps: [['Dark', c('dryad-bark')], ['Mid', c('bloodreaver-flesh')], ['Light', c('cadian-fleshtone')]], over: "[[citadel/flesh-tearers-red]] or thin glazes of [[citadel/word-bearers-red]]" },
+    comp: { why: "Crimson's complement is green: a dark green under the red gives a deep, wine-dark shadow.", steps: [['Complement shadow', c('lupercal-green')], ['Complement base', c('castellan-green')]] },
     vars: ["Horus Heresy era XVII Legion: the same crimson with black and gold.", "Dark Apostles carry the most scripture and gold."],
     mistakes: ["Red too bright.", "Parchment pure white: it should be warm."],
     faq: [['What colour are Word Bearers?', 'Deep crimson armour with black trim and gold.']],
