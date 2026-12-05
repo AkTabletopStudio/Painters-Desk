@@ -411,11 +411,13 @@ const HSC={
  mono:{n:'Monochrome',offs:[0],roles:['Main'],prop:[100],
   why:'One hue, many values. Every paint here sits close to the main hue, darkest to lightest.',
   tip:'Contrast comes from value alone, so push the darkest shadows and brightest highlights further than feels natural. A neutral grey or a single complement dot keeps it from going flat.'}};
-let SCH='comp',HTOL=20;try{const o=JSON.parse(localStorage.getItem('pd-scheme'));if(o){if(HSC[o.s])SCH=o.s;if(o.t>=10&&o.t<=30)HTOL=+o.t}}catch(e){}
+// HANC {p,w}: Show on wheel can turn a scheme a little off the selected paint's own hue (to w) so a set's paints land in its bands;
+// it applies only while p stays selected.
+let SCH='comp',HTOL=20,HANC=null;try{const o=JSON.parse(localStorage.getItem('pd-scheme'));if(o){if(HSC[o.s])SCH=o.s;if(o.t>=10&&o.t<=30)HTOL=+o.t}}catch(e){}
 const schSave=()=>{try{localStorage.setItem('pd-scheme',JSON.stringify({s:SCH,t:HTOL}))}catch(e){}};
 const hAng=h=>U(h)*Math.PI/180-Math.PI/2;
 function harmony(b){const sc=HSC[SCH],tol=SCH==='mono'?Math.min(HTOL,14):HTOL,mine=p=>!ONLY_MINE||own(p);
-const groups=sc.offs.map((o,k)=>{const t=(b.W+o+360)%360,main=o===0;let l=CH.filter(p=>p!==b&&hd(p.W,t)<=tol);const band=[b,...l].filter(p=>hd(p.W,t)<=tol||p===b);
+const A=HANC&&HANC.p===b?HANC.w:b.W,groups=sc.offs.map((o,k)=>{const t=(A+o+360)%360,main=o===0;let l=CH.filter(p=>p!==b&&hd(p.W,t)<=tol);const band=[b,...l].filter(p=>hd(p.W,t)<=tol||p===b);
 if(SCH==='mono')l=[b,...uniqSw(l.sort((x,y)=>x.lab[0]-y.lab[0]),b,11)].sort((x,y)=>x.lab[0]-y.lab[0]);
 else{l.sort((x,y)=>ptS(x,t,b,!main)-ptS(y,t,b,!main));l=main?[b,...uniqSw(l,b,4)]:uniqSw(l,b,6)}
 const sc2=p=>ptS(p,t,b)+28*Math.abs(p.L-b.L)+(mine(p)?0:1000),pk=main?b:[...l].sort((x,y)=>sc2(x)-sc2(y))[0]||null;
@@ -1741,13 +1743,45 @@ const bar=$('phUndo');
 $('phSave').onclick=()=>{const cs=COLS.filter(c=>c.pick);if(!cs.length)return;
  NMM_DRAFT={kind:'palette',title:'',steps:cs.map(c=>({title:'',text:'',image:'',recipe:'',mix:[{k:c.pick.k,parts:1}]}))};dlg.close();location.hash='#/new/palette'};
 // Shows just these paints on the wheel (Colours mode) with an Undo bar; also used by the Palettes page.
-window.pdShowSet=(ps,msg)=>{prev=P.filter(p=>p.on).map(p=>p.i);P.forEach(p=>p.on=false);ps.forEach(p=>p.on=true);if(MODE!=='col')setMode('col');sync();
+// o (optional, see pdWheelFocus): which paint to select and which scheme or blend to open, so the wheel shows what the button came from.
+window.pdShowSet=(ps,msg,o)=>{prev={on:P.filter(p=>p.on).map(p=>p.i),m:MODE,s:SCH,t:HTOL,a:HANC,sel,NB,BL};P.forEach(p=>p.on=false);ps.forEach(p=>p.on=true);if(MODE!=='col'&&!(o&&o.blend))setMode('col');sync();pdWheelFocus(o);
  $('phUndoM').textContent=msg;bar.hidden=false;clearTimeout(tm);tm=setTimeout(()=>bar.hidden=true,15000);
  document.getElementById('w').scrollIntoView({behavior:'smooth',block:'start'})};
 $('phGo').onclick=()=>{const ps=[...new Set(COLS.map(c=>c.pick).filter(Boolean))];if(!ps.length)return;dlg.close();
- const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from your photo.`);
+ const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from your photo.`,{sel:ps[0]});
  if($('v-wheel').hidden){location.hash='#/';setTimeout(go,60)}else go()};
-$('phUndoB').onclick=()=>{clearTimeout(tm);bar.hidden=true;if(!prev)return;const s=new Set(prev);P.forEach(p=>p.on=s.has(p.i));prev=null;sync()}}
+// ✕ closes the bar without undoing; leaving the wheel closes it too.
+$('phUndoX').onclick=()=>{clearTimeout(tm);bar.hidden=true;prev=null};
+addEventListener('hashchange',()=>{if(!bar.hidden&&!/^(#\/?)?(\?|$)/.test(location.hash)){clearTimeout(tm);bar.hidden=true;prev=null}});
+$('phUndoB').onclick=()=>{clearTimeout(tm);bar.hidden=true;if(!prev)return;const v=prev,s=new Set(v.on);P.forEach(p=>p.on=s.has(p.i));prev=null;sync();
+ SCH=v.s;HTOL=v.t;HANC=v.a;{const t=$('schTol'),tv=$('schTolV');if(t)t.value=HTOL;if(tv)tv.textContent='±'+HTOL+'°'}schUI();sel=v.sel;NB=v.NB;BL=v.BL;if(MODE!==v.m)setMode(v.m);else draw()}}
+/* Show on wheel focus: after a palette, recipe, challenge or theory-wheel set is put on the wheel, select its main paint and open
+   the view it came from. o={sel:paint or [paints], sch:harmony scheme key, blend:[paints in layer order]}; all optional.
+   - blend (2+ paints): Blends mode with exactly those paints as fixed steps, darkest to lightest, sel as the base.
+   - sch: Colours mode on that harmony scheme (not saved as the painter's default scheme; Undo puts the old one back).
+   - sel: selected like a tap, so its harmonies and matches show; a grey/neutral opens in the neutrals panel. */
+function pdWheelFocus(o){if(!o)return;const ok=p=>p&&P.includes(p)&&p.on&&shown(p);
+ // sel can be a list (a tutorial's or plan's paints in order): the first colourful one wins, else the first grey.
+ if(Array.isArray(o.sel)){const l=o.sel.filter(ok);o={...o,sel:l.find(p=>CH.includes(p))||l[0]||null}}
+ const bl=(o.blend||[]).filter((p,i,a)=>ok(p)&&a.indexOf(p)===i);
+ if(bl.length>=2){const b=ok(o.sel)&&bl.includes(o.sel)?o.sel:bl[0];bl.sort((x,y)=>x.L-y.L);
+  BL={b,b2:bl[bl[0]===b?bl.length-1:0],s:bl.map(p=>p===b?{p,base:1}:{p,sp:p,m:0,man:1})};sel=CH.includes(b)?b:null;NB=b;ACT=null;nmmSkip=[];
+  if(MODE!=='mix')setMode('mix');else draw();return}
+ if(o.sch&&HSC[o.sch]&&SCH!==o.sch){SCH=o.sch;schUI()}
+ if(MODE!=='col')setMode('col');
+ const p=ok(o.sel)?o.sel:null;if(!p){draw();return}
+ // A set's paints rarely sit exactly on the scheme's angles, so widen the hue band (up to the slider's 30°, this visit only) until
+ // each of its colourful paints falls in a role band; otherwise the scheme would say "no paint here" for a paint the set has.
+ // Other schemes may also turn up to 30° off the main paint's hue (HANC), whichever angle fits the set best. Complementary
+ // draws its own view from the paint's hue, so it only widens.
+ HANC=null;
+ if(o.sch&&SCH!=='mono'&&CH.includes(p)){const Q=CH.filter(q=>q!==p&&q.on&&paintType(q)!=='met'),F=HSC[SCH].offs,
+  dev=w=>Math.max(hd(p.W,w),0,...Q.map(q=>Math.min(...F.map(f=>hd(q.W,(w+f+720)%360)))));
+  let bw=p.W,need=dev(p.W);const R=SCH==='comp'?0:30;for(let d=-R;d<=R;d++){const w=(p.W+d+360)%360,v=dev(w);if(v<need-.5){need=v;bw=w}}
+  if(bw!==p.W)HANC={p,w:bw};
+  if(need>HTOL){HTOL=Math.min(30,Math.ceil(need));const t=document.getElementById('schTol'),tv=document.getElementById('schTolV');if(t)t.value=HTOL;if(tv)tv.textContent='±'+HTOL+'°'}}
+ if(CH.includes(p)){sel=p;NB=p;nmmSkip=[];draw()}else{sel=null;draw();neutralShow(p)}}
+window.pdWheelFocus=pdWheelFocus;
 /* ---------- Inspiration palettes (Palettes tab of Tutorials & Community, #/palettes/<slug>) ----------
    Original themed palettes from palettes.js. Each colour is a target swatch with a job (main, accent, metal...), matched to the
    nearest opaque paints (metallic paints for a metal colour) by ΔE, from one brand or all, or only the painter's own paints.
@@ -1867,7 +1901,8 @@ function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).
    bl.forEach(p=>{if(p)p.on=true});sync();location.hash='#/';setTimeout(()=>hOpenBlend(bl),60);return}
   if(b.dataset.c===undefined)return;(PK[x.s]=PK[x.s]||{})[+b.dataset.c]=P[+b.dataset.i].k;detail(el,x)};
  $('plShow').onclick=()=>{const ps=[...new Set(R.filter(r=>r.pick).map(r=>r.pick.p))],hid=ps.filter(p=>!shown(p)).length;location.hash='#/';
-  setTimeout(()=>pdShowSet(ps,`Showing the ${x.n} palette (${ps.length} paints).`+(hid?` ${hid} hidden by Paint types.`:'')),60)};
+  const m=R[0]&&R[0].pick&&R[0].pick.p;
+  setTimeout(()=>pdShowSet(ps,`Showing the ${x.n} palette (${ps.length} paints).`+(hid?` ${hid} hidden by Paint types.`:''),x.mood?{sel:R.filter(r=>r.pick).map(r=>r.pick.p),sch:x.sch}:{sel:m}),60)};
  // Shares the palette's guide page, which has its own swatch picture for link previews.
  const Sh=$('plShare');if(Sh)Sh.onclick=async()=>{const C=window.Capacitor,o=C&&C.isNativePlatform&&C.isNativePlatform()||!/^https?:$/.test(location.protocol)?'https://paintersdesk.com':location.origin;
   const m=await pdShare({title:x.n+' colour scheme',text:`${x.n} colour scheme for miniatures on The Painters Desk`,url:o+'/guides/palettes/'+x.s});$('plShM').textContent=m==='copied'?'Link copied.':m==='fail'?'Could not share here.':''};
@@ -2163,12 +2198,14 @@ const TOUR_ON=false;
   const C=p=>Math.hypot(p.lab[1],p.lab[2]),sc=p=>V.L?Math.abs(p.lab[0]-V.L)+1.2*hd(p.W,t)-.15*C(p):1.5*hd(p.W,t)-.6*C(p);
   c.sort((x,y)=>sc(x)-sc(y));const o=[],seen=new Set();for(const p of c){const k=p.n+'|'+p.h;if(seen.has(k))continue;seen.add(k);o.push(p);if(o.length>=n)break}
   if(S.s==='mono')o.sort((x,y)=>x.lab[0]-y.lab[0]);return o}
- let SHOWN=[];
+ let SHOWN=[],MAIN=null;
  function lists(){const w=snap(A);if(w===lastSlice&&!lists.force)return;lists.force=false;lastSlice=w;
   const canMine=!!OWN&&pool(false).length>0,all=S.all||!canMine,ps=pool(all),sc=HSC[S.s],n=S.s==='mono'?8:4;
   g('twSrc').hidden=!OWN;[['twMine',!all],['twAll',all]].forEach(([i,v])=>{g(i).setAttribute('aria-pressed',v);g(i).classList.toggle('pri',v)});
   g('twNote').textContent=OWN?(canMine?'':'Add paints on My paints to see your own here. Showing all paints for now.'):'Showing all paints. Sign in and add your paints to see only the ones you own.';
-  SHOWN=[];const rows=sc.offs.map((o,i)=>{const t=((w+o)%360+360)%360,l=near(ps,t,n);let extra='';
+  SHOWN=[];MAIN=null;const rows=sc.offs.map((o,i)=>{const t=((w+o)%360+360)%360,l=near(ps,t,n);let extra='';
+   // The main mark's best paint (the middle value for monochrome, whose list runs dark to light) is selected by Show on wheel.
+   if(i===0)MAIN=l[S.s==='mono'?l.length>>1:0]||null;
    if(!l.length&&!all){const z=near(pool(true),t,2);SHOWN.push(...z);extra=z.length?`<p class="s">None of your paints sit here. Closest from all paints:</p><div class="twl">${z.map(chip).join('')}</div>`:''}
    SHOWN.push(...l);
    return`<div class="twr"><div class="twrh"><b class="twb${o?'':' twb0'}">${i+1}</b><span class="twsw" style="background:${col(t,.5)}"></span><span><b>${E(nm(t))}</b> <em>${E((sc.roles||['Main','Complement'])[i])}</em></span></div>${l.length?`<div class="twl">${l.map(chip).join('')}</div>`:extra||'<p class="s">No paints here yet.</p>'}</div>`});
@@ -2198,7 +2235,7 @@ const TOUR_ON=false;
  g('twList').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const p=P.find(q=>q.k===b.dataset.k);if(!p)return;
   if(window.pdPaintLook)pdPaintLook(p,{onWheel:()=>dlg.close()});else{dlg.close();if(!p.on){p.on=true;sync()}showP(p)}};
  g('twGo').onclick=()=>{const ps=[...new Set(SHOWN)];if(!ps.length)return;dlg.close();
-  const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from the theory wheel.`);
+  const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from the theory wheel.`,{sel:MAIN||ps[0],sch:S.s});
   if(document.getElementById('v-wheel').hidden){location.hash='#/';setTimeout(go,60)}else go()};
  btn.onclick=()=>{g('twRing').innerHTML=ring();g('twType').textContent=OKW?'OKLab (perceptual) wheel: hues spaced the way eyes see them, so scheme points land on balanced colours: yellow opposite blue-violet.':TRAD?'Traditional (screen colour) wheel: red opposite cyan.':'Painter\'s wheel: red, yellow and blue primaries, red opposite green.';
   // Start on the selected paint's slice when one is picked on the wheel.
