@@ -757,7 +757,7 @@ function renderPaints(){
  // Layout like the wheel page: a summary of the collection up top (editing happens in a pop-up), then the tools, most used first.
  el.innerHTML=colTabs('paints')+`
  <div class="panel psum"><div class="psh"><b id="pcnt"></b> <span class="s" id="pmsg"></span></div><div class="chips pbr" id="pbr"></div>
- <div class="row"><button class="btn pri" id="pEdit" type="button">Edit my collection</button><button class="btn" id="pWheel" type="button">Show on wheel</button><button class="btn" id="pScan" type="button">Scan paints</button><button class="btn" id="pCus" type="button" hidden>Add custom paint</button><button class="btn" id="pCsv" type="button">Import from CSV</button><button class="btn" id="pRst" type="button">Restore a backup</button></div>
+ <div class="row"><button class="btn pri" id="pEdit" type="button">Edit my collection</button><button class="btn" id="pSet" type="button">Add a paint set</button><button class="btn" id="pWheel" type="button">Show on wheel</button><button class="btn" id="pScan" type="button">Scan paints</button><button class="btn" id="pCus" type="button" hidden>Add custom paint</button><button class="btn" id="pCsv" type="button">Import from CSV</button><button class="btn" id="pRst" type="button">Restore a backup</button></div>
  <p class="s">Your paints get a ★ on the wheel and in matches. Changes save automatically.</p></div>
  <details class="panel" id="ownd" hidden><summary><b>My paints list</b> <span class="s" id="ownN"></span></summary>${DETOK?'<label class="owqt"><input type="checkbox" id="ownQ"> Count pots <span class="s">(how many of each you have)</span></label>':''}<div id="ownL"></div><div class="row"><button class="btn sm" type="button" id="ownCp">Copy list</button><span class="s" id="ownM"></span></div></details>
  <div class="panel ptip" id="ptip" hidden><b>Start by ticking the paints you own.</b> <span class="s">Open your collection, pick a brand and tick a whole range or single paints. Suggestions, plans and matches then work from them.</span><div class="row"><button class="btn pri" id="pTip" type="button">Tick my paints</button></div></div>
@@ -767,6 +767,8 @@ function renderPaints(){
  <details class="panel" id="cusd" hidden><summary><b>My custom paints</b> <span class="s" id="cusN"></span></summary><div id="cusP"></div></details>
  <details class="panel" id="mixd" hidden><summary><b>My mixes</b> <span class="s" id="mixN"></span></summary><div id="mixP"></div></details>
  <dialog class="pd pickdlg" id="colDlg" aria-labelledby="colT"><div class="pkh"><h2 id="colT">My collection</h2><span class="s" id="pcnt2"></span></div>
+ <details class="fset" id="fsd"><summary><b>Find my set</b> <span class="s">Add every paint in a boxed set you own</span></summary>
+ <input id="fsq" type="search" placeholder="Set name, code or brand (e.g. Starter, WP8066, Vallejo)" aria-label="Search paint sets"><div id="fsl" aria-live="polite"></div></details>
  <div class="bar"><input id="pq" type="search" placeholder="Search paints (name or code)"><label style="align-self:center"><input type="checkbox" id="pOwned"> Only paints I own</label></div>
  <div id="ptree"></div><div class="row pkf"><button class="btn pri" type="button" id="colOk">Done</button></div></dialog>
  <dialog class="pd pickdlg" id="csvDlg" aria-labelledby="csvT"><button class="cpx pqx" type="button" aria-label="Close" onclick="this.closest('dialog').close()">×</button><div class="pkh"><h2 id="csvT">Import paints from a CSV</h2></div>
@@ -785,7 +787,25 @@ function renderPaints(){
  // Fold-away sections remember whether they were left open (Suggested paints and Plan keep their own keys).
  [['shopd','pd-shopd'],['mixd','pd-mixd'],['cusd','pd-cusd']].forEach(([id,k])=>{const d=$(id);try{d.open=localStorage.getItem(k)!=='0'}catch(e){d.open=true}d.addEventListener('toggle',()=>{try{localStorage.setItem(k,d.open?'1':'0')}catch(e){}})});
  const colOpen=bi=>{const d=$('colDlg');trBuild();d.showModal();if(bi!=null){const b=$('ptree').querySelector(`[data-pb="${bi}"]`),br=b&&b.closest('details.br');if(br){br.open=true;br.scrollIntoView({block:'start'})}}else $('pq').focus()};
- $('pEdit').onclick=()=>colOpen();$('pRst').onclick=rstOpen;
+ $('pEdit').onclick=()=>colOpen();
+ // Find my set: search every boxed set the site knows (SG_SETS in app.js) and add all its paints in one go.
+ // Uses the same bulk-add confirm (BULK or more new paints) and Undo bar as ticking a whole range.
+ const fsAl=s=>Object.keys(CSV_BR).filter(k=>BRANDS[CSV_BR[k]]&&BRANDS[CSV_BR[k]][0]===s.b).join(' ');
+ const fsHay=s=>s.hay||(s.hay=sq([s.n,s.c||'',s.b,[...new Set([...s.g].map(g=>GL[g]).filter(Boolean))].join(' '),fsAl(s)].join(' ')));
+ const fsDraw=()=>{const box=$('fsl');if(!box)return;const w=sq($('fsq').value.trim()).split(/\s+/).filter(Boolean);
+  if(!w.length){box.innerHTML=`<p class="s">Search ${SG_SETS.length} boxed sets by name, code or brand. Paints you already own are left as they are.</p>`;return}
+  const hits=SG_SETS.filter(s=>{const h=fsHay(s);return w.every(x=>h.includes(x))}).map(s=>{const ps=sgSetPaints(s);return{s,ps,nw:ps.filter(p=>!OWN.has(p.k))}}).filter(o=>o.ps.length);
+  if(!hits.length){box.innerHTML='<p class="s">No set matches that yet. Try fewer words, or tick the paints one by one below.</p>';return}
+  const MAX=20;
+  box.innerHTML=hits.slice(0,MAX).map(o=>`<div class="sgset" data-fs="${SG_SETS.indexOf(o.s)}"><div class="nnm"><b>${esc(o.s.n)}</b><span>${esc(o.s.b.split(' / ')[0])}${o.s.c?' · '+esc(o.s.c):''} · ${o.ps.length} paints${o.s.x?', '+esc(o.s.x):''}</span></div>
+   <div class="sgsw">${o.ps.map(p=>`<span class="${OWN.has(p.k)?'on':''}" style="background:${p.h}" title="${esc(p.n)}${OWN.has(p.k)?' (yours)':''}">${OWN.has(p.k)?'✓':''}</span>`).join('')}</div>
+   <p class="s">${o.s.un&&o.s.un.length?`Also in the box, not on the site yet: ${esc(o.s.un.join(', '))}. `:''}${o.nw.length?(o.nw.length<o.ps.length?`You own ${o.ps.length-o.nw.length} already, so ${o.nw.length} would be added.`:`All ${o.ps.length} would be added.`):'You have every paint in this set.'}</p>
+   <div class="row"><button type="button" class="btn sm${o.nw.length?' pri':''}" data-fsa${o.nw.length?'':' disabled'}>${o.nw.length?`I have this set: add ${o.nw.length} paint${o.nw.length===1?'':'s'}`:'All in your collection ✓'}</button></div></div>`).join('')
+   +(hits.length>MAX?`<p class="s">${hits.length-MAX} more sets match. Add another word to narrow it down.</p>`:'')};
+ $('fsq').addEventListener('input',fsDraw);$('fsd').addEventListener('toggle',()=>{if($('fsd').open){fsDraw();$('fsq').focus()}});
+ $('fsl').addEventListener('click',e=>{const b=e.target.closest('[data-fsa]');if(!b||b.disabled)return;const s=SG_SETS[+b.closest('[data-fs]').dataset.fs],ks=sgSetPaints(s).filter(p=>!OWN.has(p.k)).map(p=>p.k);if(!ks.length)return;
+  if(ks.length>=BULK){askBulk(ks,s.n,true);return}setOwned(ks,true);undoBar(ks,true);if(paintsRedraw)paintsRedraw()});
+ $('pSet').onclick=()=>{colOpen();$('fsd').open=true;fsDraw();$('fsq').focus()};$('pRst').onclick=rstOpen;
  $('pCsv').onclick=csvOpen;$('pCus').onclick=()=>cuOpen(null);$('pScan').onclick=scanStart;$('csvTpl').onclick=csvTemplate;$('csvExp').onclick=csvMine;
  $('csvFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>csvShow(String(rd.result));rd.onerror=()=>{$('csvOut').innerHTML='<p class="s">That file could not be read.</p>'};rd.readAsText(f)};
  $('csvGo').onclick=()=>csvShow($('csvTxt').value);$('csvOut').addEventListener('change',csvSum);
@@ -838,7 +858,7 @@ function renderPaints(){
    if(ch.length){setOwned(ch,on);undoBar(ch,on)}}
   else if(t.dataset.i!==undefined){const k=P[+t.dataset.i].k;setOwned([k],t.checked);if(!t.checked)undoBar([k])}
   $('pmsg').textContent='Saving…';counts()});
- paintsRedraw=()=>{if(!$('ptree'))return;$('pmsg').textContent='Saving…';counts();filt();sugLater()};
+ paintsRedraw=()=>{if(!$('ptree'))return;$('pmsg').textContent='Saving…';counts();filt();fsDraw();sugLater()};
  // Suggested paints: worked out in app.js (suggestPaints), redrawn shortly after the collection changes.
  {const d=$('sugd');try{d.open=localStorage.getItem('pd-sug')!=='0'}catch(e){d.open=true}d.ontoggle=()=>{try{localStorage.setItem('pd-sug',d.open?'1':'0')}catch(e){}}}
  // Panel settings (how many, which brand) and paints marked Not interested stay on this device.
