@@ -117,11 +117,45 @@ function paintLook(p,o={}){const d=$('pqDlg'),ql=x=>mq(x.d)[0],
   ${mtHTML(p).replace('Matches in other ranges</h2>','Matches in other ranges</h2><p class="s pqn">✓ = listed in a conversion chart, ≈ = closest swatch colour.</p>')}<p class="s">Swatch colours are estimates, so check the paint in person.</p>`;
  const ad=$('pqAdd'),can=!!OWN&&!p.mix&&p.g!=='B',own=can&&OWN.has(p.k);ad.hidden=!can;ad.disabled=own;ad.textContent=own?'In your collection':'Add to my paints';
  ad.onclick=()=>{setOwned([p.k],true);if(o.onAdd)o.onAdd();d.close()};
+ const cb=$('pqC');cb.hidden=!!p.mix||p.g==='B';cb.onclick=()=>{d.close();pdCompare(p)};
  $('pqWant').innerHTML=wantBtn(p);
  $('pqW').href='#/?paint='+encodeURIComponent(p.k);$('pqW').onclick=()=>{d.close();if(o.onWheel)o.onWheel()};$('pqP').href='paints/find?k='+encodeURIComponent(p.g+'|'+p.c+'|'+p.n);
  if(!p.mix&&p.g!=='B')paintPhotosInto($('pqB'),p.k,p.n,{h:'h3',before:$('pqB').firstChild,onGo:()=>d.close()});
  d.onclose=()=>{$('pqB').innerHTML=''};d.showModal();d.querySelector('.pqx').focus()}
 window.pdPaintLook=paintLook;
+// Compare any two paints side by side (⇄ Compare in the paint pop-up and the wheel's selected paint): both swatches, ΔE with its
+// closeness level, how the second differs in words, and links to the full comparison page and the wheel. Pick either paint with the search box.
+let CMP_I=null;const cmpNorm=t=>String(t||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/['’‘`]/g,'').replace(/[^a-z0-9.]+/g,' ').trim();
+function cmpIndex(){return CMP_I||(CMP_I=P.filter(p=>!p.mix&&p.g!=='B').map(p=>({p,n:cmpNorm(p.n),h:' '+cmpNorm(p.n+' '+p.c+' '+BRANDS[BR_OF[p.g]][0]+' '+GL[p.g])})))}
+function cmpFind(q,skip){const w=cmpNorm(q),ws=w.split(' ').filter(Boolean),out=[];if(!ws.length)return out;
+ for(const e of cmpIndex()){if(skip.includes(e.p))continue;if(!ws.every(x=>e.h.includes(' '+x)||(x.length>2&&e.n.includes(x))))continue;
+  out.push({p:e.p,s:e.n===w?0:e.n.startsWith(w)?1:(' '+e.n).includes(' '+ws[0])?2:3,l:e.n.length})}
+ return out.sort((a,b)=>a.s-b.s||a.l-b.l).slice(0,20).map(x=>x.p)}
+function cmpWords(a,b){const out=[],dL=b.lab[0]-a.lab[0],dC=chrOf(b)-chrOf(a),hd=(x,y)=>(y-x+540)%360-180;
+ if(Math.abs(dL)>=3)out.push(`${Math.abs(dL)>=10?'noticeably ':'a little '}${dL>0?'lighter':'darker'}`);
+ if(Math.abs(dC)>=4)out.push(`${Math.abs(dC)>=12?'much ':''}${dC>0?'more saturated':'more muted'}`);
+ if(chrOf(a)>8&&chrOf(b)>8){const w=Math.abs(hd(hueAt(a),60))-Math.abs(hd(hueAt(b),60));if(Math.abs(w)>=6)out.push(w>0?'warmer':'cooler')}
+ return out}
+function pdCompare(a,b){const d=$('cmpDlg');if(!d||!a)return;let slot=b?null:'b';
+ const brn=p=>BRANDS[BR_OF[p.g]][0].replace(' / Warhammer',''),q=$('cmpQ'),R=$('cmpR');
+ const card=(p,k)=>p?`<div class="cmpc"><div class="cmps" style="background:${p.h}" role="img" aria-label="Estimated swatch colour ${p.h}"></div><b>${esc(p.n)}</b><span class="s">${esc(brn(p))} · ${esc(GL[p.g])}${p.c?' · '+esc(p.c):''}</span><button class="btn sm" type="button" data-cs="${k}">Change</button></div>`
+  :`<div class="cmpc cmpe"><div class="cmps"></div><b>Pick a paint</b><span class="s">Type its name or code below</span></div>`;
+ function draw(){$('cmpA').innerHTML=card(a,'a')+card(b,'b');
+  $('cmpA').querySelectorAll('[data-cs]').forEach(x=>x.onclick=()=>{slot=x.dataset.cs;$('cmpL').textContent=`Swap ${slot==='a'?a.n:b.n} for`;q.value='';R.innerHTML='';$('cmpS').hidden=false;q.focus()});
+  $('cmpS').hidden=!slot;$('cmpL').textContent=slot==='a'?`Swap ${a.n} for`:slot==='b'&&b?`Swap ${b.n} for`:`Compare ${a.n} with`;
+  if(!b){$('cmpV').innerHTML='';return}
+  const e=dE(a,b),[cl,lb]=mq(e),ws=cmpWords(a,b),ck=(MT[a.i]||[]).find(m=>m[0]===b.i)||(MT[b.i]||[]).find(m=>m[0]===a.i),ta=paintType(a),tb=paintType(b);
+  $('cmpV').innerHTML=`<p class="cmpd"><span class="nq ${cl}">${lb} match</span> <b>ΔE ${e.toFixed(1)}</b></p>
+<p>${ws.length?`${esc(b.n)} is ${ws.join(', ')} than ${esc(a.n)}.`:'Our swatches for the two are almost the same.'}${ta!==tb?' They are different kinds of paint, so they won’t behave the same on the model even where the colour is close.':''}</p>
+${ck?`<p><b style="color:#2a9d5c">✓</b> ${esc(MSRC[ck[1]]||'A conversion chart')} lists these two as equivalents.</p>`:''}
+<p class="s">ΔE is the colour difference between our two swatch estimates (${MQ_TXT}). Swatch colours are estimates, so check the real paints side by side before you commit.</p>
+<div class="row pqa"><a class="btn pri" href="paints/find?k=${encodeURIComponent(a.k)}&amp;vs=${encodeURIComponent(b.k)}">Full comparison page</a><a class="btn" href="#/" id="cmpW">Show both on wheel</a></div>`;
+  $('cmpW').onclick=ev=>{ev.preventDefault();d.close();showOnWheel([a.k,b.k],{sel:a.k})}}
+ q.oninput=()=>{const hs=cmpFind(q.value,[a,b].filter(Boolean));R.innerHTML=q.value.trim()?(hs.length?hs.map(p=>`<li><button type="button" class="chip" data-ci="${p.i}"><i style="background:${p.h}"></i>${esc(p.n)}${p.c&&p.c!==p.n?` (${esc(p.c)})`:''} <em>${esc(brn(p))} · ${esc(GL[p.g])}</em></button></li>`).join(''):'<li class="s">No paints match</li>'):''};
+ q.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();const f=R.querySelector('[data-ci]');if(f)f.click()}};
+ R.onclick=ev=>{const c=ev.target.closest('[data-ci]');if(!c)return;const p=P[+c.dataset.ci];if(slot==='a')a=p;else b=p;slot=null;q.value='';R.innerHTML='';draw()};
+ q.value='';R.innerHTML='';draw();if(!d.open)d.showModal();if(slot)q.focus();else d.querySelector('.pqx').focus()}
+window.pdCompare=pdCompare;
 // Tapping the dimmed page outside a look-only pop-up (quick look, details, Change paints, theme, photo palette) closes it.
 // Only a tap outside the frame counts, not one on its padding. Forms and confirm boxes are left out so typed text isn't lost.
 document.addEventListener('click',e=>{const d=e.target;if(!(d instanceof HTMLDialogElement)||!d.open||!d.matches('.pqd,.pickdlg,.th,.phd'))return;
