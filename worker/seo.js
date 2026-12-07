@@ -52,8 +52,10 @@ export async function seo(request, env, url) {
   }
   else if (p === '/paints/find') {
     // The colour wheel links a selected paint here by its key (range|code|name); send it on to that paint's page.
-    const [g, c, ...n] = (url.searchParams.get('k') || '').split('|');
-    const paint = D.P.find(x => x.g === g && x.c === c && x.n === n.join('|'));
+    // With vs=<key> too (the app's Compare pop-up), it goes on to the two paints' side-by-side page.
+    const byKey = k => { const [g, c, ...n] = (k || '').split('|'); return D.P.find(x => x.g === g && x.c === c && x.n === n.join('|')) };
+    const paint = byKey(url.searchParams.get('k')), other = url.searchParams.has('vs') && byKey(url.searchParams.get('vs'));
+    if (paint && paint.url && other && other.url && other !== paint) return Response.redirect(url.origin + vsUrl(paint, other), 302);
     return Response.redirect(url.origin + (paint && paint.url ? paint.url : '/paints'), 302);
   }
   else if (p === '/guides') r = send(guidesPage(D));
@@ -339,7 +341,7 @@ const PL_DLG = `<dialog class="pd pl" id="plDlg" aria-labelledby="plT"><button c
 <script>(function(){var d=document,g=d.getElementById('plDlg'),B=d.getElementById('plB'),C={},n=0;if(!g||!g.showModal)return;
 function e(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function show(u,x){B.innerHTML='<div class="plh"><span class="pls" style="background:'+e(x.h)+'"></span><div><h2 id="plT">'+e(x.n)+'</h2><p class="s">'+e(x.b)+' · '+e(x.r)+(x.c?' · '+e(x.c):'')+'</p></div></div>'
- +'<div class="row"><a class="btn pri" href="'+e(x.u)+'">View paint page</a><a class="btn" href="'+e(x.w)+'">Show on wheel</a><a class="btn" href="'+e(x.w)+'&amp;want=1" rel="nofollow">☆ Add to shopping list</a></div>'
+ +'<div class="row"><a class="btn pri" href="'+e(x.u)+'">View paint page</a><a class="btn" href="'+e(x.w)+'">Show on wheel</a><a class="btn" href="'+e(x.w)+'&amp;want=1" rel="nofollow">☆ Add to shopping list</a><a class="btn" href="'+e(x.u)+'#compare">⇄ Compare with…</a></div>'
  +(x.m.length?'<h3>Closest in other brands</h3><ul class="m">'+x.m.map(function(m){return'<li><i class="sw" style="background:'+e(m.h)+'"></i><span>'+(m.ck?'<span class="ck" title="Listed in a conversion chart">✓</span> ':'≈ ')+'<a href="'+e(m.u)+'">'+e(m.n)+'</a><em>'+e(m.b)+' · ΔE '+m.d+', '+e(m.q)+'</em></span></li>'}).join('')+'</ul>':'')
  +'<p class="s">✓ = listed in a conversion chart, ≈ = closest swatch colour. Swatch colours are estimates, so check the paint in person.</p>';
  window.pdWantMark&&pdWantMark(B);g.scrollTop=0;if(!g.open)g.showModal();g.querySelector('.plx').focus()}
@@ -399,13 +401,14 @@ nav.crumbs{font-size:14px;color:var(--mut);margin:14px 0 0}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 form.psch{position:relative;display:flex;gap:8px;margin:6px 0 0;max-width:640px}
 form.psch input{flex:1;min-width:0;font:inherit;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:linear-gradient(var(--card),var(--card)),var(--bg);color:var(--fg)}
-:root[data-look=grim] :is(form.psch input,#psl){border-radius:3px}:root[data-look=dwarf] :is(form.psch input,#psl){border-radius:2px}
+:root[data-look=grim] :is(form.psch input,.psl){border-radius:3px}:root[data-look=dwarf] :is(form.psch input,.psl){border-radius:2px}
 form.psch .btn{cursor:pointer}
-#psl{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);list-style:none;margin:0;padding:6px;background:linear-gradient(var(--card),var(--card)),var(--bg);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--sh);max-height:min(60vh,440px);overflow-y:auto}
-#psl a{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:10px;text-decoration:none}
-#psl li[aria-selected=true] a,#psl a:hover{background:color-mix(in srgb,var(--yel) 35%,transparent)}
+form.cmpk{display:block;margin:0 0 12px}.cmpl{display:block;font-weight:600;margin:0 0 6px}.cmpr{position:relative;display:flex;width:100%}.cmpr>.sx{flex:1;min-width:0}.cmpr input{width:100%;box-sizing:border-box}.grid.cmpg form.cmpk{margin:0}.panel.cmpp{position:relative;z-index:21}
+.psl{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);list-style:none;margin:0;padding:6px;background:linear-gradient(var(--card),var(--card)),var(--bg);border:3px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--sh);max-height:min(60vh,440px);overflow-y:auto}
+.psl a{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:10px;text-decoration:none}
+.psl li[aria-selected=true] a,.psl a:hover{background:color-mix(in srgb,var(--yel) 35%,transparent)}
 ul.m.sr{columns:2 300px}ul.m.sr li{break-inside:avoid}
-#psl em{display:block;font-style:normal;font-size:13px;color:var(--mut)}#psl .none{padding:6px 8px;color:var(--mut)}
+.psl em{display:block;font-style:normal;font-size:13px;color:var(--mut)}.psl .none{padding:6px 8px;color:var(--mut)}
 h1{font:400 clamp(28px,5vw,44px)/1.1 var(--hf);margin:10px 0}
 h2{font:400 22px/1.2 var(--hf);margin:0 0 8px}
 p.s{color:var(--mut);font-size:14px;margin:0 0 12px}
@@ -709,9 +712,42 @@ function vsPairs(D) {
 
 function compareLinksHTML(D, p) {
   const qs = vsOf(D, p);
-  if (!qs.length) return '';
-  return `<section class="panel"><h2>Compare side by side</h2><ul class="m">${qs.map(q => `<li><i class="sw" style="background:${q.h}"></i><span><a href="${vsUrl(p, q)}">${esc(p.n)} vs ${esc(q.n)}</a><em>${esc(short(D.brands[q.b]))} ${esc(D.GL[q.g])} · ΔE ${dE(p, q).toFixed(0)}, ${closeness(dE(p, q))}</em></span></li>`).join('')}</ul></section>`;
+  return `<section class="panel cmpp" id="compare"><h2>Compare side by side</h2>${comparePicker(p, `Compare ${p.n} with any paint`)}${qs.length ? `<ul class="m">${qs.map(q => `<li><i class="sw" style="background:${q.h}"></i><span><a href="${vsUrl(p, q)}">${esc(p.n)} vs ${esc(q.n)}</a><em>${esc(short(D.brands[q.b]))} ${esc(D.GL[q.g])} · ΔE ${dE(p, q).toFixed(0)}, ${closeness(dE(p, q))}</em></span></li>`).join('')}</ul>` : ''}</section>${CMP_JS}`;
 }
+
+// "Compare with any paint" box: type a paint, pick it, and go to the side-by-side page of keep vs that paint. Uses the same
+// search list and matching as the Find a paint box. Without JavaScript it is a plain search form.
+let cmpN = 0;
+function comparePicker(keep, lbl) {
+  const id = 'cpq' + (++cmpN % 1000);
+  return `<form class="psch cmpk" action="/paints/search" method="get" role="search" data-keep="${esc(keep.url)}">
+<label for="${id}" class="cmpl">${esc(lbl)}</label><div class="cmpr">
+<input id="${id}" name="q" type="search" placeholder="Type a paint name or code" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="${id}l" aria-autocomplete="list">
+<ul id="${id}l" class="psl" role="listbox" hidden></ul></div></form>`;
+}
+const CMP_JS = `<script>(function(){var __name=function(f){return f};${findPaints.toString()}
+var d=document,L=null,ld;
+function load(){return ld||(ld=fetch('/paints/search.json').then(function(r){return r.json()}).then(function(x){L=x}).catch(function(){ld=null}))}
+[].forEach.call(d.querySelectorAll('form.cmpk'),function(f){if(f.dataset.on)return;f.dataset.on=1;
+ var q=f.querySelector('input'),ul=f.querySelector('ul'),keep=f.dataset.keep,hits=[],on=-1;
+ function go(h){if(h.u===keep)return;location.href=keep+'/vs/'+h.u.slice(8)}
+ function show(i){on=i;[].forEach.call(ul.children,function(li,k){li.setAttribute('aria-selected',k===on?'true':'false');if(k===on)li.scrollIntoView({block:'nearest'})});
+  if(on>=0)q.setAttribute('aria-activedescendant',ul.id+on);else q.removeAttribute('aria-activedescendant')}
+ function close(){ul.hidden=true;q.setAttribute('aria-expanded','false');show(-1)}
+ function draw(){if(!L){load().then(draw);return}hits=findPaints(L,q.value,12).filter(function(h){return h.u!==keep});ul.textContent='';
+  if(!q.value.trim()){close();return}
+  if(!hits.length){var e=d.createElement('li');e.className='none';e.textContent='No paints match';ul.append(e)}
+  hits.forEach(function(h,k){var li=d.createElement('li'),a=d.createElement('a'),i=d.createElement('i'),t=d.createElement('span'),em=d.createElement('em');
+   li.id=ul.id+k;li.setAttribute('role','option');a.href=keep+'/vs/'+h.u.slice(8);a.tabIndex=-1;a.rel='nofollow';i.className='sw';i.style.background=h.h;t.textContent=h.n+(h.c?' ('+h.c+')':'');em.textContent=h.b+' · '+h.r;
+   t.append(em);a.append(i,t);li.append(a);ul.append(li)});
+  ul.hidden=false;q.setAttribute('aria-expanded','true');show(hits.length?0:-1)}
+ q.addEventListener('focus',load);q.addEventListener('input',draw);
+ q.addEventListener('keydown',function(e){if(ul.hidden&&e.key!=='ArrowDown')return;
+  if(e.key==='ArrowDown'){e.preventDefault();if(ul.hidden)draw();else show(Math.min(on+1,hits.length-1))}
+  else if(e.key==='ArrowUp'){e.preventDefault();show(Math.max(on-1,0))}
+  else if(e.key==='Escape'){close()}});
+ f.addEventListener('submit',function(e){if(hits[on]&&!ul.hidden){e.preventDefault();go(hits[on])}});
+ d.addEventListener('click',function(e){if(!f.contains(e.target))close()})})})()</script>`;
 
 // How b differs from a, in words: lighter/darker, brighter/more muted, warmer/cooler.
 function diffWords(a, b) {
@@ -745,6 +781,7 @@ function comparePage(D, a, b) {
   };
   const body = `<h1>${esc(a.n)} vs ${esc(b.n)}</h1>
 <div class="grid">${side(a)}${side(b)}</div>
+<section class="panel cmpp"><h2>Compare with a different paint</h2><div class="grid cmpg">${comparePicker(b, `Swap ${a.n} for…`)}${comparePicker(a, `Swap ${b.n} for…`)}</div></section>${CMP_JS}
 <section class="panel prose"><h2>How close are they?</h2>
 <p><b>ΔE ${d.toFixed(1)}, ${verdict}.</b> ${words.length ? `${esc(b.n)} is ${words.join(', ')} than ${esc(a.n)}.` : 'Our swatches for the two are almost the same.'}${typeNote}</p>
 ${chart ? `<p><span class="ck">✓</span> ${esc(D.msrc[chart[1]] || 'A conversion chart')} lists these two as equivalents.</p>` : ''}
@@ -872,7 +909,7 @@ function searchBox(q) {
 <label for="psq" class="vh">Find a paint</label>
 <input id="psq" name="q" type="search" value="${esc(q)}" placeholder="Find a paint: name or code, e.g. Mephiston Red" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="psl" aria-autocomplete="list">
 <button class="btn" type="submit">Go</button>
-<ul id="psl" role="listbox" hidden></ul></form>
+<ul id="psl" class="psl" role="listbox" hidden></ul></form>
 <script>(function(){var __name=function(f){return f};${findPaints.toString()}
 var d=document,f=d.querySelector('form.psch'),q=d.getElementById('psq'),ul=d.getElementById('psl'),L=null,hits=[],on=-1,ld;
 function load(){return ld||(ld=fetch('/paints/search.json').then(function(r){return r.json()}).then(function(x){L=x}).catch(function(){ld=null}))}
