@@ -508,6 +508,10 @@ fieldset.blst{border:3px solid var(--ink);border-radius:14px;padding:8px 12px 12
 .dsec .dwall{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .dgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 12px}.dgal a{display:block}.dgal .ph{width:100%;aspect-ratio:1;height:auto;object-fit:cover;margin:0}
 .dphs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.dph{position:relative;width:116px}.dph>img{width:116px;height:116px;object-fit:cover;border:3px solid var(--ink);border-radius:10px;display:block;box-sizing:border-box}.dph .dn{right:auto;left:6px}.dphb{display:flex;gap:4px;margin-top:4px}.dphb .btn{padding:3px 9px}
+.wdesk{margin:18px 0 6px}.wdesk .dsh{margin-bottom:2px}.wdesk>.s{margin:0 0 10px}.wdesk .dwall{grid-template-columns:repeat(6,1fr)}
+.wdm{display:none;text-align:center;margin:12px 0 0}
+@media (max-width:900px){.wdesk .dwall{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:560px){.wdesk .dsh>.btn{display:none}.wdm{display:block}.wdesk .dwho{display:none}}
 @media (max-width:560px){.dwall{grid-template-columns:repeat(2,1fr);gap:5px}.dsec .dwall{grid-template-columns:repeat(3,1fr)}.dsec .dwho{display:none}}
 .ctabs{display:flex;border:3px solid var(--ink);border-radius:14px;overflow:hidden;margin:4px 0 10px;box-shadow:4px 4px 0 var(--sh);max-width:680px}
 .ctabs a{flex:1;text-align:center;padding:9px 4px;color:var(--fg);background:var(--card);text-decoration:none;font-weight:700;font-size:15px;min-width:0}
@@ -1032,6 +1036,7 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <div><h1>Welcome to The Painters Desk</h1>
 <p class="lead">A free colour wheel and paint toolkit for miniature painters. See <b id="wCount">7,360</b> paints from <span id="wBrands">23 brands</span>, from Army Painter and Citadel to Golden artist acrylics, laid out by hue and lightness, match them across brands, plan ramps and colour schemes, and share how you painted it.</p>
 <a class="btn pri" href="#/">Open the colour wheel</a> <a class="btn" href="#/recipes/palette">Browse palettes</a> <a class="btn" href="guides">Guides</a> <a class="btn" href="#/changelog">What's new</a> <a class="btn getapp" href="https://apps.apple.com/app/the-painters-desk/id6835336859" target="_blank" rel="noopener">Get the iPhone app</a></div></div>
+<div id="wDesk" class="wdesk" hidden><div class="dsh"><h2 class="wsec">Painted by the community</h2><a class="btn" href="#/recipes/desk">See more in the Showcase →</a></div><p class="s">The newest models painters have posted, with the paints they used. Tap one to see it.</p><div class="dwall" id="wDeskL"></div><p class="wdm"><a class="btn" href="#/recipes/desk">See more in the Showcase →</a></p></div>
 <h2 class="wsec">Find your colours</h2>
 <div class="feats">
 <a class="feat wide" href="#/"><span class="band" style="background:var(--red)"></span><span class="in"><h3>Colour wheel</h3><p>Every paint placed by its hue around the wheel and its lightness from centre to rim. Tick whole ranges or single paints, from any mix of brands.</p><ul><li>Complements and neighbours for shading and highlights</li><li>Colour schemes: complementary, triadic, analogous and more</li><li>Colour theory wheel: spin a classic 12-slice wheel and see your closest paints</li><li>Palette from a photo: pick a picture, get the paints</li><li>Show or hide metallics, washes, inks and other paint types</li></ul><span class="go">Open the wheel →</span></span></a>
@@ -1060,6 +1065,7 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <h1>What's new</h1>
 <p class="s">The main changes to The Painters Desk, newest first. Found a bug or have an idea? Use the Feedback button on any page.</p>
 <div class="panel cl"><h2>7 December 2026</h2><ul>
+<li data-a="site"><span class="tg up">Better</span><b>Painted models on the welcome page.</b> The welcome page now shows the six newest models from the <a href="#/recipes/desk">Showcase</a>, so you can see real painted minis and the paints behind them before you start. Tap one to open it, or <b>See more in the Showcase</b> for the full photo wall.</li>
 <li data-a="paints"><span class="tg nw">New</span><b>Compare any two paints.</b> Tap <b>⇄ Compare</b> in a paint's pop-up, or <b>Compare with another paint</b> under a selected paint on the wheel, then type any paint to see both swatches side by side with how close they are (Perfect to Poor) and whether the second is lighter, darker, warmer or more muted. Paint pages have a <b>Compare with any paint</b> box too, and comparison pages let you swap either paint. Swatch colours are estimates, so check the real paints before you commit.</li>
 </ul></div>
 <div class="panel cl"><h2>5 December 2026</h2><ul>
