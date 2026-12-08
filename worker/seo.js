@@ -301,7 +301,7 @@ const label = p => p.n + (p.c ? ' (' + p.c + ')' : '');
 const closeness = d => d < 1.5 ? 'perfect' : d < 4 ? 'very close' : d < 7 ? 'close' : d < 11 ? 'fair' : d < 15 ? 'loose' : d < 22 ? 'very loose' : 'poor';
 const CLOSE_TXT = 'under 1.5 is a perfect match (you’d struggle to tell them apart), under 4 very close, under 7 close, under 11 fair, under 15 loose, under 22 very loose, and 22 or more a poor match';
 
-const OG_IMAGE = SITE + '/icons/og-image-5f83cef7.jpg';
+const OG_IMAGE = SITE + '/icons/og-image-eb2bfcf6.jpg';
 const SITE_LD = { '@type': 'WebSite', '@id': SITE + '/#site', name: 'The Painters Desk', url: SITE + '/', publisher: { '@id': SITE + '/#org' } };
 const FB_PAGE = 'https://www.facebook.com/profile.php?id=61596527891779';
 const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'AK Tabletop Studio', url: SITE + '/', logo: SITE + '/icons/icon-512.png', sameAs: [FB_PAGE] };
@@ -890,7 +890,7 @@ function findPaints(L, q, max) {
     'Vallejo': 'acrylicos vallejo', 'AK Interactive': 'ak', 'AMMO by Mig': 'mig jimenez', 'Mr. Hobby': 'gsi creos mr color mr hobby',
     'Formula P3': 'privateer press p3', 'Scale75': 'scale 75 scalecolor', 'Green Stuff World': 'gsw', 'Two Thin Coats': 'duncan rhodes ttc',
     'Turbo Dork': 'turbodork', 'Warcolours': 'war colours warcolors', 'Kimera Kolors': 'kimera', 'FolkArt': 'folk art plaid', 'NicPro': 'nic pro',
-    'Golden': 'golden artist colors', 'Reaper': 'reaper miniatures', 'Nocturna Models': 'nocturna' };
+    'Golden': 'golden artist colors', 'Reaper': 'reaper miniatures', 'Nocturna Models': 'nocturna', 'Mission Models': 'mmp mission paints' };
   var w = norm(q), ws = w.split(' ').filter(Boolean), out = [];
   if (!ws.length) return out;
   for (var i = 0; i < L.length; i++) {
@@ -967,6 +967,7 @@ const BRAND_INFO = {
   'gilded-goblin': 'Gilded Goblin is a small miniature paint maker. Its Complete Paint Collection has 18 water based acrylics in 18 ml dropper bottles: three core colours (Titanium White, Castle Gray, Void Black), four natural tones, five fantasy colours and the six-colour Arcane Expansion.',
   nicpro: 'NicPro makes a budget acrylic Model Paint set for miniatures and models: 80 colours in dropper bottles, with washes, metallics and special effect colours such as Orange Rust and Fresh Blood. No paint codes are printed, so paints are listed by name.',
   meeden: 'MEEDEN makes water-based, ready-to-spray airbrush paints in 30 ml dropper bottles, sold as a 60-colour set with fluorescent and metallic colours. No paint codes are printed, so paints are listed by name.',
+  'mission-models': 'Mission Models is an American hobby paint maker. Mission Paints are water-based acrylics made ready to airbrush, for plastic, resin, metal and 3D-printed parts. The range has a large set of military, aircraft and vehicle colours named after RAL, FS and RLM standards, plus primary colours, heavy equipment colours, pearls and iridescents, colour change paints, transparents, metallics, chrome and primers. A Polyurethane Mix Additive and a thinner are sold to go with them.',
   folkart: 'FolkArt (by Plaid) is a budget craft acrylic sold in 2oz bottles almost everywhere, and a favourite for terrain and basecoating on a budget. Listed here: the Matte and Multi-Surface ranges, Metallic, Color Shift, Perle pearls, Treasure Gold, Neon, Glossy and Flat, with Plaid item numbers.',
   'bear-cavalry': 'Bear Cavalry is an American miniature painting company. Its paints are named after battles, songs and history, and come in reds, oranges, yellows, greens, blues, purples, greys and browns.',
   'green-stuff-world': 'Green Stuff World is a Spanish hobby supplier. Alongside its standard acrylics it makes fluorescent, colour-shift, dipping and acrylic ink paints.',
