@@ -2243,3 +2243,61 @@ const TOUR_ON=false;
   schUI();valUI();lists.force=true;paint();lists();dlg.showModal();svg.focus({preventScroll:true})};
  // pdTheoryWheel(scheme, angle): optional scheme key (HSC) and wheel angle to turn to, used by the Inspiration circles.
  window.pdTheoryWheel=(s,a)=>{if(s&&HSC[s]){S.s=s;save()}btn.onclick();if(a!=null)setA(snap(a),true)}})();
+/* Pick from the wheel (#wpkDlg): a small copy of the colour wheel for choosing paints by colour instead of by name, used by the palette,
+recipe and tutorial forms. Shows My paints or one brand (optionally one range), laid out like the main wheel (hue round, rim lighter) with
+its own positions so the main wheel isn't touched. Tap dots to pick (tap again to unpick); the pop-up stays open and Add hands the picks back.
+window.pdWheelPick({title, have: keys already in, max, add: keys => {}}). Paint types follow the wheel's Paint types setting. */
+(()=>{const dlg=document.getElementById('wpkDlg');if(!dlg)return;const g=id=>document.getElementById(id),svg=g('wpkW'),src=g('wpkSrc'),rng=g('wpkRng'),
+ esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ let O=null,picks=[],D=[],R0=26,have=new Set();
+ const mineOK=()=>!!OWN&&OWN.size>0;
+ // The paints in the chosen set: My paints, or a brand (one range of it when picked).
+ const list=()=>{const v=src.value;let ps;if(v==='mine')ps=P.filter(p=>!p.mix&&OWN&&OWN.has(p.k));
+  else{const t=TREE[+v],x=rng.value&&t[1].find(x=>x.id===rng.value);ps=(x?[x]:t[1]).flatMap(x=>x.ps.map(i=>P[i]))}
+  return ps.filter(p=>p.g!=='B'&&shown(p))};
+ // Same placement as layout() (angle = wheel hue, radius from lightness rank + lightness, grid push-apart capped at LCAP), on copies.
+ function place(ch){const N=ch.length,MD=N>140?Math.max(14,Math.min(44,.85*Math.sqrt(601e3/(.866*N)))):54,IT=N>800?160:300;
+  const rk=new Map([...ch].sort((a,b)=>a.L-b.L).map((p,i)=>[p,i/Math.max(1,N-1)]));
+  const d=ch.map(p=>{const a=p.W*Math.PI/180-Math.PI/2,r=135+(.55*rk.get(p)+.45*Math.min(1,Math.max(0,(p.L-.1)/.85)))*320,x=CX+r*Math.cos(a),y=CY+r*Math.sin(a);return{p,a0:a,ox:x,oy:y,x,y}});
+  const G=Math.ceil(1000/MD)+3,cell=new Map(),ck=(x,y)=>(Math.floor(x/MD)+1)*G+Math.floor(y/MD)+1;
+  for(let it=0;it<IT;it++){cell.clear();d.forEach((q,i)=>{const k=ck(q.x,q.y),c=cell.get(k);if(c)c.push(i);else cell.set(k,[i])});
+   for(let i=0;i<d.length;i++){const a=d[i],k0=ck(a.x,a.y);for(let gx=-G;gx<=G;gx+=G)for(let gy=-1;gy<=1;gy++){const c=cell.get(k0+gx+gy);if(c)for(const j of c){if(j<=i)continue;const b=d[j];let dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy)||.01;if(dd<MD){const k=(MD-dd)/2/dd;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k}}}
+    a.x+=(a.ox-a.x)*.008;a.y+=(a.oy-a.y)*.008;
+    const dx=a.x-CX,dy=a.y-CY,r=Math.min(455,Math.max(125,Math.hypot(dx,dy))),an=Math.atan2(dy,dx),da=Math.atan2(Math.sin(an-a.a0),Math.cos(an-a.a0)),aa=Math.abs(da)>LCAP?a.a0+Math.sign(da)*LCAP:an;
+    a.x=CX+r*Math.cos(aa);a.y=CY+r*Math.sin(aa)}}
+  R0=MD>=54?26:Math.round(MD*4.6)/10;return d}
+ const dotSt=p=>(p.g==='W'||p.g==='s'||/ Wash$/.test(p.c))?'stroke="#fff" stroke-dasharray="3 3"':'stroke="#1b1b1b"';
+ function draw(){const L=list(),ch=L.filter(onWheel),ne=L.filter(p=>!onWheel(p)).sort((a,b)=>a.L-b.L);D=place(ch);let s='';
+  for(let h=0;h<360;h+=10){const a0=(h-5)*Math.PI/180-Math.PI/2,a1=(h+5)*Math.PI/180-Math.PI/2,R=480,r=110;
+   s+=`<path d="M${CX+r*Math.cos(a0)} ${CY+r*Math.sin(a0)}L${CX+R*Math.cos(a0)} ${CY+R*Math.sin(a0)}A${R} ${R} 0 0 1 ${CX+R*Math.cos(a1)} ${CY+R*Math.sin(a1)}L${CX+r*Math.cos(a1)} ${CY+r*Math.sin(a1)}A${r} ${r} 0 0 0 ${CX+r*Math.cos(a0)} ${CY+r*Math.sin(a0)}Z" fill="${wCol(h,.5,65)}" opacity=".16"/>`}
+  s+=`<text x="${CX}" y="${CY-8}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="17">darker ←</text><text x="${CX}" y="${CY+16}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="17">→ lighter (rim)</text>`;
+  const pk=new Set(picks);
+  D.forEach(q=>{const p=q.p,on=pk.has(p.k),hv=have.has(p.k);
+   s+=`<g class="wpkd${on?' on':''}${hv?' hv':''}" data-i="${p.i}"${hv?' opacity=".45"':''}>${on?`<circle cx="${q.x}" cy="${q.y}" r="${R0+5}" fill="none" stroke="#1b1b1b" stroke-width="4"/>`:''}<circle cx="${q.x}" cy="${q.y}" r="${R0}" fill="${p.h}" ${on?'stroke="#fff" stroke-width="5"':dotSt(p)+' stroke-width="2"'}/>${on||hv?`<text x="${q.x}" y="${q.y+R0*.36}" text-anchor="middle" font-size="${R0}" font-weight="700" fill="${p.lum>.55?'#111':'#fff'}">✓</text>`:''}<title>${esc(p.n)} (${esc(p.c)})${hv?' · already added':''}</title></g>`});
+  if(!D.length)s+=`<text x="${CX}" y="${CY+60}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="20">No coloured paints here</text>`;
+  svg.innerHTML=s;
+  g('wpkNeu').innerHTML=ne.length?`<span class="s">Greys, whites &amp; blacks</span>`+ne.map(p=>`<button type="button" class="wpkn${pk.has(p.k)?' on':''}" data-i="${p.i}" title="${esc(p.n)} (${esc(p.c)})${have.has(p.k)?' · already added':''}"${have.has(p.k)?' disabled':''} style="background:${p.h}" aria-pressed="${pk.has(p.k)}" aria-label="${esc(p.n)}"></button>`).join(''):'';
+  g('wpkNeu').querySelectorAll('.wpkn').forEach(b=>b.onclick=()=>tog(P[+b.dataset.i]));
+  g('wpkCnt').textContent=`${L.length.toLocaleString()} paint${L.length===1?'':'s'}`;strip()}
+ function strip(){const left=O.max-picks.length;
+  g('wpkSel').innerHTML=picks.length?picks.map(k=>{const p=P.find(z=>z.k===k);return p?`<span class="chip" data-k="${esc(k)}"><i style="background:${p.h}"></i>${esc(p.n)} <span style="color:var(--mut)">${esc(p.c)}</span> <span class="x" title="Remove" role="button" aria-label="Remove ${esc(p.n)}">×</span></span>`:''}).join(''):'<span class="s">Nothing picked yet. Tap paints on the wheel.</span>';
+  g('wpkSel').querySelectorAll('.x').forEach(x=>x.onclick=()=>{const k=x.closest('[data-k]').dataset.k;picks=picks.filter(z=>z!==k);draw()});
+  const ok=g('wpkOk');ok.disabled=!picks.length;ok.textContent=picks.length?`Add ${picks.length} paint${picks.length>1?'s':''}`:'Add';
+  g('wpkMsg').textContent=left<=0?`That's the most you can add here (${O.max}).`:''}
+ function tog(p){if(have.has(p.k))return;const i=picks.indexOf(p.k);if(i>=0)picks.splice(i,1);else{if(picks.length>=O.max){g('wpkMsg').textContent=`That's the most you can add here (${O.max}).`;return}picks.push(p.k)}draw()}
+ // Taps snap to the nearest dot within reach, so small dots on a phone are easy to hit.
+ svg.onclick=e=>{const m=svg.getScreenCTM();if(!m||!D.length)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());let best=null,bd=1e9;
+  D.forEach(q=>{const d=Math.hypot(q.x-pt.x,q.y-pt.y);if(d<bd){bd=d;best=q}});if(best&&bd<=Math.max(R0*1.5,22))tog(best.p)};
+ const save=()=>{try{localStorage.setItem('pd-wpk',JSON.stringify({s:src.value,r:rng.value}))}catch(e){}};
+ const rngUI=keep=>{const v=src.value;if(v==='mine'){rng.hidden=true;rng.value='';return}rng.hidden=false;const t=TREE[+v];
+  rng.innerHTML='<option value="">All ranges</option>'+t[1].map(x=>`<option value="${esc(x.id)}">${esc(x.l)}</option>`).join('');rng.value=keep&&t[1].some(x=>x.id===keep)?keep:''};
+ src.onchange=()=>{rngUI();save();draw()};rng.onchange=()=>{save();draw()};
+ g('wpkNo').onclick=()=>dlg.close();
+ g('wpkOk').onclick=()=>{const k=picks.slice();dlg.close();if(k.length&&O.add)O.add(k)};
+ window.pdWheelPick=o=>{O=Object.assign({title:'Pick paints from the wheel',max:8,have:[]},o);have=new Set(O.have);picks=[];
+  O.max=Math.max(0,O.max);
+  g('wpkT').textContent=O.title;
+  src.innerHTML=(mineOK()?`<option value="mine">My paints (${OWN.size.toLocaleString()})</option>`:'')+TREE.map((t,i)=>`<option value="${i}">${esc(t[0])}</option>`).join('');
+  let st={};try{st=JSON.parse(localStorage.getItem('pd-wpk')||'{}')||{}}catch(e){}
+  src.value=st.s&&[...src.options].some(x=>x.value===st.s)?st.s:mineOK()?'mine':'1';rngUI(st.r);
+  draw();dlg.showModal()}})();

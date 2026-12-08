@@ -1425,7 +1425,7 @@ async function renderEdit(id,kind){
   <label class="f"><span>Model or army</span><input type="text" id="eModel" maxlength="120" placeholder="e.g. Ultramarines captain"></label></div>
  <label class="f"><span>Video link (optional; YouTube and Vimeo play in the page)</span><input type="url" id="eLink" maxlength="500" placeholder="https://youtube.com/watch?v=…"></label>`}</div>
  <h2 style="font-size:16px;margin-top:16px">${pal?'Colours':rec?'Layers':'Steps'}</h2><p class="s">${pal?'One colour per paint, e.g. Sky, Sand, Shadow. A colour can also be a mix of paints with their ratio.':rec?'One layer per paint stage, in painting order, e.g. Base, Shade, Highlight. Add the paints with their ratio (add Water to show thinning).':'One step per stage, e.g. Base coat, then Edge highlight. Pick a recipe for a step, or add the paints you used with their ratio (add Water to show thinning, e.g. 1:2 for a glaze), a photo of the result, and any details.'}</p>
- ${rec?'<div id="eStrip"></div>':''}<div id="eSteps"></div><button class="btn" id="eAdd" type="button">+ Add ${pal?'colour':rec?'layer':'step'}</button>
+ ${rec?'<div id="eStrip"></div>':''}<div id="eSteps"></div><button class="btn" id="eAdd" type="button">+ Add ${pal?'colour':rec?'layer':'step'}</button>${pal&&window.pdWheelPick?' <button class="btn" id="eWpk" type="button">🎡 Pick colours from the wheel</button>':''}
  <div class="panel" style="margin-top:14px"><div class="f"><span>Other paints used (not in a ${pal?'colour':rec?'layer':'step'})</span><div id="eX"></div></div>
  <label class="f"><span>Notes (optional)</span><textarea id="eBody" maxlength="20000" style="min-height:90px" placeholder="Anything else: brushes, tips, thinning"></textarea></label>
  <div class="f"><span>Who can see it</span><label><input type="radio" name="eVis" value="private"> Private, only me</label><br><label><input type="radio" name="eVis" value="public"> Public, anyone can view and registered users can comment</label></div>
@@ -1443,6 +1443,10 @@ async function renderEdit(id,kind){
   b.onclick=async()=>{b.disabled=true;b.textContent='Uploading…';busy++;try{cover=await uploadPhoto(window.pdPhotoFile);busy--;draw()}catch(e){busy--;b.textContent=e.message}}}
  drawExtra();drawSteps();
  $('eAdd').onclick=()=>{steps.push({title:'',text:'',image:'',mix:[],recipe:''});drawSteps();$('eSteps').lastElementChild.querySelector('[data-f=title]').focus()};
+ // Palette: each paint picked on the wheel becomes a colour, filling blank colours first (30 steps at most, as the server allows).
+ if($('eWpk'))$('eWpk').onclick=()=>{const blank=x=>!x.mix.length&&!x.title.trim()&&!x.text.trim()&&!x.image;
+  pdWheelPick({title:'Pick colours for your palette',have:steps.flatMap(x=>x.mix.map(m=>m.k)),max:30-steps.filter(x=>!blank(x)).length,
+   add:ks=>{ks.forEach(k=>{const e=steps.find(blank);if(e)e.mix.push({k,parts:1});else steps.push({title:'',text:'',image:'',mix:[{k,parts:1}],recipe:''})});drawSteps()}})};
  $('eSave').onclick=save}
 
  // A photo slot: shows the picture with Replace/Remove, or an upload button.
@@ -1482,7 +1486,7 @@ async function renderEdit(id,kind){
    <label class="f"><span>${W} name</span><input type="text" list="stepNames" maxlength="80" data-f="title" placeholder="${pal?'e.g. Sky':rec?'e.g. Base':'e.g. Base coat'}"></label>
    ${rec?'':'<div class="f"><span>Recipe for this step (optional)</span><div data-rec></div></div>'}
    <div class="f"><span>${!rec&&s.recipe?'Other paints in this step':'Paints and mix ratio'}</span><div class="mixed">${s.mix.map((m,j)=>{const p=mixP(m.k);return `<div class="mrow"><i style="background:${p?p.h:'#888'}"></i><span>${p===WATER?'💧 Water <em>for thinning</em>':p?esc(p.n)+' <em>'+esc(GL[p.g])+'</em>':'Unknown paint'}</span><input type="number" min="1" max="20" value="${m.parts}" data-parts="${j}" title="Parts" aria-label="Parts"><span class="s">part${m.parts>1?'s':''}</span><span class="x" data-rmix="${j}" title="Remove">×</span></div>`}).join('')}</div>
-    ${s.mix.length>1?`<p class="s" data-ratio>Ratio ${s.mix.map(m=>m.parts).join(':')}</p>`:''}<div data-ps></div>${s.mix.some(m=>m.k===WATER.k)||s.mix.length>=8?'':'<button class="btn" type="button" data-water title="Add water to show a thinning ratio, e.g. 1:2 paint to water for a glaze">+ 💧 Water</button>'}</div>
+    ${s.mix.length>1?`<p class="s" data-ratio>Ratio ${s.mix.map(m=>m.parts).join(':')}</p>`:''}<div data-ps></div>${s.mix.length<8&&window.pdWheelPick?'<button class="btn" type="button" data-wpk title="Choose paints by colour on a colour wheel">🎡 Pick from wheel</button> ':''}${s.mix.some(m=>m.k===WATER.k)||s.mix.length>=8?'':'<button class="btn" type="button" data-water title="Add water to show a thinning ratio, e.g. 1:2 paint to water for a glaze">+ 💧 Water</button>'}</div>
    <label class="f"><span>${rec?'Tip (optional)':'Details'}</span><textarea maxlength="4000" data-f="text" style="min-height:${rec?44:70}px" placeholder="${rec?'e.g. Thin coats, only on the raised edges':'e.g. Two thin coats, thinned with a drop of medium'}"></textarea></label>
    ${!rec||s.image?`<div class="f"><span>Photo of this ${W.toLowerCase()}</span><div data-ph></div></div>`:''}</div>`).join('');
   S.querySelectorAll('.step').forEach(box=>{const i=+box.dataset.i,s=steps[i];
@@ -1492,6 +1496,7 @@ async function renderEdit(id,kind){
    box.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{const j=i+ +b.dataset.mv;[steps[i],steps[j]]=[steps[j],steps[i]];drawSteps()});
    box.querySelector('[data-del]').onclick=()=>{steps.splice(i,1);if(!steps.length)steps.push({title:'',text:'',image:'',mix:[],recipe:''});drawSteps()};
    paintSearch(box.querySelector('[data-ps]'),()=>s.mix.map(m=>m.k),k=>{if(s.mix.length<8)s.mix.push({k,parts:1});drawSteps();S.querySelector(`.step[data-i="${i}"] [data-ps] input[type=search]`).focus()},true);
+   const wp=box.querySelector('[data-wpk]');if(wp)wp.onclick=()=>pdWheelPick({title:`Pick paints for ${W.toLowerCase()} ${i+1}`,have:s.mix.map(m=>m.k),max:8-s.mix.length,add:ks=>{ks.forEach(k=>{if(s.mix.length<8)s.mix.push({k,parts:1})});drawSteps()}});
    const wb=box.querySelector('[data-water]');if(wb)wb.onclick=()=>{s.mix.push({k:WATER.k,parts:1});drawSteps();S.querySelector(`.step[data-i="${i}"] [data-parts="${s.mix.length-1}"]`).focus()};
    const rs=box.querySelector('[data-rec]');if(rs)recSlot(rs,s);
    const ph=box.querySelector('[data-ph]');if(ph)photoSlot(ph,()=>s.image,v=>s.image=v,'Add photo')})}
