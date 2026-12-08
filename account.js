@@ -299,7 +299,18 @@ function renderWelcome(){
  $('wCount').textContent=P.filter(p=>p.g!=='B').length.toLocaleString('en');// basing textures aren't paints
  const b=BRANDS.map(x=>x[0].split(' / ')[0]);$('wBrands').textContent=b.length+' brands';$('wBrands').title=b.slice(0,-1).join(', ')+' and '+b[b.length-1];
  $('wLooks').textContent=document.querySelectorAll('#thDlg .tho').length;
- if(typeof PALETTES!=='undefined')$('wPals').textContent=PALETTES.length}
+ if(typeof PALETTES!=='undefined')$('wPals').textContent=PALETTES.length;
+ welcomeDesk()}
+// The newest Showcase models on the welcome page, so first-time visitors see real painted minis. Fetched once per visit.
+let wDeskGot=null;
+async function welcomeDesk(){const box=$('wDesk'),L=$('wDeskL');if(!box||!API){if(box)box.hidden=true;return}
+ try{wDeskGot=wDeskGot||api('/recipes?kind=desk&sort=new&limit=6').then(d=>d.recipes||[]);const rs=await wDeskGot;
+  if(!rs.length){box.hidden=true;return}
+  L.innerHTML=rs.map(x=>deskTile(x)).join('');
+  // Small thumbnails load faster; fall back to the full photo if a thumbnail isn't available.
+  L.querySelectorAll('.dtile>img').forEach((im,i)=>{const full=im.src;im.addEventListener('error',()=>{if(im.src!==full)im.src=full},{once:true});im.src='/photos/'+encodeURIComponent(rs[i].cover)+'/s'});
+  box.hidden=false}
+ catch(e){wDeskGot=null;box.hidden=true}}
 $('footMore').onclick=()=>setTimeout(()=>$('foot').scrollIntoView({block:'end'}),50);
 
 /* ---------- account ---------- */
