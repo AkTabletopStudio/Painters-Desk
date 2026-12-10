@@ -1703,7 +1703,9 @@ const SG_SETS=[
 {n:'Acrylic Marker Classics Set (Fine or Wide)',b:'Liquitex',g:'ȍ',p:['830','151','570','450','337','432']},
 {n:'Heavy Body Acrylic Mixing 6 Set',b:'Liquitex',g:'Ȉ',p:['412','110','316','244','430','432']},
 {n:'Heavy Body Acrylic 6 Iridescents Set',b:'Liquitex',g:'Ȉ',p:['234','227','239','229','238','338']},
-{n:'Heavy Body Acrylic 24 Essentials Set',b:'Liquitex',g:'Ȉ',p:['411','412','890','892','294','110','590','186','382','320','470','770','317','740','416','330','128','434','432','310','244','236','234']}];
+{n:'Heavy Body Acrylic 24 Essentials Set',b:'Liquitex',g:'Ȉ',p:['411','412','890','892','294','110','590','186','382','320','470','770','317','740','416','330','128','434','432','310','244','236','234']},
+{n:'Acrylic Ink Pouring Technique Primary Colors Set',b:'Liquitex',g:'Ȍ',p:['412','114','316']},
+{n:'Heavy Body Acrylic 6 Fluorescents Set',b:'Liquitex',g:'Ȉ',p:['981','982','983','987','984','985']}];
 // Entries with no paint on the site yet go in s.un, and the card names them.
 // An entry is a code, a name, or 'Name|Code' when a range repeats names (Tone Pro tones T1-T5).
 const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];return s.ps=s.p.map(x=>{const[l,xc]=x.toLowerCase().split('|'),q=P.find(q=>s.g.includes(q.g)&&(xc?q.n.toLowerCase()===l&&q.c.toLowerCase()===xc:q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
