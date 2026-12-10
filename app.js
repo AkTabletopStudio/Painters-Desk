@@ -1677,7 +1677,14 @@ const SG_SETS=[
 {n:'Acrylic Gouache 12 Essentials Set',b:'Liquitex',g:'Ȋ',p:['410','905','415','186','382','420','450','398','416','127','276','432']},
 {n:'Acrylic Gouache Fluorescents Set',b:'Liquitex',g:'Ȋ',p:['986','987','982','981','983','985']},
 {n:'Acrylic Gouache 6 Primaries Set',b:'Liquitex',g:'Ȋ',p:['410','415','420','450','276','432']},
-{n:'Soft Body Acrylic 12 Essentials Set',b:'Liquitex',g:'ȉ',p:['412','294','110','186','382','470','317','416','129','333','432','244']}];
+{n:'Soft Body Acrylic 12 Essentials Set',b:'Liquitex',g:'ȉ',p:['412','294','110','186','382','470','317','416','129','333','432','244']},
+{n:'Acrylic Ink Metallics Set',b:'Liquitex',g:'Ȍ',p:['236','234','229','230','337','432']},
+{n:'Acrylic Ink Essentials Set',b:'Liquitex',g:'Ȍ',p:['412','292','316','333','337','432']},
+{n:'Acrylic Ink Pouring Technique Deep Colours Set',b:'Liquitex',g:'Ȍ',p:['234','115','561']},
+{n:'Heavy Body Acrylic Pro Starter Set',b:'Liquitex',g:'Ȉ',p:['411','620','294','381','127','276','432']},
+{n:'Heavy Body Acrylic Classics 12 Set',b:'Liquitex',g:'Ȉ',p:['411','294','114','186','316','570','450','317','530','244','432']},
+{n:'Heavy Body Acrylic Classics 6 Set',b:'Liquitex',g:'Ȉ',p:['411','292','380','317','276','432']},
+{n:'Heavy Body Acrylic 4 Mixing Set',b:'Liquitex',g:'Ȉ',p:['412','110','316','432']}];
 // Entries with no paint on the site yet go in s.un, and the card names them.
 // An entry is a code, a name, or 'Name|Code' when a range repeats names (Tone Pro tones T1-T5).
 const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];return s.ps=s.p.map(x=>{const[l,xc]=x.toLowerCase().split('|'),q=P.find(q=>s.g.includes(q.g)&&(xc?q.n.toLowerCase()===l&&q.c.toLowerCase()===xc:q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
