@@ -1692,7 +1692,14 @@ const SG_SETS=[
 {n:'Acrylic Ink Muted Collection + White Set',b:'Liquitex',g:'Ȍ',p:['502','503','504','505','501','432']},
 {n:'Acrylic Marker Vibrants Set (Fine or Wide)',b:'Liquitex',g:'ȍ',p:['159','720','500','590','770','740']},
 {n:'Iridescent Pouring Medium Set (Soft Body)',b:'Liquitex',g:'ȉ',p:['412','292','316']},
-{n:'Matte Pouring Medium Set (Soft Body)',b:'Liquitex',g:'ȉ',p:['411','500','660']}];
+{n:'Matte Pouring Medium Set (Soft Body)',b:'Liquitex',g:'ȉ',p:['411','500','660']},
+{n:'Acrylic Marker Iridescents 3 Set',b:'Liquitex',g:'ȍ',p:['128','237','239']},
+{n:'Acrylic Marker Favorites 3 Set',b:'Liquitex',g:'ȍ',p:['830','151','381']},
+{n:'Acrylic Marker Monochromes 3 Set',b:'Liquitex',g:'ȍ',p:['5599','432','337']},
+{n:'Acrylic Marker Fluorescents Set (Fine or Wide)',b:'Liquitex',g:'ȍ',p:['981','982','983','987','984','985']},
+{n:'Acrylic Ink Transparents 3 Set',b:'Liquitex',g:'Ȍ',p:['332','129','130']},
+{n:'Acrylic Ink Essentials 3 Set',b:'Liquitex',g:'Ȍ',p:['159','292','470']},
+{n:'Acrylic Ink Iridescents 3 Set',b:'Liquitex',g:'Ȍ',p:['236','234','230']}];
 // Entries with no paint on the site yet go in s.un, and the card names them.
 // An entry is a code, a name, or 'Name|Code' when a range repeats names (Tone Pro tones T1-T5).
 const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];return s.ps=s.p.map(x=>{const[l,xc]=x.toLowerCase().split('|'),q=P.find(q=>s.g.includes(q.g)&&(xc?q.n.toLowerCase()===l&&q.c.toLowerCase()===xc:q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
