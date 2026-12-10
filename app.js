@@ -1676,7 +1676,8 @@ const SG_SETS=[
 {n:'Bio-Based Heavy Acrylic Explore Set',b:'Liquitex',g:'Ȑ',p:['500','570','660','432']},
 {n:'Acrylic Gouache 12 Essentials Set',b:'Liquitex',g:'Ȋ',p:['410','905','415','186','382','420','450','398','416','127','276','432']},
 {n:'Acrylic Gouache Fluorescents Set',b:'Liquitex',g:'Ȋ',p:['986','987','982','981','983','985']},
-{n:'Acrylic Gouache 6 Primaries Set',b:'Liquitex',g:'Ȋ',p:['410','415','420','450','276','432']}];
+{n:'Acrylic Gouache 6 Primaries Set',b:'Liquitex',g:'Ȋ',p:['410','415','420','450','276','432']},
+{n:'Soft Body Acrylic 12 Essentials Set',b:'Liquitex',g:'ȉ',p:['412','294','110','186','382','470','317','416','129','333','432','244']}];
 // Entries with no paint on the site yet go in s.un, and the card names them.
 // An entry is a code, a name, or 'Name|Code' when a range repeats names (Tone Pro tones T1-T5).
 const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];return s.ps=s.p.map(x=>{const[l,xc]=x.toLowerCase().split('|'),q=P.find(q=>s.g.includes(q.g)&&(xc?q.n.toLowerCase()===l&&q.c.toLowerCase()===xc:q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
