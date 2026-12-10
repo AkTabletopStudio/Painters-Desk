@@ -1672,7 +1672,8 @@ const SG_SETS=[
 {n:'US Army WWII Olive Drab Paint Set',b:'Mission Models',g:'Ȁ',x:'plus Polyurethane Mix Additive and Thinner',p:['MMP-021','MMP-022','MMP-023','MMP-024','MMP-025','MMP-026','MMP-040']},
 {n:'Primary Colors Paint Set',b:'Mission Models',g:'Ȁ',x:'plus Transparent Medium',p:['MMP-047','MMP-048','MMP-002','MMP-004','MMP-005','MMP-003','MMP-007','MMP-001','MMP-006']},
 // Liquitex sets (owner's box photos, 2026-12-09).
-{n:'Bio-Based Heavy Acrylic Mixing Set',b:'Liquitex',g:'Ȑ',p:['412','110','316','432']}];
+{n:'Bio-Based Heavy Acrylic Mixing Set',b:'Liquitex',g:'Ȑ',p:['412','110','316','432']},
+{n:'Bio-Based Heavy Acrylic Explore Set',b:'Liquitex',g:'Ȑ',p:['500','570','660','432']}];
 // Entries with no paint on the site yet go in s.un, and the card names them.
 // An entry is a code, a name, or 'Name|Code' when a range repeats names (Tone Pro tones T1-T5).
 const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];return s.ps=s.p.map(x=>{const[l,xc]=x.toLowerCase().split('|'),q=P.find(q=>s.g.includes(q.g)&&(xc?q.n.toLowerCase()===l&&q.c.toLowerCase()===xc:q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
