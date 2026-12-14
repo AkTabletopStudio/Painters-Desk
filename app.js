@@ -841,11 +841,13 @@ document.getElementById('pickOk').onclick=()=>pickDlg.close();
   const ox=vx,oy=vy,u=upp(),m=e.deltaMode?16:1;vx+=e.deltaX*u*m;vy+=e.deltaY*u*m;apply();if(vx!==ox||vy!==oy)e.preventDefault()},{passive:false});
  // a plain mouse-wheel over the unzoomed wheel scrolls the page; tell desktop users once how to zoom
  let told=false;el.addEventListener('wheel',e=>{if(!told&&z<=1.001&&!e.ctrlKey&&!e.metaKey&&matchMedia('(pointer:fine)').matches){told=true;say('Ctrl + scroll to zoom the wheel')}},{passive:true});
+ const pageZoomed=()=>!!window.visualViewport&&visualViewport.scale>1.01;
  const mid=()=>{const a=[...pts.values()];return a.length<2?[a[0].x,a[0].y,0]:[(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)]};
  el.addEventListener('pointerdown',e=>{if(e.button>0)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)moved=false;
   if(pts.size>2)return;const[mx,my,d]=mid();g={mx,my,d,z,id:e.pointerId}});
  el.addEventListener('pointermove',e=>{const pt=pts.get(e.pointerId);if(!pt||!g)return;pt.x=e.clientX;pt.y=e.clientY;
   const[mx,my,d]=mid();
+  if(pts.size>=2&&pageZoomed())return; // page is zoomed: let this pinch zoom the page out
   if(pts.size>=2&&g.d>0&&d>0){moved=true;el.classList.add('drag');try{for(const id of pts.keys())el.setPointerCapture(id)}catch(_){}
    const f=(g.z*d/g.d)/z;const r=el.getBoundingClientRect(),[px,py]=toW(g.mx,g.my);z*=f;clamp();vx=px-(mx-r.left)*W/z/r.width;vy=py-(my-r.top)*W/z/r.height;g.mx=mx;g.my=my;apply();return}
   if(z<=1.001)return; // not zoomed: leave one-finger drags to the page
@@ -856,9 +858,10 @@ document.getElementById('pickOk').onclick=()=>pickDlg.close();
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
  // after a drag or pinch, swallow the click so it doesn't select the paint under the finger
  el.addEventListener('click',e=>{if(moved){moved=false;e.stopPropagation();e.preventDefault()}},true);
- // two fingers on the wheel zoom the wheel, not the page (iOS ignores touch-action for pinch)
- el.addEventListener('touchmove',e=>{if(e.touches.length>1||z>1.001)e.preventDefault()},{passive:false});
- el.addEventListener('gesturestart',e=>e.preventDefault());
+ // two fingers on the wheel zoom the wheel, not the page (iOS ignores touch-action for pinch),
+ // unless the page itself is zoomed in: then a pinch on the wheel zooms the page back out instead of leaving it stuck
+ el.addEventListener('touchmove',e=>{if(pageZoomed()&&e.touches.length>1)return;if(e.touches.length>1||z>1.001)e.preventDefault()},{passive:false});
+ el.addEventListener('gesturestart',e=>{if(!pageZoomed())e.preventDefault()});
  apply();
  window.wheelZoomReset=()=>{z=1;vx=vy=0;apply()}})();
 // One-time tip pointing at the wheel, until the first paint is tapped or the tip is closed.
