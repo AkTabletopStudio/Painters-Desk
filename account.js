@@ -637,14 +637,17 @@ function csvSum(){const r=CSV_ROWS,n=r.length,f=r.filter(x=>x.l.length).length,k
  const b=$('csvAdd');b.hidden=false;b.disabled=!ks.length;b.textContent=ks.length?`Add ${ks.length} paint${ks.length===1?'':'s'}`:'Nothing new to add'}
 // pendSure: the painter already confirmed a big removal (range untick pop-up, Undo of an add), so the server's
 // safety net (it refuses emptying most of a 20+ paint collection) doesn't ask again.
-let pend={add:new Set(),remove:new Set(),det:new Map()},saveT=0,pendSure=false;
+// saveN numbers each save sent: only the newest save's answer may replace the collection on screen, and ticks made
+// while it was on its way are put back on top, so a quick run of ticks can't untick a paint you just ticked.
+let pend={add:new Set(),remove:new Set(),det:new Map()},saveT=0,pendSure=false,saveN=0;
 function setOwned(keys,on){keys.forEach(k=>{if(on){OWN.add(k);WANT.delete(k);pend.add.add(k);pend.remove.delete(k)}else{OWN.delete(k);DET.delete(k);pend.det.delete(k);pend.remove.add(k);pend.add.delete(k)}});
  ownSync();clearTimeout(saveT);saveT=setTimeout(flush,500)}
 // Saves pots / SKU / colour for owned paints (sent with the next collection save). d = {key:{q,s,c}}, merged with what's there.
 function setDet(d){if(!DETOK)return;Object.entries(d).forEach(([k,v])=>{const o=Object.assign({q:1,s:'',c:''},DET.get(k),v);o.q=Math.min(999,Math.max(1,Math.round(+o.q)||1));DET.set(k,o);pend.det.set(k,o)});clearTimeout(saveT);saveT=setTimeout(flush,500)}
 const qtyOf=k=>(DET.get(k)||{}).q||1;
 async function flush(keepalive){const b={add:[...pend.add],remove:[...pend.remove],details:Object.fromEntries(pend.det)};if(pendSure)b.sure=true;pend={add:new Set(),remove:new Set(),det:new Map()};pendSure=false;if(!b.add.length&&!b.remove.length&&!Object.keys(b.details).length)return;
- try{colSaved(await api('/collection',{method:'PUT',body:b,keepalive}))}catch(e){if(e.status===409&&e.data&&e.data.code==='big_remove'){askBig(b,e.data);return}const m=$('pmsg');if(m)m.textContent=e.message}}
+ const n=++saveN;try{const r=await api('/collection',{method:'PUT',body:b,keepalive});if(n!==saveN)return;colSaved(r);
+  pend.add.forEach(k=>OWN.add(k));pend.remove.forEach(k=>OWN.delete(k));pend.det.forEach((v,k)=>DET.set(k,v))}catch(e){if(e.status===409&&e.data&&e.data.code==='big_remove'){askBig(b,e.data);return}const m=$('pmsg');if(m)m.textContent=e.message}}
 function colSaved(r){OWN=ownSet(r.paints);if(r.details){DETOK=true;DET=new Map(Object.entries(r.details))}const m=$('pmsg');if(m)m.textContent='Saved.'}
 // After the server keeps the collection as it was (Cancel on the safety net, or a restore), show what it holds now.
 function colShow(r){colSaved(r);ownSync();if(typeof renderNeu==='function')renderNeu();if(typeof draw==='function')draw();if(paintsRedraw)paintsRedraw();else if(!$('v-paints').hidden)renderPaints()}
