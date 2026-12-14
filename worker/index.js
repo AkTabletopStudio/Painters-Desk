@@ -100,6 +100,10 @@ export default {
     if (new URL(request.url).hostname !== 'paintersdesk.com') out.headers.set('x-robots-tag', 'noindex');
     return out;
   },
+  // Weekly digest of unread notifications (Mondays, see triggers.crons in wrangler.jsonc).
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sendDigests(env).catch(e => console.error('Digest run failed', e)));
+  },
 };
 
 async function handle(request, env, ctx) {
@@ -188,6 +192,9 @@ async function route(request, env, url) {
   if (p === '/api/collection' && m === 'PUT') return putCollection(request, env);
   if (p === '/api/collection/backups' && m === 'GET') return listBackups(request, env);
   if (p === '/api/collection/restore' && m === 'POST') return restoreBackup(request, env);
+  if (p === '/api/notes' && m === 'GET') return getNotes(request, env);
+  if (p === '/api/notes/seen' && m === 'POST') return seenNotes(request, env);
+  if (p === '/api/notes/prefs' && m === 'PUT') return noteprefs(request, env);
   if (p === '/api/wants' && m === 'GET') return getWants(request, env);
   if (p === '/api/wants' && m === 'PUT') return putWants(request, env);
   if (p === '/api/backlog' && m === 'GET') return getBacklog(request, env);
@@ -350,9 +357,9 @@ async function currentUser(request, env) {
   if (!token) return null;
   // dm/dm_mail (message settings) come with migration 0015.
   // forum_mail comes with migration 0018.
-  const msg = await hasMessages(env), fnd = await hasFindable(env), frm = await hasForum(env), seen = await hasSchema(env, 'users.last_seen');
+  const msg = await hasMessages(env), fnd = await hasFindable(env), frm = await hasForum(env), seen = await hasSchema(env, 'users.last_seen'), nts = await hasNotes(env);
   const row = await env.DB.prepare(
-    `SELECT u.id, u.name, u.email, u.email_verified, ${AVATAR} AS avatar, u.avatar AS provider_avatar, u.avatar_image, u.bio, u.link, u.favourites, u.updates, u.updates_asked, u.blocked, u.created_at${msg ? ', u.dm, u.dm_mail' : ''}${fnd ? ', u.findable' : ''}${frm ? ', u.forum_mail' : ''}${seen ? ', u.last_seen' : ''}
+    `SELECT u.id, u.name, u.email, u.email_verified, ${AVATAR} AS avatar, u.avatar AS provider_avatar, u.avatar_image, u.bio, u.link, u.favourites, u.updates, u.updates_asked, u.blocked, u.created_at${msg ? ', u.dm, u.dm_mail' : ''}${fnd ? ', u.findable' : ''}${frm ? ', u.forum_mail' : ''}${seen ? ', u.last_seen' : ''}${nts ? ', u.notes_seen, u.notes_off, u.digest' : ''}
      FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?`
   ).bind(await sha256(token), now()).first();
   if (!row) return null;
@@ -377,6 +384,7 @@ async function currentUser(request, env) {
   row.blocked = !!row.blocked;
   if (msg) { row.dm = !!row.dm; row.dm_mail = !!row.dm_mail; }
   if (fnd) row.findable = !!row.findable;
+  if (nts) { row.digest = !!row.digest; row.notes_off = row.notes_off ? row.notes_off.split(',') : []; }
   if (frm) row.forum_mail = !!row.forum_mail;
   row.favourites = JSON.parse(row.favourites || '[]');
   return row;
@@ -428,8 +436,8 @@ async function me(request, env, url) {
   if (user && url?.searchParams.get('boot') === '1') {
     BOOT_USER.set(request, Promise.resolve(user));
     const part = f => f(request, env).then(r => r.ok ? r.json() : null).catch(() => null);
-    boot = Promise.all([part(getCollection), part(getWheel), part(getMixes), part(getWants), part(chatHome), part(listBlocks), part(getCustom)])
-      .then(([collection, wheel, mixes, wants, chat, blocks, custom]) => ({ collection, wheel, mixes, wants, chat, blocks, custom }));
+    boot = Promise.all([part(getCollection), part(getWheel), part(getMixes), part(getWants), part(chatHome), part(listBlocks), part(getCustom), noteCount(env, user).catch(() => null)])
+      .then(([collection, wheel, mixes, wants, chat, blocks, custom, notes]) => ({ collection, wheel, mixes, wants, chat, blocks, custom, notes }));
   }
   let logins = [];
   if (user) logins = (await env.DB.prepare('SELECT provider FROM identities WHERE user_id = ?').bind(user.id).all()).results.map(r => r.provider);
@@ -437,10 +445,10 @@ async function me(request, env, url) {
   // forum: the Forum pages work (migration 0018). chat: the Chat page works (migration 0019).
   // forum is off for everyone, admins included, until FORUM_OPEN is set to 1 (paused 2026-10-31, hidden from admins too 2026-11-19).
   // msgPhotos: photos can be sent in Messages (migration 0023).
-  const messages = await hasMessages(env), msgPhotos = messages && await hasMsgPhotos(env), follows = await hasFollows(env), forum = await hasForum(env) && forumOpen(env, user), chat = await hasChat(env);
+  const notes = await hasNotes(env), messages = await hasMessages(env), msgPhotos = messages && await hasMsgPhotos(env), follows = await hasFollows(env), forum = await hasForum(env) && forumOpen(env, user), chat = await hasChat(env);
   // Email + password sign-up is always available; logins includes 'email' once a password is set.
   // mail: confirmation and password-reset emails can be sent.
-  return json({ user, logins, providers, passwords: true, mail: mailReady(env), messages, msgPhotos, follows, forum, chat, devLogin: devOn(env, url), autoDev: devOn(env, url) && env.PREVIEW === '1', ...(boot ? { boot: await boot } : {}) });
+  return json({ user, logins, providers, passwords: true, mail: mailReady(env), notes, messages, msgPhotos, follows, forum, chat, devLogin: devOn(env, url), autoDev: devOn(env, url) && env.PREVIEW === '1', ...(boot ? { boot: await boot } : {}) });
 }
 
 async function sessionCookie(env, url, userId) {
@@ -3140,6 +3148,133 @@ ${reply ? `<p><a href="${reply}" style="font-weight:700">Reply on the site</a> (
   return json({ ok: true, conversation: conv });
 }
 
+/* ---------- notifications (the bell) ---------- */
+
+// Worked out when asked from what's already stored (migration 0031 only adds the read marker and settings), so a deleted
+// comment or post drops out on its own. Kinds: comment (on your post), reply (on a post you commented on), vote and save
+// (on your post), follow (someone followed you), post (a new public post by a painter you follow). Last NOTE_DAYS days only.
+// Blocked accounts and painters either side has blocked never show.
+const NOTE_DAYS = 30, NOTE_KINDS = ['comment', 'reply', 'vote', 'follow', 'post'];
+let notesReady = false;
+async function hasNotes(env) {
+  if (!notesReady) notesReady = await hasSchema(env, 'users.notes_seen');
+  return notesReady;
+}
+
+async function noteRows(env, u, since) {
+  const off = new Set(u.notes_off || []), q = [], fol = await hasFollows(env);
+  const R = "r.id AS rid, r.title, r.kind AS rkind";
+  if (!off.has('comment')) q.push(`SELECT 'comment' AS k, c.created_at AS t, c.user_id AS a, ${R}, substr(c.body, 1, 140) AS x FROM comments c JOIN recipes r ON r.id = c.recipe_id WHERE r.user_id = ?1 AND c.user_id != ?1 AND c.created_at > ?2`);
+  if (!off.has('reply')) q.push(`SELECT 'reply' AS k, c.created_at AS t, c.user_id AS a, ${R}, substr(c.body, 1, 140) AS x FROM comments c JOIN recipes r ON r.id = c.recipe_id WHERE r.user_id != ?1 AND c.user_id != ?1 AND c.created_at > ?2 AND r.visibility = 'public'
+    AND EXISTS (SELECT 1 FROM comments m WHERE m.user_id = ?1 AND m.recipe_id = c.recipe_id AND m.created_at < c.created_at)`);
+  if (!off.has('vote')) q.push(`SELECT 'vote' AS k, v.created_at AS t, v.user_id AS a, ${R}, NULL AS x FROM votes v JOIN recipes r ON r.id = v.recipe_id WHERE r.user_id = ?1 AND v.user_id != ?1 AND v.created_at > ?2`,
+    `SELECT 'save' AS k, s.created_at AS t, s.user_id AS a, ${R}, NULL AS x FROM saves s JOIN recipes r ON r.id = s.recipe_id WHERE r.user_id = ?1 AND s.user_id != ?1 AND s.created_at > ?2`);
+  if (fol && !off.has('follow')) q.push(`SELECT 'follow' AS k, f.created_at AS t, f.user_id AS a, NULL AS rid, NULL AS title, NULL AS rkind, NULL AS x FROM follows f WHERE f.followed_id = ?1 AND f.created_at > ?2`);
+  if (fol && !off.has('post')) q.push(`SELECT 'post' AS k, r.created_at AS t, r.user_id AS a, ${R}, substr(r.summary, 1, 140) AS x FROM recipes r JOIN follows f ON f.followed_id = r.user_id AND f.user_id = ?1 WHERE r.visibility = 'public' AND r.created_at > ?2 AND r.created_at > f.created_at`);
+  if (!q.length) return [];
+  // D1 caps how many SELECTs one UNION can join, so each kind is its own statement, all sent in one batch.
+  const blk = await hasMessages(env) ? 'AND NOT EXISTS (SELECT 1 FROM user_blocks b WHERE (b.user_id = ?1 AND b.blocked_id = n.a) OR (b.user_id = n.a AND b.blocked_id = ?1))' : '';
+  const res = await env.DB.batch(q.map(x => env.DB.prepare(`SELECT n.*, u.name, ${AVATAR} AS avatar FROM (${x}) n JOIN users u ON u.id = n.a
+    WHERE u.blocked = 0 ${blk} ORDER BY n.t DESC LIMIT 200`).bind(u.id, since)));
+  return res.flatMap(r => r.results).sort((a, b) => b.t - a.t).slice(0, 300);
+}
+
+// Upvotes and saves on the same post group into one line ("Ana and 3 others upvoted"); a save also upvotes, so a
+// painter who did both counts once, as a save. Everything else is one line each.
+function noteGroups(rows, seen) {
+  const out = [], by = new Map();
+  for (const r of rows) {
+    const who = { id: r.a, name: r.name, avatar: r.avatar };
+    if (r.k === 'vote' || r.k === 'save') {
+      let g = by.get(r.rid);
+      if (!g) { g = { k: 'vote', t: r.t, rid: r.rid, title: r.title, rkind: r.rkind, who: [], saves: 0, ids: new Set() }; by.set(r.rid, g); out.push(g); }
+      if (r.k === 'save') { g.saves++; if (!g.ids.has(r.a)) { g.ids.add(r.a); g.who.push(who); } }
+      else if (!g.ids.has(r.a)) { g.ids.add(r.a); g.who.push(who); }
+      continue;
+    }
+    out.push({ k: r.k, t: r.t, rid: r.rid || null, title: r.title || null, rkind: r.rkind || null, x: r.x || null, who: [who] });
+  }
+  return out.map(g => { delete g.ids; g.unread = g.t > seen; return g; }).slice(0, 60);
+}
+
+async function noteCount(env, u) {
+  if (!await hasNotes(env)) return null;
+  const seen = u.notes_seen || 0;
+  return noteGroups(await noteRows(env, u, Math.max(seen, now() - NOTE_DAYS * 864e5)), seen).length;
+}
+
+async function getNotes(request, env) {
+  const u = await requireUser(request, env);
+  if (!await hasNotes(env)) return json({ unavailable: true });
+  const seen = u.notes_seen || 0, notes = noteGroups(await noteRows(env, u, now() - NOTE_DAYS * 864e5), seen);
+  return json({ notes, unread: notes.filter(n => n.unread).length, seen, off: u.notes_off, digest: u.digest, kinds: NOTE_KINDS, mail: mailReady(env) && !!u.email && u.email_verified });
+}
+
+async function seenNotes(request, env) {
+  const u = await requireUser(request, env);
+  if (!await hasNotes(env)) return json({ unavailable: true });
+  await env.DB.prepare('UPDATE users SET notes_seen = ? WHERE id = ?').bind(now(), u.id).run();
+  return json({ ok: true });
+}
+
+async function noteprefs(request, env) {
+  const u = await requireUser(request, env), b = await body(request);
+  if (!await hasNotes(env)) throw new HttpError(503, 'Notifications are not set up on this server yet');
+  const off = Array.isArray(b.off) ? NOTE_KINDS.filter(k => b.off.includes(k)) : u.notes_off;
+  const digest = typeof b.digest === 'boolean' ? b.digest : u.digest;
+  if (digest && !(u.email && u.email_verified)) throw new HttpError(400, 'Confirm your email first to get the weekly email');
+  await env.DB.prepare("UPDATE users SET notes_off = ?, digest = ?, unsub = CASE WHEN unsub = '' THEN ? ELSE unsub END WHERE id = ?")
+    .bind(off.join(','), digest ? 1 : 0, randomToken(), u.id).run();
+  return json({ off, digest });
+}
+
+// One line per notification for the weekly email and its plain-text copy.
+const NOTE_POST = { tutorial: 'tutorial', recipe: 'recipe', palette: 'palette', challenge: 'challenge', desk: 'Showcase post' };
+function noteLine(n) {
+  const w = n.who, who = w.length > 2 ? `${w[0].name} and ${w.length - 1} others` : w.map(x => x.name).join(' and ');
+  const what = `your ${NOTE_POST[n.rkind] || 'post'} "${n.title}"`;
+  if (n.k === 'comment') return `${who} commented on ${what}`;
+  if (n.k === 'reply') return `${who} also commented on "${n.title}"`;
+  if (n.k === 'vote') return `${who} ${n.saves ? 'saved or upvoted' : 'upvoted'} ${what}`;
+  if (n.k === 'follow') return `${who} started following you`;
+  return `${who} posted a new ${NOTE_POST[n.rkind] || 'post'}: "${n.title}"`;
+}
+
+// Mondays: everyone who asked for the weekly email and has unread notifications from the past week gets one email.
+// A run sends at most DIGEST_MAX; anyone left over (digest_at still old) goes out on the next run.
+const DIGEST_MAX = 300, SITE = 'https://paintersdesk.com';
+async function sendDigests(env) {
+  if (!await hasNotes(env) || !mailReady(env)) return;
+  const week = now() - 7 * 864e5;
+  const users = (await env.DB.prepare(`SELECT id, name, email, unsub, notes_seen, notes_off FROM users WHERE digest = 1 AND blocked = 0 AND email_verified = 1
+    AND email IS NOT NULL AND email != '' AND unsub != '' AND digest_at < ? LIMIT ?`).bind(now() - 6 * 864e5, DIGEST_MAX).all()).results;
+  let sent = 0;
+  for (const r of users) {
+    const u = { id: r.id, notes_off: r.notes_off ? r.notes_off.split(',') : [] }, seen = r.notes_seen || 0;
+    const notes = noteGroups(await noteRows(env, u, Math.max(seen, week)), seen);
+    await env.DB.prepare('UPDATE users SET digest_at = ? WHERE id = ?').bind(now(), r.id).run();
+    if (!notes.length) continue;
+    const link = `${SITE}/api/unsubscribe?u=${encodeURIComponent(r.id)}&t=${encodeURIComponent(r.unsub)}&w=digest`, open = `${SITE}/#/notes`;
+    const lines = notes.slice(0, 10).map(noteLine), more = notes.length > 10 ? `And ${notes.length - 10} more.` : '';
+    const intro = `Hi ${r.name}, here's what happened on The Painters Desk this week:`;
+    const foot = "You're getting this because you turned on the weekly notifications email.";
+    const html = mailShell(SITE, `<p style="margin:0 0 14px">${htmlEsc(intro)}</p><ul style="margin:0 0 14px;padding-left:22px">${lines.map(l => `<li style="margin:0 0 8px">${htmlEsc(l)}</li>`).join('')}</ul>${more ? `<p style="margin:0 0 14px">${more}</p>` : ''}
+<p style="margin:20px 0 0">${mailButton(open, 'See them on the site')}</p>`, `${foot} <a href="${link}" style="color:#2de2e6">Unsubscribe</a>`);
+    const msg = { from: env.MAIL_FROM, subject: `${notes.length} new on The Painters Desk this week`, html,
+      text: `${intro}\n\n${lines.map(l => '- ' + l).join('\n')}${more ? '\n' + more : ''}\n\nSee them: ${open}\n\n--\n${foot}\nUnsubscribe: ${link}`,
+      headers: { 'List-Unsubscribe': `<${link}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+    try {
+      if (env.EMAIL && env.MAIL_FROM) await env.EMAIL.send({ ...msg, to: r.email });
+      else if (env.RESEND_API_KEY) {
+        const res = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...msg, to: [r.email] }) });
+        if (!res.ok) throw new Error('Resend ' + res.status);
+      } else console.log(`[dev digest] to ${r.email}: ${msg.subject}\n${msg.text}`);
+      sent++;
+    } catch (e) { console.error('Digest email failed', e); }
+  }
+  console.log(`Digest run: ${sent} sent of ${users.length} checked`);
+}
+
 /* ---------- update emails (new features) ---------- */
 
 // Opt in or out. Answering either way counts as having been asked, so the site stops asking.
@@ -3156,6 +3291,13 @@ async function unsubscribe(request, env, url) {
   const id = url.searchParams.get('u') || '', token = url.searchParams.get('t') || '';
   const row = id && token ? await env.DB.prepare("SELECT id FROM users WHERE id = ? AND unsub = ? AND unsub != ''").bind(id, token).first() : null;
   if (!row) return page('Link not recognised', '<p>This unsubscribe link has expired or is incomplete. You can turn update emails off from your <a href="/#/account">account page</a>.</p>', 404);
+  // w=digest: the weekly notifications email has its own unsubscribe, which leaves update emails alone.
+  if (url.searchParams.get('w') === 'digest' && await hasNotes(env)) {
+    if (request.method === 'GET') return page('Unsubscribe', `<p>Stop getting the weekly email of your notifications from The Painters Desk?</p>
+<form method="post"><button type="submit">Unsubscribe</button></form>`);
+    await env.DB.prepare('UPDATE users SET digest = 0 WHERE id = ?').bind(row.id).run();
+    return page('Unsubscribed', '<p>Done. No more weekly notification emails. The bell on the site still shows them, and you can turn the email back on under Settings on the <a href="/#/notes">Notifications page</a>.</p>');
+  }
   if (request.method === 'GET') return page('Unsubscribe', `<p>Stop getting emails about new features on The Painters Desk?</p>
 <form method="post"><button type="submit">Unsubscribe</button></form>`);
   await env.DB.prepare('UPDATE users SET updates = 0, updates_asked = 1 WHERE id = ?').bind(row.id).run();

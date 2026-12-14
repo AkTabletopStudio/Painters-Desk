@@ -16,6 +16,8 @@
   // Smart Placement runs the Worker near the D1 database (ENAM) when that is faster, so a request's several
   // database queries are short hops and only the visitor's one trip to the Worker is long. Remove to turn it off.
   "placement": { "mode": "smart" },
+  // Weekly notifications email (sendDigests in worker/index.js): Mondays 17:00 UTC, 8am in Alaska.
+  "triggers": { "crons": ["0 17 * * 1"] },
   "d1_databases": [
     {
       "binding": "DB",
