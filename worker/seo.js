@@ -28,7 +28,7 @@ let PALS = [];
 // picked on the colour wheel. The look is applied in the browser from localStorage, so every visitor and search engine
 // gets the same HTML.
 const NAV0 = '<nav class="top"><a href="/">Colour wheel</a><a href="/paints">Paints</a><a href="/guides">Guides</a></nav>';
-let THEME = { js: '', css: '', nav: NAV0, dlg: '' };
+let THEME = { js: '', css: '', nav: NAV0, dlg: '', fabs: '' };
 
 export function isSeoPath(p) {
   return p === '/sitemap.xml' || p === '/about' || p === '/privacy' || p === '/terms' || p === '/paints' || p.startsWith('/paints/') || p === '/guides' || p.startsWith('/guides/');
@@ -154,10 +154,17 @@ export function theme(index) {
     // The app's top nav and theme picker, so every page has the same buttons. Links in them are already absolute.
     const nav = index.match(/<nav class="top" id="nav">[\s\S]*?<\/nav>/)[0];
     const dlg = index.match(/<dialog class="pd th" id="thDlg"[\s\S]*?<\/dialog>/)[0].replace(/url\((?!["']?(?:data:|https?:|\/))/g, 'url(/');
-    return { js, css, nav, dlg };
+    // The floating Chat and Feedback buttons and the feedback pop-up, so they stay on the paint and guide pages too.
+    let fabs = '';
+    try {
+      const f = index.match(/<div class="fabs">[\s\S]*?<\/div>/)[0].replace(/(id="fbBtn")\s+hidden/, '$1');
+      const fd = index.match(/<dialog class="pd fb" id="fbDlg"[\s\S]*?<\/dialog>/)[0];
+      fabs = f + fd;
+    } catch (e) { console.error(e) }
+    return { js, css, nav, dlg, fabs };
   } catch (e) {
     console.error(e);
-    return { js: '', css: '', nav: NAV0, dlg: '' };
+    return { js: '', css: '', nav: NAV0, dlg: '', fabs: '' };
   }
 }
 
@@ -370,6 +377,26 @@ g.addEventListener('close',function(){n++})})()</script>`;
 
 // ld: extra schema.org objects for this page (the breadcrumb trail is always added). og: 'website' or 'article'.
 // img: a share picture of this page's own (default: the site's), with imgAlt, and its size when it isn't 1200x630.
+// Chat shows when the site has chat (as the app does); Feedback posts to /api/feedback like account.js.
+const FAB_JS = `<script>(function(){var d=document,$=function(i){return d.getElementById(i)},C=$('chatN'),B=$('fbBtn'),D=$('fbDlg'),F=$('fbForm');
+try{if((JSON.parse(localStorage.getItem('pd-me')||'null')||{}).chat&&C)C.hidden=false}catch(e){}
+var me=null;fetch('/api/me').then(function(r){return r.json()}).then(function(r){me=r.user||null;if(C)C.hidden=!r.chat}).catch(function(){});
+if(!B||!D||!F)return;var sent=false;
+function tok(){try{return localStorage.getItem('pd-fbt')||''}catch(e){return ''}}
+function newTok(){var t=tok();if(t)return t;var a=crypto.getRandomValues(new Uint8Array(24));t=btoa(String.fromCharCode.apply(null,a)).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');try{localStorage.setItem('pd-fbt',t)}catch(e){}return t}
+function reset(){sent=false;F.reset();$('fbErr').textContent='';$('fbBody').hidden=false;$('fbSend').hidden=false;$('fbSend').disabled=false;$('fbNo').textContent='Cancel';var m=$('fbDone');if(m)m.remove()}
+B.onclick=function(){if(sent)reset();if(me&&me.email&&!$('fbEmail').value)$('fbEmail').value=me.email;D.showModal();$('fbMsg').focus()};
+$('fbNo').onclick=function(){D.close()};D.onclick=function(e){if(e.target===D)D.close()};
+F.onsubmit=function(e){e.preventDefault();$('fbErr').textContent='';$('fbSend').disabled=true;if(!me)newTok();
+ var h={'Content-Type':'application/json'},t=tok();if(t)h['X-Pd-Token']=t;var em=$('fbEmail').value.trim();
+ fetch('/api/feedback',{method:'POST',credentials:'same-origin',headers:h,body:JSON.stringify({kind:F.fbKind.value,message:$('fbMsg').value,email:em,website:$('fbWeb').value,page:location.pathname})})
+ .then(function(r){return r.json().catch(function(){return {}}).then(function(x){if(!r.ok)throw new Error(x.error||'Something went wrong ('+r.status+')');return x})})
+ .then(function(x){sent=true;$('fbBody').hidden=true;$('fbSend').hidden=true;$('fbNo').textContent='Close';
+  var p=d.createElement('p');p.className='ok';p.id='fbDone';p.textContent='Thanks! Your feedback has been sent.';
+  if(x.conversation){var a=d.createElement('a');a.href='/#/inbox/'+encodeURIComponent(x.conversation);a.textContent='Messages';p.append(' Our reply will show in ',a,(me?'':' on this browser')+(em?', and by email':'')+'.')}
+  $('fbT').after(p);$('fbNo').focus()})
+ .catch(function(err){$('fbErr').textContent=err.message;$('fbSend').disabled=false})}})()</script>`;
+
 export function page({ title, desc, path, crumbs, body, ld = [], og = 'website', q = '', img = OG_IMAGE, imgAlt = 'The Painters Desk: a colour wheel of miniature paints', imgSize = [1200, 630] }) {
   const graph = {
     '@context': 'https://schema.org',
@@ -394,6 +421,7 @@ ${imgSize ? `<meta property="og:image:width" content="${imgSize[0]}"><meta prope
 <link rel="icon" type="image/png" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#fff4de">
 ${THEME.js}
+<script>try{if(localStorage.getItem('pd-nofab'))document.documentElement.classList.add('nofab')}catch(e){}</script>
 <script>/* Store apps (iPhone Capacitor, Android TWA) never show Amazon links. */(function(){try{var C=window.Capacitor;if(/^android-app:/.test(document.referrer||''))sessionStorage.setItem('pd-inapp','1');if(C&&C.isNativePlatform&&C.isNativePlatform()||sessionStorage.getItem('pd-inapp'))document.documentElement.classList.add('native')}catch(e){}})()</script>
 <script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>
 <style>
@@ -490,6 +518,14 @@ details.rg>summary::before{content:"";flex:none;align-self:center;width:0;height
 details.rg>summary h2{margin:0}details.rg>summary .s{margin:0 0 0 auto;white-space:nowrap}details.rg[open]>summary{margin-bottom:10px}details.rg>summary:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;font:700 15px Rubik,sans-serif;background:var(--yel);color:#1b1b1b;border:3px solid var(--ink);border-radius:999px;padding:9px 15px;box-shadow:3px 3px 0 var(--sh);cursor:pointer}.totop[hidden]{display:none}
 @media (max-width:700px){.totop{bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:8px 13px}}@media (prefers-reduced-motion:reduce){details.rg>summary::before{transition:none}}
+/* Floating Chat and Feedback buttons and the feedback pop-up, as in index.html. The Top button sits above them. */
+.fabs{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:50;display:flex;gap:10px;align-items:center}.fbb{position:relative;text-decoration:none;font:inherit;font-weight:700;font-size:15px;padding:10px 16px;border:3px solid var(--ink);border-radius:999px;background:var(--yel);color:#1b1b1b;box-shadow:4px 4px 0 var(--sh);cursor:pointer;display:inline-flex;align-items:center;gap:7px}.fbb:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--sh)}.fbb:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--sh)}.fbb[hidden]{display:none}
+.fch .bdg{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:var(--red);color:#fff;border:2px solid var(--ink);font:700 12px/16px Rubik,sans-serif;text-align:center}.fch .bdg[hidden]{display:none}html.nofab .fabs{display:none}
+dialog.pd.fb{max-width:min(480px,calc(100vw - 32px))}dialog.pd.fb textarea{min-height:120px;resize:vertical}.fbhp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.f{display:block;margin:12px 0}.f>span{display:block;font-size:14px;font-weight:700;color:var(--fg);margin-bottom:4px}.f .inp{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:3px solid var(--ink);border-radius:14px;background:var(--bg);color:var(--fg)}
+.fbk{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 0}.fbk label{cursor:pointer}.fbk input{position:absolute;opacity:0;pointer-events:none}.fbk span{display:inline-block;padding:6px 14px;border:3px solid var(--ink);border-radius:999px;font-weight:700;font-size:14px;background:var(--bg)}.fbk input:checked+span{background:var(--yel);color:#1b1b1b;box-shadow:3px 3px 0 var(--sh)}.fbk input:focus-visible+span{outline:3px solid var(--blu);outline-offset:2px}
+dialog.pd p.err{color:#c4161f;font-size:14px;font-weight:700;margin:0}dialog.pd p.err:empty{display:none}dialog.pd p.ok{color:#0f7a6e;font-size:14px;font-weight:700}dialog.pd .btn{cursor:pointer}
+html:not(.nofab) .totop{bottom:calc(78px + env(safe-area-inset-bottom,0px))}@media (max-width:700px){.fabs{bottom:calc(84px + env(safe-area-inset-bottom,0px))}html:not(.nofab) .totop{bottom:calc(146px + env(safe-area-inset-bottom,0px))}}
 html.native .amz{display:none!important}.legal h2{margin:20px 0 6px}.legal h2:first-child{margin-top:0}.legal p.s{margin:0 0 12px}
 ${THEME.css}</style></head>
 <body><div class="wrap navw">${path === '/' || path === '/about' || path === '/privacy' || path === '/terms' ? THEME.nav : THEME.nav.replace(`data-v="${path.startsWith('/guides') && path !== '/guides/' + ALL_SLUG ? 'guides' : 'list'}"`, '$& class="on"')}</div><div class="wrap">
@@ -501,6 +537,7 @@ The Painters Desk is unofficial and not affiliated with or endorsed by any paint
 <a href="/paints">All brands</a> · <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Site rules</a></p></footer>
 </div>
 ${THEME.dlg}
+${THEME.fabs}${THEME.fabs ? FAB_JS : ''}
 ${path.startsWith('/guides') ? PL_DLG : ''}
 ${path.startsWith('/guides') || path.startsWith('/paints/') ? WANT_JS : ''}
 <script>(function(){var d=document,h=d.documentElement,g=d.getElementById('thDlg'),os=g?g.querySelectorAll('.tho'):[];
