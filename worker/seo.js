@@ -223,7 +223,9 @@ export function parse(data, app) {
     br.bySlug.set(s, p);
     br.paints.push(p);
   });
-  return { P, MT, GL, brands, msrc, sgFix, tqFull };
+  // Amazon Associates tag (AMZ_TAG in app.js). Empty = no Amazon links or notice on any page.
+  const amzTag = (app.match(/const AMZ_TAG='([^']*)'/) || [])[1] || '';
+  return { P, MT, GL, brands, msrc, sgFix, tqFull, amzTag };
 }
 
 // Paint types, the same rules as paintType() in app.js (metallic, pearl, contrast, wash, ink, fx, tech, else 'op' for
@@ -352,7 +354,7 @@ const PL_DLG = `<dialog class="pd pl" id="plDlg" aria-labelledby="plT"><button c
 <script>(function(){var d=document,g=d.getElementById('plDlg'),B=d.getElementById('plB'),C={},n=0;if(!g||!g.showModal)return;
 function e(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function show(u,x){B.innerHTML='<div class="plh"><span class="pls" style="background:'+e(x.h)+'"></span><div><h2 id="plT">'+e(x.n)+'</h2><p class="s">'+e(x.b)+' · '+e(x.r)+(x.c?' · '+e(x.c):'')+'</p></div></div>'
- +'<div class="row"><a class="btn pri" href="'+e(x.u)+'">View paint page</a><a class="btn" href="'+e(x.w)+'">Show on wheel</a><a class="btn" href="'+e(x.w)+'&amp;want=1" rel="nofollow">☆ Add to shopping list</a><a class="btn" href="'+e(x.u)+'#compare">⇄ Compare with…</a></div>'
+ +'<div class="row"><a class="btn pri" href="'+e(x.u)+'">View paint page</a><a class="btn" href="'+e(x.w)+'">Show on wheel</a><a class="btn" href="'+e(x.w)+'&amp;want=1" rel="nofollow">☆ Add to shopping list</a><a class="btn" href="'+e(x.u)+'#compare">⇄ Compare with…</a>'+(x.a?'<a class="btn amz" href="'+e(x.a)+'" target="_blank" rel="sponsored nofollow noopener" title="Paid link: we may earn from qualifying purchases">🛒 Buy on Amazon</a>':'')+'</div>'
  +(x.m.length?'<h3>Closest in other brands</h3><ul class="m">'+x.m.map(function(m){return'<li><i class="sw" style="background:'+e(m.h)+'"></i><span>'+(m.ck?'<span class="ck" title="Listed in a conversion chart">✓</span> ':'≈ ')+'<a href="'+e(m.u)+'">'+e(m.n)+'</a><em>'+e(m.b)+' · ΔE '+m.d+', '+e(m.q)+'</em></span></li>'}).join('')+'</ul>':'')
  +'<p class="s">✓ = listed in a conversion chart, ≈ = closest swatch colour. Swatch colours are estimates, so check the paint in person.</p>';
  window.pdWantMark&&pdWantMark(B);g.scrollTop=0;if(!g.open)g.showModal();g.querySelector('.plx').focus()}
@@ -392,6 +394,7 @@ ${imgSize ? `<meta property="og:image:width" content="${imgSize[0]}"><meta prope
 <link rel="icon" type="image/png" href="/icons/favicon-32.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#fff4de">
 ${THEME.js}
+<script>/* Store apps (iPhone Capacitor, Android TWA) never show Amazon links. */(function(){try{var C=window.Capacitor;if(/^android-app:/.test(document.referrer||''))sessionStorage.setItem('pd-inapp','1');if(C&&C.isNativePlatform&&C.isNativePlatform()||sessionStorage.getItem('pd-inapp'))document.documentElement.classList.add('native')}catch(e){}})()</script>
 <script type="application/ld+json">${JSON.stringify(graph).replace(/</g, '\\u003c')}</script>
 <style>
 @font-face{font-family:'Archivo Black';src:url(/fonts/archivo-black.woff2) format('woff2');font-display:swap}
@@ -487,14 +490,14 @@ details.rg>summary::before{content:"";flex:none;align-self:center;width:0;height
 details.rg>summary h2{margin:0}details.rg>summary .s{margin:0 0 0 auto;white-space:nowrap}details.rg[open]>summary{margin-bottom:10px}details.rg>summary:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;font:700 15px Rubik,sans-serif;background:var(--yel);color:#1b1b1b;border:3px solid var(--ink);border-radius:999px;padding:9px 15px;box-shadow:3px 3px 0 var(--sh);cursor:pointer}.totop[hidden]{display:none}
 @media (max-width:700px){.totop{bottom:calc(80px + env(safe-area-inset-bottom,0px));padding:8px 13px}}@media (prefers-reduced-motion:reduce){details.rg>summary::before{transition:none}}
-.legal h2{margin:20px 0 6px}.legal h2:first-child{margin-top:0}.legal p.s{margin:0 0 12px}
+html.native .amz{display:none!important}.legal h2{margin:20px 0 6px}.legal h2:first-child{margin-top:0}.legal p.s{margin:0 0 12px}
 ${THEME.css}</style></head>
 <body><div class="wrap navw">${path === '/' || path === '/about' || path === '/privacy' || path === '/terms' ? THEME.nav : THEME.nav.replace(`data-v="${path.startsWith('/guides') && path !== '/guides/' + ALL_SLUG ? 'guides' : 'list'}"`, '$& class="on"')}</div><div class="wrap">
 ${ptabs(path)}${path.startsWith('/paints') ? searchBox(path === '/paints/search' ? q : '') : ''}<nav class="crumbs">${crumbs.map(([n, u], k) => k === crumbs.length - 1 ? esc(n) : `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>
 ${body}
 <footer><p>© 2026 AK Tabletop Studio. Swatch colours are estimates and will differ from the real paints; cross-brand matches are close, never exact.
 Chart-listed matches come from the Two Thin Coats Paint Comparison Chart 2024, the Army Painter Warpaints Fanatic conversion chart, the AK 3rd Generation Acrylics equivalence table (2021) and the Herrick Games hobby paint comparison chart; the rest are a nearest-colour calculation.
-The Painters Desk is unofficial and not affiliated with or endorsed by any paint brand. Paint names are trademarks of their owners.
+The Painters Desk is unofficial and not affiliated with or endorsed by any paint brand. Paint names are trademarks of their owners.${DATA && DATA.amzTag ? `<span class="amz"> ${AMZ_NOTE}</span>` : ''}
 <a href="/paints">All brands</a> · <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Site rules</a></p></footer>
 </div>
 ${THEME.dlg}
@@ -588,7 +591,8 @@ function paintPage(D, p, rs, ph) {
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Swatches are estimates, so check the real paints before you commit.</p>
 ${p.tri ? triHTML(p) : ''}
 ${p.now ? `<p>${esc(p.n)} is an old Army Painter Warpaints colour. Army Painter's Warpaints Fanatic conversion chart lists <a href="${paintUrl(p.now)}">${esc(p.now.n)}</a> as its replacement in Warpaints Fanatic, a close match but not always exact. The swatch shown here is ${esc(p.now.n)}'s.</p>` : ''}
-<p><a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}">See ${esc(p.n)} on the colour wheel</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;own=1" rel="nofollow">＋ Add ${esc(p.n)} to my collection</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;want=1" rel="nofollow">☆ Add to shopping list</a></p>
+<p><a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}">See ${esc(p.n)} on the colour wheel</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;own=1" rel="nofollow">＋ Add ${esc(p.n)} to my collection</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;want=1" rel="nofollow">☆ Add to shopping list</a>${amzUrl(D, p) ? ` <a class="btn amz" href="${esc(amzUrl(D, p))}" target="_blank" rel="sponsored nofollow noopener">🛒 Buy ${esc(p.n)} on Amazon</a>` : ''}</p>
+${amzUrl(D, p) ? `<p class="s amz">Paid link: ${AMZ_NOTE} Prices and stock are on Amazon.</p>` : ''}
 ${stdLinksHTML(D, p)}
 ${photosHTML(p, ph)}
 ${mt ? `<h2 class="sec">Metallic matches</h2><p class="s">${esc(p.n)} is a metallic${p.t === 'pearl' ? ' (pearl)' : ''} paint, so these are metallic and pearl paints only.</p>` : ''}
@@ -626,13 +630,22 @@ function vsCard(D, a, b) {
 // The picture's version: changes with anything drawn on it, so link previews fetch the new one.
 const cardVer = c => { let h = 0; for (const ch of JSON.stringify(c)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h.toString(36) };
 
+// "Buy on Amazon": a tagged Amazon search for brand + range + name (+ the code where shops list it). Mirrors amzPaint() in app.js.
+const AMZ_CODE = /^(?:\d{2}\.\d{3}|AK\d{3,}|RC\d{3,}|A\.MIG-\d+|ATOM-\d+|XF?-\d+|\d{5})$/;
+function amzUrl(D, p) {
+  if (!D.amzTag || p.g === 'B' || p.b === undefined) return '';
+  const q = [D.brands[p.b].name.split(' / ')[0], D.GL[p.g] || '', p.n, AMZ_CODE.test(p.c || '') ? p.c : ''].join(' ').replace(/\s+/g, ' ').trim();
+  return 'https://www.amazon.com/s?k=' + encodeURIComponent(q) + '&tag=' + encodeURIComponent(D.amzTag);
+}
+const AMZ_NOTE = 'As an Amazon Associate, The Painters Desk earns from qualifying purchases.';
+
 // The paint pop-up on guide pages (/paints/<brand>/<paint>?look=1): the paint and its best match in up to 8 brands, the
 // most-searched brands first, the same picks as the paint page.
 function paintLook(D, p) {
   const br = D.brands[p.b];
   const best = matches(D, p).map(o => { const m = bestOf(p, [...o.ch, ...o.near]); return m && { br: o.br, m, ck: o.ch.includes(m) } }).filter(Boolean)
     .sort((a, b) => popRank(a.br) - popRank(b.br)).slice(0, 8);
-  return { n: p.n, c: p.c || '', b: br.name, r: D.GL[p.g] || '', h: p.h, u: paintUrl(p), w: '/#/?paint=' + encodeURIComponent(p.g + '|' + p.c + '|' + p.n),
+  return { n: p.n, c: p.c || '', b: br.name, r: D.GL[p.g] || '', h: p.h, u: paintUrl(p), w: '/#/?paint=' + encodeURIComponent(p.g + '|' + p.c + '|' + p.n), a: amzUrl(D, p),
     m: best.map(x => ({ b: short(x.br), n: label(x.m.p), h: x.m.p.h, u: paintUrl(x.m.p), d: Math.round(x.m.d), q: closeness(x.m.d), ck: x.ck ? 1 : 0 })) };
 }
 
