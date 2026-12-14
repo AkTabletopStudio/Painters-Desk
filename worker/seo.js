@@ -1112,6 +1112,87 @@ Each paint page lists the conversion-chart equivalents and the nearest swatch co
 
 /* ---------- guides: conversion charts and technique paint lists ---------- */
 
+// Hand-written questions for the guides built in this file (conversion charts, colour theory, brushes), one list per guide,
+// never the same text on two pages. {paints} {brands} and each page's own counts ({a} {close} {pct}...) are filled in live.
+const GUIDE_FAQ = {
+  'citadel-to-vallejo': [
+    ["Which Vallejo range is closest to Citadel?", "No single one. Game Color is Vallejo's fantasy and sci-fi range, but many of the nearest swatches come from Model Color, Xpress Color and Model Air, so this chart searches every Vallejo range and shows the closest paint of the same type. {close} of the {a} Citadel paints ({pct}) have a Vallejo match under ΔE 4."],
+    ["Is there a Vallejo match for Citadel Contrast paints?", "Vallejo's one-coat range is Xpress Color, so Contrast paints are matched to it first. One-coat paints are translucent and dry differently over every primer, so expect these matches to be looser than for base and layer paints."],
+    ["Where do the ticked Vallejo pairs come from?", "The {charted} ticked pairs come from {srcs}. Everything else in the chart is the nearest swatch colour, worked out from our swatch estimates, so compare the real pots before you switch a whole army."],
+  ],
+  'citadel-to-army-painter': [
+    ["What is the Army Painter version of Citadel Contrast?", "Speedpaint 2.0. Both are one-coat paints that shade and colour at once over a light primer, so Contrast paints are matched to Speedpaints rather than to opaque Warpaints."],
+    ["Which Army Painter range replaces Citadel Base and Layer paints?", "Warpaints Fanatic, Army Painter's main opaque range, gives most of the matches, with Warpaints Air and the Historical range filling gaps. {close} of the {a} Citadel paints ({pct}) have an Army Painter match under ΔE 4."],
+    ["How many of these pairs come from a published chart?", "{charted} Citadel paints have a ticked Army Painter pair, taken from {srcs}. The rest are the nearest swatch colour of the same paint type."],
+  ],
+  'citadel-to-pro-acryl': [
+    ["Why do fewer Citadel paints have a close Pro Acryl match?", "Pro Acryl has {b} paints on the site against Citadel's {a}, so there is simply less to choose from. {close} Citadel paints ({pct}) have a Pro Acryl match under ΔE 4; for the rest, take the nearest and adjust it with a glaze or a small mix."],
+    ["What replaces a Citadel Shade in Pro Acryl?", "Pro Acryl's Washes range, with the Transparents for coloured glazes. Shades are matched only to other washes and shades, never to an opaque paint of the same colour."],
+    ["Where do the ticked Pro Acryl pairs come from?", "{charted} pairs come from {srcs}. Unticked cells are by swatch colour only."],
+  ],
+  'citadel-to-ak-interactive': [
+    ["Which AK Interactive range should I use instead of Citadel?", "For brush painting, AK's 3rd Generation acrylics give the most matches, followed by Quick Gen and Real Colors. {close} of the {a} Citadel paints ({pct}) have an AK match under ΔE 4."],
+    ["Why do so few AK matches have a tick?", "Few published charts pair Citadel with AK Interactive: only {charted} Citadel paints have a listed pair, from {srcs}. Every other match is the nearest swatch colour, so it is worth checking against the real paint."],
+  ],
+  'citadel-to-scale75': [
+    ["Is there a published Citadel to Scale75 chart?", "We have found {charted} chart-listed pairs between the two, so the matches here are the nearest swatch colour of the same paint type, worked out from our estimates. {close} of the {a} Citadel paints ({pct}) have a Scale75 match under ΔE 4."],
+    ["Which Scale75 range is closest to Citadel?", "Scalecolor and Fantasy & Games are Scale75's main brush ranges, but Drop & Paint and the Scalecolor Artist tubes come up often too. Check the range named under each match before you buy."],
+  ],
+  'vallejo-to-citadel': [
+    ["Does every Vallejo paint have a Citadel equivalent?", "No. Vallejo has {a} paints on the site and Citadel {b}, so {close} Vallejo paints ({pct}) have a Citadel match under ΔE 4. Metal ranges such as True Metallic Metal and the colour-shift Shifters rarely have a close Citadel paint."],
+    ["What is the Citadel match for a Vallejo Model Color or Model Air paint?", "Often a Tone Pro tone or a Layer paint, because Model Color and Model Air are full of muted military colours that sit between Citadel's brighter base and layer paints."],
+    ["Where do the ticked Citadel pairs come from?", "{charted} Vallejo paints have a ticked pair, from {srcs}. The rest are by swatch colour."],
+  ],
+  'army-painter-to-citadel': [
+    ["What is the Citadel version of Speedpaint?", "Contrast. Speedpaints are matched to Contrast paints first, because both are one-coat paints that need a light primer underneath."],
+    ["Are the old Warpaints names in this chart?", "Yes. The Warpaints Legacy rows list the older Army Painter names, so you can convert a pot you already own. {close} of the {a} Army Painter paints ({pct}) have a Citadel match under ΔE 4."],
+    ["How many pairs come from a published chart?", "{charted} Army Painter paints have a ticked Citadel pair, from {srcs}."],
+  ],
+  'pro-acryl-to-citadel': [
+    ["Can I follow a Pro Acryl recipe with Citadel paints?", "For most opaque colours, yes: {close} of the {a} Pro Acryl paints ({pct}) have a Citadel match under ΔE 4. Metallics, primers and the weathering pigments are the hardest to swap, so keep those as they are if you can."],
+    ["How many Pro Acryl paints have a chart-listed Citadel pair?", "{charted} Pro Acryl paints have a pair listed in {srcs}. The others are the nearest Citadel swatch of the same paint type."],
+  ],
+  'citadel-to-two-thin-coats': [
+    ["How do Two Thin Coats triads line up with Citadel?", "Two Thin Coats sells most colours as triads of a shadow, a midtone and a highlight. A Citadel Base paint often lands on a shadow and a Layer paint on a midtone or highlight, so one Citadel recipe can map onto two or three steps of the same triad."],
+    ["Where do the ticked pairs come from?", "From {srcs}, which lists {charted} of the {a} Citadel paints. {close} ({pct}) also have a Two Thin Coats swatch under ΔE 4."],
+  ],
+  'two-thin-coats-to-citadel': [
+    ["Does Citadel have a paint for every step of a Two Thin Coats triad?", "Not always. {close} of the {a} Two Thin Coats paints ({pct}) have a Citadel match under ΔE 4. Tone Pro tones fill many of the gaps between Citadel's base and layer paints."],
+    ["Should I trust the chart pair or the nearest colour?", "{charted} paints have a pair listed in {srcs}. When the nearest swatch is a different Citadel paint, either the chart pairing is a loose one or our estimate is off, so compare the two in person."],
+  ],
+  'ak-interactive-to-citadel': [
+    ["Do AK Real Colors have Citadel equivalents?", "Only by colour. Real Colors are acrylic lacquers made for scale models, so a Citadel paint can match the hue but will brush, dry and wear differently."],
+    ["How many AK paints have a close Citadel match?", "{close} of the {a} AK Interactive paints ({pct}) have one under ΔE 4. Only {charted} have a pair listed in a published chart ({srcs}); the rest are by swatch colour."],
+  ],
+  'tamiya-to-vallejo': [
+    ["Why does this chart only use Vallejo Model Color and Model Air?", "They are the Vallejo ranges scale modellers use alongside Tamiya: Model Color for brushing, Model Air ready-thinned for the airbrush. {close} of the {a} Tamiya paints ({pct}) have a match under ΔE 4."],
+    ["Can I match Tamiya TS spray colours with Vallejo?", "By colour, yes. TS and AS sprays are lacquer cans, so spray a Model Air match through an airbrush for the closest finish, and expect a slightly different sheen."],
+    ["Are RAL and FS numbers used for these matches?", "No, the matches are by swatch colour. If you work to a colour standard, the colour standards pages under Paints list which paints are made to each RAL, RLM or FS number."],
+  ],
+  'tone-pro-conversion-chart': [
+    ["Is there another brand with a tone system like Tone Pro?", "No, so each tone is matched on its own. Of the {a} Tone Pro tones, {armypainter} have an Army Painter match under ΔE 4, {vallejo} Vallejo, {akinteractive} AK Interactive, {proacryl} Pro Acryl and {twothincoats} Two Thin Coats."],
+    ["Will the match look the same on the model?", "Not quite. Tone Pro is translucent and the matches are opaque paints picked by swatch colour, so use them as a starting point and thin them into glazes if you want the same soft effect."],
+  ],
+  'conversion-chart': [
+    ["How many paints does the conversion chart cover?", "All {paints} paints from {brands} brands on The Painters Desk. {linked} of them have at least one equivalent listed in a published conversion chart; the rest are matched by swatch colour."],
+    ["Can I download the chart?", "Yes. Each brand has a CSV download, and there is one for every brand at once. They open in Excel, Google Sheets or Numbers, with each brand as a column."],
+    ["What does ΔE mean in the chart?", "ΔE is how far apart two swatch colours are. Under 1.5 is a perfect match, under 4 very close, under 7 close and under 11 fair. Swatches are estimates, so treat every match as close, never exact."],
+  ],
+  'colour-theory': [
+    ["What is the complementary colour of red for painters?", "Green, on a painter's red, yellow and blue wheel. The other classic pairs are yellow and purple, and blue and orange. Screens use a different wheel, where red sits opposite cyan."],
+    ["Why does The Painters Desk use a painter's wheel?", "Because it matches how painters learn and mix colour. If you prefer, the Wheel menu also has a Traditional (screen hue) wheel and an OKLab wheel, which spaces hues the way the eye sees them."],
+    ["How many paints are on the colour wheel?", "The site has {paints} paints from {brands} brands. Coloured paints sit around the wheel by hue and lightness; greys, near-blacks and near-whites go in the Neutrals list under it."],
+  ],
+  'miniature-paint-brushes': [
+    ["What size brush is best for 28mm miniatures?", "A size 1 or 2 round with a sharp point does most of the work, including much of the detail. Very small brushes dry out at the tip before you finish a line."],
+    ["Should I buy kolinsky sable or synthetic brushes?", "Both. A kolinsky round holds more paint and keeps its point longer, so use it for layering and detail. Cheap synthetics are better for metallics, contrast paints, washes and anything that wears a brush out."],
+    ["Why has my brush lost its point?", "Usually paint has dried up near the ferrule, or the brush was left standing in water. Rinse often, keep paint off the lower half of the hair, wash it with brush soap and reshape the point before it dries."],
+  ],
+  'best-brushes-for-miniature-painting': [
+    ["What is the best brush for a beginner?", "One good round in size 1 or 2, kolinsky or a good synthetic blend, plus a few cheap synthetics and a drybrush. That covers every job in the first-kit list on this page."],
+    ["Are expensive brushes worth it?", "For layering and fine detail, yes: they hold a point and a load of paint far longer. For drybrushing, metallics, glue and texture, a cheap brush is the better choice because those jobs wreck good hair."],
+  ],
+};
 const GUIDE_DATE = '2026-10-25';
 // o.bg limits the target brand to some ranges (e.g. Vallejo Model Color/Air for Tamiya), o.note adds a line to the intro.
 const conv = (a, b, an, bn, o = {}) => ({ slug: `${a}-to-${b}`, conv: [a, b], title: `${an} to ${bn} conversion chart`, label: `${an} → ${bn}`, ...o });
@@ -1149,6 +1230,7 @@ const GUIDES = [
   // Army colour schemes (Space Marine chapters, Orks and xenos, Chaos legions): built in army-guides.js, same page.
   ...ARMY.map(t => ({ ...t, page: craftPage })),
 ];
+GUIDES.forEach(g => { if (GUIDE_FAQ[g.slug]) g.faq = GUIDE_FAQ[g.slug] });
 
 const brandBy = (D, s) => D.brands.find(b => b.slug === s);
 const TECH_DATE = '2026-10-26';
@@ -1164,6 +1246,9 @@ function convPage(D, g) {
   const rows = A.paints.map(p => ({ p, ...bestIn(D, p, bi, g.bg) }));
   const by = new Map(rows.map(r => [r.p, r]));
   const close = rows.filter(r => r.best && r.best.d < 4).length, charted = rows.filter(r => r.doc).length;
+  const srcs = [...new Set(rows.filter(r => r.doc).map(r => 'the ' + (D.msrc[r.doc.s] || 'conversion chart')))];
+  const faq = faqOf(D, g, { a: A.paints.length.toLocaleString('en'), b: B.paints.length.toLocaleString('en'), close: String(close), pct: pct(close, A.paints.length), charted: String(charted),
+    srcs: srcs.length ? srcs.slice(0, -1).join(', ') + (srcs.length > 1 ? ' and ' : '') + srcs.slice(-1) : 'no conversion chart' });
   const cell = m => m ? `<i class="sw" style="background:${m.p.h}"></i>${m.s ? `<span class="ck" title="${esc(D.msrc[m.s] || 'Conversion chart')}">✓</span> ` : '≈ '}<a href="${m.p.url}">${esc(label(m.p))}</a><em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}</em>` : '–';
   const path = '/guides/' + g.slug;
   const title = g.title;
@@ -1173,8 +1258,9 @@ function convPage(D, g) {
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
 ${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>${close} of ${A.paints.length} paints (${pct(close, A.paints.length)}) have a ${esc(short(B))} match under ΔE 4, and ${charted} have a chart-listed equivalent. Tap any paint for its matches in every other brand.</p></div>
 ${groups.map(x => `<section class="panel"><h2>${esc(short(A))} ${esc(D.GL[x.g])}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(short(A))}</th><th>Chart-listed ${esc(short(B))}</th><th>Nearest ${esc(short(B))} colour</th></tr></thead><tbody>${x.ps.map(p => { const r = by.get(p); return `<tr><td><i class="sw" style="background:${p.h}"></i><a href="${p.url}">${esc(label(p))}</a></td><td>${cell(r.doc)}</td><td>${cell(r.near)}</td></tr>` }).join('')}</tbody></table></div></section>`).join('')}
+${faqHTML(faq)}
 ${guideLinks(g)}`;
-  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc)] });
+  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc), ...faqLD(path, faq)] });
 }
 
 // A chart of one range against several brands: one column per brand, the closest of the chart-listed and nearest-colour matches.
@@ -1184,14 +1270,16 @@ function multiConvPage(D, g) {
   const rows = ps.map(p => ({ p, m: Bs.map(B => bestIn(D, p, D.brands.indexOf(B)).best) }));
   const cell = m => m ? `<i class="sw" style="background:${m.p.h}"></i>${m.s ? `<span class="ck" title="${esc(D.msrc[m.s] || 'Conversion chart')}">✓</span> ` : '≈ '}<a href="${m.p.url}">${esc(label(m.p))}</a><em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}</em>` : '–';
   const path = '/guides/' + g.slug, title = g.title;
+  const faq = faqOf(D, g, { a: String(ps.length), ...Object.fromEntries(Bs.map((B, k) => [B.slug.replace(/-/g, ''), String(rows.filter(r => r.m[k] && r.m[k].d < 4).length)])) });
   const desc = `${short(A)} ${rng} conversion chart: the closest ${Bs.map(short).join(', ')} match for all ${ps.length} ${rng} paints, with chart-listed equivalents marked. Swatch colours are estimates.`;
   const body = `<h1>${esc(title)}</h1>
 <div class="prose"><p>Every ${esc(short(A))} ${esc(rng)} paint on The Painters Desk and its closest match in ${Bs.map(B => esc(short(B))).join(', ')}. A <span class="ck">✓</span> means a manufacturer or community conversion chart lists that pairing; ≈ means it is the nearest swatch colour of the same paint type, worked out from our swatch estimates.
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
 ${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>Tap any paint for its matches in every brand.</p></div>
 <section class="panel"><h2>${esc(short(A))} ${esc(rng)}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(rng)}</th>${Bs.map(B => `<th>${esc(short(B))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td><i class="sw" style="background:${r.p.h}"></i><a href="${r.p.url}">${esc(label(r.p))}</a></td>${r.m.map(m => `<td>${cell(m)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+${faqHTML(faq)}
 ${guideLinks(g)}`;
-  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, '2026-11-03')] });
+  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, '2026-11-03'), ...faqLD(path, faq)] });
 }
 
 /* ---------- one conversion chart for every paint: /guides/conversion-chart (+ .json and .csv) ---------- */
@@ -1270,9 +1358,10 @@ function allStats(D) {
   if (D.allStats) return D.allStats;
   const L = links(D), linked = D.P.filter(p => p.slug && (L.get(p.i) || []).some(([j]) => D.P[j].b !== p.b)).length;
   const noChart = D.brands.filter(br => !br.paints.some(p => (L.get(p.i) || []).some(([j]) => D.P[j].b !== br.paints[0].b))).map(short);
-  return D.allStats = { n: D.brands.reduce((a, b) => a + b.paints.length, 0), linked, noChart };
+  return D.allStats = { n: paintCount(D), linked, noChart };
 }
 function allChartPage(D, g, url) {
+  const faq = faqOf(D, g, { linked: allStats(D).linked.toLocaleString('en') });
   const q = url ? url.searchParams : new URLSearchParams();
   const from = brandBy(D, q.get('from') || 'citadel') || brandBy(D, 'citadel'), fi = D.brands.indexOf(from);
   let cols = (q.get('to') || '').split(',').map(s => brandBy(D, s)).filter(b => b && b !== from);
@@ -1337,8 +1426,9 @@ function relay(){X?draw():load(F.value)}if(PH.addEventListener)PH.addEventListen
 function tick(ev){var c=ev.target.closest&&ev.target.closest('.ck');if(c&&c.closest('td')){c.closest('td').classList.toggle('so');ev.preventDefault()}}
 B.addEventListener('click',tick);B.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' ')tick(ev)});Q.addEventListener('input',function(){X?draw():load(F.value)});
 load(F.value,!PH.matches)})();</script>
+${faqHTML(faq)}
 ${guideLinks(g)}`;
-  const html = page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, '2026-11-21')] });
+  const html = page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, '2026-11-21'), ...faqLD(path, faq)] });
   return q.toString() ? html.replace('<meta name="description"', '<meta name="robots" content="noindex, follow"><meta name="description"') : html;
 }
 // The same chart as data for the page's brand picker: rows [paint, range, cells by brand], cells [paint, source, ΔE, alt paint, alt ΔE,
@@ -1481,6 +1571,7 @@ const guideBases = (D, g) => g.bases ? g.bases.map(([n, h]) => ({ n, h, lab: hex
 const guideBase = (D, g) => guideBases(D, g)[0];
 
 function techPage(D, g) {
+  const faq = faqOf(D, g, { pool: D.P.filter(p => p.ramp).length.toLocaleString('en'), rampbrands: String(D.brands.filter(br => br.paints.filter(p => p.ramp).length >= 40).length) });
   const bases = guideBases(D, g);
   const brands = D.brands.map(br => ({ br, pool: br.paints.filter(p => p.ramp) })).filter(x => x.pool.length >= 40);
   const grade = closeness;
@@ -1532,10 +1623,11 @@ ${onWheel ? `<h3>Using it on the wheel</h3>
 <section class="panel prose" id="paints"><h2>The best paints for ${esc(g.name)}, brand by brand</h2>
 <p>Each ramp below is built the way the Ramps mode builds one: ${onWheel ? 'the same target colours' : 'the target colours above'}, then the nearest opaque paint in each brand for each step. ΔE says how far each paint is from its target: very close is under 4, close under 7, fair under 11. Swatch colours are estimates, so test the ramp on a spare model first. ${onWheel ? 'On the wheel you can build the same ramp from any paint, or only from the paints you own.' : ''}</p></section>
 ${sections.join('')}
+${faqHTML(faq)}
 ${guideLinks(g)}`;
   const desc = g.desc + ' Swatch colours are estimates.';
   const howTo = { '@type': 'HowTo', name: title, description: desc, step: T0.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.r, text: g.steps[s.r].replace(/<[^>]+>/g, '') })) };
-  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, g.published || TECH_DATE, TECH_DATE), howTo] });
+  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, g.published || TECH_DATE, TECH_DATE), howTo, ...faqLD(path, faq)] });
 }
 
 /* ---------- colour theory guide ---------- */
@@ -1577,6 +1669,7 @@ function ringSVG(angles, size = 150) {
 }
 
 function theoryPage(D, g) {
+  const faq = faqOf(D, g);
   const cit = D.brands.find(b => b.slug === 'citadel');
   // Opaque Citadel paints on the wheel, leaving out Air (the same colours again, thinned) and any repeated names.
   const seen = new Set();
@@ -1650,12 +1743,13 @@ ${hueRing(c, 168, 6)}<circle cx="${c}" cy="${c}" r="24" fill="none" stroke="curr
 <p><b>Swatches are estimates.</b> Every swatch is an estimate taken from manufacturer charts, swatch photos and comparison charts, and every screen shows colour a little differently. Finish (matt, satin, metallic), coverage and how a paint dries change how it looks too. Use the wheel to narrow down your choices, then check the real paints before you commit to a whole army.</p>
 <p><a class="btn" href="/">Try it on the colour wheel</a></p>
 </div></section>
+${faqHTML(faq)}
 ${guideLinks(g)}`;
   const ld = webPage(path, title, desc, 'Article', {
     headline: title, image: OG_IMAGE, datePublished: THEORY_DATE, dateModified: THEORY_DATE,
     author: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, mainEntityOfPage: SITE + path,
   });
-  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [ld] });
+  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [ld, ...faqLD(path, faq)] });
 }
 
 /* ---------- brush guides: the words are in brush-guides.js ---------- */
@@ -1676,6 +1770,7 @@ ${lab(22, 'Tip', 1)}${lab(72, 'Belly', 0)}${lab(110, 'Heel', 1)}${lab(150, 'Ferr
 }
 
 function brushTypesPage(D, g) {
+  const faq = faqOf(D, g);
   const path = '/guides/' + g.slug, title = g.title;
   const desc = 'Brush types for miniature painting: the parts of a brush, kolinsky sable vs synthetic hair, round, detail, flat, drybrush and wash shapes, what brush sizes mean, which brush to use for each job, and how to care for your brushes.';
   const job = ([j, b, w, l]) => [l ? `<a href="${l}">${j}</a>` : j, b, w];
@@ -1704,11 +1799,13 @@ ${table(['Job', 'Brush', 'Why'], JOBS.map(job))}
 <section class="panel prose"><h2>Looking after your brushes</h2><ul>${CARE.map(x => `<li>${x}</li>`).join('')}</ul></section>
 
 <section class="panel prose"><h2>Common mistakes</h2><ul>${MISTAKES.map(x => `<li>${x}</li>`).join('')}</ul></section>
+${faqHTML(faq)}
 ${guideLinks(g)}`;
-  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [brushLD(path, title, desc)] });
+  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [brushLD(path, title, desc), ...faqLD(path, faq)] });
 }
 
 function bestBrushesPage(D, g) {
+  const faq = faqOf(D, g);
   const path = '/guides/' + g.slug, title = g.title;
   const desc = 'The best brushes for miniature painting, by job: everyday synthetics, kolinsky sable rounds such as Winsor & Newton Series 7, Raphaël 8404, Rosemary & Co Series 33 and Artis Opus Series S, detail brushes, drybrushes and wash brushes.';
   const sec = x => `<section class="panel" id="${slug(x.h)}"><h2>${x.h}</h2><p class="s">${x.s}</p>
@@ -1728,8 +1825,9 @@ ${PICKS.map(sec).join('\n')}
 <li>Sizes aren't standard between makers, so compare the hair length and width where the maker lists them, not just the number.</li>
 <li>Even good brushes vary. If a new kolinsky won't come to a point when wet, most shops will swap it.</li>
 <li>A good brush lasts far longer with care: see <a href="/guides/miniature-paint-brushes">looking after your brushes</a>.</li></ul></section>
+${faqHTML(faq)}
 ${guideLinks(g)}`;
-  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [brushLD(path, title, desc)] });
+  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [brushLD(path, title, desc), ...faqLD(path, faq)] });
 }
 
 /* ---------- painting basics guides: the words are in craft-guides.js ---------- */
@@ -1803,17 +1901,29 @@ function craftBlock(D, b) {
   throw new Error('Unknown guide block');
 }
 
+// Paints with their own page: every paint except the list-only basing textures (the count the rest of the site shows).
+const paintCount = D => D.paintCount || (D.paintCount = D.P.filter(p => p.url).length);
+// Questions panel + FAQPage data for a guide. faq is a list of [question, answer] in plain text, hand-written per guide.
+// {paints} and {brands} (and a page's own tokens in x) are filled with live counts, so the numbers never go stale.
+function faqOf(D, g, x = {}) {
+  if (!g.faq) return null;
+  const v = { paints: paintCount(D).toLocaleString('en'), brands: String(D.brands.length), ...x };
+  return g.faq.map(qa => qa.map(t => t.replace(/\{(\w+)\}/g, (m, k) => { if (!(k in v)) throw new Error(`Unknown count ${m} in the questions of ${g.slug}`); return v[k] })));
+}
+const faqToc = f => f ? '<li><a href="#questions">Questions</a></li>' : '';
+const faqHTML = f => f ? `<section class="panel prose faq" id="questions"><h2>Questions</h2>${f.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>` : '';
+const faqLD = (path, f) => f ? [{ '@type': 'FAQPage', '@id': SITE + path + '#questions', mainEntity: f.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [];
+
 function craftPage(D, g) {
-  const path = '/guides/' + g.slug, title = g.title, desc = g.desc;
+  const path = '/guides/' + g.slug, title = g.title, desc = g.desc, faq = faqOf(D, g);
   const secs = g.sections.map(x => `<section class="panel prose" id="${slug(x.h)}"><h2>${esc(x.h)}</h2>${x.body.map(b => craftBlock(D, b)).join('\n')}</section>`).join('\n');
   const body = `<h1>${esc(title)}</h1>
 <div class="prose">${g.intro.map(p => `<p>${refs(D, p)}</p>`).join('')}</div>
-<section class="panel prose"><h2>On this page</h2><ul class="toc">${g.sections.map(x => `<li><a href="#${slug(x.h)}">${esc(x.h)}</a></li>`).join('')}${g.faq ? '<li><a href="#questions">Questions</a></li>' : ''}</ul></section>
+<section class="panel prose"><h2>On this page</h2><ul class="toc">${g.sections.map(x => `<li><a href="#${slug(x.h)}">${esc(x.h)}</a></li>`).join('')}${faqToc(faq)}</ul></section>
 ${secs}
-${g.faq ? `<section class="panel prose faq" id="questions"><h2>Questions</h2>${g.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}</section>` : ''}
+${faqHTML(faq)}
 ${guideLinks(g)}`;
-  const ld = [article(path, title, desc, g.date || CRAFT_DATE)];
-  if (g.faq) ld.push({ '@type': 'FAQPage', '@id': SITE + path + '#questions', mainEntity: g.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  const ld = [article(path, title, desc, g.date || CRAFT_DATE), ...faqLD(path, faq)];
   return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld });
 }
 
@@ -1843,7 +1953,7 @@ function guideLinks(cur) {
 }
 
 function guidesPage(D) {
-  const n = D.brands.reduce((a, b) => a + b.paints.length, 0).toLocaleString('en');
+  const n = paintCount(D).toLocaleString('en'), faq = faqOf(D, { slug: 'guides', faq: HUB_FAQ });
   const title = 'Miniature painting guides and paint conversion charts';
   const desc = 'Colour theory for miniature painters, how to thin paints, prime, varnish, layer, airbrush, use contrast paints, paint black and white, red and yellow, base and weather models, brush types and the best brushes for miniatures, step-by-step guides to drybrushing, edge highlighting, zenithal highlights, glazing, skin, gems, OSL and NMM with the best paints for each, wet blending, metallics, bone, leather, wood and cloth, choosing a colour scheme, first paints to buy, replacing a discontinued paint, mixing colours, military colours, colour schemes for Space Marine chapters, Orks, xenos and Chaos legions, and conversion charts between Citadel, Vallejo, Army Painter, Pro Acryl, AK, Two Thin Coats, Scale75 and Tamiya, plus a Tone Pro chart, built from ' + n + ' paints. Swatch colours are estimates.';
   const card = g => `<li><a href="/guides/${g.slug}"><b>${esc(g.label)}</b></a>${g.q ? `<span class="chip">${RAMPS[g.q](guideBase(D, g).lab).map(x => `<i style="background:${labHex(x.t)}"></i>`).join('')}</span>` : ''}<em>${esc(g.blurb)}</em></li>`;
@@ -1858,9 +1968,17 @@ function guidesPage(D) {
 <section class="panel"><h2>Colours, schemes and your collection</h2><p class="s">Choosing a colour scheme, the first paints to buy, replacing a paint you can't get, mixing your own colours, and military colour standards.</p><ul class="m gl">${guideOrder().filter(g => g.col).map(card).join('')}</ul></section>
 <section class="panel"><h2>Army colour schemes</h2><p class="s">The colour theory behind well-known armies, with the box (studio) scheme step by step and the closest paints in every brand. Unofficial fan guides.</p>${ARMY_FAC.map(([f, h]) => `<h3>${esc(h)}</h3><ul class="m gl">${guideOrder().filter(g => g.army && g.fac === f).map(card).join('')}</ul>`).join('')}</section>
 <section class="panel"><h2>Conversion charts</h2><p class="s">Every paint in one brand with its closest match in another.</p><p><a class="btn" href="/guides/${ALL_SLUG}">One chart for every brand</a> Pick any brand and see its closest match in all the others, or download it as a spreadsheet.</p><div class="grid">${charts(0, 'From Citadel')}${charts(1, 'To Citadel')}<div><h3>Other charts</h3><ul class="m">${GUIDES.filter(g => g.conv && !g.conv.slice(0, 2).includes('citadel')).map(g => `<li><a href="/guides/${g.slug}">${esc(g.label)}</a></li>`).join('')}</ul></div></div></section>
-<p>Looking for one paint? <a href="/paints">Browse every brand</a>.${PALS.length ? ` Looking for a colour scheme? <a href="/#/recipes/palette">Browse the ${PALS.length} inspiration palettes</a> in Tutorials &amp; Community.` : ''}</p>`;
-  return page({ title, desc, path: '/guides', body, crumbs: [['Guides', '/guides']], ld: [webPage('/guides', title, desc, 'CollectionPage')] });
+<p>Looking for one paint? <a href="/paints">Browse every brand</a>.${PALS.length ? ` Looking for a colour scheme? <a href="/#/recipes/palette">Browse the ${PALS.length} inspiration palettes</a> in Tutorials &amp; Community.` : ''}</p>
+${faqHTML(faq)}`;
+  return page({ title, desc, path: '/guides', body, crumbs: [['Guides', '/guides']], ld: [webPage('/guides', title, desc, 'CollectionPage'), ...faqLD('/guides', faq)] });
 }
+
+// Questions on the /guides page itself.
+const HUB_FAQ = [
+  ["Are the guides free?", "Yes. Every guide and conversion chart is free to read, with no account needed."],
+  ["Where do the paint picks in the guides come from?", "From the {paints} paints across {brands} brands on The Painters Desk, using published conversion charts where they exist and our swatch estimates everywhere else. Swatch colours are estimates, so test before you commit."],
+  ["Which guide should I read first?", "Colour theory and paint types explained, then thinning paints. After that, pick a technique: drybrushing and edge highlighting are the easiest."],
+];
 
 /* ---------- /about: who makes the site and how the colours and matches are worked out ---------- */
 

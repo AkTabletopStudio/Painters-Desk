@@ -17,8 +17,11 @@ if (D.sgFix.length < 4) throw new Error('Could not read SG_FIX ramp bases from a
   const src = app.slice(app.indexOf('const lch=p=>'), app.indexOf('const TQK='));
   const TQ = new Function('NMO', src + ';return TQ')({ n: 7, t: false, q: 'nmm' });
   const labs = [[50, 30, 40], [70, 5, 60], [35, -20, -40], [60, 50, 60], [20, 2, -3], [45, 55, 30]];
-  if (Object.keys(TQ).join() !== Object.keys(TECH).join()) throw new Error('TECH in seo.js has different techniques from TQ in app.js');
-  for (const q of Object.keys(TQ)) {
+  // Ramps techniques without a guide of their own (underpainting) are fine; every guide must still match its technique.
+  const noGuide = Object.keys(TQ).filter(q => !TECH[q]);
+  if (noGuide.length) console.log('Ramps techniques with no guide:', noGuide.join(', '));
+  if (Object.keys(TECH).some(q => !TQ[q])) throw new Error('TECH in seo.js has a technique that TQ in app.js does not');
+  for (const q of Object.keys(TECH)) {
     if (!TECH_TEXT[q]) throw new Error('No guide text for technique ' + q);
     for (const lab of labs) {
       const a = TQ[q].targets({ lab }), b = TECH[q](lab);
