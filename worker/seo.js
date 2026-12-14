@@ -588,7 +588,7 @@ function paintPage(D, p, rs, ph) {
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Swatches are estimates, so check the real paints before you commit.</p>
 ${p.tri ? triHTML(p) : ''}
 ${p.now ? `<p>${esc(p.n)} is an old Army Painter Warpaints colour. Army Painter's Warpaints Fanatic conversion chart lists <a href="${paintUrl(p.now)}">${esc(p.now.n)}</a> as its replacement in Warpaints Fanatic, a close match but not always exact. The swatch shown here is ${esc(p.now.n)}'s.</p>` : ''}
-<p><a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}">See ${esc(p.n)} on the colour wheel</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;own=1" rel="nofollow">＋ Add ${esc(p.n)} to My paints</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;want=1" rel="nofollow">☆ Add to shopping list</a></p>
+<p><a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}">See ${esc(p.n)} on the colour wheel</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;own=1" rel="nofollow">＋ Add ${esc(p.n)} to my collection</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;want=1" rel="nofollow">☆ Add to shopping list</a></p>
 ${stdLinksHTML(D, p)}
 ${photosHTML(p, ph)}
 ${mt ? `<h2 class="sec">Metallic matches</h2><p class="s">${esc(p.n)} is a metallic${p.t === 'pearl' ? ' (pearl)' : ''} paint, so these are metallic and pearl paints only.</p>` : ''}
@@ -1189,12 +1189,14 @@ const GUIDE_FAQ = {
   'conversion-chart': [
     ["How many paints does the conversion chart cover?", "All {paints} paints from {brands} brands on The Painters Desk. {linked} of them have at least one equivalent listed in a published conversion chart; the rest are matched by swatch colour."],
     ["Can I download the chart?", "Yes. Each brand has a CSV download, and there is one for every brand at once. They open in Excel, Google Sheets or Numbers, with each brand as a column."],
+    ["Can I check two paints from the chart side by side?", "Yes. Tap a paint, then Compare with, and type the other paint: both swatches show next to each other with how close they are and whether the second is lighter, darker, warmer or more muted."],
     ["What does ΔE mean in the chart?", "ΔE is how far apart two swatch colours are. Under 1.5 is a perfect match, under 4 very close, under 7 close and under 11 fair. Swatches are estimates, so treat every match as close, never exact."],
   ],
   'colour-theory': [
     ["What is the complementary colour of red for painters?", "Green, on a painter's red, yellow and blue wheel. The other classic pairs are yellow and purple, and blue and orange. Screens use a different wheel, where red sits opposite cyan."],
     ["Why does The Painters Desk use a painter's wheel?", "Because it matches how painters learn and mix colour. If you prefer, the Wheel menu also has a Traditional (screen hue) wheel and an OKLab wheel, which spaces hues the way the eye sees them."],
     ["How many paints are on the colour wheel?", "The site has {paints} paints from {brands} brands. Coloured paints sit around the wheel by hue and lightness; greys, near-blacks and near-whites go in the Neutrals list under it."],
+    ["Can I try a colour scheme with the paints I own?", "Yes. Tap a paint on the colour wheel and pick a scheme with the Scheme button, or spin the Theory wheel: both suggest the closest paint for each colour of the scheme, from your collection or from every brand."],
   ],
   'miniature-paint-brushes': [
     ["What size brush is best for 28mm miniatures?", "A size 1 or 2 round with a sharp point does most of the work, including much of the detail. Very small brushes dry out at the tip before you finish a line."],
@@ -1246,7 +1248,7 @@ const GUIDES = [
 GUIDES.forEach(g => { if (GUIDE_FAQ[g.slug]) g.faq = GUIDE_FAQ[g.slug] });
 
 const brandBy = (D, s) => D.brands.find(b => b.slug === s);
-const TECH_DATE = '2026-10-26';
+const TECH_DATE = '2026-10-26', TECH_MOD = '2026-12-14';
 const article = (path, title, desc, pub = GUIDE_DATE, mod = pub) => webPage(path, title, desc, 'Article', {
   headline: title, image: OG_IMAGE, datePublished: pub, dateModified: mod,
   author: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, mainEntityOfPage: SITE + path,
@@ -1269,7 +1271,7 @@ function convPage(D, g) {
   const body = `<h1>${esc(title)}</h1>
 <div class="prose"><p>Every ${esc(short(A))} paint on The Painters Desk and its closest ${esc(short(B))} paints. The first column (<span class="ck">✓</span>) is the equivalent a manufacturer or community conversion chart lists, where there is one; the second (≈) is the nearest swatch colour of the same paint type (shade for shade, metallic for metallic), worked out from our swatch estimates. When the two disagree, either the chart pairing is a loose one or our swatch estimate is off, so compare the real paints.
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
-${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>${close} of ${A.paints.length} paints (${pct(close, A.paints.length)}) have a ${esc(short(B))} match under ΔE 4, and ${charted} have a chart-listed equivalent. Tap any paint for its matches in every other brand.</p></div>
+${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>${close} of ${A.paints.length} paints (${pct(close, A.paints.length)}) have a ${esc(short(B))} match under ΔE 4, and ${charted} have a chart-listed equivalent. Tap any paint for its matches in every other brand. A pop-up shows its best match in up to eight brands, with <b>⇄ Compare with…</b> to put it next to any other paint and <b>☆ Add to shopping list</b>.</p></div>
 ${groups.map(x => `<section class="panel"><h2>${esc(short(A))} ${esc(D.GL[x.g])}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(short(A))}</th><th>Chart-listed ${esc(short(B))}</th><th>Nearest ${esc(short(B))} colour</th></tr></thead><tbody>${x.ps.map(p => { const r = by.get(p); return `<tr><td><i class="sw" style="background:${p.h}"></i><a href="${p.url}">${esc(label(p))}</a></td><td>${cell(r.doc)}</td><td>${cell(r.near)}</td></tr>` }).join('')}</tbody></table></div></section>`).join('')}
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
@@ -1288,7 +1290,7 @@ function multiConvPage(D, g) {
   const body = `<h1>${esc(title)}</h1>
 <div class="prose"><p>Every ${esc(short(A))} ${esc(rng)} paint on The Painters Desk and its closest match in ${Bs.map(B => esc(short(B))).join(', ')}. A <span class="ck">✓</span> means a manufacturer or community conversion chart lists that pairing; ≈ means it is the nearest swatch colour of the same paint type, worked out from our swatch estimates.
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
-${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>Tap any paint for its matches in every brand.</p></div>
+${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>Tap any paint for its matches in every brand. A pop-up shows its best match in up to eight brands, with <b>⇄ Compare with…</b> to put it next to any other paint and <b>☆ Add to shopping list</b>.</p></div>
 <section class="panel"><h2>${esc(short(A))} ${esc(rng)}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(rng)}</th>${Bs.map(B => `<th>${esc(short(B))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td><i class="sw" style="background:${r.p.h}"></i><a href="${r.p.url}">${esc(label(r.p))}</a></td>${r.m.map(m => `<td>${cell(m)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
@@ -1387,7 +1389,7 @@ function allChartPage(D, g, url) {
   const body = `<h1>${esc(title)}</h1>
 <div class="prose"><p>Every paint on The Painters Desk against every other brand, in one chart. Pick the brand you're converting from, then tick the brands you want to see. A <span class="ck">✓</span> means a manufacturer or community conversion chart lists that pairing. ≈ means no chart covers it, so it shows the nearest swatch colour of the same paint type (shade for shade, metallic for metallic).</p>
 <p>When a chart's pick is well away from the nearest swatch (ΔE 5 or more), the nearer paint is shown too, as <b>closer by colour</b>, and it goes first with the chart's pick underneath. For a tinted paint the nearest pick keeps its hue (within 30°) where one is close enough; otherwise it is marked <b>closer in tone, different hue</b>, meaning it is only closest in lightness and strength, and then the chart's pick stays first. Either the chart pairing is a loose one or our swatch estimate is off, so compare them in person. Where two charts disagree, a chart made by one of the two brands wins over another company's chart, then the nearer swatch. A – means no chart link and nothing in that brand within ΔE ${ALL_NEAR}.</p>
-<p>ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Swatch colours are estimates, so treat every match as close, never exact. ${st.linked.toLocaleString('en')} paints have at least one conversion-chart equivalent in another brand. ${esc(st.noChart.slice(0, -1).join(', ') + ' and ' + st.noChart.slice(-1))} have no conversion chart yet, so their matches are all by colour.</p></div>
+<p>ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Swatch colours are estimates, so treat every match as close, never exact. ${st.linked.toLocaleString('en')} paints have at least one conversion-chart equivalent in another brand. ${esc(st.noChart.slice(0, -1).join(', ') + ' and ' + st.noChart.slice(-1))} have no conversion chart yet, so their matches are all by colour. Tap any paint for a pop-up with its matches, <b>⇄ Compare with…</b> any other paint and <b>☆ Add to shopping list</b>.</p></div>
 <section class="panel" id="acc"><h2>Choose the chart</h2>
 <form class="acf" method="get" action="${path}"><label>Convert from <select name="from" id="acFrom">${D.brands.map(b => opt(b, b === from)).join('')}</select></label>
 <label class="acto">Compare to <select id="acTo">${D.brands.map(b => b === from ? '' : opt(b, b === cols[0])).join('')}</select></label>
@@ -1627,9 +1629,10 @@ ${onWheel ? `<h3>Using it on the wheel</h3>
 <ol><li>Open <a href="/">the colour wheel</a> and pick <b>Ramps</b> above the wheel, then <b>${esc(D.tqFull[g.q] || g.short)}</b> under Technique (or <a href="${wheel}">open it straight in this mode</a>).</li>
 <li>Choose ${g.q === 'edge' ? '2 or 3 edges' : g.q === 'dry' ? '2 or 3 drybrush layers' : '5 or 7 steps'}${g.q === 'edge' || g.q === 'dry' ? '' : '; 5 steps leaves out some of the in-between steps for a quicker ramp'}.</li>
 <li>Tap ${g.q === 'osl' ? 'the colour of the light' : g.q === 'dry' ? 'your basecoat' : 'your base colour'} on the wheel, or in the neutrals list under it. If it's a metallic or effect paint, the ramp starts from the nearest opaque paint instead.</li>
-<li>Untick brands and ranges you don't want, or tick <b>Matches from my paints only</b> once your collection is set up, to build the ramp from the paints you own.</li>
-<li>Tap ↻ on a step to try the next nearest paint, then <b>Save as recipe</b> to keep the ramp, with the step notes above, in your recipes.</li></ol>` : `<h3>Finding your own colours on the wheel</h3>
-<p>Until there is a ${esc(g.short)} technique, <a href="/#/?ramp=edge">Ramps mode with Edge highlights</a> and 3 edges builds a similar light ramp from any base colour: tap your ${g.q === 'dry' ? 'basecoat' : 'base colour'} and use the edges as your ${g.q === 'dry' ? 'drybrush layers' : 'lighter steps'}. Untick brands you don't want, or tick <b>Matches from my paints only</b> to build it from the paints you own.</p>`}</section>
+<li>The ramp picks from the paints on the wheel. Use <b>Change paints</b> to choose the brands and ranges, tap <b>Show my collection</b>, or tick <b>Matches from my paints only</b> once your collection is set up, to build the ramp from the paints you own.</li>
+<li>Check the preview under the ramp, which shows it on an example object, and tap ↻ on a step to try the next nearest paint.</li>
+<li>Tap <b>Save as recipe</b> to keep the ramp, with the step notes above, in your recipes.</li></ol>` : `<h3>Finding your own colours on the wheel</h3>
+<p>Until there is a ${esc(g.short)} technique, <a href="/#/?ramp=edge">Ramps mode with Edge highlights</a> and 3 edges builds a similar light ramp from any base colour: tap your ${g.q === 'dry' ? 'basecoat' : 'base colour'} and use the edges as your ${g.q === 'dry' ? 'drybrush layers' : 'lighter steps'}. Use <b>Change paints</b> to choose the brands, or tick <b>Matches from my paints only</b> to build it from the paints you own.</p>`}</section>
 
 <section class="panel prose"><h2>Common mistakes</h2><ul>${g.mistakes.map(x => `<li>${x}</li>`).join('')}</ul></section>
 
@@ -1640,13 +1643,14 @@ ${faqHTML(faq)}
 ${guideLinks(g)}`;
   const desc = g.desc + ' Swatch colours are estimates.';
   const howTo = { '@type': 'HowTo', name: title, description: desc, step: T0.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.r, text: g.steps[s.r].replace(/<[^>]+>/g, '') })) };
-  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, g.published || TECH_DATE, TECH_DATE), howTo, ...faqLD(path, faq)] });
+  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, g.published || TECH_DATE, TECH_MOD), howTo, ...faqLD(path, faq)] });
 }
 
 /* ---------- colour theory guide ---------- */
 
 const guideHTML = (D, g) => g.page ? g.page(D, g) : g.conv ? convPage(D, g) : techPage(D, g);
 const THEORY_DATE = '2026-11-19';
+const THEORY_MOD = '2026-12-14';
 
 // Hue, saturation and lightness of a swatch, worked out the same way as the wheel in app.js (HSL from the hex colour).
 function hslOf(h) {
@@ -1730,19 +1734,20 @@ ${hueRing(c, 168, 6)}<circle cx="${c}" cy="${c}" r="24" fill="none" stroke="curr
 <p class="s">Top: one hue, dark to light (value). Bottom: one hue, grey to intense (saturation).</p></section>
 
 <section class="panel prose"><h2>The colour wheel</h2>
-<p>A colour wheel arranges hues in a circle, so every colour sits between its neighbours and opposite its <b>complement</b>. Painters traditionally learn a red, yellow and blue wheel (RYB), where red sits opposite green, yellow opposite purple and blue opposite orange. Screens use a red, green and blue wheel of light (RGB), which spaces the hues differently: there red sits opposite a blue-green, and yellow opposite a deep blue. The Painters Desk wheel uses the painter's RYB wheel.</p>
+<p>A colour wheel arranges hues in a circle, so every colour sits between its neighbours and opposite its <b>complement</b>. Painters traditionally learn a red, yellow and blue wheel (RYB), where red sits opposite green, yellow opposite purple and blue opposite orange. Screens use a red, green and blue wheel of light (RGB), which spaces the hues differently: there red sits opposite a blue-green, and yellow opposite a deep blue. The Painters Desk wheel uses the painter's RYB wheel by default. The <b>Wheel</b> menu above it can switch to a <b>Traditional</b> (screen hue) wheel or an <b>OKLab</b> wheel, which spaces hues by how different they look to the eye, so complements and schemes land on visually balanced colours (on it, yellow sits opposite blue-violet and blue opposite orange).</p>
 <p>Neither is "correct". Both are models, and real paints are made from pigments that don't follow either one exactly. Mixing two complements together dulls them toward a brown or grey, which is why a thin glaze of the complement is a classic way to knock back a colour that is too bright, and why you get mud when complements mix by accident on a wet model.</p>
 <p><b>Warm and cool.</b> Reds, oranges and yellows feel warm and seem to come forward; blues, greens and violets feel cool and seem to sit back. Many painters shift the hue as well as the value along a ramp: cooler or more purple in the shadows, warmer or more yellow in the highlights. It makes a ramp look lit, rather than just darker and lighter.</p></section>
 
 <section class="panel"><h2>Colour schemes</h2>
 <p class="prose">These are the classic ways to pick colours for a model or an army, with the Citadel paints nearest each hue as an example. The angles here are the same hue angles the colour wheel uses.</p>
 <div class="schs">${schemes.join('')}</div>
-<p class="prose">Two more worth knowing: a <b>monochrome</b> scheme uses one hue at many values (great for a single-colour army that still reads well), and a <b>neutral plus accent</b> scheme puts one strong colour against blacks, greys, browns and metals, which is how most grimdark armies are painted.</p></section>
+<p class="prose">Two more worth knowing: a <b>monochrome</b> scheme uses one hue at many values (great for a single-colour army that still reads well), and a <b>neutral plus accent</b> scheme puts one strong colour against blacks, greys, browns and metals, which is how most grimdark armies are painted. For bigger projects there are also four-colour schemes: a <b>rectangle</b> (two complementary pairs 60° apart) and a <b>square</b> (four hues evenly spaced), which suit a whole warband or diorama better than one figure.</p>
+<p class="prose">On the colour wheel, the <b>Scheme</b> button shows any of these for the paint you tap: it marks a hue band for each colour and suggests a paint for each role, with a rough 60/30/10 split in the centre disc. The <a href="/guides/choosing-a-colour-scheme">choosing a colour scheme</a> guide goes through picking one step by step.</p></section>
 
 <section class="panel"><h2>How The Painters Desk uses the colour wheel</h2>
 <div class="hero">${wheel}<div class="prose" style="flex:1;min-width:260px">
 <p>This is a small version of the site's wheel showing only Citadel's opaque paints, without the push-apart, so some dots overlap. <b>${esc(ex.p.n)}</b> has the thick outline; its complements (across the dashed line) and its neighbours have thinner outlines.</p>
-<p><b>Around the wheel: the paint's own hue.</b> Each paint sits at the hue of its swatch colour on a painter's RYB wheel, with red at the top and the hues running clockwise through orange, yellow, green, blue and purple. The swatch's screen hue is stretched round the reds, oranges and yellows and squeezed through the greens and blues, so red sits opposite green, yellow opposite purple and blue opposite orange, as painters expect.</p>
+<p><b>Around the wheel: the paint's own hue.</b> Each paint sits at the hue of its swatch colour on a painter's RYB wheel, with red at the top and the hues running clockwise through orange, yellow, green, blue and purple. The swatch's screen hue is stretched round the reds, oranges and yellows and squeezed through the greens and blues, so red sits opposite green, yellow opposite purple and blue opposite orange, as painters expect. Pick Traditional or OKLab in the Wheel menu and the paints, complements, neighbours and schemes all move to that wheel instead.</p>
 <p><b>Centre to rim: lightness.</b> Dark paints sit near the centre and light ones near the rim. The distance mixes each paint's lightness with its rank among the paints you're showing, so a crowd of mid tones still spreads out.</p>
 <p><b>Push-apart.</b> Hundreds of paints share some hues, so the dots are nudged apart until none overlap and then pulled gently back toward their true spot. A dot can end up a few degrees from its exact hue, but complements and neighbours are always worked out from the exact hues.</p>
 <p><b>Neutrals.</b> Paints with very little saturation, and near-blacks and near-whites, have no meaningful hue, so they go in the Neutrals, greys &amp; whites list under the wheel instead.</p>
@@ -1751,15 +1756,16 @@ ${hueRing(c, 168, 6)}<circle cx="${c}" cy="${c}" r="24" fill="none" stroke="curr
 <p><b>Complements and neighbours.</b> Tap a paint and the wheel picks up to six <b>complements</b>: the paints, from the ones you're showing, whose hue is within 22° of the exact opposite, closest first. It also picks up to six <b>neighbours</b> (analogous colours) within 25° of the paint's own hue. Both are chosen mainly by hue (muted paints also get muted partners, and paints of the same kind come first), so they can be lighter or darker than your paint: pick the value you need for the job, dark ones for shading and light ones for highlights. With ${esc(ex.p.n)} and all of Citadel's opaque paints, that gives:</p>
 <div class="grid"><div><h3>Complements</h3>${comp.length ? chipList(comp) : '<p class="s">None within 22°.</p>'}</div><div><h3>Neighbours</h3>${ana.length ? chipList(ana) : '<p class="s">None within 25°.</p>'}</div></div>
 <p><b>The centre disc.</b> The disc in the middle of the wheel blends from the complements, through your paint, out to its neighbours. Each side runs from dark to light and the two sides meet where their shades match, so you can see how the colours would grade into each other on a model.</p>
-<p><b>Ramps and Blends.</b> Ramps mode turns colour theory into steps: for <a href="/guides/best-paints-for-nmm">non-metallic metal</a>, <a href="/guides/best-paints-for-osl">object source lighting</a>, <a href="/guides/best-paints-for-gems">gems</a>, <a href="/guides/best-paints-for-skin-tones">skin</a>, <a href="/guides/zenithal-highlighting">zenithal</a> and <a href="/guides/edge-highlighting">edge highlights</a> and <a href="/guides/glazing">glazes</a> it sets a target colour for each step (shifting hue and saturation as well as lightness, as described above) and finds the nearest opaque paint for each one. Blends mode lets you pin a few paints and fills the steps between them. Each technique has its own step-by-step guide with example ramps.</p>
-<p><b>Matches between brands.</b> When you tap a paint, its matches in other brands come two ways. A <span class="ck">✓</span> means a published conversion chart lists the pair (the Two Thin Coats comparison chart, Army Painter's Fanatic conversion chart, AK's 3rd Generation equivalence table and the Herrick Games chart). A ≈ means the nearest swatch colour, measured as ΔE2000 (CIEDE2000): the colour difference formula built to match how different two colours look to the eye, more evenly than the plain CIELAB distance (ΔE76), which overstates gaps between strong blues, greens and yellows. ${CLOSE_TXT[0].toUpperCase() + CLOSE_TXT.slice(1)}. Unlike complements, matches use lightness and saturation as well as hue.</p>
+<p><b>Ramps and Blends.</b> Ramps mode turns colour theory into steps: for <a href="/guides/best-paints-for-nmm">non-metallic metal</a>, <a href="/guides/best-paints-for-osl">object source lighting</a>, <a href="/guides/best-paints-for-gems">gems</a>, <a href="/guides/best-paints-for-skin-tones">skin</a>, <a href="/guides/zenithal-highlighting">zenithal</a> and <a href="/guides/edge-highlighting">edge highlights</a>, <a href="/guides/glazing">glazes</a>, <a href="/guides/drybrushing">drybrushing</a> and underpainting it sets a target colour for each step (shifting hue and saturation as well as lightness, as described above), finds the nearest opaque paint for each one and previews the ramp on an object such as a sword, face or gem. Blends mode starts from two paints you tap and fills the steps between them. Each technique has its own step-by-step guide with example ramps.</p>
+<p><b>More colour tools.</b> Next to the Scheme button, the 🎡 <b>Theory wheel</b> is a classic 12-slice wheel with shade, pure and tint rings: pick a scheme, spin the dial, and each mark lists the closest paints from your collection or from every brand. 🎲 <b>Challenge</b> deals a random palette from your paints that still follows a colour harmony, and <b>From a photo</b> picks the main colours out of any picture. When you tap a paint you don't own, <b>Mix it from your paints</b> suggests two- and three-paint mixes from your collection (see <a href="/guides/mixing-miniature-paints">mixing your own colours</a>), and Warpaints Fanatic paints show which of Army Painter's Flexible Triads they belong to, with the step from dark to light.</p>
+<p><b>Matches between brands.</b> When you tap a paint, its matches in other brands come two ways. A <span class="ck">✓</span> means a published conversion chart lists the pair (the Two Thin Coats comparison chart, Army Painter's Fanatic conversion chart, AK's 3rd Generation equivalence table and the Herrick Games chart). A ≈ means the nearest swatch colour, measured as ΔE2000 (CIEDE2000): the colour difference formula built to match how different two colours look to the eye, more evenly than the plain CIELAB distance (ΔE76), which overstates gaps between strong blues, greens and yellows. ${CLOSE_TXT[0].toUpperCase() + CLOSE_TXT.slice(1)}. Unlike complements, matches use lightness and saturation as well as hue. The closest colour always shows, even when a chart lists a different pair, and a match that is only close in lightness and strength is marked <b>different hue</b>. To put any two paints side by side, tap <b>⇄ Compare</b> in a paint's pop-up and type the other one: you get both swatches, how close they are and whether the second is lighter, darker, warmer or more muted.</p>
 <p><b>Swatches are estimates.</b> Every swatch is an estimate taken from manufacturer charts, swatch photos and comparison charts, and every screen shows colour a little differently. Finish (matt, satin, metallic), coverage and how a paint dries change how it looks too. Use the wheel to narrow down your choices, then check the real paints before you commit to a whole army.</p>
 <p><a class="btn" href="/">Try it on the colour wheel</a></p>
 </div></section>
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
   const ld = webPage(path, title, desc, 'Article', {
-    headline: title, image: OG_IMAGE, datePublished: THEORY_DATE, dateModified: THEORY_DATE,
+    headline: title, image: OG_IMAGE, datePublished: THEORY_DATE, dateModified: THEORY_MOD,
     author: { '@id': SITE + '/#org' }, publisher: { '@id': SITE + '/#org' }, mainEntityOfPage: SITE + path,
   });
   return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [ld, ...faqLD(path, faq)] });
@@ -1936,7 +1942,7 @@ function craftPage(D, g) {
 ${secs}
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
-  const ld = [article(path, title, desc, g.date || CRAFT_DATE), ...faqLD(path, faq)];
+  const ld = [article(path, title, desc, g.date || CRAFT_DATE, g.mod || g.date || CRAFT_DATE), ...faqLD(path, faq)];
   return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld });
 }
 
@@ -1991,6 +1997,7 @@ const HUB_FAQ = [
   ["Are the guides free?", "Yes. Every guide and conversion chart is free to read, with no account needed."],
   ["Where do the paint picks in the guides come from?", "From the {paints} paints across {brands} brands on The Painters Desk, using published conversion charts where they exist and our swatch estimates everywhere else. Swatch colours are estimates, so test before you commit."],
   ["Which guide should I read first?", "Colour theory and paint types explained, then thinning paints. After that, pick a technique: drybrushing and edge highlighting are the easiest."],
+  ["Can I check a guide's colours against the paints I own?", "Yes. Each army colour scheme guide links to Plan for a project, which shows the paint you own, a close one, a mix or what to buy for every colour, and What can I paint? on My collection lists the army schemes and palettes your paints already cover."],
 ];
 
 /* ---------- /about: who makes the site and how the colours and matches are worked out ---------- */

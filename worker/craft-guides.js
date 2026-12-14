@@ -14,7 +14,7 @@ export const CRAFT_DATE = '2026-11-03';
 
 export const CRAFT = [
   {
-    slug: 'miniature-paint-types', basic: 1, label: 'Paint types explained', date: '2026-11-14',
+    slug: 'miniature-paint-types', mod: '2026-12-14', basic: 1, label: 'Paint types explained', date: '2026-11-14',
     title: 'Miniature paint types explained: base, layer, shade, contrast, metallic, colour-shift and more',
     blurb: 'What base, layer, shade, contrast, speedpaint, dry, air, ink, glaze, metallic, colour-shift and fluo paints are, and when to use each.',
     desc: 'Every kind of miniature paint explained in plain words: base and layer paints, shades and washes, contrast and speed paints, inks and glazes, dry paints, air paints, metallics, colour-shift and pearl paints, fluorescents, technical paints, primers, mediums and varnish, with the ranges of each on The Painters Desk.',
@@ -102,7 +102,7 @@ export const CRAFT = [
           '<b>Texture paints</b> contain grit or a crackle medium, for bases: brush on, let dry, then drybrush. [[citadel/stirland-mud]] and [[citadel/astrogranite]] are two. See <a href="/guides/basing-miniatures">basing</a>.',
           '<b>Effect paints</b> for rust, corrosion, verdigris, blood, slime, frost and ice, made to look like the real thing in one coat: [[citadel/typhus-corrosion]], [[citadel/nihilakh-oxide]] and [[citadel/blood-for-the-blood-god]], for example. See <a href="/guides/weathering-miniatures-and-models">weathering</a>.',
           '<b>Gemstone paints</b> are thick, glossy, tinted paints that pool on a silver basecoat and dry like a jewel, such as [[citadel/spiritstone-red]]. See <a href="/guides/best-paints-for-gems">gems</a>.',
-          '<b>Pigments</b> are loose powders for dust, mud and rust, fixed with a fixer or thinner.',
+          '<b>Pigments</b> are loose powders for dust, mud and rust, fixed with a fixer or thinner. The site has the dry weathering pigments from <a href="/paints/vallejo">Vallejo</a> (Pigment FX), <a href="/paints/ak-interactive">AK Interactive</a>, <a href="/paints/ammo-by-mig">AMMO by Mig</a> and <a href="/paints/pro-acryl">Pro Acryl</a>. Like other technical products, they stay off the colour wheel until you tick <b>Technical, primers &amp; mediums</b> under Paint types.',
         ] },
       ] },
       { h: 'Primers, mediums and varnish', body: [
@@ -120,6 +120,10 @@ export const CRAFT = [
           '<b>Enamels</b> are solvent-based washes and effects for weathering; the solvent lets you wipe them back after they dry.',
           '<b>Lacquers</b> (like Mr. Color, and Tamiya\'s spray cans) are solvent-based paints that spray thin, dry fast and very hard. Use them with good ventilation and a mask, and clean with their own thinner.',
         ] },
+      ] },
+      { h: 'Artist acrylics, gouache, inks and markers', body: [
+        'Artist paint ranges work on miniatures too, and the site lists several. <a href="/paints/liquitex">Liquitex</a> and <a href="/paints/golden">Golden</a> make heavy body acrylics in tubes, which are thick and strongly pigmented: thin them well with water or medium before they go on a model. Fluid, soft body and high flow acrylics are already closer to hobby paint. Acrylic gouache (Liquitex, and AK\'s weathering gouache) dries very matt and is good for chalky weathering and freehand. Acrylic inks behave like the hobby inks above, and acrylic paint markers are handy for edge highlights, bases and lettering.',
+        'They are matched like every other paint, by type and swatch colour, so a heavy body tube can stand in for an opaque hobby paint and an artist ink for a hobby ink.',
       ] },
       { h: 'Which types do I need to start?', body: [
         'You can paint a whole army with three kinds: a set of <b>opaque base and layer paints</b> in the colours of your scheme, a <b>black or dark brown shade</b> for shadows, and one <b>silver and one gold</b> metallic. Add contrast or speed paints if you want to paint faster, a few inks or glazes when you start blending, and the special paints as each model calls for them.',
@@ -555,7 +559,7 @@ export const CRAFT = [
   },
 
   {
-    slug: 'weathering-miniatures-and-models', basic: 10, label: 'Weathering',
+    slug: 'weathering-miniatures-and-models', mod: '2026-12-14', basic: 10, label: 'Weathering',
     title: 'Weathering miniatures and models: rust, mud, chipping and pigments',
     blurb: 'Rust, mud, paint chips, washes and pigments for tanks, terrain and gritty figures.',
     desc: 'How to weather miniatures, tanks and terrain: paint chipping with a sponge, hairspray and chipping medium, rust in layers, mud and dust with pigments, oil and enamel washes and filters, streaking, and the closest paints in every brand for rust, mud and dust.',
@@ -596,7 +600,7 @@ export const CRAFT = [
         { ul: [
           '<b>Stippled or splashed paint</b>: stipple dark mud low on the hull, then dried mud higher up; flick a loaded old brush or toothbrush for splashes.',
           '<b>Texture</b>: [[citadel/stirland-mud]] for thick, wet mud on tracks and wheels, with a little gloss varnish for a fresh, wet look.',
-          '<b>Pigments</b> are fine powders. Brush them on dry for dust, then fix them with a pigment fixer, thinner or thinned matt varnish dropped on with a brush. Pro Acryl\'s weathering pigments on the site include [[pro-acryl/raw-umber]], [[pro-acryl/burnt-umber-mwp-07]], [[pro-acryl/raw-sienna]], [[pro-acryl/red-iron-oxide]] and [[pro-acryl/unbleached-titanium]].',
+          '<b>Pigments</b> are fine powders. Brush them on dry for dust, then fix them with a pigment fixer, thinner or thinned matt varnish dropped on with a brush. Pro Acryl\'s weathering pigments on the site include [[pro-acryl/raw-umber]], [[pro-acryl/burnt-umber-mwp-07]], [[pro-acryl/raw-sienna]], [[pro-acryl/red-iron-oxide]] and [[pro-acryl/unbleached-titanium]]. Vallejo Pigment FX ([[vallejo/european-earth]], [[vallejo/desert-dust-73-121]], [[vallejo/old-rust]]), AK Interactive ([[ak-interactive/light-dust-pigment]], [[ak-interactive/track-rust-pigment]]) and AMMO by Mig ([[ammo-by-mig/north-africa-dust]], [[ammo-by-mig/europe-earth]]) have whole ranges of earths, dusts, rusts and soot, and the Vallejo and AK pigment sets are in <b>Find my set</b>. On the colour wheel, tick <b>Technical, primers &amp; mediums</b> under Paint types to see them.',
           '<b>Drybrushing</b> a sandy colour over the lower parts is the quickest dust of all. See the <a href="/guides/drybrushing">drybrushing guide</a>.',
         ] },
       ] },
@@ -1054,13 +1058,13 @@ export const CRAFT = [
   },
 
   {
-    slug: 'choosing-a-colour-scheme', col: 1, label: 'Choosing a colour scheme', date: '2026-12-05',
+    slug: 'choosing-a-colour-scheme', mod: '2026-12-14', col: 1, label: 'Choosing a colour scheme', date: '2026-12-05',
     title: 'How to choose a colour scheme for your miniatures and army',
     blurb: 'The 60/30/10 rule, picking a harmony, value contrast and spot colours, then testing it on the colour wheel.',
     desc: 'How to choose a colour scheme for miniatures and a whole army: start from a story or a reference, the 60/30/10 rule, complementary, analogous, split complementary and triadic schemes, why value contrast matters most, spot colours, metals and bases, and how to test a scheme with the tools on The Painters Desk.',
     intro: [
       "Choosing the colours is often harder than painting them. Almost any scheme can work, but the ones that look good from across the table share a few simple habits: one colour clearly in charge, colours that belong together, strong differences between light and dark, and a small, bright accent where you want the eye to go.",
-      "This guide walks through those habits in order, then shows how to try a scheme out on the colour wheel before you paint a single model. For the theory behind it, see <a href=\"/guides/colour-theory\">colour theory for miniature painters</a>.",
+      "This guide walks through those habits in order, then shows how to try a scheme out on the colour wheel before you paint a single model. For the theory behind it, see <a href=\"/guides/colour-theory\">colour theory for miniature painters</a>; for worked examples, the army colour scheme guides break down schemes such as the <a href=\"/guides/how-to-paint-ultramarines\">Ultramarines</a> and <a href=\"/guides/how-to-paint-death-guard\">Death Guard</a>.",
     ],
     sections: [
       { h: 'Start from a feeling or a reference', body: [
@@ -1085,7 +1089,7 @@ export const CRAFT = [
           ['Triadic', 'Three colours evenly spaced (red, yellow, blue)', 'Colourful and heraldic. Let one lead and mute the others.'],
           ['Monochrome', 'One hue in many shades', 'Moody and simple. Relies entirely on light and dark.'],
         ]] },
-        "On the colour wheel, the <b>Scheme</b> button shows any of these for the paint you tap, and the 🎡 <b>Theory wheel</b> lets you spin a classic wheel to see each harmony and the closest paints you own.",
+        "On the colour wheel, the <b>Scheme</b> button shows any of these (plus four-colour rectangle and square schemes) for the paint you tap, and the 🎡 <b>Theory wheel</b> lets you spin a classic wheel to see each harmony and the closest paints you own. If the harmonies look lopsided, switch the <b>Wheel</b> menu to <b>OKLab</b>, which spaces hues by how different they look to the eye.",
       ] },
       { h: 'Value contrast matters most', body: [
         "From a distance the eye reads light and dark before it reads colour. A scheme where the main and secondary colours are about as light as each other (a mid blue next to a mid red) blurs into one mass across the table; the same colours with one clearly darker than the other read crisply.",
@@ -1106,8 +1110,9 @@ export const CRAFT = [
       { h: 'Test it before you paint', body: [
         { ol: [
           "Tap your main colour on the <a href=\"/\">colour wheel</a> and look at its complements and neighbours, or open <b>Scheme</b>.",
-          "In the Palettes tab, tick <b>Ready to paint</b> to see the inspiration circles your paints already cover, or tap <b>🎲 Surprise me</b>.",
-          "Save the colours as a palette card so you can find it again.",
+          "In the Palettes tab, tick <b>Ready to paint</b> to see the inspiration circles your paints already cover, or tap <b>🎲 Surprise me</b>. On the wheel, <b>🎲 Challenge</b> deals a random palette from your own paints that still follows a harmony.",
+          "On My collection, <b>What can I paint?</b> checks every army guide, Inspiration palette and colour circle against your paints and lists the ones you can paint now first. <b>Plan for a project</b> then shows, colour by colour, the paint you own, a close one, a mix, or what to buy.",
+          "Save the colours as a palette card so you can find it again. <b>🎡 Pick colours from the wheel</b> fills the card by tapping paints on a wheel of your paints or any brand.",
           "Paint one test model, or a spare shield or base, and look at it from arm's length and from across the room.",
           "Adjust one thing at a time: a darker main colour, a smaller accent.",
         ] },
@@ -1121,7 +1126,7 @@ export const CRAFT = [
   },
 
   {
-    slug: 'first-miniature-paints-to-buy', col: 2, label: 'Your first paints', date: '2026-12-05',
+    slug: 'first-miniature-paints-to-buy', mod: '2026-12-14', col: 2, label: 'Your first paints', date: '2026-12-05',
     title: 'The first miniature paints to buy, and how to build a collection',
     blurb: 'A starter list of about fifteen paints that covers most models, the closest pot in every brand, and how to grow from there.',
     desc: 'Which miniature paints to buy first: a starter list of colours, washes and metallics that covers most models, the closest paint in every brand for each, starter sets versus single pots, choosing a brand, and how to grow and track your collection on The Painters Desk.',
@@ -1145,7 +1150,7 @@ export const CRAFT = [
       ] },
       { h: 'Starter set or single pots?', body: [
         "Starter sets are usually cheaper per paint and include a brush, sometimes a model. They are a good first buy if the colours suit what you want to paint. Single pots let you buy exactly the colours of your army. Many painters do both: a starter set for the basics, then single pots for the army's main colours.",
-        "Already have a set? On your <a href=\"/#/collection\">My collection</a> page, <b>Add a paint set</b> (or <b>Find my set</b>) adds every paint in the box in one go.",
+        "Already have a set? On your <a href=\"/#/collection\">My collection</a> page, <b>Add a paint set</b> (or <b>Find my set</b>) adds every paint in the box in one go. It covers starter sets, triads and mega sets from most brands on the site; search by the set's name, code or brand.",
       ] },
       { h: 'Choosing a brand', body: [
         "Every major brand makes good paint, and you can mix brands freely: they are all water-based acrylics. The practical differences are:",
@@ -1157,10 +1162,12 @@ export const CRAFT = [
       ] },
       { h: 'Growing your collection', body: [
         { ul: [
-          "Add the paints you own to <a href=\"/#/collection\">My collection</a>: tick them in the list, <b>Scan paints</b> with your camera or <b>Import from CSV</b>.",
+          "Add the paints you own to <a href=\"/#/collection\">My collection</a>: tick them in the list, <b>Scan paints</b> with your camera or <b>Import from CSV</b>. New painters get <b>Set up your desk</b> after signing up, a two-step start that picks the quickest of these for you.",
+          "Homemade mixes and paints from brands the site doesn't list can go in too: <b>Add custom paint</b> takes the colour from a photo of a swatch or a hex code, and the paint then shows on your wheel.",
+          "<b>What can I paint?</b> on My collection shows which army schemes, palettes and colour circles your paints already cover, so you can see what a new pot would unlock.",
           "<b>Suggested paints</b> on My collection looks at what you have and suggests the paints that fill the biggest gaps, from the brands you already use first.",
           "<b>Paint sets that fill your gaps</b> ranks real boxed sets by how many of those gaps they would fill.",
-          "Mark paints <b>Ran out</b> or <b>Running low</b> to put them on your shopping list.",
+          "Mark paints <b>Ran out</b> or <b>Running low</b> to put them on your shopping list, or, signed in, tap ☆ next to any paint in a brand list to add it.",
           "Before buying a new colour, tap it on the colour wheel: <b>Mix it from your paints</b> may already have it covered (see <a href=\"/guides/mixing-miniature-paints\">mixing your own colours</a>).",
         ] },
       ] },
@@ -1173,7 +1180,7 @@ export const CRAFT = [
   },
 
   {
-    slug: 'replacing-a-discontinued-paint', col: 3, label: 'Replacing a paint', date: '2026-12-05',
+    slug: 'replacing-a-discontinued-paint', mod: '2026-12-14', col: 3, label: 'Replacing a paint', date: '2026-12-05',
     title: 'How to replace a discontinued or hard-to-find miniature paint',
     blurb: 'Find the closest paint in another brand, read how close a match really is, and keep an army looking the same.',
     desc: 'How to find a replacement for a discontinued, renamed or hard-to-find miniature paint: finding equivalents across brands, how close each match is, chart equivalents versus colour matches, matching the paint type, old Army Painter Warpaints and Vallejo names, mixing a replacement and checking before you buy.',
@@ -1203,10 +1210,11 @@ export const CRAFT = [
       ] },
       { h: 'Check before you buy', body: [
         { ol: [
-          "Open the comparison page for the two paints (the <b>vs</b> link on each match) to see them side by side.",
+          "Put the two paints side by side: open the comparison page (the <b>vs</b> link on each match), or tap <b>⇄ Compare</b> in a paint's pop-up and type any paint. It shows how close they are and whether the new one is lighter, darker, warmer or more muted.",
           "Remember that screens differ, and so does light. Look at the swatch on a phone and a computer if you can.",
           "Buy one pot first and test it on a spare model, a sprue or the underside of a base, next to the old colour.",
           "Ask in the community: someone else may have already made the switch.",
+          "Once you've chosen, <b>☆ Add to shopping list</b> on the paint's page or pop-up keeps it on your list for the next shop.",
         ] },
       ] },
       { h: 'Keeping an army consistent', body: [
@@ -1220,6 +1228,7 @@ export const CRAFT = [
       ] },
       { h: 'When nothing is close enough', body: [
         "Mix it. On the colour wheel, tap the paint you need: if you don't own it, <b>Mix it from your paints</b> suggests two- and three-paint mixes from your collection that come close. See <a href=\"/guides/mixing-miniature-paints\">mixing your own colours</a>. Write the ratio down and mix a large batch in an empty dropper bottle, so the colour is the same every time.",
+        "Got the last of an old pot? <b>Add custom paint</b> on My collection saves its colour from a photo of a swatch (or a hex code). It shows on your wheel with a dotted outline and lists the closest paints on the site, and <b>Suggest for main list</b> asks us to add it for everyone.",
       ] },
       { h: 'Conversion charts', body: [
         "To see a whole brand at once, use the <a href=\"/guides/conversion-chart\">conversion chart for every brand</a>, which lists every paint with its closest match in all the others and downloads as a spreadsheet. The brand-to-brand charts on <a href=\"/guides\">the guides page</a> do the same for the most common pairs.",
@@ -1233,7 +1242,7 @@ export const CRAFT = [
   },
 
   {
-    slug: 'mixing-miniature-paints', col: 4, label: 'Mixing your own colours', date: '2026-12-05',
+    slug: 'mixing-miniature-paints', mod: '2026-12-14', col: 4, label: 'Mixing your own colours', date: '2026-12-05',
     title: 'How to mix miniature paints: lighten, darken, desaturate and match colours',
     blurb: 'Why white makes colours chalky, how to darken without going muddy, mixing a missing colour, and steps for smooth blends.',
     desc: 'How to mix acrylic miniature paints: lightening without chalkiness, darkening without mud, desaturating with the complement, mixing a missing colour from paints you own, ratios for blend steps, mixing with inks and mediums, and keeping mixes repeatable.',
@@ -1258,7 +1267,7 @@ export const CRAFT = [
         "To make a colour less bright, add a little of the colour opposite it on the wheel: a touch of green in red, purple in yellow, orange in blue. Mixed in small amounts, complements give rich, natural greys and browns instead of the flat grey you get from adding grey. Find any paint's complements by tapping it on the <a href=\"/\">colour wheel</a>, and read why it works in <a href=\"/guides/colour-theory\">colour theory</a>.",
       ] },
       { h: 'Mixing a colour you don\'t have', body: [
-        "Tap any paint on the colour wheel. If it isn't in your collection, <b>Mix it from your paints</b> looks for two- and three-paint mixes of the opaque paints you own that come close, with the ratio of each. It mixes the way pigments do (blue and yellow head towards green, not grey), but it works from swatch estimates, so treat every suggestion as a starting point and adjust by eye. Save the ones you like to <b>My mixes</b>.",
+        "Tap any paint on the colour wheel. If it isn't in your collection, <b>Mix it from your paints</b> looks for two- and three-paint mixes of the opaque paints you own that come close, with the ratio of each. It mixes the way pigments do (blue and yellow head towards green, not grey), but it works from swatch estimates, so treat every suggestion as a starting point and adjust by eye. Save the ones you like to <b>My mixes</b>. To keep a batch you've mixed as a paint of its own, use <b>Add custom paint</b> on My collection: it goes on your wheel and finds its closest paints.",
         "Mix in drops from dropper bottles, or with a brush-load as one part, and write the ratio down. For a colour you will use a lot (the main colour of an army), mix a big batch in an empty dropper bottle with a few mixing balls, so every model matches.",
       ] },
       { h: 'Mixing steps for a blend', body: [
@@ -1293,7 +1302,7 @@ export const CRAFT = [
   },
 
   {
-    slug: 'military-and-scale-model-colours', col: 5, label: 'Military and scale model colours', date: '2026-12-05',
+    slug: 'military-and-scale-model-colours', mod: '2026-12-14', col: 5, label: 'Military and scale model colours', date: '2026-12-05',
     title: 'Military and scale model colours: RAL, RLM and FS paints, and the ranges to use',
     blurb: 'WWII vehicle and aircraft colours by standard number, the ranges made for scale models, and the scale effect.',
     desc: 'Painting military models and historical miniatures: RAL, RLM and FS colour standards and the paints labelled for them, the scale modelling ranges (Tamiya, Vallejo Model Color and Model Air, AK Real Colors and AFV, AMMO, Mr. Hobby, Army Painter Warpaints Historical), common WWII colours with the closest paint in every brand, the scale effect and camouflage.',
@@ -1314,8 +1323,9 @@ export const CRAFT = [
         "<b>Tamiya</b> XF (flat) and X (gloss) acrylics, and TS and PS sprays: the classic scale modelling paints, often named in kit instructions.",
         "<b>Vallejo Model Color and Model Air</b>: brush and airbrush ranges with a large set of military colours. The <a href=\"/guides/tamiya-to-vallejo\">Tamiya to Vallejo chart</a> matches the two.",
         "<b>AK Interactive</b>: Real Colors (lacquer-based, named by standard) and the 3rd Gen AFV and Figure series.",
-        "<b>AMMO by Mig</b>: ATOM and Acrylic Colors, plus washes, filters and oils for weathering.",
+        "<b>AMMO by Mig</b>: ATOM and Acrylic Colors, plus washes, filters, oils and pigments for weathering.",
         "<b>Mr. Hobby</b>: Mr. Color lacquers and Aqueous Hobby Color.",
+        "<b><a href=\"/paints/mission-models\">Mission Models</a></b>: Mission Paints, acrylics made for the airbrush and the brush, with many colours named by RAL, FS and RLM number, such as [[mission-models/graugrun-khakibrun-ral-7008]], plus primers, chrome and colour change paints.",
         "<b>Army Painter Warpaints Historical</b> and <b>Scale75 War Front</b>: uniform, camouflage and skin colours for historical wargaming at 15 to 28mm.",
       ] }] },
       { h: 'Common WWII colours', body: [
