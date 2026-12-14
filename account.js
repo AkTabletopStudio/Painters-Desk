@@ -20,7 +20,7 @@ const ownSet=ks=>new Set(ks.map(k=>RENAMED[k]||k).filter(k=>BYKEY.has(k)));
 // Water is a tutorial-only mix item (for thinning, washes and glazes). It isn't a paint, so it never goes on the wheel or in collections.
 const WATER={k:'water',n:'Water',h:'linear-gradient(#f2fbff,#a9d6ee)'};
 const mixP=k=>k===WATER.k?WATER:BYKEY.get(k);
-const VIEWS=['welcome','changelog','palettes','wheel','paints','recipes','recipe','edit','account','profile','reset','admin','painters','inbox','people','forum','testing','backlog'];
+const VIEWS=['welcome','changelog','palettes','wheel','paints','recipes','recipe','edit','account','profile','reset','admin','painters','inbox','people','forum','testing','backlog','notes'];
 let ME=null,INFO=null,API=false;
 // Saved mixes (My mix paints): loaded with the collection, handed to the wheel (app.js pdSetMixes). MIXOK is false until migration 0020 is live.
 let MIXES=[],MIXOK=false;window.pdMixOK=()=>MIXOK;
@@ -214,13 +214,14 @@ const mineTap=()=>wPrev()?backToPicks():showMine();
 function wheelReset(){try{localStorage.removeItem(WK);localStorage.removeItem(WPK)}catch(e){}P.forEach(p=>p.on=!!on[p.g]);boxes();refresh()}
 // The account's collection, wheel, mixes, shopping list, chat rooms and blocks come in the same reply as who is signed in
 // (/api/me?boot=1); the first page load uses the copy index.html started asking for before the scripts arrived.
-let BOOT=null;
+let BOOT=null,NOTEN=0;
 async function loadMe(){
  // The nav always shows every section; the welcome page's account cards only show once there is a way to sign in.
  let got=false;try{const early=window.pdMe;window.pdMe=null;INFO=await (early?early.catch(()=>api('/me?boot=1')):api('/me?boot=1'));ME=INFO.user;got=true;API=!!(ME||INFO.devLogin||INFO.providers.length||INFO.passwords)
   // PR test sites sign you in as a shared test account (until you sign out in this tab).
   ;if(!ME&&INFO.autoDev){let no=false;try{no=sessionStorage.getItem('pd-noauto')==='1'}catch(e){}if(!no){location.replace('/api/auth/dev?name=Test%20Painter&return='+encodeURIComponent(location.pathname+location.hash));return}}}catch(e){API=false;ME=null}
  BOOT=INFO&&INFO.boot||null;if(INFO)delete INFO.boot;
+ NOTEN=BOOT&&typeof BOOT.notes==='number'?BOOT.notes:0;// read now: chatStart() clears BOOT
  // Remember who is signed in (name and picture only) so the next page load shows it in the nav straight away (inline script in index.html).
  if(got)try{if(ME)localStorage.setItem('pd-me',JSON.stringify({name:ME.name||'',avatar:ME.avatar||'',chat:!!INFO.chat}));else localStorage.removeItem('pd-me')}catch(e){}
  if(ME){
@@ -244,6 +245,7 @@ async function loadMe(){
  // Feedback sent from this browser while signed out moves to the account on sign-in (in the background, so it doesn't hold up the page).
  if(ME&&INFO.messages&&fbToken())api('/inbox/claim',{method:'POST'}).then(()=>{localStorage.removeItem(FBT);unread()}).catch(()=>{});
  unread();
+ noteBadge();
  newSince();askUpdates();startMaybe();
  window.pdOwnNow();window.pdWantNow();
  renderNeu();draw()}
@@ -290,6 +292,7 @@ function route(){
  else if(view==='forum')renderForum(id,sub);
  else if(view==='testing')renderTesting();
  else if(view==='backlog')renderBacklog();
+ else if(view==='notes')renderNotes();
  if(view!=='wheel')scrollTo(0,0)}
 addEventListener('hashchange',route);
 // Anonymous view count for the site's daily traffic report: just the view name and, once, the site that linked here. No cookies.
@@ -1855,6 +1858,33 @@ async function unread(){
  const show=!!(INFO&&INFO.messages&&(ME||fbToken()));$('inb').hidden=!show;
  if(!show){UNREAD=TEAMN=FORUMN=CHATN=0;drawBadge();return}
  try{const d=await api('/inbox/unread');UNREAD=d.n;TEAMN=d.team;FORUMN=d.forum||0;CHATN=d.chat||0}catch(e){}drawBadge()}
+/* ---------- Notifications (the bell) ---------- */
+// The Worker works the list out from comments, upvotes, saves, follows and followed painters' posts (GET /api/notes);
+// the unread count comes with the page's first /api/me?boot=1 and is refreshed every 5 minutes while the tab is open.
+// Opening #/notes marks everything read (POST /api/notes/seen). Settings: kinds to leave out, and the weekly email.
+function noteBadge(){const b=$('ntb'),on=!!(ME&&INFO&&INFO.notes);b.hidden=!on;if(!on)return;const n=$('ntbN');n.hidden=!NOTEN;n.textContent=NOTEN>99?'99+':NOTEN;b.title=NOTEN?`Notifications (${NOTEN} new)`:'Notifications';b.setAttribute('aria-label',b.title)}
+setInterval(()=>{if(document.visibilityState!=='visible'||!ME||!INFO||!INFO.notes||location.hash.startsWith('#/notes'))return;api('/notes').then(d=>{if(d.unavailable)return;NOTEN=d.unread;noteBadge()}).catch(()=>{})},300000);
+const NOTE_K={comment:'Comments on your posts',reply:'Replies after your comments',vote:'Upvotes and saves',follow:'New followers',post:'New posts from painters you follow'};
+const NOTE_POST={tutorial:'tutorial',recipe:'recipe',palette:'palette',challenge:'challenge',desk:'Showcase post'};
+function noteText(n){const w=n.who,nm=x=>`<a href="#/u/${esc(x.id)}">${esc(x.name)}</a>`;
+ const who=w.length>2?`${nm(w[0])} and ${w.length-1} others`:w.map(nm).join(' and ');
+ const post=n.rid?`<a href="#/recipe/${esc(n.rid)}">${esc(n.title||'Untitled')}</a>`:'',kind=NOTE_POST[n.rkind]||'post';
+ return n.k==='comment'?`${who} commented on your ${kind} ${post}`:n.k==='reply'?`${who} also commented on ${post}`:
+  n.k==='vote'?`${who} ${n.saves?(n.saves===w.length?'saved':'upvoted or saved'):'upvoted'} your ${kind} ${post}`:n.k==='follow'?`${who} started following you`:`${who} posted a new ${kind}: ${post}`}
+async function renderNotes(){const el=$('v-notes');
+ if(!ME){el.innerHTML='<h1>Notifications</h1>'+signInLink('Sign in to see comments, upvotes and new followers.');return}
+ el.innerHTML='<h1>Notifications</h1><div class="panel"><p class="s">Loading…</p></div>';
+ let d;try{d=await api('/notes')}catch(e){el.innerHTML='<h1>Notifications</h1><div class="panel"><p class="err">'+esc(e.message||'Could not load')+'</p></div>';return}
+ if(d.unavailable){el.innerHTML='<h1>Notifications</h1><div class="panel"><p class="s">Notifications aren\'t switched on yet.</p></div>';return}
+ const off=new Set(d.off||[]);
+ el.innerHTML=`<h1>Notifications</h1><div class="panel">${d.notes.length?`<ul class="ntl">${d.notes.map(n=>`<li class="${n.unread?'un':''}">${avHTML(n.who[0])}<div class="ntx"><span>${noteText(n)}</span>${n.x?`<q>${esc(n.x)}</q>`:''}<span class="s">${ago(n.t)}</span></div>${n.unread?'<i class="ntd" title="New"></i>':'<span></span>'}</li>`).join('')}</ul>`:
+  '<p class="s">Nothing yet. When someone comments on, upvotes or saves your tutorials, recipes, palettes and Showcase posts, follows you, or a painter you follow posts something new, it shows here.</p>'}
+ <p class="s">Shows the last 30 days.</p></div>
+ <details class="panel ntset"><summary><b>Settings</b></summary><p class="s">Show me:</p>${d.kinds.map(k=>`<label><input type="checkbox" data-ntk="${k}"${off.has(k)?'':' checked'}> ${NOTE_K[k]||k}</label>`).join('')}
+ <p class="s" style="margin-top:10px">Email:</p><label><input type="checkbox" id="ntDg"${d.digest?' checked':''}${d.mail?'':' disabled'}> Send me a weekly email of new notifications (Mondays, only when there's something new)</label>${d.mail?'':'<p class="s">Confirm your email on your <a href="#/account">account page</a> to get the weekly email.</p>'}
+ <div class="row"><button class="btn pri" type="button" id="ntSave">Save settings</button><span class="s" id="ntMsg" role="status"></span></div></details>`;
+ $('ntSave').onclick=async()=>{const b=$('ntSave');b.disabled=true;try{await api('/notes/prefs',{method:'PUT',body:{off:[...el.querySelectorAll('[data-ntk]')].filter(x=>!x.checked).map(x=>x.dataset.ntk),digest:$('ntDg').checked}});$('ntMsg').textContent='Saved.';setTimeout(renderNotes,600)}catch(e){$('ntMsg').textContent=e.message||'Could not save'}finally{b.disabled=false}};
+ if(d.unread){NOTEN=0;noteBadge();api('/notes/seen',{method:'POST'}).catch(()=>{})}}
 function drawBadge(){const n=UNREAD+TEAMN+FORUMN+CHATN,b=$('inbN');b.hidden=!n;b.textContent=n>99?'99+':n;$('inb').title=n?`Messages (${n} new)`:'Messages'}
 setInterval(()=>{if(document.visibilityState==='visible'&&!$('inb').hidden)unread()},120000);
 const ago=t=>{const d=(Date.now()-t)/60000;return d<1?'just now':d<60?Math.floor(d)+' min ago':d<1440?Math.floor(d/60)+' h ago':fmtDate(t)};
