@@ -28,7 +28,7 @@ function pdIcon(){var l=document.documentElement.dataset.look,f=document.getElem
 :root{--bg:#fff4de;--fg:#1b1b1b;--mut:#5c5444;--card:#fff;--line:#1b1b1b;--ink:#1b1b1b;--soft:#fff9ee;--yel:#ffd23f;--red:#f2545b;--org:#ff9f1c;--tea:#2ec4b6;--blu:#3a86ff;--pur:#8338ec;--sh:var(--ink);--hf:'Archivo Black',sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a15;--fg:#f6eedd;--mut:#c2b69e;--card:#2b2720;--line:#e9dcc0;--ink:#e9dcc0;--soft:#24211b}}
 :root[data-theme="dark"]{--bg:#1d1a15;--fg:#f6eedd;--mut:#c2b69e;--card:#2b2720;--line:#e9dcc0;--ink:#e9dcc0;--soft:#24211b}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);touch-action:manipulation}/* no double-tap zoom (it got stuck on phones); pinch zoom still works */
 /* iPhone app and home-screen app: a solid strip behind the clock and battery, so scrolled text never shows through. Zero height in a normal browser. */
 html::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:2147483000;pointer-events:none}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 Rubik,system-ui,-apple-system,Segoe UI,sans-serif;padding:0 14px 14px}
