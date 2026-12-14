@@ -56,10 +56,14 @@ function army(a) {
     ] });
   }
   if (a.extra) sections.push(...a.extra);
+  sections.push({ h: 'Check it against your paints', body: [
+    `Signed in on The Painters Desk, <a href="/#/paints?plan=arm:${a.slug}">Plan it with my paints</a> opens this scheme in <b>Plan for a project</b> on My collection. For each colour of the box scheme it shows the paint you own, one of the same kind that is close, a mix you could make from your paints, or what to buy in any brand, and adds the missing paints to your shopping list in one tap.`,
+    'On the same page, <b>What can I paint?</b> checks every army guide, Inspiration palette and colour circle against your collection and lists the schemes you can paint right now first. New to the site? After you sign up, <b>Set up your desk</b> adds your paints the quickest way: a boxed set, scanning your pots, ticking whole ranges or importing a list.',
+  ] });
   sections.push({ h: 'Lore and variations', body: [{ ul: a.vars }] });
   sections.push({ h: 'Common mistakes', body: [{ ul: a.mistakes }] });
   return {
-    slug: a.slug, army: a.ord, fac: a.fac, label: a.name, date: DATE,
+    slug: a.slug, army: a.ord, fac: a.fac, label: a.name, date: DATE, mod: '2026-12-14',
     title: `How to paint ${a.name}: colour theory and the box scheme`,
     blurb: a.blurb,
     desc: `How to paint ${a.name} for Warhammer 40,000: the colour theory behind the scheme (${a.harmonyShort}), the 60/30/10 split, the box scheme step by step with Citadel paints and the closest paints in every other brand${a.con ? ', a quick contrast-paint version' : ''}${a.under ? ', an underpainting version' : ''}${a.comp ? ', a complementary base coat for depth' : ''}, lore variations and common mistakes.`,
