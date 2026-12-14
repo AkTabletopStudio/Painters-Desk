@@ -588,7 +588,7 @@ const BRANDS=[['Army Painter',['A','C','R','S','Ħ','Ŵ','Ǥ']],['Citadel / Warh
 // Amazon Associates: "Buy on Amazon" links are tagged Amazon searches for a paint or set (no prices shown).
 // No tag = no links or notice anywhere. worker/seo.js reads this line too, so keep it as one quoted string.
 // The store apps (html.native, set in index.html) never show them: Amazon needs a separate approval for apps.
-const AMZ_TAG='';
+const AMZ_TAG='paintersdesk-20';
 document.documentElement.classList.toggle('amzon',!!AMZ_TAG);
 // Search words: brand + range + name, plus the code where shops list it (Vallejo 70.950, AK11001, XF-1...).
 const AMZ_CODE=/^(?:\d{2}\.\d{3}|AK\d{3,}|RC\d{3,}|A\.MIG-\d+|ATOM-\d+|XF?-\d+|\d{5})$/;
