@@ -674,3 +674,18 @@ const RAW = [
 ];
 
 export const ARMY = RAW.map(army);
+
+// The colours each army scheme uses, for "What can I paint?" and Plan for a project in the app (/guides/army-schemes.json,
+// resolved to paint keys and swatches in seo.js). Box scheme ramp, then trim and details, then metallics; not the
+// alternative ways (contrast, underpainting), which repeat the same colours.
+export const ARMY_SCHEMES = RAW.map(a => {
+  const area = a.main.h.split(':')[0];
+  return {
+    s: a.slug, n: a.name, f: a.fac, o: a.ord, b: a.blurb,
+    i: [
+      ...a.main.steps.map(([l, t]) => [area + ' · ' + l, t, a.main.pool || 'op']),
+      ...a.details.steps.map(([l, t]) => [l, t, 'op']),
+      ...(a.metal ? a.metal.steps.map(([l, t]) => [l, t, 'met']) : []),
+    ],
+  };
+});

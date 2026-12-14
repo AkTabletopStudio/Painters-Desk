@@ -244,7 +244,7 @@ async function loadMe(){
  // Feedback sent from this browser while signed out moves to the account on sign-in (in the background, so it doesn't hold up the page).
  if(ME&&INFO.messages&&fbToken())api('/inbox/claim',{method:'POST'}).then(()=>{localStorage.removeItem(FBT);unread()}).catch(()=>{});
  unread();
- newSince();askUpdates();
+ newSince();askUpdates();startMaybe();
  window.pdOwnNow();window.pdWantNow();
  renderNeu();draw()}
 // Collections edited on another device: when this tab comes back after a minute or more, fetch the collection again.
@@ -751,6 +751,11 @@ function renderMixes(){const el=$('mixP');if(!el)return;
 let PLRECS=null;
 const plKind=q=>{const t=paintType(q);return t==='met'?'met':/wash|ink/.test(t)?'wash':t==='con'?'con':'op'};
 function planTargets(v){if(!v)return null;const[s,id]=[v.slice(0,3),v.slice(4)];
+ // Army schemes: the guide names a Citadel paint for most steps. Owning it counts, but the paint to buy can be from any brand (alt).
+ if(s==='arm'){const a=ARMS&&ARMS.find(z=>z.s===id);if(!a)return null;
+  return{title:a.n,link:'/guides/'+a.s,items:a.i.map(([l,h,k,key])=>{const p=key&&BYKEY.get(key)||null;return{label:l,sub:p?p.n+' ('+GL[p.g]+')':'',h:p?p.h:h,lab:p?p.lab:hexLab(h),kind:k==='met'?'met':'op',p,alt:1}})}}
+ if(s==='mod'){const x=(typeof MOODS==='undefined'?[]:MOODS).find(z=>z.s===id);if(!x)return null;
+  return{title:x.n+' (colour circle)',link:'#/palettes/'+x.s,items:x.c.map(c=>({label:c.r+' '+c.q+'%',sub:c.u,h:c.h,lab:hexLab(c.h),kind:c.m?'met':'op'}))}}
  if(s==='pal'){const x=(typeof PALETTES==='undefined'?[]:PALETTES).find(z=>z.s===id);if(!x)return null;
   return{title:x.n,link:'#/palettes/'+x.s,items:x.c.map(c=>({label:c.r,sub:c.u,h:c.h,lab:hexLab(c.h),kind:c.m?'met':'op'}))}}
  const r=PLRECS&&PLRECS.get(id);if(!r)return null;
@@ -759,14 +764,14 @@ function planRow(t){const mineP=P.filter(q=>!q.mix&&q.g!=='B'&&OWN.has(q.k)&&plK
  if(t.p&&OWN.has(t.p.k))return{t,st:'own'};
  if(best&&best.d<6)return{t,st:'close',best};
  if(t.kind==='op'){const m=mixFor(t.p||{n:t.label,k:'plan|'+t.h,h:t.h,lab:t.lab}).mixes[0];if(m&&m.d<4.5)return{t,st:'mix',mix:m,best}}
- let buy=t.p;if(!buy){const myB=new Set([...OWN].map(k=>BYKEY.get(k)).filter(Boolean).map(p=>BR_OF[p.g])),c=P.filter(q=>!q.mix&&q.g!=='B'&&!OWN.has(q.k)&&plKind(q)===t.kind).map(q=>({q,d:d76(q.lab,t.lab)})).sort((a,b)=>a.d-b.d);
+ let buy=t.alt?null:t.p;if(!buy){const myB=new Set([...OWN].map(k=>BYKEY.get(k)).filter(Boolean).map(p=>BR_OF[p.g])),c=P.filter(q=>!q.mix&&q.g!=='B'&&!OWN.has(q.k)&&plKind(q)===t.kind).map(q=>({q,d:d76(q.lab,t.lab)})).sort((a,b)=>a.d-b.d);
   const a=c[0],m=c.find(x=>myB.has(BR_OF[x.q.g]));buy=(m&&a&&m.d<=a.d+4?m:a||{}).q||null}
  return{t,st:'buy',buy,best}}
 function renderPlan(){const box=$('pln');if(!box||!OWN)return;let v='';try{v=localStorage.getItem('pd-plan')||''}catch(e){}
  const m=location.hash.match(/[?&]plan=([^&]+)/);if(m){try{v=decodeURIComponent(m[1])}catch(e){}history.replaceState(null,'','#/paints');try{localStorage.setItem('pd-plan',v)}catch(e){}$('plnd').open=true}
  const pals=typeof PALETTES==='undefined'?[]:PALETTES,rs=PLRECS?[...PLRECS.values()]:[],opt=(val,t)=>`<option value="${esc(val)}"${val===v?' selected':''}>${esc(t)}</option>`;
  const kn={tutorial:'Tutorial',recipe:'Recipe',palette:'Palette',challenge:'Challenge',desk:'Showcase'},mine=rs.filter(r=>r.author&&ME&&r.author.id===ME.id),sv=rs.filter(r=>!mine.includes(r));
- const sel=`<label class="plnl">Project <select id="plnS"><option value="">Pick a palette, tutorial or recipe…</option><optgroup label="Inspiration palettes">${pals.map(x=>opt('pal:'+x.s,x.n)).join('')}</optgroup>`+
+ const sel=`<label class="plnl">Project <select id="plnS"><option value="">Pick an army, palette, tutorial or recipe…</option>${ARMS&&ARMS.length?`<optgroup label="Army schemes">${ARMS.map(x=>opt('arm:'+x.s,x.n)).join('')}</optgroup>`:''}<optgroup label="Inspiration palettes">${pals.map(x=>opt('pal:'+x.s,x.n)).join('')}</optgroup>${v.startsWith('mod:')&&planTargets(v)?`<optgroup label="Colour circles">${opt(v,planTargets(v).title)}</optgroup>`:''}`+
   (mine.length?`<optgroup label="Yours">${mine.map(r=>opt('rec:'+r.id,(kn[r.kind]||'Recipe')+': '+r.title)).join('')}</optgroup>`:'')+(sv.length?`<optgroup label="Saved">${sv.map(r=>opt('rec:'+r.id,(kn[r.kind]||'Recipe')+': '+r.title)).join('')}</optgroup>`:'')+`</select></label>`;
  const T=planTargets(v);
  if(!T){box.innerHTML=sel+`<p class="s">Pick something you want to paint. Each colour it uses is checked against your collection: what you already own, what you own that's close enough, what you could mix and what you'd need to buy.${PLRECS?'':' Loading your tutorials and recipes…'}</p>`;wirePlan();return}
@@ -788,7 +793,70 @@ function wirePlan(){const s=$('plnS');if(s)s.onchange=()=>{try{localStorage.setI
  const b=$('pln');if(b&&!b.dataset.w){b.dataset.w=1;b.addEventListener('click',e=>{const a=e.target.closest('[data-sa]');if(!a)return;setOwned([a.dataset.sa],true);if(paintsRedraw)paintsRedraw();renderPlan()})}}
 async function loadPlanRecs(){if(PLRECS)return;const m=new Map();
  for(const sc of['mine','saved']){try{(await api('/recipes?scope='+sc)).recipes.forEach(r=>{if(!m.has(r.id))m.set(r.id,r)})}catch(e){}}
- PLRECS=m;renderPlan()}
+ PLRECS=m;renderPlan();renderCan()}
+// Army scheme colours (worker/army-guides.js ARMY_SCHEMES, served as /guides/army-schemes.json), fetched once when needed.
+let ARMS=null,armGot=null;
+function loadArmies(){return armGot||(armGot=fetch('/guides/army-schemes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{ARMS=x;return x}).catch(()=>{armGot=null;return[]}))}
+
+/* ---------- What can I paint? ---------- */
+// Every army scheme, Inspiration palette, colour circle and your own and saved tutorials, recipes and palette cards, scored
+// against your collection with Plan for a project's rules: a colour is covered when you own the named paint, own a paint of
+// the same kind within ΔE 6, or (worked out only for the ones shown) can mix it from your paints. Most complete first.
+let CANF='',CANALL=false,CANT=0;try{CANF=localStorage.getItem('pd-canf')||''}catch(e){}
+const CAN_K={arm:'Army schemes',pal:'Palettes',mod:'Colour circles',rec:'Yours & saved'};
+const canLater=()=>{clearTimeout(CANT);if($('colDlg')&&$('colDlg').open)return;CANT=setTimeout(renderCan,700)};
+function canScore(){const by={};P.forEach(q=>{if(q.mix||q.g==='B'||!OWN.has(q.k))return;(by[plKind(q)]||(by[plKind(q)]=[])).push(q)});
+ const vals=[...(ARMS||[]).map(a=>'arm:'+a.s),...(typeof PALETTES==='undefined'?[]:PALETTES).map(x=>'pal:'+x.s),...(typeof MOODS==='undefined'?[]:MOODS).map(x=>'mod:'+x.s),...(PLRECS?[...PLRECS.keys()].map(id=>'rec:'+id):[])];
+ const out=[];vals.forEach(v=>{const T=planTargets(v);if(!T||!T.items.length)return;
+  const left=T.items.filter(t=>!((t.p&&OWN.has(t.p.k))||(by[t.kind]||[]).some(q=>d76(q.lab,t.lab)<6)));
+  // Mixes (opaque only, as in the plan) are only tried when at most 3 colours are left, so the list stays quick with big collections.
+  const mixed=left.length&&left.length<=3?left.filter(t=>t.kind==='op'&&canMix(t)).length:0,have=T.items.length-left.length+mixed;
+  out.push({v,k:v.slice(0,3),T,have,n:T.items.length,miss:T.items.length-have})});
+ return out.sort((a,b)=>b.have/b.n-a.have/a.n||b.have-a.have||b.n-a.n||a.T.title.localeCompare(b.T.title))}
+let CANMX=new Map(),CANMK='';
+function canMix(t){const k=OWN.size+'|'+[...OWN].slice(-3).join();if(CANMK!==k){CANMK=k;CANMX=new Map()}
+ const h=t.p?t.p.k:t.h;if(!CANMX.has(h)){const m=mixFor(t.p||{n:t.label,k:'plan|'+t.h,h:t.h,lab:t.lab}).mixes[0];CANMX.set(h,!!(m&&m.d<4.5))}return CANMX.get(h)}
+function renderCan(){const box=$('can'),wr=$('cand');if(!box||!wr)return;clearTimeout(CANT);
+ if(!OWN||!OWN.size){wr.hidden=true;return}wr.hidden=false;
+ const all=canScore(),ready=all.filter(x=>!x.miss),cnt=k=>ready.filter(x=>x.k===k).length;
+ $('canN').textContent=ready.length?`(${ready.length} ready to paint)`:'';
+ const xs=all.filter(x=>!CANF||x.k===CANF),sh=xs.slice(0,CANALL?60:8);
+ const summ=Object.keys(CAN_K).filter(k=>all.some(x=>x.k===k)).map(k=>`${cnt(k)} of ${all.filter(x=>x.k===k).length} ${CAN_K[k].toLowerCase()}`).join(', ');
+ const lab={own:'you own it',close:'close enough',mix:'mix it',buy:'to buy'};
+ const card=x=>{const R=x.T.items.map(planRow),n=s=>R.filter(r=>r.st===s).length,buys=[...new Set(R.filter(r=>r.st==='buy'&&r.buy).map(r=>r.buy.k))],nb=n('buy');
+  const what=nb?`You have ${n('own')+n('close')} of ${R.length}${n('mix')?`, can mix ${n('mix')}`:''} and need ${nb}`:n('mix')?`You have ${n('own')+n('close')} of ${R.length} and can mix the other ${n('mix')}`:`You have all ${R.length} colours`;
+  return`<div class="canc"><div class="nnm"><b><a href="${esc(x.T.link)}">${esc(x.T.title)}</a></b><span class="s">${esc(CAN_K[x.k])} · ${what}</span></div><span class="nq ${nb?nb===1?'fair':'loose':'close'}">${nb?nb+' to buy':'Ready'}</span>
+  <div class="sgsw">${R.map(r=>`<span class="${r.st==='buy'?'nb':r.st==='mix'?'':'on'}" style="background:${r.t.h}" title="${esc(r.t.label)}: ${lab[r.st]}">${r.st==='own'||r.st==='close'?'✓':r.st==='mix'?'±':''}</span>`).join('')}</div>
+  <div class="row"><button type="button" class="btn sm${nb?'':' pri'}" data-canp="${esc(x.v)}">${nb?'Plan it':'Paint it: see the paints'}</button>${buys.length&&WANTOK?`<button type="button" class="btn sm" data-canw="${esc(buys.join('\n'))}">Add the ${buys.length} to my shopping list</button>`:''}</div></div>`};
+ box.innerHTML=`<p class="s">${ready.length?`Ready to paint with what you own: ${summ}.`:`Nothing is fully covered yet. These are the closest: ${summ} ready.`} A colour counts when you own the paint, own one of the same kind that's close (ΔE under 6), or can mix it. Swatches are estimates, so check paints in person.</p>
+ <div class="chips canf" role="group" aria-label="Show">${['',...Object.keys(CAN_K)].filter(k=>!k||all.some(x=>x.k===k)).map(k=>`<button type="button" class="chip${CANF===k?' on':''}" data-canf="${k}" aria-pressed="${CANF===k}">${k?CAN_K[k]:'All'}</button>`).join('')}</div>
+ <div>${sh.map(card).join('')}</div>${xs.length>sh.length?`<p><button type="button" class="btn" id="canMore">Show ${Math.min(60,xs.length)-sh.length} more</button></p>`:''}`;
+ if(!box.dataset.w){box.dataset.w=1;box.addEventListener('click',e=>{const f=e.target.closest('[data-canf]'),p=e.target.closest('[data-canp]'),w=e.target.closest('[data-canw]');
+  if(f){CANF=f.dataset.canf;CANALL=false;try{localStorage.setItem('pd-canf',CANF)}catch(er){}renderCan()}
+  else if(e.target.id==='canMore'){CANALL=true;renderCan()}
+  else if(p){try{localStorage.setItem('pd-plan',p.dataset.canp)}catch(er){}const d=$('plnd');d.open=true;renderPlan();d.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(w){setWant(w.dataset.canw.split('\n').filter(k=>!WANT.has(k)),true);w.textContent='Added to your shopping list';w.disabled=true}})}}
+
+/* ---------- Set up your desk ---------- */
+// New painters with an empty collection get a two-step start, once per browser: step 1 (#stDlg in index.html) picks the
+// quickest way to add paints (Find my set, Scan, tick ranges, CSV) and opens My collection with that tool (#/paints?start=);
+// step 2 (#pst2 at the top of My collection) shows once paints are in, with See them on the wheel and What can I paint?.
+// localStorage pd-start: 'go' while in progress, 'done' or 'later' once finished or put off; unset = not shown yet.
+const STK='pd-start';
+function stGet(){try{return localStorage.getItem(STK)||''}catch(e){return ''}}
+function stSet(v){try{localStorage.setItem(STK,v)}catch(e){}}
+function startMaybe(){if(!ME||!OWN||OWN.size||stGet())return;const d=$('stDlg');if(!d||d.open)return;
+ if(document.querySelector('dialog[open]')){setTimeout(startMaybe,1500);return}
+ stSet('go');d.showModal()}
+{const d=$('stDlg');if(d){d.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;d.close();location.hash='#/paints?start='+b.dataset.st});
+ const later=()=>{stSet('later');d.close()};$('stLater').onclick=later;$('stX').onclick=later;d.addEventListener('cancel',()=>stSet('later'))}}
+function stStep2(){const el=$('pst2');if(!el)return;const on=stGet()==='go'&&OWN&&OWN.size>0;el.hidden=!on;if(!on)return;
+ el.innerHTML=`<p class="s stn">Step 2 of 2</p><b>Nice: ${OWN.size} paint${OWN.size===1?'':'s'} in your collection.</b> <span class="s">Add more any time. Now see what they can do:</span>
+ <div class="row"><button class="btn pri" type="button" id="st2W">See them on the wheel</button><button class="btn" type="button" id="st2C">What can I paint?</button><button class="btn" type="button" id="st2X">Done</button></div>`;
+ $('st2W').onclick=()=>{stSet('done');showMine()};
+ $('st2C').onclick=()=>{stSet('done');el.hidden=true;renderCan();const d=$('cand');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})};
+ $('st2X').onclick=()=>{stSet('done');el.hidden=true}}
+
 // Paints sub-tabs, the same strip worker/seo.js puts on /paints and /guides/conversion-chart.
 // My collection holds two sides, Paints (#/paints) and Models (the backlog, #/backlog), switched by a small toggle.
 // #/collection opens the side used last (pd-col), so the tab and the Paints nav button go back to where you were.
@@ -808,8 +876,10 @@ function renderPaints(){
  <div class="panel psum"><div class="psh"><b id="pcnt"></b> <span class="s" id="pmsg"></span></div><div class="chips pbr" id="pbr"></div>
  <div class="row"><button class="btn pri" id="pEdit" type="button">Edit my collection</button><button class="btn" id="pSet" type="button">Add a paint set</button><button class="btn" id="pWheel" type="button">Show on wheel</button><button class="btn" id="pScan" type="button">Scan paints</button><button class="btn" id="pCus" type="button" hidden>Add custom paint</button><button class="btn" id="pCsv" type="button">Import from CSV</button><button class="btn" id="pRst" type="button">Restore a backup</button></div>
  <p class="s">Your paints get a ★ on the wheel and in matches. Changes save automatically.</p></div>
+ <div class="panel pst2" id="pst2" hidden></div>
+ <details class="panel" id="cand" hidden><summary><b>What can I paint?</b> <span class="s" id="canN"></span></summary><div id="can"></div></details>
  <details class="panel" id="ownd" hidden><summary><b>My paints list</b> <span class="s" id="ownN"></span></summary>${DETOK?'<label class="owqt"><input type="checkbox" id="ownQ"> Count pots <span class="s">(how many of each you have)</span></label>':''}<div id="ownL"></div><div class="row"><button class="btn sm" type="button" id="ownCp">Copy list</button><span class="s" id="ownM"></span></div></details>
- <div class="panel ptip" id="ptip" hidden><b>Start by ticking the paints you own.</b> <span class="s">Open your collection, pick a brand and tick a whole range or single paints. Suggestions, plans and matches then work from them.</span><div class="row"><button class="btn pri" id="pTip" type="button">Tick my paints</button></div></div>
+ <div class="panel ptip" id="ptip" hidden><b>Start by adding the paints you own.</b> <span class="s">Suggestions, plans, matches and What can I paint? then work from them. Pick the quickest way:</span><div class="row"><button class="btn pri" type="button" data-st="set">📦 I have a boxed set</button><button class="btn" type="button" data-st="scan">📷 Scan my pots</button><button class="btn" id="pTip" type="button" data-st="tick">✅ Tick brands and ranges</button><button class="btn" type="button" data-st="csv">📄 Import a list</button></div></div>
  <details class="panel" id="sugd"><summary><b>Suggested paints</b> <span class="s" id="sugN"></span></summary><div id="sug"><p class="s">Working out the gaps in your collection…</p></div></details>
  <details class="panel" id="plnd"><summary><b>Plan for a project</b> <span class="s">What you have, can mix or need to buy</span></summary><div id="pln"></div></details>
  <details class="panel" id="shopd" hidden><summary><b>Shopping list</b> <span class="s" id="shopN"></span></summary><div id="shopP"></div></details>
@@ -861,9 +931,13 @@ function renderPaints(){
  $('csvAdd').onclick=()=>{const pk=csvPicked(),ks=[...pk.keys()];if(!ks.length)return;$('csvDlg').close();
   // Count, SKU and colour from the file are kept with each paint (the colour is your note; the wheel keeps its own swatch).
   const det=()=>{const d={};pk.forEach((r,k)=>{if(r.q>1||r.c||r.h)d[k]={q:r.q,s:r.c,c:r.h}});setDet(d);if(paintsRedraw)paintsRedraw()};
-  if(ks.length>=BULK){askBulk(ks,'from your CSV',true,det);return}setOwned(ks,true);det();undoBar(ks,true);if(paintsRedraw)paintsRedraw()};$('pTip').onclick=()=>colOpen();$('colOk').onclick=()=>$('colDlg').close();
+  if(ks.length>=BULK){askBulk(ks,'from your CSV',true,det);return}setOwned(ks,true);det();undoBar(ks,true);if(paintsRedraw)paintsRedraw()};$('colOk').onclick=()=>$('colDlg').close();
+ // Set up your desk: each way to add paints, from the start pop-up (#/paints?start=<how>) or the empty-collection panel.
+ const stWays={set:()=>$('pSet').click(),scan:scanStart,tick:()=>colOpen(),csv:csvOpen};
+ $('ptip').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b&&stWays[b.dataset.st]){if(stGet()!=='done')stSet('go');stWays[b.dataset.st]()}});
+ {const sm=location.hash.match(/[?&]start=(\w+)/);if(sm){history.replaceState(null,'','#/paints');if(stWays[sm[1]])setTimeout(stWays[sm[1]],0)}}
  $('pbr').addEventListener('click',e=>{const c=e.target.closest('[data-bi]');if(c)colOpen(+c.dataset.bi)});
- renderShop();renderCustom();renderMixes();renderPlan();loadPlanRecs();{const d=$('plnd');if(!d.open)try{d.open=localStorage.getItem('pd-plnd')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-plnd',d.open?'1':'0')}catch(e){}})}const tr=$('ptree');
+ renderShop();renderCustom();renderMixes();renderPlan();loadPlanRecs();loadArmies().then(()=>{renderPlan();renderCan()});renderCan();stStep2();{const d=$('cand');try{d.open=localStorage.getItem('pd-cand')!=='0'}catch(e){d.open=true}d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-cand',d.open?'1':'0')}catch(e){}})}{const d=$('plnd');if(!d.open)try{d.open=localStorage.getItem('pd-plnd')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-plnd',d.open?'1':'0')}catch(e){}})}const tr=$('ptree');
  // The collection tree (every paint in the database, tens of thousands of elements) is only built the first time the pop-up
  // opens: building it with the page made the Paints tab slow to open on phones.
  let trOk=false;const trBuild=()=>{if(trOk)return;trOk=true;tr.innerHTML=treeHTML('data-pc','data-pb');counts();filt()};
@@ -875,7 +949,7 @@ function renderPaints(){
   const by={};[...OWN].forEach(k=>{const p=BYKEY.get(k);if(p&&!p.mix)by[BR_OF[p.g]]=(by[BR_OF[p.g]]||0)+1});
   const bs=Object.entries(by).sort((a,b)=>b[1]-a[1]);$('pcnt').textContent+=bs.length?` from ${bs.length} brand${bs.length===1?'':'s'}`:'';
   $('pbr').innerHTML=bs.map(([i,n])=>`<button type="button" class="chip" data-bi="${i}" title="Edit your ${esc(BRANDS[i][0])} paints">${esc(BRANDS[i][0].split(' / ')[0])} <span class="s">${n}</span></button>`).join('');
-  $('ptip').hidden=OWN.size>0;ownList()};
+  $('ptip').hidden=OWN.size>0;ownList();stStep2();canLater()};
  // My paints list: every owned paint by name, grouped by brand and range. Tap one for its quick look.
  // Count pots (pd-qty on this device): each paint gets − n + buttons for how many pots you have.
  const qOn=()=>DETOK&&!!$('ownQ')?.checked;
@@ -960,7 +1034,7 @@ function renderPaints(){
   <p class="s">Suggestions compare swatch colours, which are estimates, so treat them as a starting point and check paints in person.</p>`};
  let sugT=0,sugRows=[],sugRow=null,sugLast=null,sugSets=[];const sugLater=()=>{clearTimeout(sugT);if($('colDlg')&&$('colDlg').open){sugDirty=true;return}sugT=setTimeout(sugGo,600)};let sugDirty=false;
  // While the collection pop-up is open the suggestions are hidden behind it, so they are worked out once when it closes instead of after every tick.
- $('colDlg').addEventListener('close',()=>{if(sugDirty){sugDirty=false;sugLater()}});
+ $('colDlg').addEventListener('close',()=>{canLater();if(sugDirty){sugDirty=false;sugLater()}});
  // Tapping an alternative only swaps it into the row (the old pick becomes an alternative); only the Add button adds a paint.
  // Tapping a suggestion's name or swatch opens a quick look at the paint (what it fills, what you own that's close, matches) without leaving the page.
  const pq=o=>paintLook(o.p,{top:`<h3>Why it's suggested</h3><ul class="pqf">${o.fills.map(f=>`<li><b>${esc(f.g)}</b>: ${esc(f.r.join(', ').toLowerCase())}</li>`).join('')}</ul>

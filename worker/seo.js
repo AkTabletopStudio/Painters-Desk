@@ -7,7 +7,7 @@
 import { TECH_TEXT } from './tech-guides.js';
 import { ANATOMY, HAIR, SHAPES, JOBS, CARE, MISTAKES, PICKS } from './brush-guides.js';
 import { CRAFT, CRAFT_DATE } from './craft-guides.js';
-import { ARMY, ARMY_FAC } from './army-guides.js';
+import { ARMY, ARMY_FAC, ARMY_SCHEMES } from './army-guides.js';
 import { cardPNG, cardResponse } from './card.js';
 import { paintPhotos, allPaintPhotos } from './photos.js';
 
@@ -44,6 +44,7 @@ export async function seo(request, env, url) {
   else if (p === '/privacy' || p === '/terms') r = send(legalPage(await legalSource(env, url, p), p));
   else if (p === '/paints') r = send(indexPage(D));
   else if (p === '/paints/search.json') return send(searchIndex(D), 'application/json; charset=utf-8');
+  else if (p === '/guides/army-schemes.json') return send(armySchemes(D), 'application/json; charset=utf-8');
   else if (p === '/paints/search') {
     // The search box without JavaScript: one hit goes straight to the paint, otherwise a list of hits.
     const q = (url.searchParams.get('q') || '').slice(0, 80), hits = findPaints(searchList(D), q);
@@ -876,6 +877,18 @@ function searchList(D) {
   if (D.search) return D.search;
   return D.search = D.brands.flatMap(b => b.paints.map(p => [p.n, p.c, short(b), D.GL[p.g] || '', p.h, p.url]));
 }
+// Army scheme colours for the app's "What can I paint?" and Plan for a project: each colour is [label, hex, kind, paint key]
+// (the key only when the guide names a real paint, so owning that exact paint counts as having it).
+function armySchemes(D) {
+  if (D.armyJSON) return D.armyJSON;
+  const out = ARMY_SCHEMES.map(a => ({ ...a, i: a.i.map(([l, t, k]) => {
+    if (t[0] === '#') return [l, t, k];
+    const p = bySlugPath(D, t); if (!p) throw new Error('Unknown paint in army scheme: ' + t);
+    return [l, p.h, k, p.g + '|' + p.c + '|' + p.n];
+  }) }));
+  return (D.armyJSON = JSON.stringify(out));
+}
+
 function searchIndex(D) {
   return D.searchJSON || (D.searchJSON = JSON.stringify(searchList(D)));
 }
