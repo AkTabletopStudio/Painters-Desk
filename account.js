@@ -118,7 +118,7 @@ function paintLook(p,o={}){const d=$('pqDlg'),ql=x=>mq(x.d)[0],
  const ad=$('pqAdd'),can=!!OWN&&!p.mix&&p.g!=='B',own=can&&OWN.has(p.k);ad.hidden=!can;ad.disabled=own;ad.textContent=own?'In your collection':'Add to my paints';
  ad.onclick=()=>{setOwned([p.k],true);if(o.onAdd)o.onAdd();d.close()};
  const cb=$('pqC');cb.hidden=!!p.mix||p.g==='B';cb.onclick=()=>{d.close();pdCompare(p)};
- $('pqWant').innerHTML=wantBtn(p)+(window.pdAmz?pdAmz.a(pdAmz.paint(p),'🛒 Buy on Amazon','btn'):'');
+ $('pqWant').innerHTML=wantBtn(p).replace('class="lnk sgw','class="btn')+(window.pdAmz?pdAmz.a(pdAmz.paint(p),'🛒 Buy on Amazon','btn'):'');
  $('pqW').href='#/?paint='+encodeURIComponent(p.k);$('pqW').onclick=()=>{d.close();if(o.onWheel)o.onWheel()};$('pqP').href='paints/find?k='+encodeURIComponent(p.g+'|'+p.c+'|'+p.n);
  if(!p.mix&&p.g!=='B')paintPhotosInto($('pqB'),p.k,p.n,{h:'h3',before:$('pqB').firstChild,onGo:()=>d.close()});
  d.onclose=()=>{$('pqB').innerHTML=''};d.showModal();d.querySelector('.pqx').focus()}
