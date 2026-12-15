@@ -15,7 +15,7 @@ Left out:
 - 09288 LED Blue: Reaper's tile reads green-teal (#76D9A0), not blue, so it isn't trusted;
 - new SKUs of paints already on the site under their old number: 09247 Saffron Sunset (09182), 09248 Moth Green (09145),
   09326 Bruised Purple (09119), 09327 Ashen Brown (09180).
-29186 Mistwood: Reaper's image is broken on the site; the owner sent a copy of the swatch (2026-12-15), now in the CSV.
+09226 Peacock Green (no longer listed) and 29186 Mistwood: Reaper's tile is missing or broken on the site; the owner sent a copy of each swatch (2026-12-15), now in the CSV.
 Groups: '{' Master Series Paints (washes typed by name), '[' MSP Clears & Inks (Tinted Glosses), new 'ȗ' MSP HD.
 """
 import csv, sys

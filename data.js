@@ -9565,6 +9565,7 @@ Lava Orange|09218|#de5622
 Explosion Orange|09219|#de7c1b
 Olive Skin|09221|#a97f1d
 Brilliant Green|09227|#01642c
+Peacock Green|09226|#1e2e2b
 Viper Green|09228|#008f37
 Heather Blue|09231|#537b95
 Monarch Purple|09239|#4d0036
