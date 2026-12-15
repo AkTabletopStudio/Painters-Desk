@@ -2,7 +2,8 @@
 """Add Mini Colour as a new brand: group Ʉ, 60 paints 004-063, names and
 codes as printed on the bottle labels in Mini Colour's product photos
 (data/minicolour/bottles-01..10.png). Swatch = median of a 41x5 px patch of
-the bottle body just below the label. 001-003 not in the photos.
+the bottle body just below the label. 001 Tar, 002 Soot, 003 Dove (black, black, white) from a shop listing
+(data/minicolour/001-003-retailer.png): plain black and white blocks.
 "Capuccino" is spelled as on the label. Swatches are estimates.
 """
 import sys
