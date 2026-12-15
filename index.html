@@ -215,6 +215,10 @@ details.br{margin:6px 0}details.br>summary{padding:5px 0;font-weight:700;font-si
 .mxb{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.mxsv{font:inherit;font-weight:700;font-size:12px;padding:4px 10px;margin-left:auto;border:3px solid var(--ink);border-radius:12px;background:var(--card);color:var(--fg);cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
 .mt .br2{display:flex;gap:8px;align-items:flex-start;margin:6px 0;flex-wrap:wrap}
 .mt .bl{flex:0 0 118px;font-size:13px;color:var(--mut);padding-top:5px;font-weight:700}
+/* ⇄ Compare button joined to the end of a match chip (app.js cmpPair). */
+.mpair{display:inline-flex;align-items:stretch;max-width:100%}.mpair>.chip{border-top-right-radius:0;border-bottom-right-radius:0;min-width:0}
+.mpair>button.cmpx{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-left-width:1px;border-radius:0 999px 999px 0;background:var(--card);color:var(--fg);font:700 15px/1 Rubik,sans-serif;padding:0 10px 0 8px;margin:0;cursor:pointer;min-width:34px;box-shadow:none;transform:none}
+.mpair>button.cmpx:hover,.mpair>button.cmpx:focus-visible{background:var(--yel);color:#1b1b1b}#pqDlg .mt .mpair>button.cmpx{display:inline-flex}
 .mt h3.mx{font-size:15px;margin:14px 0 2px}.mt details.mxd summary{cursor:pointer;margin-top:12px}.mt details.mxd summary h3.mx{display:inline;margin:0}.mt .chip{cursor:pointer}.mt .chip em{font-style:normal;font-size:11px;color:var(--mut);font-weight:400}
 .mt .ck{background:#d9f7f3}.mt .ck b{color:#0f7a6e;font-size:12px}
 :root[data-theme="dark"] .mt .ck{background:#17403b}
