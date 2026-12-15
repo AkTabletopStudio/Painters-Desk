@@ -11482,6 +11482,9 @@ Copper||#dc7a3f
 Gunmetal||#51575c
 Burnt Metal||#6872b7
 #Ʉ
+Tar|001|#000000
+Soot|002|#000000
+Dove|003|#ffffff
 Claret|004|#672840
 Sangria|005|#6d2b34
 Cherry|006|#962e40
