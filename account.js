@@ -113,12 +113,12 @@ const who=a=>`<a class="plink" href="#/u/${esc(a.id)}">${avHTML(a)}${esc(a.name)
 function paintLook(p,o={}){const d=$('pqDlg'),ql=x=>mq(x.d)[0],
   mine=OWN?P.filter(q=>!q.mix&&q.g!=='B'&&q.k!==p.k&&OWN.has(q.k)).map(q=>({q,d:d76(q.lab,p.lab)})).sort((a,b)=>a.d-b.d).slice(0,3):null;
  $('pqH').innerHTML=`<div class="pqh"><span class="pqs" style="background:${p.h}"></span><div><h2 id="pqT">${esc(p.n)}</h2><p class="s">${esc(BRANDS[BR_OF[p.g]][0])} · ${esc(GL[p.g])}${p.c?' · '+esc(p.c):''}</p><p class="s okl" title="OKLCH: lightness, chroma (how vivid) and hue angle, worked out from the swatch estimate">${okTxt(p.h)}</p></div></div>`;
- $('pqB').innerHTML=`${o.top||''}${mine?`<h3>Closest paints you own</h3>${mine.length?`<div class="pqm">${mine.map(x=>`<span class="chip"><i style="background:${x.q.h}"></i>${esc(x.q.n)} <span style="color:var(--mut)">${esc(GL[x.q.g])}</span> <span class="nq ${ql(x)}" title="${mq(x.d)[1]} match">ΔE ${x.d.toFixed(0)}</span></span>`).join('')}</div>`:'<p class="s">Nothing yet.</p>'}`:''}
+ $('pqB').innerHTML=`${o.top||''}${mine?`<h3>Closest paints you own</h3>${mine.length?`<div class="pqm">${mine.map(x=>cmpPair(`<span class="chip"><i style="background:${x.q.h}"></i>${esc(x.q.n)} <span style="color:var(--mut)">${esc(GL[x.q.g])}</span> <span class="nq ${ql(x)}" title="${mq(x.d)[1]} match">ΔE ${x.d.toFixed(0)}</span></span>`,p,x.q)).join('')}</div>`:'<p class="s">Nothing yet.</p>'}`:''}
   ${mtHTML(p).replace('Matches in other ranges</h2>','Matches in other ranges</h2><p class="s pqn">✓ = listed in a conversion chart, ≈ = closest swatch colour.</p>')}<p class="s">Swatch colours are estimates, so check the paint in person.</p>`;
  const ad=$('pqAdd'),can=!!OWN&&!p.mix&&p.g!=='B',own=can&&OWN.has(p.k);ad.hidden=!can;ad.disabled=own;ad.textContent=own?'In your collection':'Add to my paints';
  ad.onclick=()=>{setOwned([p.k],true);if(o.onAdd)o.onAdd();d.close()};
  const cb=$('pqC');cb.hidden=!!p.mix||p.g==='B';cb.onclick=()=>{d.close();pdCompare(p)};
- $('pqWant').innerHTML=wantBtn(p)+(window.pdAmz?pdAmz.a(pdAmz.paint(p),'🛒 Buy on Amazon','btn'):'');
+ $('pqWant').innerHTML=wantBtn(p).replace('class="lnk sgw','class="btn')+(window.pdAmz?pdAmz.a(pdAmz.paint(p),'🛒 Buy on Amazon','btn'):'');
  $('pqW').href='#/?paint='+encodeURIComponent(p.k);$('pqW').onclick=()=>{d.close();if(o.onWheel)o.onWheel()};$('pqP').href='paints/find?k='+encodeURIComponent(p.g+'|'+p.c+'|'+p.n);
  if(!p.mix&&p.g!=='B')paintPhotosInto($('pqB'),p.k,p.n,{h:'h3',before:$('pqB').firstChild,onGo:()=>d.close()});
  d.onclose=()=>{$('pqB').innerHTML=''};d.showModal();d.querySelector('.pqx').focus()}
