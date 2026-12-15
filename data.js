@@ -11321,6 +11321,7 @@ Angel Red|149|#f31901
 Shadow Grey|150|#466682
 Lupin Grey|151|#bfddf1
 Scorpion Green|152|#33a801
+Angel Green|155|#0a220c
 Leprous Brown|156|#ad4904
 Warlock Purple|157|#b40216
 Jade Green|158|#079552

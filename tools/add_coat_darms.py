@@ -3,7 +3,8 @@
 range poster (data/coat-darms/CDAPoster.pdf): groups ȼ Military, Ƚ Fantasy,
 Ⱦ Metallics, ȿ Washes (Ink Wash + Super Wash), ɀ WWII. Swatch = median of the
 middle of each printed swatch (whole swatch for the gradient metallics).
-Left out: 139/140 varnishes, 141 Grey Primer, 155 Angel Green (printed black).
+Left out: 139/140 varnishes, 141 Grey Primer. 155 Angel Green (printed black on the
+poster) comes from the swatch image on the Coat d'Arms website instead.
 The poster itself says colours are approximations; swatches are estimates.
 """
 import csv, sys
