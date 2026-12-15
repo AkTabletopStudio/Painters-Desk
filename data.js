@@ -9587,6 +9587,7 @@ Bronzed Skin Highlight|09261|#e5a23a
 Blush Pink|09262|#fd42ad
 Mint Green|09263|#81fe80
 Light Blue|09264|#72dae5
+Dirty Bone|09271|#9da04e
 Vampiric Shadow|09274|#a09f89
 Vampiric Skin|09275|#d0c4ac
 Vampiric Highlight|09276|#e9e1c8
