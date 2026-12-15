@@ -10,12 +10,12 @@ gradient; round glossy swatches: a band below the text). Estimates of estimates:
 The CSV (columns sku,name,range,hex,method,notes) is kept in the project files, data/reaper/core-hd-2026-12/list.csv.
 
 Left out:
-- no swatch on reapermini (broken image, placeholder or bottle photo): 29185 Morning Glory, 29186 Mistwood,
-  29221 Tinted Black Gloss, 29222-29227, ReaperCon metallics 29242-29245;
+- no swatch on reapermini (broken image, placeholder or bottle photo): 29185 Morning Glory, 29221 Tinted Black Gloss, 29222-29227, ReaperCon metallics 29242-29245;
 - additives, primers, sealer and medium: 09214-09216, 09298-09300;
 - 09288 LED Blue: Reaper's tile reads green-teal (#76D9A0), not blue, so it isn't trusted;
 - new SKUs of paints already on the site under their old number: 09247 Saffron Sunset (09182), 09248 Moth Green (09145),
   09326 Bruised Purple (09119), 09327 Ashen Brown (09180).
+29186 Mistwood: Reaper's image is broken on the site; the owner sent a copy of the swatch (2026-12-15), now in the CSV.
 Groups: '{' Master Series Paints (washes typed by name), '[' MSP Clears & Inks (Tinted Glosses), new 'ȗ' MSP HD.
 """
 import csv, sys

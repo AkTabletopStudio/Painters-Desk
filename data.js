@@ -9637,6 +9637,7 @@ Meadowlark Gold|29180|#fabd17
 Aragott Goldmare|29182|#fbd187
 Steed Green|29183|#386c67
 Crowberry|29184|#ad5669
+Mistwood|29186|#a9abd2
 Ghostly Fog|29187|#b2d9e8
 Elf Road|29188|#bbcef9
 #[
