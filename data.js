@@ -9703,5 +9703,1449 @@ Elfin Flesh|29850|#d7b695
 Tropical Aqua|29851|#5efebe
 Dwarven Flesh|29852|#bd7e37
 Rosy Pink|29853|#d24bdb
-Arctic Grey|29854|#cdd7d6`;
+Arctic Grey|29854|#cdd7d6
+#Ș
+Blood Red Sky|36001|#2c1e1f
+Flayer Red|36002|#761d1c
+Diablo Red|36003|#b63626
+Archon Orange|36004|#c24e28
+Pustule Ochre|36005|#af6e23
+Abhorrent Ochre|36006|#916920
+Malign Yellow|36007|#9b7622
+Cultmaster Green|36008|#222325
+Betrayer Green|36009|#2b2b24
+Diabolical Green|36010|#453c32
+Crypt Grey|36011|#878463
+Altar Ivory|36012|#b3b38d
+Grindhouse Orange|36013|#572416
+Masque Flesh|36014|#7d3a24
+Noir Brown|36015|#3b2e31
+Cinderborn Brown|36016|#2c1814
+Dystopian Dust|36017|#553125
+Blight Cream|36018|#af995f
+Divination White|36019|#b2b462
+Animus Black|36020|#111114
+Cherubic White|36021|#e6e5eb
+#ș
+Old Brown Metal|36022|#51453b
+Ironclad Silver|36024|#957d65
+#Ț
+Brown Ink|36025|#231815
+Warm Brown Ink|36026|#67320d
+Deep Red Ink|36027|#420a08
+Tobacco Ink|36028|#b7742e
+Black Ink|36029|#0c0a0b
+White Ink|36030|#e3e2e8
+#Å
+Arcantrik Green||#0f8436
+Bane Grey||#383424
+Basilisk Brown||#5b2913
+Bile Thrall||#563b0c
+Blackwater Sand||#716351
+Blindwater Green||#15150b
+Broken Brick||#901d1f
+Caspian Blue||#24365e
+Cryx Green||#15150a
+Cygnar Blue||#0b3a6d
+Devout White||#ded8c1
+Drake Grey||#c5bbb1
+Greylord||#24251f
+Icy Yellow||#e9cf93
+Immortal Black||#1b130c
+Kapitan Red||#bd6425
+Khador Red||#b92110
+Lyossan Flesh||#936639
+Mud Rut||#503616
+Pyg Grey||#3e4540
+Retribution White||#b4b6b1
+Rhok Hide||#260b0a
+Riven Green||#a7d2c9
+Royal Violet||#422a48
+Ruddy Blush||#912320
+Runeshot||#176883
+Sanguine Shadow||#430a08
+Sinari Skin||#3a180c
+Skorne Flesh||#8b5217
+Stormguard Blue||#115888
+Sul Red||#3a120b
+Tenderfoot Flesh||#b99c88
+Tharn Flesh||#643a17
+Troll Tongue||#a44966
+Trollblood Blue||#096069
+Voltaic Blue||#62909d
+#Ø
+Blighted Gold||#6d602b
+Bronze Badge||#8f4921
+Copper Penny||#9b5c2f
+Copper Pipe||#684b34
+Illuminated Gold||#a79974
+Spectral Steel||#a99f8d
+#ȝ
+Lemon 1A|1A|#e1a811
+Lemon 1B|1B|#ffed2b
+Lemon 1C|1C|#fff67f
+Yellow 2A|2A|#fdaf17
+Yellow 2B|2B|#feda00
+Yellow 2C|2C|#fee85e
+Orange 3A|3A|#de7a1c
+Orange 3B|3B|#f7941d
+Orange 3C|3C|#ffc20f
+Ochre 4A|4A|#e6911a
+Ochre 4B|4B|#efb04f
+Ochre 4C|4C|#ffd457
+Flesh 5A|5A|#c56420
+Flesh 5B|5B|#f89e52
+Flesh 5C|5C|#fdcda7
+Dusky Flesh 6A|6A|#6b3b24
+Dusky Flesh 6B|6B|#905a1e
+Dusky Flesh 6C|6C|#cb9559
+Buff Leather 7A|7A|#d39852
+Buff Leather 7B|7B|#eabb5f
+Buff Leather 7C|7C|#f2ce90
+Canvas 8A|8A|#daa468
+Canvas 8B|8B|#f8d39c
+Canvas 8C|8C|#fff3e3
+Bone Yard 9A|9A|#d2a64f
+Bone Yard 9B|9B|#e2ce9c
+Bone Yard 9C|9C|#fdf8d2
+Base Sand 10A|10A|#d6aa67
+Base Sand 10B|10B|#e6c389
+Base Sand 10C|10C|#f2dba5
+Rawhide 11A|11A|#765a35
+Rawhide 11B|11B|#9d835e
+Rawhide 11C|11C|#b7a486
+Drab 12A|12A|#5b4d1c
+Drab 12B|12B|#907b44
+Drab 12C|12C|#bda976
+Spearshaft 13A|13A|#653522
+Spearshaft 13B|13B|#9b633e
+Spearshaft 13C|13C|#c19459
+Tan 14A|14A|#572d17
+Tan 14B|14B|#9e581a
+Tan 14C|14C|#bd783d
+Bright Red 15A|15A|#992a22
+Bright Red 15B|15B|#dc2b19
+Bright Red 15C|15C|#e25810
+Nipple Pink 16A|16A|#e65f6d
+Nipple Pink 16B|16B|#f1a6a3
+Nipple Pink 16C|16C|#fbd0cf
+Wine Stain Red 17A|17A|#6b2324
+Wine Stain Red 17B|17B|#bf456a
+Wine Stain Red 17C|17C|#d2779a
+Shadow Pink 18A|18A|#691e47
+Shadow Pink 18B|18B|#ad3d87
+Shadow Pink 18C|18C|#da649f
+Royal Purple 19A|19A|#43145a
+Royal Purple 19B|19B|#674d93
+Royal Purple 19C|19C|#8d74ad
+Deep Blue 20A|20A|#032b47
+Deep Blue 20B|20B|#003c6e
+Deep Blue 20C|20C|#024d87
+Sky Blue 21A|21A|#00529b
+Sky Blue 21B|21B|#4e89c5
+Sky Blue 21C|21C|#72a1d7
+Vivid Blue 22A|22A|#128dd0
+Vivid Blue 22B|22B|#27a4e4
+Vivid Blue 22C|22C|#89c8f1
+Tomb Blue 23A|23A|#3e7aae
+Tomb Blue 23B|23B|#58a6ca
+Tomb Blue 23C|23C|#81c0de
+Teal Blue 24A|24A|#004a57
+Teal Blue 24B|24B|#00807f
+Teal Blue 24C|24C|#06aaa8
+Bright Green 25A|25A|#017133
+Bright Green 25B|25B|#00923f
+Bright Green 25C|25C|#63cb7c
+Forest Green 26A|26A|#163421
+Forest Green 26B|26B|#4c7749
+Forest Green 26C|26C|#75a27a
+Storm Green 27A|27A|#353f27
+Storm Green 27B|27B|#46594c
+Storm Green 27C|27C|#789179
+Phlegm Green 28A|28A|#515b24
+Phlegm Green 28B|28B|#677038
+Phlegm Green 28C|28C|#8f9d46
+Moss 29A|29A|#615e27
+Moss 29B|29B|#948947
+Moss 29C|29C|#b5aa6c
+Raw Linen 30A|30A|#817d37
+Raw Linen 30B|30B|#d2a700
+Raw Linen 30C|30C|#efdc60
+Granite 31A|31A|#4b4841
+Granite 31B|31B|#5d5b4e
+Granite 31C|31C|#8f9080
+Slate Grey 32A|32A|#484d51
+Slate Grey 32B|32B|#606467
+Slate Grey 32C|32C|#87888a
+Arctic Grey 33A|33A|#919392
+Arctic Grey 33B|33B|#bec0bf
+White 33C|33C|#ffffff
+Black 34A|34A|#000000
+Charcoal Black 34B|34B|#433f3c
+Charcoal Black 34C|34C|#5e5d5b
+Terracotta 37A|37A|#5d2822
+Terracotta 37B|37B|#731c0b
+Terracotta 37C|37C|#9b4e46
+Scarlet 38A|38A|#ae0001
+Scarlet 38B|38B|#dc3403
+Scarlet 38C|38C|#f25101
+Storm Blue 39A|39A|#264047
+Storm Blue 39B|39B|#334e63
+Storm Blue 39C|39C|#557386
+Violet 40A|40A|#1c1757
+Violet 40B|40B|#434a7e
+Violet 40C|40C|#6b5cb9
+Bright Bottle Green 41A|41A|#092607
+Bright Bottle Green 41B|41B|#104414
+Bright Bottle Green 41C|41C|#116317
+Bay Brown 42A|42A|#2b110b
+Bay Brown 42B|42B|#673220
+Bay Brown 42C|42C|#844205
+Deep Brown Leather 45A|45A|#3f2504
+Deep Brown Leather 45B|45B|#724406
+Deep Brown Leather 45C|45C|#9e6804
+Cadaverous Green 46A|46A|#639979
+Cadaverous Green 46B|46B|#90c58f
+Cadaverous Green 46C|46C|#b9ddb7
+Chestnut 53A|53A|#56392b
+Chestnut 53B|53B|#804000
+Chestnut 53C|53C|#c26101
+Conker Brown 54A|54A|#361817
+Conker Brown 54B|54B|#613506
+Conker Brown 54C|54C|#804001
+Butter Fudge 55A|55A|#915201
+Butter Fudge 55B|55B|#d17e04
+Butter Fudge 55C|55C|#e79c02
+Palomino 56A|56A|#9d6906
+Palomino 56B|56B|#db9a5a
+Palomino 56C|56C|#f1c584
+Stone 57A|57A|#48525c
+Stone 57B|57B|#64757c
+Stone 57C|57C|#7d94a6
+Deep Mauve 58A|58A|#300118
+Deep Mauve 58B|58B|#55002a
+Deep Mauve 58C|58C|#980f57
+Madder Red 60A|60A|#580a0b
+Madder Red 60B|60B|#8a2418
+Madder Red 60C|60C|#bc1817
+Peaty Brown 61A|61A|#2e1d1d
+Peaty Brown 61B|61B|#533f38
+Peaty Brown 61C|61C|#6f6044
+Night Sky 62A|62A|#2b5472
+Night Sky 62B|62B|#356474
+Night Sky 62C|62C|#3b798e
+Quagmire 63A|63A|#393532
+Quagmire 63B|63B|#464936
+Quagmire 63C|63C|#727152
+Deep Maroon 64A|64A|#3a0f25
+Deep Maroon 64B|64B|#76335f
+Deep Maroon 64C|64C|#ac355f
+French Blue 65A|65A|#152536
+French Blue 65B|65B|#1f345d
+French Blue 65C|65C|#1c4568
+Prussian Blue 66A|66A|#0a0f15
+Prussian Blue 66B|66B|#0f1e32
+Prussian Blue 66C|66C|#0e2b53
+Austrian White 67A|67A|#cdd4cc
+Austrian White 67B|67B|#dce1dd
+Austrian White 67C|67C|#f1f1f1
+British Redcoat 68A|68A|#a61c1c
+British Redcoat 68B|68B|#f7000b
+British Redcoat 68C|68C|#e3512c
+Russian Green 69A|69A|#1e2a20
+Russian Green 69B|69B|#203526
+Russian Green 69C|69C|#2e4031
+French Dragoon Green 70A|70A|#254d35
+French Dragoon Green 70B|70B|#386336
+French Dragoon Green 70C|70C|#6b8843
+French Chasseur A Cheval Green 71A|71A|#172b2c
+French Chasseur A Cheval Green 71B|71B|#1b3a34
+French Chasseur A Cheval Green 71C|71C|#2d5546
+Musket Stock Brown 72A|72A|#281b24
+Musket Stock Brown 72B|72B|#52322e
+Musket Stock Brown 72C|72C|#76333a
+Bavarian Cornflower Blue 73A|73A|#1a3f79
+Bavarian Cornflower Blue 73B|73B|#0e72d0
+Bavarian Cornflower Blue 73C|73C|#1c92e2
+British Royal Blue 74A|74A|#25353f
+British Royal Blue 74B|74B|#253851
+British Royal Blue 74C|74C|#123b6b
+British Blue Grey 75A|75A|#1a547c
+British Blue Grey 75B|75B|#5f768e
+British Blue Grey 75C|75C|#748faa
+French Hussar Sky Blue 76A|76A|#2c5b91
+French Hussar Sky Blue 76B|76B|#4c80b9
+French Hussar Sky Blue 76C|76C|#7ab2e3
+German Early Field Grey 77A|77A|#68736d
+German Early Field Grey 77B|77B|#798d80
+German Early Field Grey 77C|77C|#859b8e
+German Late Field Grey 78A|78A|#5d6665
+German Late Field Grey 78B|78B|#6b7a7b
+German Late Field Grey 78C|78C|#818b8d
+Soviet Summer Tan 79A|79A|#6a664d
+Soviet Summer Tan 79B|79B|#7f764d
+Soviet Summer Tan 79C|79C|#988d61
+Soviet Summer Drab 80A|80A|#908c73
+Soviet Summer Drab 80B|80B|#aba688
+Soviet Summer Drab 80C|80C|#c9c39f
+Soviet Equipment Green 81A|81A|#474b34
+Soviet Equipment Green 81B|81B|#585e3d
+Soviet Equipment Green 81C|81C|#707744
+Soviet Helmet Green 82A|82A|#868654
+Soviet Helmet Green 82B|82B|#a1a067
+Soviet Helmet Green 82C|82C|#b3b27c
+German Splinter Brown 83A|83A|#3c332c
+German Splinter Brown 83B|83B|#4f4030
+German Splinter Brown 83C|83C|#6c543a
+German Splinter Green 84A|84A|#3f4b41
+German Splinter Green 84B|84B|#425b45
+German Splinter Green 84C|84C|#5a7f5d
+German Splinter Tan 85A|85A|#676453
+German Splinter Tan 85B|85B|#7b7662
+German Splinter Tan 85C|85C|#9a9377
+German Oak Leaf Orange 86A|86A|#b7734c
+German Oak Leaf Orange 86B|86B|#d9763b
+German Oak Leaf Orange 86C|86C|#ec9663
+German Pea Pattern Green 87A|87A|#717a44
+German Pea Pattern Green 87B|87B|#83913a
+German Pea Pattern Green 87C|87C|#9daa53
+German Pea Pattern Tan 88A|88A|#967c65
+German Pea Pattern Tan 88B|88B|#b08864
+German Pea Pattern Tan 88C|88C|#c9a380
+British Equipment Tan 89A|89A|#7c726a
+British Equipment Tan 89B|89B|#86786d
+British Equipment Tan 89C|89C|#a89c8b
+British Equipment Canvas 90A|90A|#b6b085
+British Equipment Canvas 90B|90B|#d1c88c
+British Equipment Canvas 90C|90C|#ebe1ab
+British Blanco Green 91A|91A|#465144
+British Blanco Green 91B|91B|#4a6f4e
+British Blanco Green 91C|91C|#698573
+American Tan 92A|92A|#ad9f7a
+American Tan 92B|92B|#c2b088
+American Tan 92C|92C|#dccaa2
+American Green 93A|93A|#59554c
+American Green 93B|93B|#746f69
+American Green 93C|93C|#808274
+American Olive Green 94A|94A|#2f353b
+American Olive Green 94B|94B|#333e44
+American Olive Green 94C|94C|#37584d
+Soviet Winter Brown 95A|95A|#473646
+Soviet Winter Brown 95B|95B|#4e3948
+Soviet Winter Brown 95C|95C|#6c5461
+Soviet Winter Green 96A|96A|#4f4d50
+Soviet Winter Green 96B|96B|#666263
+Soviet Winter Green 96C|96C|#7d766a
+British Denison Brown 97A|97A|#624d2d
+British Denison Brown 97B|97B|#71523d
+British Denison Brown 97C|97C|#846647
+British Denison Green 98A|98A|#303032
+British Denison Green 98B|98B|#505446
+British Denison Green 98C|98C|#636b5c
+British Denison Tan 99A|99A|#7f6962
+British Denison Tan 99B|99B|#9c7860
+British Denison Tan 99C|99C|#b2947d
+British Uniform Brown 100A|100A|#62563a
+British Uniform Brown 100B|100B|#745540
+British Uniform Brown 100C|100C|#89603e
+Equipment Black 101A|101A|#282f39
+Equipment Black 101B|101B|#323b40
+Equipment Black 101C|101C|#3b4c5e
+Red Oxide 102A|102A|#514644
+Red Oxide 102B|102B|#594345
+Red Oxide 102C|102C|#674546
+Prussian Gun Mid Blue 106A|106A|#42617d
+Prussian Gun Mid Blue 106B|106B|#44759b
+Prussian Gun Mid Blue 106C|106C|#5c98bc
+Austrian Gun Ochre 107A|107A|#a1b768
+Austrian Gun Ochre 107B|107B|#c0c76f
+Austrian Gun Ochre 107C|107C|#dcd067
+British Gun Grey 108A|108A|#7798a2
+British Gun Grey 108B|108B|#89a0a8
+British Gun Grey 108C|108C|#a0b2b8
+French Gun Olive Green 109A|109A|#4f8656
+French Gun Olive Green 109B|109B|#86af69
+French Gun Olive Green 109C|109C|#a7bf83
+Russian Gun Apple Green 110A|110A|#396053
+Russian Gun Apple Green 110B|110B|#4a7652
+Russian Gun Apple Green 110C|110C|#74a27a
+Union Blue 111A|111A|#26333d
+Union Blue 111B|111B|#2c424f
+Union Blue 111C|111C|#2d5064
+Union Trouser Blue 112A|112A|#4c7ab3
+Union Trouser Blue 112B|112B|#0d89ca
+Union Trouser Blue 112C|112C|#52aeee
+Rich Butternut 115A|115A|#825c49
+Rich Butternut 115B|115B|#996b51
+Rich Butternut 115C|115C|#a4845b
+Drab Butternut 116A|116A|#796145
+Drab Butternut 116B|116B|#806550
+Drab Butternut 116C|116C|#8b7053
+Confederate Grey 117A|117A|#4e5766
+Confederate Grey 117B|117B|#536476
+Confederate Grey 117C|117C|#5c6e86
+Rebel Grey 118A|118A|#525961
+Rebel Grey 118B|118B|#60696e
+Rebel Grey 118C|118C|#6e7882
+South American Flesh 119A|119A|#96564d
+South American Flesh 119B|119B|#b26e5d
+South American Flesh 119C|119C|#d08570
+Native American Flesh 120A|120A|#bc574f
+Native American Flesh 120B|120B|#ec6e56
+Native American Flesh 120C|120C|#f58663
+Dark African Flesh 121A|121A|#4d4c4a
+Dark African Flesh 121B|121B|#5a4e43
+Dark African Flesh 121C|121C|#786755
+East Asian Flesh 122A|122A|#c47c54
+East Asian Flesh 122B|122B|#e29f5b
+East Asian Flesh 122C|122C|#f0b589
+Near Eastern Flesh 123A|123A|#a0715f
+Near Eastern Flesh 123B|123B|#ae8473
+Near Eastern Flesh 123C|123C|#c19278
+North African Flesh 124A|124A|#865642
+North African Flesh 124B|124B|#b66960
+North African Flesh 124C|124C|#d17961
+Mediterranean Flesh 125A|125A|#d86c45
+Mediterranean Flesh 125B|125B|#e48164
+Mediterranean Flesh 125C|125C|#f89868
+African Flesh 126A|126A|#5b444a
+African Flesh 126B|126B|#72494d
+African Flesh 126C|126C|#8f4f50
+Expert Flesh 127A|127A|#d35b43
+Expert Flesh 127B|127B|#ed775b
+Expert Flesh 127C|127C|#fea36a
+Expert Flesh 127D|127D|#feb281
+Expert Flesh 127E|127E|#fcc99f
+Expert Flesh 127F|127F|#fbedd0
+#Ȟ
+Chainmail 35A|35A|#65696a
+Armour 35B|35B|#3e4346
+Spearpoint 35C|35C|#858a8e
+Brazen 36A|36A|#9c7918
+Gold 36B|36B|#dca815
+Shiny 36C|36C|#ede13f
+Burnished Copper 43A|43A|#825c20
+Burnished Copper 43B|43B|#b49b66
+Burnished Copper 43C|43C|#844413
+Burning Gold 44A|44A|#e2ba3c
+Burning Gold 44B|44B|#e5bd46
+Burning Gold 44C|44C|#f9f5b6
+Bronze Barrel 103A|103A|#937d4a
+Bronze Barrel 103B|103B|#b5a077
+Bronze Barrel 103C|103C|#e5d69d
+Gun Metal 104A|104A|#4b4b4b
+Gun Metal 104B|104B|#d7d7d7
+Gun Metal 104C|104C|#fbfbfb
+Blackened Barrel 105A|105A|#242424
+Blackened Barrel 105B|105B|#757575
+Blackened Barrel 105C|105C|#7d7d7d
+#ȟ
+Black|LP-1|#040000
+White|LP-2|#ffffff
+Flat Black|LP-3|#040000
+Flat White|LP-4|#ffffff
+Semi Gloss Black|LP-5|#040000
+Pure Blue|LP-6|#005bac
+Pure Red|LP-7|#e70012
+Pure Yellow|LP-8|#fff001
+IJN Gray (Kure Arsenal)|LP-12|#717b85
+IJN Gray (Sasebo Arsenal)|LP-13|#535760
+IJN Gray (Maizuru Arsenal)|LP-14|#7d8087
+IJN Gray (Yokosuka Arsenal)|LP-15|#646b75
+Wooden Deck Tan|LP-16|#b2b280
+Linoleum Deck Brown|LP-17|#403300
+Dull Red|LP-18|#822100
+Italian Red|LP-21|#ff0000
+Brown (JGSDF)|LP-25|#674d00
+Dark Green (JGSDF)|LP-26|#1a6701
+German Gray|LP-27|#335c5c
+Olive Drab|LP-28|#315311
+Olive Drab 2|LP-29|#295a01
+Light Sand|LP-30|#e3ad6d
+Dark Green 2 (IJN)|LP-31|#004234
+Light Gray (IJN)|LP-32|#c9d1c2
+Gray Green (IJN)|LP-33|#b9c4a6
+Light Gray|LP-34|#d0ccc0
+Insignia White|LP-35|#dddcd7
+Dark Ghost Gray|LP-36|#80a1b0
+Light Ghost Gray|LP-37|#98b4c0
+Racing White|LP-39|#ffffff
+Pearl White|LP-43|#ffffff
+Racing Blue|LP-45|#013b8f
+Pearl Blue|LP-47|#013b8f
+Bright Red|LP-50|#e50014
+Pure Orange|LP-51|#f18d01
+Dark Yellow 2|LP-55|#c9b44b
+Dark Green 2|LP-56|#5b8361
+Red Brown 2|LP-57|#4f3733
+NATO Green|LP-58|#295438
+NATO Brown|LP-59|#6a4a31
+NATO Black|LP-60|#000000
+Olive Drab (JGSDF)|LP-64|#295438
+Rubber Black|LP-65|#000000
+Flat Flesh|LP-66|#facc8e
+Khaki|LP-73|#9a8f33
+Flat Earth|LP-74|#99472f
+Buff|LP-75|#cca77b
+Yellow-Brown (DAK 1941)|LP-76|#b18150
+Light Brown (DAK 1942)|LP-77|#e5b36e
+Flat Blue|LP-78|#006a94
+Flat Red|LP-79|#e6001c
+Flat Yellow|LP-80|#fee101
+Mixing Blue|LP-81|#202a67
+Mixing Red|LP-82|#c8113d
+Mixing Yellow|LP-83|#fed700
+Camouflage Gray|LP-84|#6f6f6f
+Medium Air Gray|LP-85|#848484
+#Ƞ
+Silver|LP-11|#dfdfdf
+Gun Metal|LP-19|#333333
+Light Gun Metal|LP-20|#666666
+Flat Aluminum|LP-38|#dcdedd
+Metallic Black|LP-40|#3f3b3a
+Mica Blue|LP-41|#01398e
+Mica Red|LP-42|#c8171d
+Metallic Orange|LP-44|#ef7800
+Pure Metallic Red|LP-46|#df0012
+Sparkling Silver|LP-48|#dee0df
+Dark Iron|LP-54|#534334
+Metallic Gray|LP-61|#727071
+Titanium Gold|LP-62|#dac993
+Titanium Silver|LP-63|#dbdcce
+Gloss Aluminum|LP-70|#dcdedd
+Champagne Gold|LP-71|#d2c79a
+Mica Silver|LP-72|#d4d9dc
+#ȡ
+Clear Red|LP-52|#e70034
+Clear Orange|LP-53|#f08900
+Smoke|LP-67|#c7c9c8
+Clear Blue|LP-68|#00a6ea
+Clear Yellow|LP-69|#ffe500
+#Ȣ
+Alpha Turquoise|4096|#4dbcb3
+Aqua Oxide|4097|#8dd3b1
+Blue Wolf Touch|4093|#a7b1d4
+Bonemeal|4101|#bfb9a9
+Butter Yellow|4088|#dac981
+Coral Touch|4089|#e19271
+Courage Mauve|4090|#d5a0ca
+Dry Puke Green|4099|#94a33c
+Dry Violet|4095|#8970c1
+Grimdark Orange|4091|#df7342
+Off-White|4100|#fbf9fa
+Raptor Green|4098|#6f9460
+Red Bark|4094|#b1221e
+Rock Grey|4103|#535152
+Storm Grey|4102|#818b80
+Ultramarine Touch|4092|#8195dc
+#ȣ
+Cursed Gold|4106|#a4733a
+Dark Forged Iron|4105|#434343
+Dry Aged Silver|4104|#7e7e7e
+Imperial Copper|4107|#a75042
+#Ȥ
+Light Rust|70.301|#86311c
+Dark Rust|70.302|#2f2420
+Yellowish Rust|70.303|#ab633b
+Track Primer|70.304|#574b3f
+Light Rubber|70.305|#7a7b7d
+Dark Rubber|70.306|#515254
+Red Tail Light German|70.307|#431812
+Green Tail Light German|70.308|#0d3022
+Periscopes|70.309|#001d31
+Old Wood|70.310|#ba9f74
+New Wood|70.311|#8d6541
+Leather Belt|70.312|#54382d
+Stencil|70.313|#f1ede4
+Canvas|70.314|#645a34
+Light Mud|70.315|#b2a47f
+Dark Mud|70.316|#5e4934
+British Tank Crew|70.317|#5e4934
+US Army Tank Crew|70.318|#4a3d12
+USMC Tank Crew|70.319|#185840
+French Tank Crew|70.320|#645a34
+Highlights British Tank Crew|70.321|#eac284
+Highlights US Tank Crew|70.322|#ba9f74
+Highlights USMC Tank Crew|70.323|#a3b3a6
+Highlights French Tank Crew|70.324|#8a7b76
+Russian Tank Crew I|70.325|#4d5f6d
+Russian Tank Crew II|70.326|#574b3f
+Italian Tank Crew|70.327|#4d4919
+Japanese Tank Crew|70.328|#58471b
+Highlight Russian Tank Crew I|70.329|#88a19e
+Highlight Russian Tank Crew II|70.330|#71753a
+Highlights Italian Tank Crew|70.331|#a7c2af
+Highlights Japanese Tank Crew|70.332|#a9947f
+German Tank Crew (Black)|70.333|#1d1d13
+German Tank Crew I (Feldgrau)|70.334|#053e2d
+German Tank Crew II (Feldgrau)|70.335|#483d29
+Afrika Korps Tank Crew|70.336|#73705d
+Highlights German (Black)|70.337|#3f291c
+Highlight German I (Feldgrau)|70.338|#597672
+Highlight German II (Feldgrau)|70.339|#8d6541
+Highlights Afrika Korps|70.340|#ba9f74
+Flesh Base|70.341|#a55323
+Highlights Flesh|70.342|#fad3aa
+Shadows Flesh|70.343|#571715
+White (German Winter Tank Crew)|70.344|#f1ede4
+Splinter Camouflage Base|70.345|#9c9d97
+Splinter Blotches I|70.346|#07633c
+Splinter Blotches II|70.347|#3f2b2a
+Splinter Strips|70.348|#4f684b
+#Ȧ
+Grey Primer|1|#575e58
+Duck Egg Blue|23|#d6eae1
+Trainer Yellow|24|#f8bf29
+Blue|25|#223a7d
+Khaki|26|#9b681c
+Sea Grey|27|#585a56
+Camouflage Grey|28|#cdc9c1
+Dark Earth|29|#85664d
+Dark Green|30|#1e6846
+Slate Grey|31|#63615d
+Dark Grey|32|#41464e
+Black|33|#1e1e1c
+White|34|#ffffff
+Pastel Green|36|#d4e3a9
+Bright Green|37|#5ca831
+Pastel Violet|42|#cea9cf
+Pastel Blue|44|#c3d7f0
+Orange|46|#e5630d
+Pink|57|#edaeb3
+Magenta|58|#bc4b95
+Scarlet|60|#b91b1b
+Flesh|61|#eb8d54
+Leather|62|#ad5527
+Sand|63|#d69846
+Light Grey|64|#a0a0a7
+Aircraft Blue|65|#c4dad5
+Olive Drab|66|#414345
+Tank Grey|67|#2e3b40
+Brick Red|70|#985435
+Oak|71|#f1deb4
+Khaki Drill|72|#ab927a
+Wine|73|#9d484d
+Linen|74|#ffd740
+Bronze Green|75|#5e5a4d
+Uniform Green|76|#546c51
+Navy Blue|77|#585f6f
+Cockpit Green|78|#3b563c
+Blue Grey|79|#71626b
+Grass Green|80|#6f7344
+Pale Yellow|81|#debe14
+Orange Lining|82|#da5826
+Ochre|83|#ba981d
+Olive Green|86|#71613f
+Steel Grey|87|#89969c
+Deck Green|88|#5c6c28
+Middle Blue|89|#4897bf
+Beige Green|90|#e2ebc7
+Black Green|91|#181e1b
+Desert Yellow|93|#c59847
+Brown Yellow|94|#cea06a
+RAF Blue|96|#66728e
+Chocolate|98|#7a523b
+Lemon|99|#fce009
+Red Brown|100|#c24328
+Mid Green|101|#4e7956
+Army Green|102|#6b7451
+Cream|103|#edd688
+Oxford Blue|104|#1f3e5d
+Marine Green|105|#6c7352
+Ocean Grey|106|#727473
+WWI Blue|109|#5c7fad
+Natural Wood|110|#9a6644
+Rust|113|#ae6956
+US Dark Green|116|#3e5847
+US Light Green|117|#566645
+US Tan|118|#b17f5a
+Light Earth|119|#b1704d
+Light Green|120|#0b6032
+Pale Stone|121|#e3d09f
+US Dark Grey|125|#595c5e
+US Medium Grey|126|#949390
+US Compass Grey|128|#9ab3c4
+Gull Grey|140|#969ca1
+Medium Grey|145|#6f727a
+Light Grey|147|#d8d8da
+Radome Tan|148|#fdde9e
+Dark Green|149|#0e4c3a
+Forest Green|150|#5e5e22
+Insignia Red|153|#b11c1a
+Insignia Yellow|154|#f6b203
+Olive Drab|155|#565325
+Azure Blue|157|#637e97
+Khaki Drab|159|#4c4f26
+German Camouflage Red|160|#613319
+Dark Sea Grey|164|#75787f
+Medium Sea Grey|165|#a7a7ad
+Light Aircraft Grey|166|#ababaf
+Barley/Camouflage Grey|167|#959d9f
+Hemp/Camouflage Beige|168|#a19a85
+Antique Bronze|171|#a06845
+Track|173|#4d3c38
+Brown|186|#87563b
+Dark Slate Grey|224|#77776d
+Middle Stone|225|#c38e54
+Interior Green|226|#7f754b
+PRU Blue|230|#113f4c
+Desert Tan|237|#b7a889
+RLM 02: Grau|240|#86846d
+RLM 70: Schwartzgrun|241|#605f50
+RLM 71: Dunkelgrun|242|#405028
+RLM 72: Grun|243|#464a4c
+RLM 73: Grun|244|#4f5750
+RLM 74: Graugrun|245|#3a4756
+RLM 75: Grauviolett|246|#6f6f6d
+RLM 76: Lichtblau|247|#c8cac5
+RLM 78: Himmelblau|248|#96aaac
+RLM 79: Sandgelb|249|#a89546
+RLM 81: Dunkelbraun|251|#534548
+RLM 82: Olivgrun|252|#53674a
+RLM 83: Dunkel-Grun|253|#545243
+#ȧ
+Emerald Green|2|#067f36
+Brunswick Green|3|#213c20
+Dark Admiralty Grey|5|#6f7179
+Light Buff|7|#f8c02e
+Tan|9|#ae5519
+Service Brown|10|#433425
+French Blue|14|#144792
+Midnight Blue|15|#24305d
+Orange|18|#e5630d
+Red|19|#d81420
+Crimson|20|#93191d
+Black|21|#242222
+White|22|#ffffff
+Lime|38|#7daa2d
+Pale Grey|40|#a9a7aa
+Ivory|41|#f9f2c3
+Sea Blue|47|#63afdd
+Mediterranean Blue|48|#368ab1
+Purple|68|#2b1d46
+Yellow|69|#ffd902
+Pink|200|#edaeb3
+Fluorescent Signal Green|208|#5ca831
+Fluorescent Fire Orange|209|#df1f1f
+Italian Red|220|#c1181b
+Red Arrow|238|#dc0b2c
+Racing Green|239|#003e3e
+#Ȩ
+Black|85|#171311
+Extra Dark Sea Grey|123|#6d6e76
+US Ghost Grey|127|#b9c6d1
+US Gull Grey|129|#a5a8a7
+White|130|#ffffff
+Mid Green|131|#337330
+Red|132|#d24225
+Brown|133|#84171e
+Dark Camouflage Grey|156|#5e6a6f
+Dark Green|163|#28241b
+Dark Sea Grey|164|#75787f
+Medium Sea Grey|165|#a7a7ad
+Signal Red|174|#d23018
+Light Grey|196|#e2e3e3
+#ȩ
+Silver|11|#d8d8da
+Copper|12|#a36319
+Gold|16|#e2af00
+Baltic Blue|52|#1662a9
+Gunmetal|53|#363120
+Brass|54|#de9301
+Bronze|55|#b35919
+Aluminium|56|#c9d1d9
+Chrome Silver|191|#ebeff3
+Black|201|#1a1514
+Moonlight Blue|222|#1a408b
+#Ȫ
+White|36104|#f4f3f6
+White|36105|#f3eeea
+Tar black|36106|#292526
+Black|36107|#020605
+Black|36108|#161616
+Anthracite|36109|#21272a
+Yellow|36112|#eed102
+Yellow|36115|#f8bb00
+Sandy yellow|36116|#ba9841
+Africa brown|36117|#be9261
+Luminous orange|36125|#e12d07
+Orange|36130|#e75b01
+Fiery red|36131|#ba2023
+Ferrari red|36134|#aa212b
+Flesh|36135|#e0a981
+Carmine red|36136|#b01125
+Reddish brown|36137|#80342e
+Dark green|36139|#24513d
+Black green|36140|#053027
+Yellowish olive|36142|#34362b
+Medium grey|36143|#7e8386
+Light olive|36145|#707362
+Nato olive|36146|#504936
+Mouse grey|36147|#6a6e6d
+Sea green|36148|#07513d
+Light blue|36149|#90b8b0
+Light blue|36150|#0094c5
+Ultramarine|36151|#254380
+Blue|36152|#015b8f
+Night blue|36154|#24284e
+Light green|36155|#a2e1d6
+Blue|36156|#204677
+Grey|36157|#6d8692
+Sky RAF|36159|#c7d2b0
+Emerald green|36161|#018841
+Sea green|36162|#094227
+Bronze green|36165|#3e4735
+Olive grey|36166|#4d544d
+Greenish grey|36167|#4a614f
+Dark green RAF|36168|#233b2d
+Granite grey|36169|#192d34
+Gunship grey|36174|#505358
+Stone grey|36175|#939588
+Light grey USAF|36176|#94999c
+Dust grey|36177|#4a5557
+Tank grey|36178|#2a313a
+Greyish blue|36179|#566a73
+Mud brown|36180|#814022
+Dark earth RAF|36182|#725934
+Rust|36183|#6f453f
+Leather brown|36184|#443631
+Brown|36185|#a44223
+Olive brown|36186|#81733f
+Earth brown|36187|#665f4e
+Ochre brown|36188|#c39350
+Beige|36189|#9f8f76
+White|36301|#f2f2f4
+Black|36302|#010303
+Lufthansa yellow|36310|#f3a801
+Luminous yellow|36312|#fadf0f
+Beige|36314|#dbc594
+Fiery red|36330|#b72122
+Purple red|36331|#821d2a
+Luminous red|36332|#dc2213
+Lufthansa blue|36350|#082f61
+Fern green|36360|#4e7837
+Olive green|36361|#4a5535
+Greyish green|36362|#777254
+Dark green|36363|#113515
+Leaf green|36364|#017a3c
+Patina green|36365|#2d7764
+Light grey|36371|#cfd4ce
+Grey|36374|#889faa
+Dark grey|36378|#4f5458
+Brown|36381|#66493d
+Wood brown|36382|#a05606
+#ȫ
+Silver|36190|#a9aeb2
+Steel|36191|#9fa4a8
+Brass|36192|#b78519
+Copper|36193|#b67859
+Gold|36194|#cfb17b
+Bronze|36195|#b25645
+Aluminium|36199|#c5cace
+#Ȭ
+Orange|36730|#f6954d
+Red|36731|#f46856
+Blue|36752|#b3daec
+#ȭ
+White|32104|#f4f3f6
+White|32105|#f3eeea
+Tar black|32106|#292526
+Black|32107|#020605
+Black|32108|#161616
+Anthracite|32109|#1f292a
+Yellow|32112|#eed102
+Yellow|32115|#f8bb00
+Sandy yellow|32116|#ba9841
+Africa brown|32117|#bf9362
+Luminous orange|32125|#e12e06
+Orange|32130|#e75b01
+Fiery red|32131|#ba2023
+Ferrari red|32134|#aa212b
+Flesh|32135|#e0a981
+Carmine red|32136|#b10f26
+Reddish brown|32137|#80332d
+Dark green|32139|#24513d
+Black green|32140|#053027
+Yellowish olive|32142|#34362b
+Medium grey|32143|#7e8386
+Light olive|32145|#707362
+Nato olive|32146|#504936
+Mouse grey|32147|#6a6e6d
+Sea green|32148|#07513d
+Light blue|32149|#90b8b0
+Light blue|32150|#0294c3
+Ultramarine|32151|#254380
+Blue|32152|#015b8f
+Night blue|32154|#24284e
+Light green|32155|#a2e1d6
+Blue|32156|#214677
+Grey|32157|#6d8692
+Sky RAF|32159|#c6d1b0
+Emerald green|32161|#018841
+Sea green|32162|#0a4225
+Bronze green|32165|#3e4735
+Olive grey|32166|#4c534c
+Greenish grey|32167|#4a614f
+Dark green RAF|32168|#233b2d
+Granite grey|32169|#192d34
+Gunship grey|32174|#505358
+Stone grey|32175|#949689
+Light grey USAF|32176|#94999c
+Dust grey|32177|#4a5557
+Tank grey|32178|#2a323a
+Greyish blue|32179|#566a73
+Mud brown|32180|#824022
+Dark earth RAF|32182|#745a35
+Rust|32183|#70453f
+Leather brown|32184|#443631
+Brown|32185|#a44223
+Olive brown|32186|#817340
+Earth brown|32187|#665f4d
+Ochre brown|32188|#c39450
+Beige|32189|#9f9076
+White|32301|#f2f2f4
+Black|32302|#020404
+Lufthansa yellow|32310|#f4a801
+Luminous yellow|32312|#fbdf11
+Beige|32314|#dac493
+Fiery red|32330|#b72021
+Purple red|32331|#821d2a
+Luminous red|32332|#dc2213
+Lufthansa blue|32350|#0b2f62
+Fern green|32360|#517939
+Olive green|32361|#4a5535
+Greyish green|32362|#767153
+Dark green|32363|#113515
+Leaf green|32364|#017a3d
+Patina green|32365|#2c7864
+Light grey|32371|#cfd4ce
+Grey|32374|#879faa
+Dark grey|32378|#505559
+Brown|32381|#67493d
+Wood brown|32382|#a05709
+#Ȯ
+Silver|32190|#a9aeb2
+Steel|32191|#9ea3a7
+Brass|32192|#b68417
+Copper|32193|#b57758
+Gold|32194|#ceb07b
+Bronze|32195|#b15645
+Aluminium|32199|#c4cace
+#ȯ
+Orange|32730|#f8964d
+Red|32731|#f56957
+Blue|32752|#b3dbec
+#Ȱ
+Dark Sea Blue|HTK-_001|#292f39
+US Olive Drab 41 (Early)|HTK-_004|#544936
+Sky Blue|HTK-_005|#9bcded
+Semi-Gloss Sea Blue|HTK-_006|#292f39
+Grey-Violet|HTK-_007|#606163
+Brown-Violet|HTK-_008|#584238
+Dark Earth|HTK-_009|#615337
+Dark Polish Khaki|HTK-_010|#554639
+Light Polish Khaki|HTK-_011|#625335
+Dark Tan|HTK-_012|#8d6f4b
+Mid Stone|HTK-_013|#a5833c
+Sand-Yellow|HTK-_014|#bca66f
+Black-Green|HTK-_015|#242a20
+Dark Green|HTK-_016|#464937
+Dark Green|HTK-_017|#323b2b
+US Olive Drab (Late)|HTK-_018|#655d3f
+Medium Green 42|HTK-_019|#2c4535
+Light Green|HTK-_020|#677b4b
+Medium Green|HTK-_021|#4c5537
+Dark Green|HTK-_022|#323b2b
+Grey|HTK-_023|#5f695e
+P.R. Pink|HTK-_024|#f8d9cd
+Interior Grey-Green|HTK-_025|#6e816f
+Sky "Type S"|HTK-_026|#bcbc9c
+Intermediate Blue|HTK-_027|#596a76
+Azure Blue|HTK-_028|#6882aa
+Light Blue|HTK-_029|#819c9b
+European I Grey|HTK-_030|#494d4e
+Gunship Grey|HTK-_031|#515662
+Ocean Grey|HTK-_032|#5f656c
+Neutral Grey 43|HTK-_033|#69717b
+Medium Sea Grey|HTK-_034|#777f85
+Dark Ghost Grey|HTK-_035|#8c969f
+Light Blue-Grey|HTK-_036|#859899
+Light Ghost Grey|HTK-_037|#9fa6af
+Light Blue|HTK-_038|#97a5a4
+Camouflage Grey|HTK-_039|#ceccbc
+Black-Grey|HTK-_040|#222127
+Night Black|HTK-_041|#2a2628
+P.R. Blue|HTK-_042|#365572
+Insignia White|HTK-_043|#fffcec
+Dark Gull Grey|HTK-_044|#787b81
+Air Defence Grey|HTK-_045|#9faaa8
+Medium Grey|HTK-_046|#76848d
+Soviet Cockpit Blue-Green|HTK-_047|#55bbae
+Light Gull Grey|HTK-_048|#b1b3a3
+Insignia White|HTK-_049|#f6f9ed
+Light Grey|HTK-_050|#cfd5d2
+Camotint Green|HTK-_051|#adc08e
+Green Drab|HTK-_052|#434130
+Olive-Green|HTK-_053|#3e4436
+Grey|HTK-_054|#7f838a
+Royal Blue|HTK-_055|#212138
+European I Green|HTK-_056|#2f4435
+Beige|HTK-_057|#d6ceba
+Have Glass Grey|HTK-_058|#746f6d
+Field Green RAL 6003|HTK-_059|#3c4a31
+USMC Sand|HTK-_060|#ecdba7
+Seaplane Grey|HTK-_061|#494e4e
+International Orange|HTK-_062|#c73418
+Vert Foncé|HTK-_063|#45644b
+Khaki Green No. 3 (G3)|HTK-_064|#606343
+US Army Olive Drab|HTK-_065|#52493e
+Insignia (Orange) Yellow|HTK-_066|#eeb600
+US Army Helicopter Drab|HTK-_067|#453d38
+US Army Desert Sand|HTK-_068|#ad9076
+Woodland Desert Sage|HTK-_069|#817856
+AMT-12 Dark Grey|HTK-_070|#44474c
+AMT-11 Blue-Grey|HTK-_071|#76848c
+AMT-7 Greyish Blue|HTK-_072|#98b7d4
+AMT-4 Camouflage Green|HTK-_073|#505635
+A-21m Light Greyish Brown|HTK-_074|#a6a38b
+Dark Green No. 4 (G4)|HTK-_075|#4d4d3e
+S.C.C. No. 2 Khaki Brown|HTK-_076|#794f35
+S.C.C. No. 1A Dark Brown|HTK-_077|#402d27
+Aluminium|HTK-_078|#bec2c4
+Brun Foncé|HTK-_079|#50382a
+Vert|HTK-_080|#497e4b
+Terre de Sienne|HTK-_081|#7d5840
+Gris Bleu Foncé|HTK-_082|#8c969e
+Gris Bleu Clair|HTK-_083|#a4bec4
+Kaki Français|HTK-_084|#817856
+Polish AFV Khaki Green|HTK-_085|#54562c
+Polish AFV Green Sand|HTK-_086|#bca76f
+Polish AFV Dark Brown|HTK-_087|#50382a
+Polish AFV Green|HTK-_088|#6e816e
+German Camouflage Grey|HTK-_089|#797264
+Sand|HTK-_090|#d4ba9f
+Pale Green|HTK-_091|#6b8c60
+Duck Egg Blue|HTK-_092|#d4e0d4
+Green|HTK-_093|#768343
+Vert Olive|HTK-_094|#7e784c
+Gris Bleu Clair|HTK-_095|#b8d2ee
+Gris Clair Neutre|HTK-_096|#dfe1e3
+Jaune d'ocre|HTK-_097|#e4b364
+Terre d'ombre|HTK-_098|#773e31
+Gris Vert|HTK-_099|#54574c
+Jet Black|HTK-_100|#181613
+Traffic White|HTK-_101|#fbfcfc
+Signal Blue|HTK-_102|#21376c
+Traffic Red|HTK-_103|#b71c1a
+Traffic Yellow|HTK-_104|#fbd300
+Luminous Yellow|HTK-_105|#efe519
+Gunmetal|HTK-_106|#2b3539
+Signal Yellow|HTK-_107|#f2b900
+S.C.C. No. 15 Olive Drab|HTK-_110|#514936
+Jaune Sahara|HTK-_121|#fbebb7
+Vert IR OTAN (0211)|HTK-_122|#696650
+Brun Terre IR|HTK-_123|#7c633d
+Vert Foncé IR|HTK-_124|#29612b
+NATO Black|HTK-_125|#2b2729
+Sable Desért IR|HTK-_126|#ceac60
+AE-9 Light Grey|HTK-_127|#e0e1e7
+A II Green (Protective)|HTK-_128|#3c3c1f
+A II Light Blue|HTK-_129|#83a6ac
+Mahogany Brown|HTK-_130|#533022
+Brown Red|HTK-_131|#7d2421
+Flame Red|HTK-_132|#a72317
+Signal Orange|HTK-_133|#cf5719
+Maize Yellow|HTK-_134|#dd9307
+Yellow (light) rust|HTK-_135|#f3ac00
+Pucara Pale Green|HTK-_136|#adc08d
+Pucara Light Tan|HTK-_137|#c4a690
+Pucara Medium Blue|HTK-_138|#73c4d7
+Semi-matt Aluminium|HTK-_139|#bdc2c3
+BS Extra Dark Sea Grey|HTK-_140|#52565b
+BS Medium Sea Grey|HTK-_141|#929698
+Camouflage (Barley) Grey|HTK-_142|#9fa3a3
+BS Dark Green|HTK-_143|#524c38
+BS Dark Sea Grey|HTK-_144|#6e6e75
+RAF Blue-Grey|HTK-_145|#373e43
+BS Olive Drab|HTK-_146|#5a5443
+Chocolate Brown|HTK-_147|#422f28
+Vermilion|HTK-_148|#be3119
+Concrete Grey|HTK-_149|#838277
+Blue-Green|HTK-_150|#85a7a3
+Grey Olive|HTK-_151|#596346
+NATO Green|HTK-_152|#49543e
+MK-7 Temporary White|HTK-_153|#fdfefd
+White Grey|HTK-_154|#d9dcd4
+Air Superiority Blue|HTK-_155|#98b5d3
+Aggressor Blue|HTK-_156|#375572
+Aggressor Grey|HTK-_157|#7c827d
+Mod Eagle Grey|HTK-_158|#646d79
+Camouflage Black|HTK-_159|#2a2628
+Pale Brown|HTK-_160|#7d5840
+Polizei / SS Grün Base|HTK-_161|#296769
+Panzer Dunkelgrau Base|HTK-_164|#45474d
+Light Grey|HTK-_167|#7d8274
+Dark Brown|HTK-_168|#453b37
+Green|HTK-_169|#56573b
+Reed Green|HTK-_170|#837a58
+Grey-Blue|HTK-_171|#343c45
+Medium Brown|HTK-_172|#89623a
+Silk Grey|HTK-_173|#bebaae
+Red Primer Base|HTK-_175|#933d3e
+Interior Buff|HTK-_184|#e5e0d1
+Gearbox Green|HTK-_185|#557f33
+Leather Brown|HTK-_186|#6d3e24
+Tan|HTK-_187|#ca9f5e
+NATO Brown|HTK-_188|#624d41
+Silver Grey|HTK-_189|#9ca1a7
+White Aluminium|HTK-_190|#a3a3a1
+Light Grey|HTK-_191|#d1d1ce
+Basalt Grey|HTK-_192|#5f6161
+Yellow Olive|HTK-_193|#4e4536
+Luminous Orange|HTK-_194|#ea5420
+Voodoo Grey|HTK-_201|#c1c3c1
+BS Dark Slate Grey|HTK-_202|#6a6753
+Sky Grey|HTK-_203|#bcbdbe
+BS Deep Buff|HTK-_204|#b88042
+BS Light Admiralty Grey|HTK-_205|#b4c3c0
+BS Dark Earth|HTK-_206|#7d6344
+BS PRU Blue|HTK-_207|#5c737d
+Desert Beige|HTK-_208|#cdb083
+Field Drab|HTK-_209|#6b5834
+Sand Brown|HTK-_210|#9d8e69
+Interior Green|HTK-_211|#576525
+Earth Yellow|HTK-_212|#b68d4b
+Earth Red|HTK-_213|#78553f
+BS Dark Camouflage Grey|HTK-_214|#7a7d83
+BS NATO (IRR) Green|HTK-_215|#5f5a4a
+BS Lichen Green|HTK-_216|#716e59
+BS Light Aircraft Grey|HTK-_217|#bab8b0
+Blue Grey|HTK-_218|#6f818a
+Insignia Red|HTK-_219|#921b15
+True Blue|HTK-_220|#174278
+Willow Green|HTK-_221|#357530
+Lemon Yellow|HTK-_222|#f1c900
+Pigeon Blue|HTK-_223|#6d7e9a
+Black Grey|HTK-_224|#383636
+Green Grey|HTK-_225|#646359
+Black Green|HTK-_226|#37413c
+Dark Green-Blue|HTK-_227|#007890
+Medium Green-Blue|HTK-_228|#19a7c1
+Light Green-Blue|HTK-_229|#7ccdea
+Dark Grey|HTK-_230|#585963
+Fog Grey|HTK-_231|#989a9a
+Extra Dark Green|HTK-_232|#59564a
+Stone Grey|HTK-_233|#9e998f
+Sky Grey-Green|HTK-_234|#abb498
+Dark Blue-Grey|HTK-_235|#484e56
+BS Olive Green|HTK-_236|#5c6042
+BS Light Stone|HTK-_237|#cbaa79
+Desert Tan|HTK-_238|#bcaa7d
+Seafoam Green|HTK-_239|#b3c492
+IJA Khaki (Khaki-iro)|HTK-_240|#ab8435
+IJA Tea Brown (Cha-iro)|HTK-_241|#7a532d
+IJA Olive Green (Midori-iro)|HTK-_242|#394c22
+IJA Parched Grass (Karekusa-iro)|HTK-_243|#a19345
+Dunkelgelb|HTK-_244|#a79879
+Kenttävihreä|HTK-_245|#49543e
+Dark Moss Green|HTK-_246|#3a4437
+Vaaleanvihreä|HTK-_247|#4d5538
+Quartz Grey|HTK-_248|#787065
+Dusty Grey|HTK-_249|#888683
+Dunkelgelb Ausgabe 1944|HTK-_250|#a79548
+4BO Protective Green|HTK-_251|#4f512a
+Military Dark Earth|HTK-_252|#876b54
+MRG Stone|HTK-_253|#c6b587
+Buffalo Green|HTK-_254|#5e583f
+Bright Blue|HTK-_255|#2866a4
+Earth Brown|HTK-_256|#665241
+Uniform Brown|HTK-_257|#7c633d
+Stone Yellow|HTK-_258|#bca770
+Yellow Ochre|HTK-_259|#cba21c
+Greyish Green|HTK-_260|#5b665a
+Greyish Sand|HTK-_261|#a28977
+BS Camouflage Beige|HTK-_262|#cec0a1
+Atlantic Grey|HTK-_263|#6c7775
+Pearl Grey|HTK-_264|#bac1b8
+Neutral Grey|HTK-_265|#6a717b
+Bulkhead Grey|HTK-_266|#96998d
+Cloud Grey|HTK-_267|#8b8b88
+Luminous Red|HTK-_268|#e52824
+Sulphur Yellow|HTK-_269|#ecde17
+Pearl Opal Green|HTK-_270|#0c5849
+BS Deep Bronze Green|HTK-_271|#4d4e40
+Ultramarine Blue|HTK-_272|#223876
+Graphite Grey|HTK-_273|#464950
+Cobalt Blue|HTK-_274|#272f50
+BS Golden Yellow|HTK-_275|#f1a800
+BS Signal Red|HTK-_276|#ba362d
+BS Roundel Blue|HTK-_277|#434670
+Sand Beige|HTK-_278|#af9b70
+Grey Beige|HTK-_279|#a1884b
+Sand Brown|HTK-_280|#937454
+Light Olive|HTK-_281|#666443
+Dutch Demo Orange (light)|HTK-_282|#e97906
+Dark Grey-Blue|HTK-_283|#375572
+UN Blue|HTK-_284|#58a3ce
+Faded Blue-Grey|HTK-_285|#c1cbca
+Danish Green|HTK-_286|#5c6437
+Grey Beige|HTK-_287|#ab957c
+Fawn Brown|HTK-_288|#764a29
+Fir Green|HTK-_289|#303a2c
+BS Lemon Yellow|HTK-_290|#edb500
+BS Cherry Red|HTK-_291|#a23434
+BS Oxford Blue|HTK-_292|#3f425a
+Extra Light Blue|HTK-_293|#d1dee2
+Mustard|HTK-_294|#786035
+Medium Tan|HTK-_295|#ccb99c
+Faded Eggplant Grey|HTK-_296|#8d919e
+Erdgelb|HTK-_297|#ba6f39
+Grün|HTK-_298|#464c32
+Braun|HTK-_299|#6c573f
+Anthracite Grey|HTK-_300|#3f4144
+Dark Olive Green|HTK-_301|#484c39
+Gripen Grey|HTK-_302|#9ea2a3
+Green Brown|HTK-_303|#8f6e38
+Khaki Grey|HTK-_304|#7c633a
+Afrika Braun|HTK-_305|#bf9161
+Afrika Grau|HTK-_306|#b08c5d
+Cream|HTK-_307|#ede7da
+BS Middle Brown|HTK-_308|#7b553c
+Grass Green|HTK-_309|#4b7031
+Dunkelgelb nach Muster|HTK-_310|#c0a227
+Green|HTK-_311|#333520
+Green|HTK-_312|#192719
+Grey-Green|HTK-_313|#404239
+Light Blue|HTK-_314|#90a7a9
+Forest Green|HTK-_315|#55572c
+ZO Protective Green|HTK-_316|#715e3b
+Dark Brown 6K|HTK-_317|#6f4534
+Sand 7K|HTK-_318|#a57c39
+Light Sea Blue|HTK-_319|#63b8d1
+Medium Sea Blue|HTK-_320|#3c9bc6
+Extra Light Sea Blue|HTK-_321|#cae4f4
+RAF Anti-Flash White|HTK-_322|#f7f7f1
+Sand Grey|HTK-_323|#ae9e80
+Swedish Dk Green|HTK-_324|#353d2c
+Swedish Lt Green|HTK-_325|#546445
+BS Mid Bronze Green|HTK-_326|#444428
+Radome Green|HTK-_327|#005f2f
+Pale Blue|HTK-_328|#b7dbe6
+Radome Tan|HTK-_329|#efcd9d
+Zinc Chromate Primer|HTK-_330|#ddde4a
+Flesh|HTK-_331|#fbcea0
+507A RN Dark Grey|HTK-_501|#434e59
+507B RN Medium Grey|HTK-_502|#727f8a
+507C RN Light Grey|HTK-_503|#c8cbd0
+B5 RN Dark Blue-Grey|HTK-_504|#727f8a
+B6 RN Medium Blue|HTK-_505|#a1bfd0
+MS1 RN Blue-Black|HTK-_506|#27303b
+MS2 RN Dark Grey|HTK-_507|#656668
+MS3 RN Medium Green-Grey|HTK-_508|#9fb0ac
+MS4 RN Light Grey (Warm)|HTK-_509|#b3b5a5
+MS4A RN Light Grey-Green|HTK-_510|#b9c7ba
+RN Western Approaches Blue|HTK-_511|#d1e2e5
+RN Western Approaches Green|HTK-_512|#5cac87
+G5 RN Extra Dark Grey|HTK-_513|#393a42
+G10 RN Dark Grey|HTK-_514|#5c616a
+G20 RN Medium Green-Grey|HTK-_515|#747358
+G45 RN Light Grey (Warm)|HTK-_516|#bcb9a7
+B15 RN Dark Grey-Blue|HTK-_517|#3b576a
+B20 RN Medium Grey-Blue|HTK-_518|#586b70
+B30 RN Medium Green-Blue|HTK-_519|#9d9e8e
+B55 RN Light Green-Blue|HTK-_520|#c5bfb5
+PB10 RN Deep Blue|HTK-_521|#1d335c
+Semtex (early WW2)|HTK-_522|#eae7d4
+Semtex (late WW2)|HTK-_523|#215636
+Corticene|HTK-_524|#985d3c
+RN Antifouling Red|HTK-_525|#a4403a
+RN Light Mountbatten Pink|HTK-_526|#7b6263
+RN Dark Mountbatten Pink|HTK-_527|#675558
+RN White|HTK-_528|#fdfcf8
+Blue Grey|HTK-_701|#606a6f
+Yellow Green|HTK-_702|#579732
+Mint Green|HTK-_703|#106d36
+Pure Orange|HTK-_704|#d94c14
+Bright Red Orange|HTK-_705|#e5620e
+Pastel Green|HTK-_706|#c0d2b0
+Colza Yellow|HTK-_707|#eeb900
+Moss Green|HTK-_708|#1b4432
+Light Green|HTK-_709|#8bbdb8
+Gentian Blue|HTK-_710|#064d7e
+Dark Blue|HTK-_711|#193963
+Bright Green|HTK-_712|#aac811
+Traffic Grey|HTK-_713|#9c9d9b
+#ȱ
+Silver|HTK-_003|#afb7b9
+Gold|HTK-_108|#e2bf63
+Copper|HTK-_109|#d7906b
+#Ȳ
+Matt White|LC01|#ffffff
+Matt Black|LC02|#010101
+Matt Yellow|LC03|#f7e41a
+Matt Dark Yellow|LC04|#f4993a
+Matt Orange|LC05|#eb5e30
+Matt Red|LC06|#dc0000
+Matt Pale Blue|LC08|#0094cc
+Matt Light Blue|LC09|#006ea1
+Matt Dark Blue|LC10|#02509b
+Matt Light Green|LC11|#01994c
+Matt Dark Green|LC12|#15895d
+Matt Tan|LC15|#af944d
+Matt Raw Siena|LC16|#9e433b
+Matt Brown|LC17|#72574c
+Matt Light Grey|LC18|#bac4c5
+Matt Flesh 1|LC21|#ffe0c4
+Matt Fluorescent Red|LC22|#e3182e
+Matt Fluorescent Orange|LC23|#eb6c5e
+Matt Violet|LC28|#2e2986
+Matt Fluorescent Yellow|LC29|#eee249
+Matt Rust 1|LC32|#b95448
+Matt Phosphor|LC33|#f9f2c6
+Matt Royal Blue|LC34|#365a7e
+Matt French Blue|LC35|#1e3a49
+Matt Leather|LC36|#c4984e
+Matt Burnt Umber|LC37|#3f2d2d
+Matt Rust 2|LC38|#cd7a4f
+Matt Artillery Green|LC39|#61906e
+Matt Napoleonic Dragon Green|LC40|#00693b
+Matt Flesh 2|LC41|#fad5b2
+Gloss White|LC51|#ffffff
+Gloss Black|LC52|#000000
+Gloss Yellow|LC53|#ffee34
+Gloss Orange|LC55|#e76529
+Gloss Red|LC56|#d1172e
+Gloss Pale Blue|LC58|#008ec0
+Gloss Dark Blue|LC60|#00378a
+Gloss Emerald Green|LC63|#006840
+Gloss Ochre|LC64|#d2a22f
+Gloss Tan|LC65|#b8662e
+Gloss Raw Sienna|LC66|#9f1531
+Gloss Brown|LC67|#6b3b24
+Gloss Light Grey|LC68|#768182
+Satin Black|LC72|#000000
+#ȳ
+Matt Natural Metal|LC24|#ced4d3
+Matt Gold|LC25|#f3d570
+Matt Gun Metal|LC26|#a0aeb0
+Gloss Silver|LC74|#d6dcd7
+Gloss Gold|LC75|#f5d572
+Gloss Gun Metal|LC76|#a0aeae
+Gloss Copper|LC78|#cd6c40
+#ȴ
+Dark Green FS 34079|UA001|#3c5339
+Green FS 34102|UA002|#4e6843
+Olive Drab Weathered FS 34088|UA003|#858a5e
+Interior Green FS 34151|UA004|#628251
+Olive Drab 41 FS 34088|UA005|#717554
+Green FS 34127|UA006|#54643d
+Medium Green 42 FS 34092|UA008|#386448
+Tan FS 30219|UA015|#b09462
+Dark Earth FS 30118|UA016|#766947
+Sand FS 30277|UA019|#b0ad8c
+Sandgrey 61/73 FS 30372|UA020|#cac6a1
+Light Grey FS 36622|UA021|#e6e3de
+Dark Grey FS 36118|UA022|#717371
+Grey FS 36495|UA023|#d6d6d6
+Light Gull Grey FS 36440|UA025|#e6e7e2
+Light Compass Ghost Grey FS 36375|UA026|#bfcdd0
+Dark Compass Ghost Grey FS 36320|UA027|#a8b3ae
+Grey FS 36270|UA028|#a0a79f
+Grey FS 36176|UA029|#819498
+Dark Grey FS 36081|UA030|#466368
+Dark Gull Grey FS 36231|UA033|#aab7ae
+Light Grey FS 36251|UA034|#909c92
+Israeli Sandgrey 1982 FS 36134|UA035|#90937e
+Grey Reflectance High Low FS 36373|UA036|#b4c0bc
+Air Superiority Blue FS 35450|UA037|#a7c7d4
+Non Specular Bluegrey FS 35189|UA038|#8ba8ad
+Tan FS 34201|UA039|#8d9370
+PBY Blue FS 34058|UA040|#296760
+Gloss Aircraft Grey FS 16473|UA041|#c7dade
+Chrome Yellow FS 13432|UA042|#fdad00
+Grey FS 16515|UA043|#d8dcdb
+Non Specular Sea Blue FS 35042|UA044|#22485d
+Non Specular Intermediate Blue FS 35164|UA045|#779196
+Neutral Grey 43 FS 36173|UA046|#8d9b9e
+Glossy Sea Blue FS 15042|UA047|#00223d
+Black Green RLM 70 FS 34052|UA051|#314c39
+Dark Green RLM 71 FS 34079|UA052|#455d43
+Brown Violet RLM 81 FS 34083|UA053|#4f604d
+Green RLM 82 FS 34096|UA054|#587555
+Bright Green RLM 25 FS 24115|UA055|#018452
+Green RLM 62 FS 34159|UA059|#6e8a77
+Green RLM 99 FS 34227|UA060|#6b9c6f
+Bright Blue RLM 65 FS 35526|UA061|#d0e4e4
+Bright Blue RLM 78 FS 35414|UA062|#aac3b5
+Grey RLM 02 FS 36165|UA071|#83926e
+Grey RLM 74 FS 36081|UA072|#4d6162
+Grey RLM 75 FS 36132|UA073|#717b7d
+Light Blue RLM 76 FS 36473|UA074|#c4d4c9
+Fieldgrey FS 34159|UA077|#6f7d64
+Dark Green FS 34077|UA078|#1a4430
+Barley Grey FS 36314|UA079|#97a49a
+Mimetic Yellow 3 FS 33434|UA080|#dbb330
+Sand Yellow RLM 79 var. FS 30257|UA081|#cda752
+German Tank Brown FS 30117|UA082|#845b3e
+Medium German Tank Green FS 34056|UA083|#2c523b
+German Desert Yellow FS 30400|UA084|#e6c66f
+U.S. Brown FS 30140|UA085|#866c47
+Interior Green FS 14108|UA086|#006233
+U.S. Tank Earth Brown FS 30099|UA087|#58523c
+Italian Mimetic Brown 2 FS 30109|UA088|#834236
+Desert Sand 49 FS 30279|UA089|#c2aa92
+Sand FS 33711|UA090|#e7ddc6
+Dark Green FS 34079|UA091|#506440
+Dark Earth FS 30118|UA092|#847f57
+Ocean Grey FS 36187|UA093|#729194
+Medium Sea Grey FS 36270|UA094|#aab7bb
+Sky FS 34424|UA095|#b9d0b3
+Middle Stone FS 30266|UA097|#c2a45b
+Azure Blue FS 35231|UA098|#94a2c7
+Light Stone FS 36400|UA099|#ebedda
+Aermacchi Green FS 34086|UA106|#384b3f
+Italian Sand Light Stone FS 33448|UA107|#e0d2a3
+Dark Seagrey FS 26152|UA108|#7c8f94
+Extra Dark Seagrey FS 16099|UA109|#496070
+Dark Green FS 14077|UA110|#004839
+Dark Olive 2 FS 34052|UA111|#394a3f
+Light Sand 4 FS 30219|UA112|#998550
+Light Bluegrey 1 FS 36307|UA113|#b2bdb5
+Mimetic Green 1 FS 34258|UA115|#869f5a
+Italian Interior Green FS 34558|UA116|#cee1ba
+Grey FS 36329|UA117|#b4c4b9
+Israeli Green FS 34064|UA119|#425048
+Light Green FS 34233|UA120|#809e9b
+Japan Greygreen a 5 FS 35414|UA124|#a7cebb
+Japan Medium Brown a 12 FS 30140|UA125|#78693e
+Israeli Blue FS 35177|UA126|#759cae
+Light Green RLM 83 FS 34128|UA132|#6f8962
+Dark Grey RLM 66 FS 36081|UA133|#5c6b66
+Zinc Chrome Yellow FS 33481|UA134|#e4d556
+Grey FS 16231|UA135|#818c84
+Blue Aotake FS |UA136|#037e90
+Sand Yellow RLM 79 FS 30219|UA137|#b99767
+Green RLM 80 var. FS 34098|UA138|#74805c
+Bluegrey RLM Unknown FS 35622|UA139|#bed7b7
+Yellow RLM 04 FS 33538|UA140|#ffd403
+French Bluegrey FS 36473|UA141|#bdd6d2
+French Kaki FS 34096|UA142|#64744f
+French Brown FS 30045|UA143|#483e3c
+French Sandgrey FS 33448|UA144|#d7c69b
+French Bluegrey FS 35273|UA145|#94acb2
+French Green FS 34128|UA146|#588349
+#ȵ
+Dark Aluminium|A.MIG-8203|#7e857d
+Polished Aluminium|A.MIG-8204|#7f8784
+Chrome for Plastic|A.MIG-8205|#808a87
+Polished Brass|A.MIG-8206|#786c38
+Copper|A.MIG-8207|#a57358
+Jet Exhaust|A.MIG-8208|#231e1d
+Burnt Iron|A.MIG-8209|#423430
+Steel|A.MIG-8213|#53524b
+Magnesium|A.MIG-8214|#6d6c5f
+Airframe Aluminium|A.MIG-8215|#b8b9b9
+Gold Titanium|A.MIG-8216|#aaac99
+Stainless Steel|A.MIG-8217|#a09d83
+Pale Burnt Metal|A.MIG-8218|#aaa87d`;
 const MT={"0":[[318,"h"],[572,"h"],[791,"h"],[1425,"h"],[1886,"h"]],"318":[[0,"h"],[572,"h"],[726,"f"],[791,"h"],[1425,"h"],[1886,"h"],[4896,"L"]],"572":[[0,"h"],[318,"h"],[791,"h"],[1425,"h"],[1886,"h"]],"791":[[0,"h"],[64,"h"],[75,"h"],[288,"h"],[318,"h"],[322,"h"],[324,"t"],[325,"f"],[496,"f"],[565,"h"],[572,"h"],[577,"h"],[1349,"t"],[1425,"h"],[1886,"h"]],"1425":[[0,"h"],[75,"h"],[288,"h"],[318,"h"],[323,"t"],[324,"t"],[495,"t"],[565,"h"],[572,"h"],[683,"t"],[791,"h"],[1348,"t"],[1349,"t"],[1886,"h"]],"1886":[[0,"h"],[75,"h"],[288,"h"],[318,"h"],[565,"h"],[572,"h"],[791,"h"],[1425,"h"],[2183,"k"]],"4":[[330,"h"],[331,"h"],[563,"h"],[574,"h"],[650,"h"],[729,"h"],[814,"h"],[1375,"h"],[1954,"h"],[2000,"h"]],"330":[[4,"h"],[62,"h"],[472,"f"],[563,"h"],[623,"h"],[650,"h"],[729,"f"],[732,"h"],[1215,"t"],[1216,"t"],[1375,"t"],[1386,"h"],[1435,"t"],[1954,"h"],[1977,"h"],[4924,"L"]],"331":[[4,"h"],[474,"f"],[563,"h"],[574,"h"],[650,"f"],[729,"h"],[814,"h"],[1375,"h"],[1954,"h"],[2000,"h"],[7393,"G"]],"563":[[4,"h"],[330,"h"],[331,"h"],[650,"h"],[814,"h"],[1954,"h"]],"574":[[4,"h"],[331,"h"],[729,"h"],[1375,"h"],[2000,"h"]],"650":[[4,"h"],[330,"h"],[331,"f"],[474,"f"],[563,"h"],[1215,"t"],[1435,"t"],[1954,"h"]],"729":[[4,"h"],[317,"t"],[330,"f"],[331,"h"],[472,"f"],[574,"h"],[1190,"t"],[1216,"t"],[1375,"h"],[2000,"h"]],"814":[[4,"h"],[331,"h"],[563,"h"]],"1375":[[4,"h"],[317,"t"],[330,"t"],[331,"h"],[574,"h"],[729,"h"],[1190,"t"],[1216,"t"],[2000,"h"]],"1954":[[4,"h"],[330,"h"],[331,"h"],[563,"h"],[650,"h"],[2092,"k"],[6523,"v"]],"2000":[[4,"h"],[331,"h"],[574,"h"],[729,"h"],[1375,"h"],[2332,"k"]],"5":[[320,"h"],[365,"h"],[566,"h"],[643,"h"],[812,"h"],[1372,"h"],[1938,"h"]],"320":[[5,"h"],[566,"h"],[643,"h"],[1372,"h"],[1938,"h"]],"365":[[5,"h"],[471,"f"],[566,"h"],[643,"h"],[790,"f"],[1372,"h"],[1938,"h"],[4868,"L"]],"566":[[5,"h"],[320,"h"],[365,"h"],[643,"h"],[812,"h"],[1372,"h"],[1938,"h"]],"643":[[5,"h"],[320,"h"],[365,"h"],[471,"t"],[566,"h"],[1217,"t"],[1372,"h"],[1379,"t"],[1938,"h"]],"812":[[5,"h"],[566,"h"]],"1372":[[5,"h"],[320,"h"],[365,"h"],[566,"h"],[643,"h"],[1938,"h"]],"1938":[[5,"h"],[320,"h"],[365,"h"],[566,"h"],[643,"h"],[1372,"h"],[2088,"k"],[3517,"m"]],"7":[[332,"h"],[573,"h"],[575,"h"],[728,"h"],[813,"h"],[1370,"h"],[1939,"h"]],"332":[[7,"h"],[477,"f"],[573,"h"],[575,"h"],[728,"h"],[813,"h"],[1188,"t"],[1370,"h"],[1939,"h"],[4787,"w"],[4806,"w"],[4860,"w"],[7371,"G"]],"573":[[7,"h"],[332,"h"],[728,"h"],[1370,"h"],[1939,"h"]],"575":[[7,"h"],[332,"h"],[813,"h"]],"728":[[7,"h"],[317,"f"],[332,"h"],[477,"t"],[573,"h"],[1188,"t"],[1370,"h"],[1939,"h"]],"813":[[7,"h"],[332,"h"],[575,"h"]],"1370":[[7,"h"],[332,"h"],[333,"t"],[477,"t"],[573,"h"],[726,"t"],[728,"h"],[1188,"t"],[1189,"t"],[1939,"h"]],"1939":[[7,"h"],[332,"h"],[573,"h"],[728,"h"],[1370,"h"],[2086,"k"],[3515,"m"]],"9":[[1162,"h"],[1421,"h"],[1999,"h"]],"1162":[[9,"h"],[74,"h"],[78,"h"],[87,"h"],[154,"h"],[294,"h"],[323,"h"],[368,"h"],[564,"h"],[567,"h"],[568,"h"],[778,"h"],[779,"h"],[788,"h"],[852,"h"],[1421,"h"],[1544,"h"],[1909,"h"],[1999,"h"]],"1421":[[9,"h"],[87,"h"],[154,"h"],[326,"t"],[513,"t"],[568,"h"],[779,"h"],[1162,"h"],[1343,"t"],[1999,"h"]],"1999":[[9,"h"],[74,"h"],[87,"h"],[154,"h"],[368,"h"],[567,"h"],[568,"h"],[778,"h"],[779,"h"],[1162,"h"],[1421,"h"],[1544,"h"],[2098,"k"],[3531,"m"]],"11":[[273,"h"],[312,"h"],[315,"h"],[567,"h"],[582,"h"],[584,"h"],[724,"h"],[725,"h"],[816,"h"],[817,"h"],[1141,"h"],[1367,"h"],[1383,"h"],[1862,"h"],[1940,"h"]],"273":[[11,"h"],[584,"h"],[724,"h"],[1273,"t"],[1279,"t"],[1383,"h"],[1940,"h"],[1973,"t"],[4910,"L"]],"312":[[11,"h"],[478,"f"],[582,"h"],[724,"t"],[725,"f"],[1192,"t"],[1367,"h"],[1383,"t"],[1862,"h"],[4903,"L"],[7372,"G"]],"315":[[11,"h"],[482,"f"],[582,"h"],[722,"f"],[725,"h"],[1367,"h"],[1862,"h"],[7390,"G"]],"567":[[11,"h"],[74,"h"],[368,"h"],[778,"h"],[816,"h"],[1141,"h"],[1162,"h"],[1544,"h"],[1999,"h"]],"582":[[11,"h"],[312,"h"],[315,"h"],[725,"h"],[1367,"h"],[1862,"h"]],"584":[[11,"h"],[273,"h"],[724,"h"],[817,"h"],[1383,"h"],[1940,"h"]],"724":[[11,"h"],[273,"h"],[312,"t"],[313,"f"],[480,"f"],[584,"h"],[1192,"t"],[1383,"h"],[1940,"h"]],"725":[[11,"h"],[312,"f"],[313,"t"],[315,"h"],[478,"f"],[480,"t"],[582,"h"],[1219,"t"],[1367,"h"],[1862,"h"]],"816":[[11,"h"],[567,"h"],[1141,"h"]],"817":[[11,"h"],[584,"h"]],"1141":[[11,"h"],[14,"h"],[178,"h"],[313,"h"],[567,"h"],[583,"h"],[647,"h"],[816,"h"],[1851,"h"]],"1367":[[11,"h"],[312,"h"],[313,"t"],[315,"h"],[480,"t"],[582,"h"],[725,"h"],[1219,"t"],[1862,"h"]],"1383":[[11,"h"],[273,"h"],[312,"t"],[584,"h"],[724,"h"],[1192,"t"],[1940,"h"]],"1862":[[11,"h"],[312,"h"],[315,"h"],[582,"h"],[725,"h"],[1367,"h"],[2084,"k"],[6520,"v"]],"1940":[[11,"h"],[273,"h"],[584,"h"],[724,"h"],[1383,"h"],[2175,"k"],[3509,"m"]],"14":[[313,"h"],[583,"h"],[647,"h"],[1141,"h"],[1851,"h"]],"313":[[14,"h"],[178,"h"],[480,"f"],[583,"h"],[647,"h"],[724,"f"],[725,"t"],[1141,"h"],[1219,"t"],[1367,"t"],[1851,"h"]],"583":[[14,"h"],[178,"h"],[313,"h"],[647,"h"],[1141,"h"],[1851,"h"]],"647":[[14,"h"],[178,"h"],[313,"h"],[583,"h"],[1141,"h"],[1851,"h"]],"1851":[[14,"h"],[178,"h"],[313,"h"],[583,"h"],[647,"h"],[1141,"h"],[2177,"k"],[6518,"v"]],"16":[[294,"h"],[296,"h"],[607,"h"],[626,"h"],[776,"h"],[818,"h"],[819,"h"],[1850,"h"]],"294":[[16,"h"],[78,"h"],[518,"f"],[564,"h"],[607,"h"],[776,"h"],[784,"f"],[788,"h"],[1162,"h"],[1850,"h"],[1909,"h"],[4918,"L"],[7384,"G"]],"296":[[16,"h"],[88,"h"],[520,"f"],[626,"h"],[646,"t"],[678,"t"],[784,"h"],[788,"f"],[819,"h"],[1247,"t"],[1248,"t"],[1339,"t"],[1416,"h"],[1915,"t"],[1996,"h"],[4828,"w"],[4866,"L"]],"607":[[16,"h"],[294,"h"],[776,"h"],[818,"h"],[1850,"h"]],"626":[[16,"h"],[88,"h"],[295,"h"],[296,"h"],[784,"h"],[819,"h"],[1416,"h"],[1996,"h"]],"776":[[16,"h"],[294,"h"],[298,"t"],[305,"f"],[607,"h"],[1346,"t"],[1418,"t"],[1850,"h"]],"818":[[16,"h"],[607,"h"]],"819":[[16,"h"],[296,"h"],[626,"h"]],"1850":[[16,"h"],[294,"h"],[607,"h"],[776,"h"],[2077,"k"]],"18":[[307,"h"],[580,"h"],[721,"h"],[823,"h"],[1972,"h"]],"307":[[18,"h"],[171,"h"],[483,"f"],[580,"h"],[721,"h"],[722,"t"],[1220,"t"],[1377,"t"],[1972,"h"],[4786,"w"],[7378,"G"]],"580":[[18,"h"],[171,"h"],[307,"h"],[721,"h"],[823,"h"],[1972,"h"]],"721":[[18,"h"],[171,"h"],[307,"h"],[308,"t"],[309,"f"],[516,"f"],[580,"h"],[1193,"t"],[1371,"t"],[1972,"h"]],"823":[[18,"h"],[171,"h"],[580,"h"]],"1972":[[18,"h"],[171,"h"],[307,"h"],[580,"h"],[721,"h"],[2059,"k"],[3508,"m"],[6516,"v"]],"19":[[308,"h"],[579,"h"],[722,"h"],[820,"h"],[1377,"h"],[1967,"h"]],"308":[[19,"h"],[515,"f"],[579,"h"],[720,"f"],[721,"t"],[722,"h"],[1193,"t"],[1249,"t"],[1371,"t"],[1377,"h"],[1967,"h"],[1971,"t"],[4864,"L"]],"579":[[19,"h"],[308,"h"],[722,"h"],[820,"h"],[1377,"h"],[1967,"h"]],"722":[[19,"h"],[21,"h"],[307,"t"],[308,"h"],[315,"f"],[482,"f"],[483,"t"],[579,"h"],[1220,"t"],[1377,"h"],[1445,"h"],[1946,"h"],[1967,"h"]],"820":[[19,"h"],[579,"h"],[1377,"h"]],"1377":[[19,"h"],[307,"t"],[308,"h"],[483,"t"],[579,"h"],[722,"h"],[820,"h"],[1220,"t"],[1967,"h"]],"1967":[[19,"h"],[308,"h"],[579,"h"],[722,"h"],[1377,"h"],[2056,"k"]],"21":[[306,"h"],[578,"h"],[719,"h"],[722,"h"],[1371,"h"],[1445,"h"],[1946,"h"],[1971,"h"]],"306":[[21,"h"],[578,"h"],[646,"f"],[719,"h"],[1371,"h"],[1971,"h"],[4882,"L"]],"578":[[21,"h"],[306,"h"],[719,"h"],[1371,"h"],[1971,"h"]],"719":[[21,"h"],[306,"h"],[309,"t"],[310,"f"],[517,"f"],[578,"h"],[1222,"t"],[1371,"h"],[1971,"h"]],"1371":[[21,"h"],[306,"h"],[308,"t"],[578,"h"],[719,"h"],[721,"t"],[1193,"t"],[1971,"h"]],"1445":[[21,"h"],[107,"h"],[226,"h"],[557,"h"],[722,"h"],[798,"h"],[1946,"h"],[1970,"h"]],"1946":[[21,"h"],[92,"h"],[299,"h"],[301,"h"],[589,"h"],[722,"h"],[782,"h"],[1445,"h"],[2020,"k"],[3488,"m"]],"1971":[[21,"h"],[306,"h"],[308,"t"],[578,"h"],[719,"h"],[720,"t"],[1249,"t"],[1371,"h"],[2061,"k"]],"23":[[263,"h"],[276,"h"],[598,"h"],[660,"h"],[830,"h"],[1181,"h"],[1411,"h"],[1989,"h"]],"263":[[23,"h"],[441,"f"],[598,"h"],[660,"f"],[830,"h"],[1181,"h"],[1254,"t"],[1411,"h"],[1989,"h"]],"276":[[23,"h"],[598,"h"],[660,"h"],[830,"h"],[1181,"h"],[1411,"h"],[1989,"h"],[7400,"G"]],"598":[[23,"h"],[263,"h"],[276,"h"],[660,"h"],[830,"h"],[1181,"h"],[1411,"h"],[1989,"h"]],"660":[[23,"h"],[263,"f"],[276,"h"],[441,"f"],[598,"h"],[1181,"h"],[1254,"t"],[1411,"h"],[1989,"h"]],"830":[[23,"h"],[263,"h"],[276,"h"],[598,"h"],[1181,"h"]],"1181":[[23,"h"],[263,"h"],[276,"h"],[598,"h"],[660,"h"],[830,"h"],[1411,"h"],[1989,"h"]],"1411":[[23,"h"],[263,"h"],[276,"h"],[441,"t"],[598,"h"],[660,"h"],[1181,"h"],[1254,"t"],[1989,"h"]],"1989":[[23,"h"],[263,"h"],[276,"h"],[598,"h"],[660,"h"],[1181,"h"],[1411,"h"],[2120,"k"],[3578,"m"]],"24":[[282,"h"],[591,"h"],[764,"h"]],"282":[[24,"h"],[456,"f"],[591,"h"],[764,"f"]],"591":[[24,"h"],[282,"h"],[764,"h"]],"764":[[24,"h"],[282,"f"],[456,"f"],[591,"h"]],"25":[[278,"h"],[590,"h"],[663,"h"],[1414,"h"],[1921,"h"]],"278":[[25,"h"],[590,"h"],[663,"h"],[1414,"h"],[1921,"h"]],"590":[[25,"h"],[278,"h"],[663,"h"],[1414,"h"],[1921,"h"]],"663":[[25,"h"],[278,"h"],[281,"t"],[590,"h"],[1251,"t"],[1414,"h"],[1921,"h"]],"1414":[[25,"h"],[278,"h"],[281,"t"],[590,"h"],[663,"h"],[1251,"t"],[1921,"h"]],"1921":[[25,"h"],[278,"h"],[590,"h"],[663,"h"],[1414,"h"],[2129,"k"],[3553,"m"]],"27":[[268,"h"],[604,"h"],[759,"h"],[1437,"h"],[1973,"h"]],"268":[[27,"h"],[186,"h"],[460,"f"],[604,"h"],[758,"f"],[759,"h"],[1437,"h"],[1973,"h"],[4895,"L"]],"604":[[27,"h"],[186,"h"],[268,"h"],[759,"h"],[1437,"h"],[1973,"h"]],"759":[[27,"h"],[186,"h"],[268,"h"],[277,"f"],[604,"h"],[1199,"t"],[1437,"h"],[1973,"h"]],"1437":[[27,"h"],[31,"h"],[186,"h"],[268,"h"],[285,"h"],[594,"h"],[604,"h"],[759,"h"],[767,"h"],[943,"h"],[1973,"h"]],"1973":[[27,"h"],[31,"h"],[186,"h"],[268,"h"],[273,"t"],[285,"h"],[594,"h"],[604,"h"],[759,"h"],[767,"h"],[943,"h"],[1279,"t"],[1437,"h"],[2062,"k"]],"28":[[265,"h"],[266,"h"],[277,"h"],[592,"h"],[596,"h"],[760,"h"],[761,"h"],[1408,"h"],[1409,"h"],[1918,"h"],[1924,"h"]],"265":[[28,"h"],[459,"f"],[596,"h"],[661,"t"],[760,"h"],[761,"f"],[1227,"t"],[1253,"t"],[1408,"h"],[1918,"h"],[7377,"G"]],"266":[[28,"h"],[462,"f"],[596,"h"],[757,"f"],[760,"h"],[1408,"h"],[1918,"h"],[4886,"L"]],"277":[[28,"h"],[592,"h"],[759,"f"],[761,"h"],[1409,"h"],[1924,"h"]],"592":[[28,"h"],[277,"h"],[761,"h"],[1409,"h"],[1924,"h"]],"596":[[28,"h"],[265,"h"],[266,"h"],[760,"h"],[1408,"h"],[1918,"h"]],"760":[[28,"h"],[265,"h"],[266,"h"],[462,"t"],[596,"h"],[1224,"t"],[1226,"t"],[1408,"h"],[1409,"t"],[1918,"h"]],"761":[[28,"h"],[265,"f"],[277,"h"],[459,"f"],[592,"h"],[1227,"t"],[1409,"h"],[1924,"h"]],"1408":[[28,"h"],[265,"h"],[266,"h"],[596,"h"],[760,"h"],[1918,"h"]],"1409":[[28,"h"],[277,"h"],[462,"t"],[592,"h"],[760,"t"],[761,"h"],[1226,"t"],[1924,"h"]],"1918":[[28,"h"],[265,"h"],[266,"h"],[596,"h"],[760,"h"],[1408,"h"],[3611,"m"],[6538,"v"]],"1924":[[28,"h"],[277,"h"],[592,"h"],[761,"h"],[1409,"h"],[2123,"k"],[3567,"m"]],"30":[[267,"h"],[602,"h"],[762,"h"],[826,"h"],[828,"h"],[1407,"h"],[1829,"h"]],"267":[[30,"h"],[602,"h"],[762,"h"],[826,"h"],[1407,"h"],[1829,"h"]],"602":[[30,"h"],[267,"h"],[762,"h"],[826,"h"],[828,"h"],[1407,"h"],[1829,"h"]],"762":[[30,"h"],[267,"h"],[270,"f"],[465,"t"],[602,"h"],[1200,"t"],[1407,"h"],[1829,"h"]],"826":[[30,"h"],[267,"h"],[602,"h"]],"828":[[30,"h"],[602,"h"]],"1407":[[30,"h"],[267,"h"],[465,"t"],[602,"h"],[762,"h"],[1200,"t"],[1829,"h"]],"1829":[[30,"h"],[31,"h"],[262,"h"],[267,"h"],[602,"h"],[603,"h"],[758,"h"],[762,"h"],[1407,"h"]],"31":[[262,"h"],[285,"h"],[594,"h"],[603,"h"],[758,"h"],[767,"h"],[943,"h"],[1437,"h"],[1829,"h"],[1973,"h"]],"262":[[31,"h"],[449,"f"],[603,"h"],[758,"h"],[1829,"h"]],"285":[[31,"h"],[468,"f"],[594,"h"],[672,"t"],[767,"f"],[943,"f"],[1225,"t"],[1437,"h"],[1973,"h"],[7383,"G"]],"594":[[31,"h"],[32,"h"],[285,"h"],[767,"h"],[862,"h"],[943,"h"],[1437,"h"],[1973,"h"]],"603":[[31,"h"],[262,"h"],[758,"h"],[1829,"h"]],"758":[[31,"h"],[262,"h"],[268,"f"],[280,"t"],[460,"f"],[603,"h"],[1276,"t"],[1829,"h"],[1992,"t"]],"767":[[31,"h"],[285,"f"],[468,"f"],[594,"h"],[1437,"h"],[1973,"h"]],"943":[[31,"h"],[285,"f"],[468,"f"],[594,"h"],[1437,"h"],[1973,"h"]],"32":[[283,"h"],[594,"h"],[595,"h"],[766,"h"],[862,"h"],[1412,"h"],[1531,"h"],[1986,"h"]],"283":[[32,"h"],[461,"f"],[595,"h"],[665,"f"],[766,"h"],[1412,"h"],[1531,"h"],[1986,"h"],[4870,"L"]],"595":[[32,"h"],[283,"h"],[766,"h"],[1412,"h"],[1531,"h"],[1986,"h"]],"766":[[32,"h"],[283,"h"],[595,"h"],[1412,"h"],[1531,"h"],[1986,"h"]],"862":[[32,"h"],[594,"h"]],"1412":[[32,"h"],[279,"t"],[283,"h"],[595,"h"],[765,"t"],[766,"h"],[1197,"t"],[1986,"h"]],"1531":[[32,"h"],[279,"t"],[283,"h"],[595,"h"],[765,"t"],[766,"h"],[1197,"t"],[1986,"h"]],"1986":[[32,"h"],[283,"h"],[595,"h"],[766,"h"],[1412,"h"],[1531,"h"],[2121,"k"],[6540,"v"]],"37":[[259,"h"],[614,"h"],[755,"h"],[831,"h"],[1123,"h"],[1404,"h"],[1880,"h"]],"259":[[37,"h"],[447,"f"],[614,"h"],[754,"t"],[755,"h"],[757,"t"],[831,"h"],[1123,"h"],[1201,"t"],[1230,"t"],[1399,"t"],[1400,"t"],[1404,"h"],[1880,"h"],[4932,"L"]],"614":[[37,"h"],[259,"h"],[755,"h"],[831,"h"],[1123,"h"],[1404,"h"],[1880,"h"]],"755":[[37,"h"],[258,"f"],[259,"h"],[446,"f"],[447,"t"],[614,"h"],[1123,"h"],[1229,"t"],[1404,"h"],[1405,"t"],[1880,"h"]],"831":[[37,"h"],[259,"h"],[614,"h"],[1123,"h"]],"1123":[[37,"h"],[259,"h"],[614,"h"],[755,"h"],[831,"h"],[1404,"h"],[1880,"h"]],"1404":[[37,"h"],[259,"h"],[614,"h"],[755,"h"],[1123,"h"],[1880,"h"]],"1880":[[37,"h"],[259,"h"],[614,"h"],[755,"h"],[1123,"h"],[1404,"h"],[2118,"k"]],"38":[[257,"h"],[597,"h"],[757,"h"],[1444,"h"],[1988,"h"]],"257":[[38,"h"],[597,"h"],[659,"t"],[669,"t"],[670,"f"],[757,"h"],[1255,"t"],[1257,"t"],[1444,"h"],[1988,"h"],[1998,"t"],[4815,"w"],[4905,"L"],[7399,"G"]],"597":[[38,"h"],[257,"h"],[757,"h"],[1444,"h"],[1988,"h"]],"757":[[38,"h"],[257,"h"],[259,"t"],[266,"f"],[444,"t"],[462,"f"],[597,"h"],[1201,"t"],[1202,"t"],[1399,"t"],[1444,"h"],[1988,"h"]],"1444":[[38,"h"],[257,"h"],[444,"t"],[597,"h"],[757,"h"],[1202,"t"],[1988,"h"]],"1988":[[38,"h"],[257,"h"],[597,"h"],[757,"h"],[1444,"h"],[2200,"k"]],"40":[[252,"h"],[615,"h"],[754,"h"],[832,"h"],[1881,"h"]],"252":[[40,"h"],[453,"f"],[615,"h"],[668,"t"],[752,"f"],[754,"h"],[832,"h"],[1258,"t"],[1881,"h"]],"615":[[40,"h"],[252,"h"],[754,"h"],[832,"h"],[1881,"h"]],"754":[[40,"h"],[251,"f"],[252,"h"],[259,"t"],[452,"f"],[615,"h"],[1230,"t"],[1400,"t"],[1881,"h"]],"832":[[40,"h"],[252,"h"],[615,"h"]],"1881":[[40,"h"],[252,"h"],[615,"h"],[754,"h"],[2143,"k"]],"43":[[228,"h"],[555,"h"],[670,"h"],[1397,"h"],[1932,"h"]],"228":[[43,"h"],[555,"h"],[658,"f"],[670,"h"],[748,"t"],[1235,"t"],[1397,"h"],[1932,"h"],[1962,"t"]],"555":[[43,"h"],[46,"h"],[57,"h"],[227,"h"],[228,"h"],[655,"h"],[670,"h"],[871,"h"],[1397,"h"],[1932,"h"],[1979,"h"]],"670":[[43,"h"],[228,"h"],[257,"f"],[555,"h"],[1256,"t"],[1397,"h"],[1932,"h"]],"1397":[[43,"h"],[45,"h"],[228,"h"],[239,"h"],[246,"h"],[438,"t"],[555,"h"],[608,"h"],[651,"h"],[653,"t"],[670,"h"],[1261,"t"],[1932,"h"]],"1932":[[43,"h"],[45,"h"],[228,"h"],[239,"h"],[246,"h"],[555,"h"],[608,"h"],[651,"h"],[670,"h"],[1397,"h"],[2161,"k"]],"45":[[239,"h"],[246,"h"],[608,"h"],[651,"h"],[837,"h"],[1397,"h"],[1932,"h"]],"239":[[45,"h"],[48,"h"],[167,"h"],[608,"h"],[610,"h"],[651,"h"],[652,"f"],[653,"h"],[1186,"h"],[1260,"t"],[1397,"h"],[1932,"h"],[1984,"h"],[4785,"w"],[4875,"L"]],"246":[[45,"h"],[439,"f"],[608,"h"],[651,"h"],[668,"f"],[837,"h"],[1397,"h"],[1932,"h"]],"608":[[45,"h"],[239,"h"],[246,"h"],[651,"h"],[837,"h"],[1397,"h"],[1932,"h"]],"651":[[45,"h"],[233,"f"],[239,"h"],[246,"h"],[438,"f"],[608,"h"],[1260,"t"],[1397,"h"],[1932,"h"]],"837":[[45,"h"],[246,"h"],[608,"h"]],"46":[[227,"h"],[230,"h"],[555,"h"],[559,"h"],[655,"h"],[658,"h"],[1429,"h"],[1853,"h"],[1979,"h"]],"227":[[46,"h"],[555,"h"],[655,"h"],[749,"f"],[1262,"t"],[1979,"h"]],"230":[[46,"h"],[105,"h"],[559,"h"],[562,"h"],[658,"h"],[742,"f"],[838,"h"],[1236,"t"],[1429,"h"],[1853,"h"],[7389,"G"]],"559":[[46,"h"],[51,"h"],[230,"h"],[658,"h"],[866,"h"],[1429,"h"],[1853,"h"]],"655":[[46,"h"],[227,"h"],[344,"f"],[555,"h"],[1264,"t"],[1388,"t"],[1979,"h"]],"658":[[46,"h"],[228,"f"],[230,"h"],[559,"h"],[1263,"t"],[1429,"h"],[1853,"h"]],"1429":[[46,"h"],[230,"h"],[559,"h"],[658,"h"],[1263,"t"],[1853,"h"]],"1853":[[46,"h"],[230,"h"],[559,"h"],[658,"h"],[1429,"h"],[2160,"k"],[6525,"v"]],"1979":[[46,"h"],[57,"h"],[227,"h"],[346,"h"],[555,"h"],[622,"h"],[655,"h"],[737,"h"],[1387,"h"],[3636,"m"]],"48":[[235,"h"],[239,"h"],[240,"h"],[241,"h"],[242,"h"],[609,"h"],[610,"h"],[616,"h"],[653,"h"],[667,"h"],[842,"h"],[1135,"h"],[1186,"h"],[1396,"h"],[1958,"h"],[1984,"h"]],"235":[[48,"h"],[50,"h"],[167,"h"],[522,"f"],[609,"h"],[747,"f"],[842,"h"],[1135,"h"],[1234,"t"],[1392,"t"],[1393,"h"],[7401,"G"]],"240":[[48,"h"],[50,"h"],[167,"h"],[609,"h"],[667,"f"],[747,"h"],[842,"h"],[1135,"h"],[1393,"h"]],"241":[[48,"h"],[167,"h"],[524,"f"],[616,"h"],[667,"h"],[1233,"t"],[1259,"t"],[1396,"h"],[1958,"h"],[4926,"L"]],"242":[[48,"h"],[49,"h"],[167,"h"],[525,"f"],[612,"h"],[616,"h"],[667,"h"],[745,"f"],[1232,"t"],[1395,"h"],[1396,"h"],[1884,"t"],[1958,"h"],[1980,"h"],[7374,"G"]],"609":[[48,"h"],[50,"h"],[167,"h"],[235,"h"],[240,"h"],[747,"h"],[842,"h"],[1135,"h"],[1393,"h"]],"610":[[48,"h"],[167,"h"],[239,"h"],[653,"h"],[1186,"h"],[1984,"h"]],"616":[[48,"h"],[167,"h"],[241,"h"],[242,"h"],[667,"h"],[1396,"h"],[1958,"h"]],"653":[[48,"h"],[167,"h"],[234,"f"],[239,"h"],[438,"t"],[610,"h"],[1186,"h"],[1261,"t"],[1397,"t"],[1984,"h"]],"667":[[48,"h"],[167,"h"],[240,"f"],[241,"h"],[242,"h"],[616,"h"],[1233,"t"],[1259,"t"],[1396,"h"],[1958,"h"]],"842":[[48,"h"],[167,"h"],[235,"h"],[240,"h"],[609,"h"],[1135,"h"]],"1135":[[48,"h"],[50,"h"],[167,"h"],[235,"h"],[240,"h"],[609,"h"],[747,"h"],[842,"h"],[1393,"h"]],"1186":[[48,"h"],[167,"h"],[239,"h"],[610,"h"],[653,"h"],[1984,"h"]],"1396":[[48,"h"],[167,"h"],[241,"h"],[242,"h"],[616,"h"],[667,"h"],[1233,"t"],[1958,"h"]],"1958":[[48,"h"],[167,"h"],[241,"h"],[242,"h"],[616,"h"],[667,"h"],[1396,"h"],[2201,"k"],[6254,"r"]],"1984":[[48,"h"],[167,"h"],[239,"h"],[610,"h"],[653,"h"],[1186,"h"],[2158,"k"],[6533,"v"]],"49":[[229,"h"],[242,"h"],[243,"h"],[250,"h"],[611,"h"],[612,"h"],[745,"h"],[750,"h"],[1395,"h"],[1934,"h"],[1980,"h"]],"229":[[49,"h"],[611,"h"],[750,"h"],[1934,"h"],[4888,"L"]],"243":[[49,"h"],[526,"f"],[612,"h"],[743,"f"],[744,"t"],[745,"h"],[750,"t"],[935,"f"],[1205,"t"],[1207,"t"],[1395,"h"],[1980,"h"],[4879,"L"]],"250":[[49,"h"],[611,"h"],[743,"t"],[750,"h"],[935,"t"],[1206,"t"],[1395,"t"],[1934,"h"],[4927,"L"]],"611":[[49,"h"],[229,"h"],[250,"h"],[750,"h"],[1934,"h"]],"612":[[49,"h"],[242,"h"],[243,"h"],[745,"h"],[1395,"h"],[1980,"h"]],"745":[[49,"h"],[242,"f"],[243,"h"],[525,"f"],[612,"h"],[1232,"t"],[1395,"h"],[1884,"t"],[1980,"h"]],"750":[[49,"h"],[229,"h"],[243,"t"],[249,"f"],[250,"h"],[611,"h"],[1205,"t"],[1934,"h"],[1980,"t"]],"1395":[[49,"h"],[242,"h"],[243,"h"],[250,"t"],[612,"h"],[743,"t"],[745,"h"],[935,"t"],[1206,"t"],[1980,"h"]],"1934":[[49,"h"],[229,"h"],[250,"h"],[611,"h"],[750,"h"],[3605,"m"],[6528,"v"]],"1980":[[49,"h"],[242,"h"],[243,"h"],[612,"h"],[745,"h"],[750,"t"],[1205,"t"],[1395,"h"],[2148,"k"],[3598,"m"],[6529,"v"]],"50":[[235,"h"],[240,"h"],[609,"h"],[747,"h"],[1135,"h"],[1393,"h"]],"747":[[50,"h"],[235,"f"],[240,"h"],[522,"f"],[609,"h"],[1135,"h"],[1234,"t"],[1392,"t"],[1393,"h"]],"1393":[[50,"h"],[235,"h"],[240,"h"],[609,"h"],[747,"h"],[1135,"h"]],"51":[[236,"h"],[248,"h"],[559,"h"],[560,"h"],[688,"h"],[741,"h"],[866,"h"],[1427,"h"],[1937,"h"]],"236":[[51,"h"],[741,"h"],[744,"f"],[1427,"h"]],"248":[[51,"h"],[560,"h"],[688,"h"],[1937,"h"],[4922,"L"]],"560":[[51,"h"],[93,"h"],[219,"h"],[248,"h"],[687,"h"],[688,"h"],[1937,"h"],[2010,"h"]],"688":[[51,"h"],[248,"h"],[560,"h"],[1937,"h"]],"741":[[51,"h"],[231,"f"],[232,"t"],[236,"h"],[1208,"t"],[1209,"t"],[1427,"h"],[1428,"t"]],"866":[[51,"h"],[559,"h"]],"1427":[[51,"h"],[236,"h"],[741,"h"]],"1937":[[51,"h"],[105,"h"],[218,"h"],[248,"h"],[560,"h"],[561,"h"],[688,"h"],[796,"h"],[1431,"h"],[2026,"k"]],"53":[[245,"h"],[342,"h"],[621,"h"],[739,"h"],[1389,"h"],[1856,"h"]],"245":[[53,"h"],[56,"h"],[182,"h"],[437,"f"],[621,"h"],[669,"f"],[739,"h"],[846,"h"],[1389,"h"],[1856,"h"],[7381,"G"]],"342":[[53,"h"],[182,"h"],[492,"f"],[621,"h"],[739,"h"],[1265,"t"],[1389,"h"],[1856,"h"],[7402,"G"]],"621":[[53,"h"],[56,"h"],[182,"h"],[245,"h"],[342,"h"],[739,"h"],[846,"h"],[1389,"h"],[1856,"h"]],"739":[[53,"h"],[182,"h"],[245,"h"],[342,"h"],[349,"f"],[492,"t"],[621,"h"],[1265,"t"],[1389,"h"],[1856,"h"]],"1389":[[53,"h"],[182,"h"],[245,"h"],[342,"h"],[492,"t"],[621,"h"],[739,"h"],[1265,"t"],[1856,"h"]],"1856":[[53,"h"],[58,"h"],[182,"h"],[233,"h"],[245,"h"],[342,"h"],[620,"h"],[621,"h"],[657,"h"],[739,"h"],[1389,"h"],[1390,"h"]],"56":[[245,"h"],[621,"h"],[846,"h"]],"846":[[56,"h"],[245,"h"],[621,"h"]],"57":[[346,"h"],[555,"h"],[622,"h"],[737,"h"],[871,"h"],[1387,"h"],[1979,"h"]],"346":[[57,"h"],[622,"h"],[735,"t"],[737,"h"],[1210,"t"],[1387,"h"],[1979,"h"],[4908,"L"]],"622":[[57,"h"],[62,"h"],[346,"h"],[737,"h"],[848,"h"],[1387,"h"],[1979,"h"]],"737":[[57,"h"],[343,"t"],[346,"h"],[350,"f"],[356,"t"],[485,"f"],[622,"h"],[1211,"t"],[1212,"t"],[1387,"h"],[1857,"t"],[1979,"h"]],"871":[[57,"h"],[555,"h"]],"1387":[[57,"h"],[61,"h"],[346,"h"],[354,"t"],[407,"h"],[622,"h"],[624,"h"],[645,"h"],[737,"h"],[1240,"t"],[1964,"h"],[1979,"h"]],"58":[[233,"h"],[620,"h"],[657,"h"],[1390,"h"],[1856,"h"]],"233":[[58,"h"],[438,"f"],[620,"h"],[651,"f"],[657,"h"],[1390,"h"],[1856,"h"],[4874,"L"]],"620":[[58,"h"],[233,"h"],[657,"h"],[1390,"h"],[1856,"h"]],"657":[[58,"h"],[233,"h"],[341,"f"],[491,"f"],[620,"h"],[1266,"t"],[1390,"h"],[1856,"h"]],"1390":[[58,"h"],[233,"h"],[341,"t"],[620,"h"],[657,"h"],[1266,"t"],[1856,"h"]],"61":[[407,"h"],[624,"h"],[645,"h"],[849,"h"],[1387,"h"],[1964,"h"]],"407":[[61,"h"],[536,"f"],[624,"h"],[645,"h"],[849,"h"],[1299,"t"],[1387,"h"],[1964,"h"],[4884,"L"]],"624":[[61,"h"],[407,"h"],[645,"h"],[849,"h"],[1387,"h"],[1964,"h"]],"645":[[61,"h"],[354,"f"],[407,"h"],[624,"h"],[1240,"t"],[1387,"h"],[1964,"h"]],"849":[[61,"h"],[407,"h"],[624,"h"]],"1964":[[61,"h"],[407,"h"],[624,"h"],[645,"h"],[1387,"h"],[2173,"k"],[6522,"v"]],"62":[[330,"h"],[622,"h"],[623,"h"],[732,"h"],[848,"h"],[1386,"h"],[1977,"h"]],"623":[[62,"h"],[330,"h"],[732,"h"],[1386,"h"],[1977,"h"]],"732":[[62,"h"],[330,"h"],[337,"f"],[489,"f"],[623,"h"],[1241,"t"],[1386,"h"],[1977,"h"]],"848":[[62,"h"],[622,"h"]],"1386":[[62,"h"],[330,"h"],[337,"t"],[489,"t"],[623,"h"],[732,"h"],[1241,"t"],[1977,"h"]],"1977":[[62,"h"],[330,"h"],[623,"h"],[732,"h"],[1386,"h"],[2171,"k"]],"63":[[364,"h"],[376,"h"],[586,"h"],[628,"h"],[773,"h"],[1373,"h"],[1877,"h"],[1956,"h"]],"364":[[63,"h"],[586,"h"],[772,"t"],[773,"h"],[1280,"t"],[1373,"h"],[1956,"h"],[4901,"L"]],"376":[[63,"h"],[628,"h"],[1877,"h"]],"586":[[63,"h"],[364,"h"],[773,"h"],[1373,"h"],[1956,"h"]],"628":[[63,"h"],[376,"h"],[1877,"h"]],"773":[[63,"h"],[364,"h"],[374,"f"],[500,"f"],[510,"t"],[586,"h"],[1362,"t"],[1373,"h"],[1956,"h"]],"1373":[[63,"h"],[66,"h"],[173,"h"],[364,"h"],[510,"t"],[586,"h"],[773,"h"],[1362,"t"],[1956,"h"]],"1877":[[63,"h"],[66,"h"],[173,"h"],[363,"h"],[376,"h"],[569,"h"],[628,"h"],[771,"h"],[1402,"h"],[2074,"k"]],"1956":[[63,"h"],[66,"h"],[173,"h"],[364,"h"],[586,"h"],[772,"t"],[773,"h"],[1280,"t"],[1373,"h"],[2064,"k"],[6517,"v"]],"64":[[322,"h"],[327,"h"],[360,"h"],[570,"h"],[577,"h"],[649,"h"],[791,"h"],[1424,"h"]],"322":[[64,"h"],[577,"h"],[648,"f"],[791,"h"]],"327":[[64,"h"],[514,"f"],[570,"h"],[649,"f"],[1424,"h"],[4919,"L"]],"360":[[64,"h"],[570,"h"],[649,"h"],[774,"f"],[1424,"h"],[4803,"w"]],"570":[[64,"h"],[327,"h"],[360,"h"],[649,"h"],[1424,"h"]],"577":[[64,"h"],[322,"h"],[791,"h"]],"649":[[64,"h"],[326,"t"],[327,"f"],[360,"h"],[513,"t"],[514,"f"],[570,"h"],[1360,"t"],[1378,"t"],[1424,"h"]],"1424":[[64,"h"],[327,"h"],[360,"h"],[570,"h"],[649,"h"]],"66":[[363,"h"],[569,"h"],[771,"h"],[1373,"h"],[1402,"h"],[1877,"h"],[1956,"h"]],"363":[[66,"h"],[173,"h"],[569,"h"],[771,"h"],[1402,"h"],[1877,"h"]],"569":[[66,"h"],[173,"h"],[363,"h"],[771,"h"],[1402,"h"],[1877,"h"]],"771":[[66,"h"],[173,"h"],[225,"f"],[363,"h"],[569,"h"],[1334,"t"],[1402,"h"],[1877,"h"]],"1402":[[66,"h"],[104,"h"],[173,"h"],[220,"h"],[363,"h"],[556,"h"],[569,"h"],[771,"h"],[797,"h"],[1877,"h"]],"71":[[361,"h"],[362,"h"],[571,"h"],[648,"h"],[860,"h"],[1544,"h"],[1909,"h"]],"361":[[71,"h"],[73,"h"],[504,"f"],[571,"h"],[587,"h"],[648,"h"],[775,"t"],[777,"f"],[858,"h"],[1140,"h"],[1347,"t"],[1366,"h"],[1544,"h"],[1909,"h"],[1974,"h"],[4792,"w"],[7376,"G"]],"362":[[71,"h"],[571,"h"],[648,"h"],[860,"h"],[1544,"h"],[1909,"h"]],"571":[[71,"h"],[361,"h"],[362,"h"],[648,"h"],[860,"h"],[1544,"h"],[1909,"h"]],"648":[[71,"h"],[322,"f"],[361,"h"],[362,"h"],[571,"h"],[1544,"h"],[1909,"h"]],"860":[[71,"h"],[362,"h"],[571,"h"]],"1544":[[71,"h"],[74,"h"],[361,"h"],[362,"h"],[368,"h"],[567,"h"],[571,"h"],[648,"h"],[778,"h"],[1162,"h"],[1909,"h"],[1999,"h"]],"1909":[[71,"h"],[78,"h"],[294,"h"],[361,"h"],[362,"h"],[564,"h"],[571,"h"],[648,"h"],[788,"h"],[1162,"h"],[1544,"h"],[3510,"m"]],"73":[[361,"h"],[587,"h"],[777,"h"],[858,"h"],[1140,"h"],[1366,"h"],[1974,"h"]],"587":[[73,"h"],[361,"h"],[777,"h"],[858,"h"],[1140,"h"],[1366,"h"],[1974,"h"]],"777":[[73,"h"],[361,"f"],[504,"f"],[587,"h"],[1140,"h"],[1366,"h"],[1974,"h"]],"858":[[73,"h"],[361,"h"],[587,"h"]],"1140":[[73,"h"],[361,"h"],[587,"h"],[777,"h"],[1366,"h"],[1974,"h"]],"1366":[[73,"h"],[361,"h"],[587,"h"],[777,"h"],[1140,"h"],[1974,"h"]],"1974":[[73,"h"],[361,"h"],[587,"h"],[777,"h"],[1140,"h"],[1366,"h"],[2067,"k"]],"74":[[368,"h"],[567,"h"],[778,"h"],[1162,"h"],[1544,"h"],[1999,"h"]],"368":[[74,"h"],[567,"h"],[778,"h"],[781,"t"],[1162,"h"],[1359,"t"],[1544,"h"],[1999,"h"],[4877,"L"]],"778":[[74,"h"],[298,"t"],[328,"f"],[368,"h"],[567,"h"],[1162,"h"],[1344,"t"],[1544,"h"],[1999,"h"]],"75":[[288,"h"],[565,"h"],[791,"h"],[1425,"h"],[1886,"h"]],"288":[[75,"h"],[565,"h"],[682,"t"],[789,"t"],[791,"h"],[1352,"t"],[1354,"t"],[1425,"h"],[1886,"h"],[1904,"t"],[4930,"L"]],"565":[[75,"h"],[77,"h"],[80,"h"],[288,"h"],[323,"h"],[680,"h"],[791,"h"],[851,"h"],[1420,"h"],[1425,"h"],[1886,"h"],[2002,"h"]],"77":[[287,"h"],[289,"h"],[297,"h"],[564,"h"],[565,"h"],[678,"h"],[683,"h"],[815,"h"],[851,"h"],[1417,"h"],[1426,"h"],[1906,"h"],[1961,"h"]],"287":[[77,"h"],[494,"f"],[683,"f"],[793,"t"],[815,"h"],[1331,"t"],[1426,"h"],[1961,"h"],[4890,"L"],[7380,"G"]],"289":[[77,"h"],[498,"f"],[564,"h"],[678,"h"],[680,"f"],[780,"t"],[789,"t"],[1350,"t"],[1355,"t"],[1417,"h"],[1906,"h"],[1960,"t"],[4807,"w"],[7370,"G"]],"297":[[77,"h"],[564,"h"],[678,"h"],[787,"f"],[1221,"t"],[1417,"h"],[1887,"t"],[1906,"h"],[4891,"L"]],"564":[[77,"h"],[78,"h"],[87,"h"],[289,"h"],[294,"h"],[297,"h"],[323,"h"],[678,"h"],[788,"h"],[852,"h"],[1162,"h"],[1417,"h"],[1906,"h"],[1909,"h"]],"678":[[77,"h"],[289,"h"],[296,"t"],[297,"h"],[373,"f"],[564,"h"],[1339,"t"],[1417,"h"],[1906,"h"]],"683":[[77,"h"],[287,"f"],[323,"t"],[494,"f"],[495,"t"],[1348,"t"],[1425,"t"],[1426,"h"],[1961,"h"]],"815":[[77,"h"],[287,"h"]],"851":[[77,"h"],[565,"h"]],"1417":[[77,"h"],[289,"h"],[297,"h"],[564,"h"],[678,"h"],[1906,"h"]],"1426":[[77,"h"],[287,"h"],[683,"h"],[1961,"h"]],"1906":[[77,"h"],[289,"h"],[297,"h"],[564,"h"],[678,"h"],[1417,"h"],[2362,"k"],[6546,"v"]],"1961":[[77,"h"],[287,"h"],[683,"h"],[1426,"h"],[2188,"k"]],"78":[[293,"h"],[294,"h"],[564,"h"],[585,"h"],[786,"h"],[788,"h"],[1162,"h"],[1908,"h"],[1909,"h"]],"293":[[78,"h"],[585,"h"],[664,"f"],[786,"h"],[1908,"h"],[4925,"L"]],"585":[[78,"h"],[293,"h"],[786,"h"],[1908,"h"]],"786":[[78,"h"],[290,"f"],[293,"h"],[585,"h"],[1353,"t"],[1356,"t"],[1883,"t"],[1908,"h"]],"788":[[78,"h"],[294,"h"],[296,"f"],[520,"f"],[564,"h"],[1162,"h"],[1909,"h"]],"1908":[[78,"h"],[293,"h"],[585,"h"],[786,"h"],[2344,"k"]],"80":[[323,"h"],[565,"h"],[680,"h"],[1420,"h"],[2002,"h"]],"323":[[80,"h"],[87,"h"],[495,"f"],[564,"h"],[565,"h"],[680,"h"],[683,"t"],[684,"t"],[852,"h"],[1162,"h"],[1348,"t"],[1351,"t"],[1420,"h"],[1425,"t"],[2002,"h"],[7398,"G"]],"680":[[80,"h"],[289,"f"],[323,"h"],[324,"t"],[498,"f"],[565,"h"],[1342,"t"],[1420,"h"],[1423,"t"],[2002,"h"]],"1420":[[80,"h"],[323,"h"],[565,"h"],[680,"h"],[2002,"h"]],"2002":[[80,"h"],[323,"h"],[565,"h"],[680,"h"],[1420,"h"],[2346,"k"]],"87":[[323,"h"],[564,"h"],[568,"h"],[779,"h"],[852,"h"],[1162,"h"],[1421,"h"],[1999,"h"]],"568":[[87,"h"],[779,"h"],[1162,"h"],[1421,"h"],[1999,"h"]],"779":[[87,"h"],[326,"t"],[513,"t"],[568,"h"],[1162,"h"],[1343,"t"],[1421,"h"],[1999,"h"]],"852":[[87,"h"],[323,"h"],[564,"h"],[1162,"h"]],"88":[[290,"h"],[295,"h"],[296,"h"],[581,"h"],[626,"h"],[677,"h"],[784,"h"],[1415,"h"],[1416,"h"],[1996,"h"]],"290":[[88,"h"],[581,"h"],[677,"h"],[786,"f"],[1353,"t"],[1356,"t"],[1415,"h"],[1883,"t"],[4784,"w"],[4899,"L"]],"295":[[88,"h"],[519,"f"],[626,"h"],[675,"t"],[676,"f"],[784,"h"],[1340,"t"],[1416,"h"],[1996,"h"]],"581":[[88,"h"],[290,"h"],[677,"h"],[1415,"h"]],"677":[[88,"h"],[290,"h"],[301,"t"],[501,"t"],[581,"h"],[1336,"t"],[1415,"h"]],"784":[[88,"h"],[294,"f"],[295,"h"],[296,"h"],[518,"f"],[626,"h"],[1416,"h"],[1996,"h"]],"1415":[[88,"h"],[290,"h"],[301,"t"],[501,"t"],[581,"h"],[677,"h"],[1336,"t"]],"1416":[[88,"h"],[295,"h"],[296,"h"],[626,"h"],[784,"h"],[1996,"h"]],"1996":[[88,"h"],[295,"h"],[296,"h"],[626,"h"],[784,"h"],[1416,"h"],[3496,"m"]],"91":[[301,"h"],[588,"h"],[782,"h"],[783,"h"],[861,"h"],[1436,"h"],[1994,"h"]],"301":[[91,"h"],[92,"h"],[501,"f"],[588,"h"],[589,"h"],[677,"t"],[782,"h"],[783,"f"],[785,"t"],[1336,"t"],[1337,"t"],[1338,"t"],[1341,"t"],[1415,"t"],[1431,"t"],[1436,"h"],[1946,"h"],[1994,"h"]],"588":[[91,"h"],[97,"h"],[224,"h"],[301,"h"],[303,"h"],[673,"h"],[782,"h"],[861,"h"],[1436,"h"],[1994,"h"]],"782":[[91,"h"],[92,"h"],[299,"h"],[301,"h"],[303,"f"],[501,"t"],[502,"f"],[588,"h"],[589,"h"],[1338,"t"],[1436,"h"],[1946,"h"],[1994,"h"]],"783":[[91,"h"],[301,"f"],[501,"f"],[1337,"t"],[1436,"h"],[1994,"h"]],"861":[[91,"h"],[588,"h"],[1436,"h"]],"1436":[[91,"h"],[301,"h"],[501,"t"],[588,"h"],[782,"h"],[783,"h"],[861,"h"],[1338,"t"],[1994,"h"]],"1994":[[91,"h"],[301,"h"],[588,"h"],[782,"h"],[783,"h"],[1436,"h"],[2047,"k"]],"92":[[299,"h"],[301,"h"],[589,"h"],[782,"h"],[1946,"h"]],"299":[[92,"h"],[589,"h"],[782,"h"],[792,"f"],[1946,"h"]],"589":[[92,"h"],[299,"h"],[301,"h"],[782,"h"],[1946,"h"]],"93":[[219,"h"],[556,"h"],[560,"h"],[687,"h"],[855,"h"],[2010,"h"]],"219":[[93,"h"],[560,"h"],[687,"h"],[689,"f"],[2010,"h"]],"556":[[93,"h"],[94,"h"],[104,"h"],[216,"h"],[220,"h"],[792,"h"],[797,"h"],[855,"h"],[1402,"h"],[2013,"h"]],"687":[[93,"h"],[216,"f"],[219,"h"],[560,"h"],[1326,"t"],[2010,"h"]],"855":[[93,"h"],[556,"h"]],"2010":[[93,"h"],[98,"h"],[219,"h"],[560,"h"],[687,"h"],[1326,"t"],[2034,"k"]],"94":[[216,"h"],[556,"h"],[792,"h"],[2013,"h"]],"216":[[94,"h"],[556,"h"],[686,"t"],[687,"f"],[792,"h"],[794,"t"],[1325,"t"],[1330,"t"],[1433,"t"],[2013,"h"],[4904,"L"]],"792":[[94,"h"],[216,"h"],[299,"f"],[556,"h"],[1332,"t"],[2013,"h"]],"2013":[[94,"h"],[216,"h"],[556,"h"],[792,"h"],[2041,"k"]],"97":[[217,"h"],[224,"h"],[303,"h"],[562,"h"],[588,"h"],[673,"h"],[795,"h"],[954,"h"],[1902,"h"]],"217":[[97,"h"],[429,"f"],[562,"h"],[795,"f"],[954,"f"],[1327,"t"],[1902,"h"],[7375,"G"]],"224":[[97,"h"],[588,"h"],[673,"h"],[674,"f"],[4878,"L"]],"303":[[97,"h"],[502,"f"],[588,"h"],[673,"h"],[782,"f"],[7382,"G"]],"562":[[97,"h"],[105,"h"],[217,"h"],[230,"h"],[795,"h"],[838,"h"],[954,"h"],[1902,"h"]],"673":[[97,"h"],[224,"h"],[300,"t"],[303,"h"],[588,"h"],[1333,"t"],[1430,"t"]],"795":[[97,"h"],[217,"f"],[429,"f"],[562,"h"],[1327,"t"],[1902,"h"]],"954":[[97,"h"],[217,"f"],[429,"f"],[562,"h"],[1327,"t"],[1902,"h"]],"1902":[[97,"h"],[217,"h"],[562,"h"],[795,"h"],[954,"h"],[2037,"k"],[3633,"m"]],"98":[[561,"h"],[868,"h"],[2010,"h"]],"561":[[98,"h"],[104,"h"],[105,"h"],[218,"h"],[292,"h"],[796,"h"],[868,"h"],[951,"h"],[1431,"h"],[1937,"h"],[2007,"h"]],"868":[[98,"h"],[561,"h"]],"104":[[220,"h"],[292,"h"],[556,"h"],[561,"h"],[797,"h"],[951,"h"],[1402,"h"],[1431,"h"],[2007,"h"]],"220":[[104,"h"],[556,"h"],[690,"f"],[797,"h"],[1335,"t"],[1402,"h"],[4915,"L"]],"292":[[104,"h"],[510,"f"],[561,"h"],[951,"h"],[1431,"h"],[2007,"h"],[4894,"L"]],"797":[[104,"h"],[220,"h"],[556,"h"],[1402,"h"]],"951":[[104,"h"],[292,"h"],[561,"h"],[1431,"h"],[2007,"h"]],"1431":[[104,"h"],[105,"h"],[218,"h"],[292,"h"],[301,"t"],[501,"t"],[561,"h"],[785,"t"],[796,"h"],[951,"h"],[1341,"t"],[1937,"h"],[2007,"h"]],"2007":[[104,"h"],[292,"h"],[561,"h"],[951,"h"],[1431,"h"],[2028,"k"],[3617,"m"],[6548,"v"]],"105":[[218,"h"],[230,"h"],[561,"h"],[562,"h"],[796,"h"],[838,"h"],[1431,"h"],[1937,"h"]],"218":[[105,"h"],[561,"h"],[796,"f"],[1328,"t"],[1431,"h"],[1937,"h"]],"796":[[105,"h"],[218,"f"],[561,"h"],[1328,"t"],[1431,"h"],[1937,"h"]],"838":[[105,"h"],[230,"h"],[562,"h"]],"107":[[226,"h"],[557,"h"],[558,"h"],[798,"h"],[872,"h"],[1445,"h"],[1970,"h"]],"226":[[107,"h"],[433,"f"],[557,"h"],[798,"f"],[1329,"t"],[1445,"h"],[1970,"h"],[4778,"w"],[7369,"G"]],"557":[[107,"h"],[226,"h"],[798,"h"],[1445,"h"],[1970,"h"]],"558":[[107,"h"]],"798":[[107,"h"],[226,"f"],[433,"f"],[557,"h"],[1329,"t"],[1445,"h"],[1970,"h"]],"872":[[107,"h"]],"1970":[[107,"h"],[226,"h"],[557,"h"],[798,"h"],[1445,"h"],[2169,"k"],[3486,"m"],[6513,"v"]],"110":[[215,"h"],[554,"h"],[685,"h"],[856,"h"],[1157,"h"],[1969,"h"]],"215":[[110,"h"],[425,"f"],[554,"h"],[685,"f"],[856,"h"],[1157,"h"],[1324,"t"],[1434,"t"],[1969,"h"],[4777,"w"],[7368,"G"]],"554":[[110,"h"],[215,"h"],[685,"h"],[856,"h"],[1157,"h"],[1969,"h"]],"685":[[110,"h"],[215,"f"],[425,"f"],[554,"h"],[1157,"h"],[1324,"t"],[1434,"t"],[1969,"h"]],"856":[[110,"h"],[215,"h"],[554,"h"],[1157,"h"]],"1157":[[110,"h"],[215,"h"],[554,"h"],[685,"h"],[856,"h"],[1969,"h"]],"1969":[[110,"h"],[215,"h"],[554,"h"],[685,"h"],[1157,"h"],[2045,"k"],[3649,"m"],[6554,"v"]],"114":[[701,"h"],[1553,"h"]],"701":[[114,"h"],[408,"f"],[1305,"t"],[1553,"h"]],"1553":[[114,"h"],[408,"t"],[701,"h"],[1305,"t"]],"115":[[703,"h"]],"703":[[115,"h"],[409,"f"],[1306,"t"],[1551,"t"]],"116":[[423,"h"],[704,"h"]],"423":[[116,"h"],[704,"f"],[4917,"L"]],"704":[[116,"h"],[423,"f"],[1307,"t"],[1547,"t"]],"154":[[1162,"h"],[1421,"h"],[1999,"h"]],"167":[[235,"h"],[239,"h"],[240,"h"],[241,"h"],[242,"h"],[609,"h"],[610,"h"],[616,"h"],[653,"h"],[667,"h"],[842,"h"],[1135,"h"],[1186,"h"],[1396,"h"],[1958,"h"],[1984,"h"]],"171":[[307,"h"],[580,"h"],[721,"h"],[823,"h"],[1972,"h"]],"173":[[363,"h"],[569,"h"],[771,"h"],[1373,"h"],[1402,"h"],[1877,"h"],[1956,"h"]],"178":[[313,"h"],[583,"h"],[647,"h"],[1141,"h"],[1851,"h"]],"182":[[245,"h"],[342,"h"],[621,"h"],[739,"h"],[1389,"h"],[1856,"h"]],"186":[[268,"h"],[604,"h"],[759,"h"],[1437,"h"],[1973,"h"]],"425":[[215,"f"],[685,"f"],[1324,"t"],[1434,"t"]],"1324":[[215,"t"],[425,"t"],[685,"t"],[1434,"t"]],"1434":[[215,"t"],[425,"t"],[685,"t"],[1324,"t"]],"686":[[216,"t"],[1325,"t"],[1433,"t"]],"794":[[216,"t"],[1330,"t"]],"1325":[[216,"t"],[686,"t"],[1433,"t"]],"1330":[[216,"t"],[794,"t"]],"1433":[[216,"t"],[686,"t"],[1325,"t"]],"429":[[217,"f"],[795,"f"],[954,"f"],[1327,"t"]],"1327":[[217,"t"],[429,"t"],[795,"t"],[954,"t"]],"1328":[[218,"t"],[796,"t"]],"689":[[219,"f"]],"690":[[220,"f"],[1335,"t"]],"1335":[[220,"t"],[690,"t"]],"221":[[769,"t"],[1196,"t"],[4869,"L"]],"769":[[221,"t"],[286,"f"],[469,"f"],[1196,"t"]],"1196":[[221,"t"],[769,"t"]],"222":[[672,"f"]],"672":[[222,"f"],[285,"t"],[468,"t"],[1225,"t"]],"674":[[224,"f"],[304,"f"],[511,"f"]],"225":[[771,"f"],[1334,"t"]],"1334":[[225,"t"],[771,"t"]],"433":[[226,"f"],[798,"f"],[1329,"t"]],"1329":[[226,"t"],[433,"t"],[798,"t"]],"749":[[227,"f"],[1262,"t"]],"1262":[[227,"t"],[749,"t"]],"748":[[228,"t"],[1235,"t"],[1962,"t"]],"1235":[[228,"t"],[748,"t"],[1962,"t"]],"1962":[[228,"t"],[748,"t"],[1235,"t"],[2139,"k"]],"742":[[230,"f"],[435,"t"],[1236,"t"]],"1236":[[230,"t"],[435,"t"],[742,"t"]],"231":[[741,"f"],[4883,"L"]],"232":[[740,"t"],[741,"t"],[1208,"t"],[1209,"t"],[1278,"t"],[1403,"t"],[1428,"t"],[4892,"L"]],"740":[[232,"t"],[238,"f"],[436,"f"],[1278,"t"],[1403,"t"]],"1208":[[232,"t"],[741,"t"],[1428,"t"]],"1209":[[232,"t"],[741,"t"]],"1278":[[232,"t"],[740,"t"],[1403,"t"]],"1403":[[232,"t"],[740,"t"],[1278,"t"]],"1428":[[232,"t"],[741,"t"],[1208,"t"]],"438":[[233,"f"],[651,"f"],[653,"t"],[1261,"t"],[1397,"t"]],"234":[[653,"f"]],"522":[[235,"f"],[747,"f"],[1234,"t"],[1392,"t"]],"1234":[[235,"t"],[522,"t"],[747,"t"],[1392,"t"]],"1392":[[235,"t"],[522,"t"],[747,"t"],[1234,"t"]],"744":[[236,"f"],[243,"t"],[1207,"t"]],"237":[[523,"f"]],"523":[[237,"f"]],"238":[[436,"f"],[740,"f"],[4887,"L"]],"436":[[238,"f"],[740,"f"]],"652":[[239,"f"]],"1260":[[239,"t"],[651,"t"]],"524":[[241,"f"]],"1233":[[241,"t"],[667,"t"],[1396,"t"]],"1259":[[241,"t"],[667,"t"]],"525":[[242,"f"],[745,"f"],[1232,"t"],[1884,"t"]],"1232":[[242,"t"],[525,"t"],[745,"t"],[1884,"t"]],"1884":[[242,"t"],[525,"t"],[745,"t"],[1232,"t"],[2149,"k"],[3596,"m"]],"526":[[243,"f"],[743,"f"],[935,"f"]],"743":[[243,"f"],[250,"t"],[526,"f"],[1206,"t"],[1395,"t"]],"935":[[243,"f"],[250,"t"],[526,"f"],[1206,"t"],[1395,"t"]],"1205":[[243,"t"],[750,"t"],[1980,"t"]],"1207":[[243,"t"],[744,"t"]],"437":[[245,"f"],[669,"f"]],"669":[[245,"f"],[257,"t"],[437,"f"],[1257,"t"]],"439":[[246,"f"],[668,"f"]],"668":[[246,"f"],[252,"t"],[439,"f"],[453,"t"],[1258,"t"]],"247":[[753,"f"]],"753":[[247,"f"],[253,"t"],[1231,"t"]],"249":[[750,"f"]],"1206":[[250,"t"],[743,"t"],[935,"t"],[1395,"t"]],"251":[[452,"f"],[754,"f"]],"452":[[251,"f"],[754,"f"]],"453":[[252,"f"],[668,"t"],[752,"f"],[1258,"t"]],"752":[[252,"f"],[260,"t"],[453,"f"],[1203,"t"]],"1258":[[252,"t"],[453,"t"],[668,"t"]],"253":[[753,"t"],[1231,"t"],[4911,"L"]],"1231":[[253,"t"],[753,"t"]],"254":[[454,"f"],[751,"f"]],"454":[[254,"f"],[751,"f"]],"751":[[254,"f"],[450,"t"],[454,"f"],[1204,"t"]],"256":[[450,"f"],[4921,"L"]],"450":[[256,"f"],[751,"t"],[1204,"t"]],"659":[[257,"t"],[1255,"t"],[1998,"t"]],"1255":[[257,"t"],[659,"t"],[1998,"t"]],"1257":[[257,"t"],[669,"t"]],"1998":[[257,"t"],[659,"t"],[1255,"t"],[2134,"k"]],"258":[[446,"f"],[755,"f"],[756,"t"],[1228,"t"]],"446":[[258,"f"],[755,"f"]],"756":[[258,"t"],[275,"f"],[1223,"t"],[1228,"t"]],"1228":[[258,"t"],[756,"t"]],"447":[[259,"f"],[755,"t"],[1229,"t"],[1405,"t"]],"1201":[[259,"t"],[757,"t"],[1399,"t"]],"1230":[[259,"t"],[754,"t"],[1400,"t"]],"1399":[[259,"t"],[757,"t"],[1201,"t"]],"1400":[[259,"t"],[754,"t"],[1230,"t"]],"260":[[444,"f"],[752,"t"],[1203,"t"],[4880,"L"]],"444":[[260,"f"],[757,"t"],[1202,"t"],[1444,"t"]],"1203":[[260,"t"],[752,"t"]],"449":[[262,"f"]],"441":[[263,"f"],[660,"f"],[1254,"t"],[1411,"t"]],"1254":[[263,"t"],[441,"t"],[660,"t"],[1411,"t"]],"264":[[458,"f"]],"458":[[264,"f"]],"459":[[265,"f"],[661,"t"],[761,"f"],[1227,"t"],[1253,"t"]],"661":[[265,"t"],[281,"f"],[455,"f"],[459,"t"],[1253,"t"]],"1227":[[265,"t"],[459,"t"],[761,"t"]],"1253":[[265,"t"],[459,"t"],[661,"t"]],"462":[[266,"f"],[757,"f"],[760,"t"],[1224,"t"],[1226,"t"],[1409,"t"]],"460":[[268,"f"],[758,"f"]],"269":[[464,"f"],[4914,"L"]],"464":[[269,"f"]],"270":[[762,"f"],[7394,"G"]],"271":[[465,"f"],[4893,"L"]],"465":[[271,"f"],[762,"t"],[1200,"t"],[1407,"t"]],"272":[[466,"f"]],"466":[[272,"f"]],"1273":[[273,"t"]],"1279":[[273,"t"],[1973,"t"]],"275":[[756,"f"]],"279":[[765,"t"],[1197,"t"],[1412,"t"],[1531,"t"],[4912,"L"]],"765":[[279,"t"],[284,"f"],[1197,"t"],[1412,"t"],[1531,"t"]],"1197":[[279,"t"],[765,"t"],[1412,"t"],[1531,"t"]],"280":[[451,"f"],[758,"t"],[770,"f"],[1276,"t"],[1992,"t"]],"451":[[280,"f"],[770,"f"]],"770":[[280,"f"],[286,"t"],[451,"f"],[1198,"t"]],"1276":[[280,"t"],[758,"t"],[1992,"t"]],"1992":[[280,"t"],[758,"t"],[1276,"t"],[2111,"k"],[6539,"v"]],"281":[[455,"f"],[661,"f"],[663,"t"],[1251,"t"],[1414,"t"],[4881,"L"]],"455":[[281,"f"],[661,"f"]],"1251":[[281,"t"],[663,"t"],[1414,"t"]],"456":[[282,"f"],[764,"f"]],"461":[[283,"f"],[665,"f"]],"665":[[283,"f"],[284,"t"],[461,"f"],[1252,"t"]],"284":[[665,"t"],[765,"f"],[1252,"t"],[4789,"w"],[4931,"L"]],"1252":[[284,"t"],[665,"t"]],"468":[[285,"f"],[672,"t"],[767,"f"],[943,"f"],[1225,"t"]],"1225":[[285,"t"],[468,"t"],[672,"t"]],"286":[[469,"f"],[769,"f"],[770,"t"],[1198,"t"]],"469":[[286,"f"],[769,"f"]],"1198":[[286,"t"],[770,"t"]],"494":[[287,"f"],[683,"f"]],"793":[[287,"t"],[1331,"t"]],"1331":[[287,"t"],[793,"t"]],"682":[[288,"t"],[1354,"t"],[1904,"t"]],"789":[[288,"t"],[289,"t"],[372,"f"],[498,"t"],[1352,"t"],[1355,"t"],[1960,"t"]],"1352":[[288,"t"],[789,"t"]],"1354":[[288,"t"],[682,"t"],[1904,"t"]],"1904":[[288,"t"],[682,"t"],[1354,"t"],[2187,"k"],[3547,"m"]],"498":[[289,"f"],[680,"f"],[780,"t"],[789,"t"],[1350,"t"],[1355,"t"],[1960,"t"]],"780":[[289,"t"],[366,"f"],[498,"t"],[512,"f"],[1350,"t"]],"1350":[[289,"t"],[498,"t"],[780,"t"]],"1355":[[289,"t"],[498,"t"],[789,"t"],[1960,"t"]],"1960":[[289,"t"],[498,"t"],[789,"t"],[1355,"t"],[2181,"k"]],"1353":[[290,"t"],[786,"t"]],"1356":[[290,"t"],[786,"t"],[1883,"t"]],"1883":[[290,"t"],[786,"t"],[1356,"t"],[2196,"k"]],"291":[[509,"f"],[781,"f"]],"509":[[291,"f"],[781,"f"]],"781":[[291,"f"],[368,"t"],[509,"f"],[1359,"t"]],"510":[[292,"f"],[773,"t"],[1362,"t"],[1373,"t"]],"664":[[293,"f"]],"518":[[294,"f"],[784,"f"]],"519":[[295,"f"],[675,"t"],[676,"f"],[1340,"t"]],"675":[[295,"t"],[519,"t"],[1340,"t"]],"676":[[295,"f"],[519,"f"]],"1340":[[295,"t"],[519,"t"],[675,"t"]],"520":[[296,"f"],[788,"f"]],"646":[[296,"t"],[306,"f"],[1247,"t"]],"1247":[[296,"t"],[646,"t"]],"1248":[[296,"t"],[1915,"t"]],"1339":[[296,"t"],[678,"t"]],"1915":[[296,"t"],[1248,"t"],[2102,"k"]],"787":[[297,"f"]],"1221":[[297,"t"],[1887,"t"]],"1887":[[297,"t"],[1221,"t"],[2049,"k"]],"298":[[775,"f"],[776,"t"],[778,"t"],[1194,"t"],[1344,"t"],[1346,"t"],[1418,"t"],[1879,"t"],[4923,"L"]],"775":[[298,"f"],[361,"t"],[504,"t"],[1347,"t"]],"1194":[[298,"t"],[1879,"t"]],"1344":[[298,"t"],[778,"t"]],"1346":[[298,"t"],[776,"t"],[1418,"t"]],"1418":[[298,"t"],[776,"t"],[1346,"t"]],"1879":[[298,"t"],[1194,"t"],[2048,"k"]],"300":[[673,"t"],[785,"f"],[1333,"t"],[1365,"t"],[1430,"t"],[4865,"L"]],"785":[[300,"f"],[301,"t"],[501,"t"],[1341,"t"],[1431,"t"]],"1333":[[300,"t"],[673,"t"],[1430,"t"]],"1365":[[300,"t"]],"1430":[[300,"t"],[673,"t"],[1333,"t"]],"501":[[301,"f"],[677,"t"],[782,"t"],[783,"f"],[785,"t"],[1336,"t"],[1337,"t"],[1338,"t"],[1341,"t"],[1415,"t"],[1431,"t"],[1436,"t"]],"1336":[[301,"t"],[501,"t"],[677,"t"],[1415,"t"]],"1337":[[301,"t"],[501,"t"],[783,"t"]],"1338":[[301,"t"],[501,"t"],[782,"t"],[1436,"t"]],"1341":[[301,"t"],[501,"t"],[785,"t"],[1431,"t"]],"502":[[303,"f"],[782,"f"]],"304":[[511,"f"],[674,"f"]],"511":[[304,"f"],[674,"f"]],"305":[[776,"f"]],"483":[[307,"f"],[722,"t"],[1220,"t"],[1377,"t"]],"1220":[[307,"t"],[483,"t"],[722,"t"],[1377,"t"]],"515":[[308,"f"],[720,"f"]],"720":[[308,"f"],[515,"f"],[1249,"t"],[1971,"t"]],"1193":[[308,"t"],[721,"t"],[1371,"t"]],"1249":[[308,"t"],[720,"t"],[1971,"t"]],"309":[[516,"f"],[719,"t"],[721,"f"],[1222,"t"],[4900,"L"]],"516":[[309,"f"],[721,"f"],[1270,"t"],[1440,"t"]],"1222":[[309,"t"],[719,"t"]],"310":[[517,"f"],[719,"f"],[1195,"t"],[1891,"t"],[4863,"L"],[7395,"G"]],"517":[[310,"f"],[719,"f"]],"1195":[[310,"t"],[1891,"t"]],"1891":[[310,"t"],[1195,"t"],[2052,"k"]],"311":[[479,"f"],[1191,"t"]],"479":[[311,"f"]],"1191":[[311,"t"]],"478":[[312,"f"],[725,"f"]],"1192":[[312,"t"],[724,"t"],[1383,"t"]],"480":[[313,"f"],[724,"f"],[725,"t"],[1219,"t"],[1367,"t"]],"1219":[[313,"t"],[480,"t"],[725,"t"],[1367,"t"]],"314":[[481,"f"]],"481":[[314,"f"]],"482":[[315,"f"],[722,"f"]],"316":[[723,"t"],[1272,"t"],[1277,"t"],[4909,"L"]],"723":[[316,"t"],[321,"f"],[503,"f"],[1277,"t"]],"1272":[[316,"t"]],"1277":[[316,"t"],[723,"t"]],"317":[[728,"f"],[729,"t"],[1190,"t"],[1375,"t"],[4862,"L"]],"1190":[[317,"t"],[729,"t"],[1375,"t"]],"726":[[318,"f"],[333,"t"],[1189,"t"],[1370,"t"]],"319":[[727,"f"]],"727":[[319,"f"],[1246,"t"]],"321":[[503,"f"],[723,"f"]],"503":[[321,"f"],[723,"f"]],"495":[[323,"f"],[683,"t"],[684,"t"],[1348,"t"],[1351,"t"],[1425,"t"]],"684":[[323,"t"],[371,"f"],[495,"t"],[1351,"t"]],"1348":[[323,"t"],[495,"t"],[683,"t"],[1425,"t"]],"1351":[[323,"t"],[495,"t"],[684,"t"]],"324":[[680,"t"],[681,"f"],[791,"t"],[1342,"t"],[1349,"t"],[1423,"t"],[1425,"t"],[4876,"L"]],"681":[[324,"f"],[372,"t"],[1357,"t"]],"1342":[[324,"t"],[680,"t"],[1423,"t"]],"1349":[[324,"t"],[791,"t"],[1425,"t"]],"1423":[[324,"t"],[680,"t"],[1342,"t"]],"325":[[496,"f"],[791,"f"]],"496":[[325,"f"],[791,"f"]],"326":[[513,"f"],[649,"t"],[679,"t"],[779,"t"],[1343,"t"],[1345,"t"],[1360,"t"],[1369,"t"],[1378,"t"],[1421,"t"]],"513":[[326,"f"],[649,"t"],[679,"t"],[779,"t"],[1343,"t"],[1345,"t"],[1360,"t"],[1369,"t"],[1378,"t"],[1421,"t"]],"679":[[326,"t"],[513,"t"],[1345,"t"],[1369,"t"]],"1343":[[326,"t"],[513,"t"],[779,"t"],[1421,"t"]],"1345":[[326,"t"],[513,"t"],[679,"t"],[1369,"t"]],"1360":[[326,"t"],[513,"t"],[649,"t"],[1378,"t"]],"1369":[[326,"t"],[513,"t"],[679,"t"],[1345,"t"]],"1378":[[326,"t"],[513,"t"],[649,"t"],[1360,"t"]],"514":[[327,"f"],[649,"f"]],"328":[[778,"f"]],"329":[[473,"f"],[644,"t"],[654,"t"],[730,"f"],[1244,"t"],[1267,"t"],[1384,"t"],[1442,"t"],[4872,"L"]],"473":[[329,"f"],[730,"f"]],"644":[[329,"t"],[353,"f"],[1243,"t"],[1244,"t"],[1384,"t"],[1385,"t"]],"654":[[329,"t"],[1267,"t"],[1442,"t"]],"730":[[329,"f"],[471,"t"],[473,"f"],[1242,"t"],[1384,"t"]],"1244":[[329,"t"],[644,"t"],[1384,"t"]],"1267":[[329,"t"],[654,"t"],[1442,"t"]],"1384":[[329,"t"],[471,"t"],[644,"t"],[730,"t"],[1242,"t"],[1244,"t"]],"1442":[[329,"t"],[654,"t"],[1267,"t"]],"472":[[330,"f"],[729,"f"]],"1215":[[330,"t"],[650,"t"],[1435,"t"]],"1216":[[330,"t"],[729,"t"],[1375,"t"]],"1435":[[330,"t"],[650,"t"],[1215,"t"]],"474":[[331,"f"],[650,"f"]],"477":[[332,"f"],[728,"t"],[1188,"t"],[1370,"t"]],"1188":[[332,"t"],[477,"t"],[728,"t"],[1370,"t"]],"333":[[726,"t"],[1189,"t"],[1370,"t"]],"1189":[[333,"t"],[726,"t"],[1370,"t"]],"334":[[475,"f"]],"475":[[334,"f"]],"335":[[486,"f"],[731,"f"],[4928,"L"]],"486":[[335,"f"],[731,"f"],[1268,"t"]],"731":[[335,"f"],[354,"t"],[486,"f"],[1213,"t"],[1268,"t"]],"336":[[733,"t"],[1275,"t"]],"733":[[336,"t"],[338,"f"],[357,"f"],[370,"t"],[490,"f"],[493,"f"],[1214,"t"],[1275,"t"]],"1275":[[336,"t"],[733,"t"]],"337":[[489,"f"],[732,"f"],[1241,"t"],[1386,"t"]],"489":[[337,"f"],[732,"f"],[1241,"t"],[1386,"t"]],"1241":[[337,"t"],[489,"t"],[732,"t"],[1386,"t"]],"338":[[490,"f"],[733,"f"]],"490":[[338,"f"],[733,"f"]],"341":[[491,"f"],[657,"f"],[1266,"t"],[1390,"t"]],"491":[[341,"f"],[657,"f"]],"1266":[[341,"t"],[657,"t"],[1390,"t"]],"492":[[342,"f"],[739,"t"],[1265,"t"],[1389,"t"]],"1265":[[342,"t"],[492,"t"],[739,"t"],[1389,"t"]],"343":[[737,"t"],[738,"f"],[1212,"t"],[1857,"t"]],"738":[[343,"f"],[345,"t"],[1238,"t"]],"1212":[[343,"t"],[737,"t"],[1857,"t"]],"1857":[[343,"t"],[737,"t"],[1212,"t"],[2205,"k"]],"344":[[655,"f"],[1264,"t"],[1388,"t"]],"1264":[[344,"t"],[655,"t"],[1388,"t"]],"1388":[[344,"t"],[655,"t"],[1264,"t"]],"345":[[734,"t"],[736,"f"],[738,"t"],[1237,"t"],[1238,"t"],[1274,"t"],[1441,"t"],[4907,"L"]],"734":[[345,"t"],[1237,"t"]],"736":[[345,"f"],[1274,"t"],[1441,"t"]],"1237":[[345,"t"],[734,"t"]],"1238":[[345,"t"],[738,"t"]],"1274":[[345,"t"],[736,"t"],[1441,"t"]],"1441":[[345,"t"],[736,"t"],[1274,"t"]],"735":[[346,"t"],[1210,"t"]],"1210":[[346,"t"],[735,"t"]],"347":[[656,"f"],[1239,"t"],[1391,"t"]],"656":[[347,"f"],[1239,"t"],[1391,"t"]],"1239":[[347,"t"],[656,"t"],[1391,"t"]],"1391":[[347,"t"],[656,"t"],[1239,"t"]],"349":[[739,"f"]],"350":[[485,"f"],[737,"f"]],"485":[[350,"f"],[737,"f"]],"353":[[644,"f"],[4889,"L"],[7387,"G"]],"354":[[645,"f"],[731,"t"],[1213,"t"],[1240,"t"],[1387,"t"],[4929,"L"]],"1213":[[354,"t"],[731,"t"]],"1240":[[354,"t"],[645,"t"],[1387,"t"]],"355":[[488,"f"]],"488":[[355,"f"]],"356":[[737,"t"],[1211,"t"],[4920,"L"]],"1211":[[356,"t"],[737,"t"]],"357":[[493,"f"],[733,"f"]],"493":[[357,"f"],[733,"f"]],"774":[[360,"f"],[1361,"t"],[1380,"t"]],"504":[[361,"f"],[775,"t"],[777,"f"],[1347,"t"]],"1347":[[361,"t"],[504,"t"],[775,"t"]],"772":[[364,"t"],[375,"f"],[1280,"t"],[1956,"t"]],"1280":[[364,"t"],[772,"t"],[1956,"t"]],"471":[[365,"f"],[643,"t"],[730,"t"],[790,"f"],[1217,"t"],[1242,"t"],[1379,"t"],[1384,"t"]],"790":[[365,"f"],[373,"t"],[471,"f"],[1358,"t"]],"366":[[512,"f"],[780,"f"]],"512":[[366,"f"],[780,"f"]],"1359":[[368,"t"],[781,"t"]],"370":[[733,"t"],[1214,"t"],[4867,"L"]],"1214":[[370,"t"],[733,"t"]],"371":[[684,"f"],[4906,"L"]],"372":[[681,"t"],[789,"f"],[1357,"t"]],"1357":[[372,"t"],[681,"t"]],"373":[[678,"f"],[790,"t"],[1358,"t"]],"1358":[[373,"t"],[790,"t"]],"374":[[500,"f"],[773,"f"],[1364,"t"]],"500":[[374,"f"],[773,"f"]],"1364":[[374,"t"]],"375":[[772,"f"],[1363,"t"],[4871,"L"]],"1363":[[375,"t"]],"390":[[531,"f"],[691,"f"],[699,"t"],[1298,"t"],[7396,"G"]],"531":[[390,"f"],[691,"f"],[699,"t"],[1298,"t"]],"691":[[390,"f"],[531,"f"],[638,"h"]],"699":[[390,"t"],[531,"t"],[636,"h"],[1292,"t"],[1298,"t"],[1451,"t"],[1452,"h"],[1847,"h"]],"1298":[[390,"t"],[531,"t"],[699,"t"]],"391":[[693,"f"]],"693":[[391,"f"],[392,"t"],[540,"t"],[1291,"t"],[1452,"t"]],"392":[[540,"f"],[638,"h"],[693,"t"],[806,"h"],[807,"f"],[1177,"h"],[1291,"t"],[1451,"h"],[1452,"t"],[2016,"h"]],"540":[[392,"f"],[693,"t"],[807,"f"],[1291,"t"],[1452,"t"]],"638":[[392,"h"],[691,"h"],[806,"h"],[1177,"h"],[1451,"h"],[2016,"h"]],"806":[[392,"h"],[638,"h"],[1177,"h"],[1451,"h"],[2016,"h"]],"807":[[392,"f"],[394,"t"],[538,"t"],[540,"f"],[1174,"h"],[1297,"t"],[1453,"h"],[2017,"h"]],"1177":[[392,"h"],[638,"h"],[806,"h"],[1451,"h"],[2016,"h"]],"1291":[[392,"t"],[540,"t"],[693,"t"],[1452,"t"]],"1451":[[392,"h"],[393,"t"],[539,"t"],[638,"h"],[692,"t"],[699,"t"],[806,"h"],[1177,"h"],[1292,"t"],[1296,"t"],[2016,"h"]],"1452":[[392,"t"],[540,"t"],[636,"h"],[693,"t"],[699,"h"],[1291,"t"],[1847,"h"]],"2016":[[392,"h"],[638,"h"],[806,"h"],[1177,"h"],[1451,"h"],[2219,"k"],[6563,"v"]],"393":[[539,"f"],[692,"f"],[1296,"t"],[1451,"t"],[7385,"G"]],"539":[[393,"f"],[692,"f"],[1296,"t"],[1451,"t"]],"692":[[393,"f"],[539,"f"],[1296,"t"],[1451,"t"]],"1296":[[393,"t"],[539,"t"],[692,"t"],[1451,"t"]],"394":[[538,"f"],[805,"f"],[807,"t"],[1297,"t"]],"538":[[394,"f"],[805,"f"],[807,"t"],[1297,"t"]],"805":[[394,"f"],[538,"f"],[1293,"t"]],"1297":[[394,"t"],[538,"t"],[807,"t"]],"395":[[799,"f"]],"799":[[395,"f"],[1295,"t"]],"396":[[541,"f"]],"541":[[396,"f"]],"397":[[542,"f"],[698,"f"],[802,"h"],[1176,"h"],[1289,"t"],[1449,"h"],[1450,"t"],[1911,"h"],[4861,"w"],[7379,"G"]],"542":[[397,"f"],[698,"f"],[1289,"t"],[1450,"t"]],"698":[[397,"f"],[542,"f"],[1289,"t"],[1450,"t"]],"802":[[397,"h"],[1176,"h"],[1449,"h"],[1911,"h"]],"1176":[[397,"h"],[802,"h"],[1449,"h"],[1911,"h"]],"1289":[[397,"t"],[542,"t"],[698,"t"],[1450,"t"]],"1449":[[397,"h"],[398,"t"],[543,"t"],[801,"t"],[802,"h"],[1176,"h"],[1290,"t"],[1911,"h"]],"1450":[[397,"t"],[398,"h"],[542,"t"],[634,"h"],[698,"t"],[800,"h"],[1289,"t"],[2014,"h"]],"1911":[[397,"h"],[802,"h"],[1176,"h"],[1449,"h"],[6561,"v"]],"398":[[543,"f"],[634,"h"],[800,"f"],[801,"t"],[803,"t"],[1288,"t"],[1290,"t"],[1449,"t"],[1450,"h"],[2014,"h"]],"543":[[398,"f"],[800,"f"],[801,"t"],[803,"t"],[1288,"t"],[1290,"t"],[1449,"t"]],"634":[[398,"h"],[800,"h"],[1450,"h"],[2014,"h"]],"800":[[398,"f"],[543,"f"],[634,"h"],[1450,"h"],[2014,"h"]],"801":[[398,"t"],[543,"t"],[1290,"t"],[1449,"t"]],"803":[[398,"t"],[543,"t"],[1288,"t"]],"1288":[[398,"t"],[543,"t"],[803,"t"]],"1290":[[398,"t"],[543,"t"],[801,"t"],[1449,"t"]],"2014":[[398,"h"],[634,"h"],[800,"h"],[1450,"h"],[3657,"m"]],"399":[[809,"f"]],"809":[[399,"f"],[400,"t"],[528,"t"],[1286,"t"],[1447,"t"]],"400":[[528,"f"],[640,"h"],[809,"t"],[810,"f"],[1286,"t"],[1447,"t"],[2015,"h"]],"528":[[400,"f"],[809,"t"],[810,"f"],[1286,"t"],[1447,"t"]],"640":[[400,"h"],[810,"h"],[2015,"h"]],"810":[[400,"f"],[528,"f"],[640,"h"],[2015,"h"]],"1286":[[400,"t"],[528,"t"],[809,"t"],[1447,"t"]],"1447":[[400,"t"],[401,"h"],[527,"t"],[528,"t"],[641,"h"],[809,"t"],[811,"h"],[1284,"t"],[1286,"t"],[1897,"h"]],"2015":[[400,"h"],[640,"h"],[810,"h"],[2232,"k"],[3652,"m"],[6565,"v"]],"401":[[527,"f"],[641,"h"],[695,"f"],[811,"h"],[1284,"t"],[1447,"h"],[1897,"h"]],"527":[[401,"f"],[695,"f"],[811,"t"],[1284,"t"],[1447,"t"]],"641":[[401,"h"],[811,"h"],[1447,"h"],[1897,"h"]],"695":[[401,"f"],[527,"f"]],"811":[[401,"h"],[527,"t"],[641,"h"],[1284,"t"],[1447,"h"],[1897,"h"]],"1284":[[401,"t"],[527,"t"],[811,"t"],[1447,"t"]],"1897":[[401,"h"],[641,"h"],[811,"h"],[1447,"h"],[2233,"k"],[3653,"m"],[6564,"v"]],"402":[[544,"f"],[696,"f"],[1283,"t"],[1448,"t"],[4795,"w"]],"544":[[402,"f"],[696,"f"],[1283,"t"],[1448,"t"]],"696":[[402,"f"],[544,"f"],[1283,"t"],[1448,"t"]],"1283":[[402,"t"],[544,"t"],[696,"t"],[1448,"t"]],"1448":[[402,"t"],[544,"t"],[696,"t"],[1283,"t"],[6559,"v"]],"403":[[694,"f"],[1285,"t"]],"694":[[403,"f"],[1285,"t"]],"1285":[[403,"t"],[694,"t"]],"404":[[1281,"t"]],"1281":[[404,"t"]],"406":[[534,"f"],[1303,"t"],[4885,"L"]],"534":[[406,"f"],[1303,"t"]],"1303":[[406,"t"],[534,"t"]],"536":[[407,"f"],[1299,"t"]],"1299":[[407,"t"],[536,"t"]],"408":[[701,"f"],[1305,"t"],[1553,"t"],[4781,"w"]],"1305":[[408,"t"],[701,"t"],[1553,"t"]],"409":[[703,"f"],[1306,"t"],[1551,"t"],[4793,"w"]],"1306":[[409,"t"],[703,"t"],[1551,"t"]],"1551":[[409,"t"],[703,"t"],[1306,"t"]],"410":[[705,"t"],[1310,"t"],[4838,"w"]],"705":[[410,"t"],[412,"f"],[1310,"t"],[1552,"h"]],"1310":[[410,"t"],[705,"t"]],"412":[[705,"f"],[4897,"L"]],"413":[[1317,"t"]],"1317":[[413,"t"]],"414":[[710,"f"],[711,"h"]],"710":[[414,"f"]],"711":[[414,"h"],[415,"t"],[422,"f"],[1311,"t"],[1548,"t"]],"415":[[711,"t"],[1311,"t"],[1548,"t"]],"1311":[[415,"t"],[711,"t"],[1548,"t"]],"1548":[[415,"t"],[711,"t"],[1311,"t"]],"416":[[709,"f"]],"709":[[416,"f"]],"417":[[717,"f"],[1308,"t"]],"717":[[417,"f"],[1308,"t"]],"1308":[[417,"t"],[717,"t"]],"418":[[708,"f"],[1309,"t"],[4794,"w"],[4898,"L"]],"708":[[418,"f"],[1309,"t"]],"1309":[[418,"t"],[708,"t"]],"419":[[713,"t"],[714,"f"],[1312,"t"],[1550,"t"]],"713":[[419,"t"],[420,"f"],[1312,"t"],[1550,"t"]],"714":[[419,"f"]],"1312":[[419,"t"],[713,"t"],[1550,"t"]],"1550":[[419,"t"],[713,"t"],[1312,"t"]],"420":[[713,"f"]],"421":[[712,"f"],[1313,"t"],[1549,"t"]],"712":[[421,"f"],[1313,"t"],[1549,"t"]],"1313":[[421,"t"],[712,"t"],[1549,"t"]],"1549":[[421,"t"],[712,"t"],[1313,"t"]],"422":[[711,"f"]],"424":[[702,"f"],[4873,"L"]],"702":[[424,"f"]],"435":[[742,"t"],[1236,"t"]],"1261":[[438,"t"],[653,"t"],[1397,"t"]],"1202":[[444,"t"],[757,"t"],[1444,"t"]],"1229":[[447,"t"],[755,"t"],[1405,"t"]],"1405":[[447,"t"],[755,"t"],[1229,"t"]],"1204":[[450,"t"],[751,"t"]],"1224":[[462,"t"],[760,"t"]],"1226":[[462,"t"],[760,"t"],[1409,"t"]],"1200":[[465,"t"],[762,"t"],[1407,"t"]],"1217":[[471,"t"],[643,"t"],[1379,"t"]],"1242":[[471,"t"],[730,"t"],[1384,"t"]],"1379":[[471,"t"],[643,"t"],[1217,"t"]],"1268":[[486,"t"],[731,"t"]],"1362":[[510,"t"],[773,"t"],[1373,"t"]],"1270":[[516,"t"],[1440,"t"]],"1440":[[516,"t"],[1270,"t"]],"636":[[699,"h"],[1452,"h"],[1847,"h"]],"1847":[[636,"h"],[699,"h"],[1452,"h"],[2217,"k"],[3658,"m"]],"1243":[[644,"t"],[1385,"t"]],"1385":[[644,"t"],[1243,"t"]],"1263":[[658,"t"],[1429,"t"]],"1256":[[670,"t"]],"1326":[[687,"t"],[2010,"t"]],"697":[[1282,"t"]],"1282":[[697,"t"]],"1292":[[699,"t"],[1451,"t"]],"700":[[1314,"t"]],"1314":[[700,"t"]],"1307":[[704,"t"],[1547,"t"]],"1547":[[704,"t"],[1307,"t"]],"1552":[[705,"h"]],"706":[[1315,"t"]],"1315":[[706,"t"]],"715":[[1316,"t"]],"1316":[[715,"t"]],"1246":[[727,"t"]],"1223":[[756,"t"]],"1199":[[759,"t"]],"763":[[1250,"t"]],"1250":[[763,"t"]],"1361":[[774,"t"],[1380,"t"]],"1380":[[774,"t"],[1361,"t"]],"1332":[[792,"t"]],"1295":[[799,"t"]],"1293":[[805,"t"]],"1174":[[807,"h"],[1453,"h"],[2017,"h"]],"1453":[[807,"h"],[808,"t"],[1174,"h"],[1294,"t"],[2017,"h"]],"2017":[[807,"h"],[1174,"h"],[1453,"h"],[2220,"k"],[3656,"m"],[6562,"v"]],"808":[[1294,"t"],[1453,"t"]],"1294":[[808,"t"],[1453,"t"]],"1271":[[1368,"t"]],"1368":[[1271,"t"]],"1318":[[1458,"t"]],"1458":[[1318,"t"]],"1319":[[1457,"t"]],"1457":[[1319,"t"]],"1320":[[1461,"t"]],"1461":[[1320,"t"]],"1322":[[1463,"t"]],"1463":[[1322,"t"]],"1323":[[1460,"t"]],"1460":[[1323,"t"]],"2018":[[1865,"k"]],"1865":[[2018,"k"],[6515,"v"]],"2019":[[2011,"k"]],"2011":[[2019,"k"]],"2020":[[1946,"k"]],"2022":[[1916,"k"]],"1916":[[2022,"k"],[3624,"m"]],"2026":[[1937,"k"]],"2028":[[2007,"k"]],"2029":[[2008,"k"]],"2008":[[2029,"k"],[3615,"m"]],"2031":[[2009,"k"]],"2009":[[2031,"k"],[6551,"v"]],"2032":[[1919,"k"]],"1919":[[2032,"k"],[3564,"m"]],"2034":[[2010,"k"]],"2036":[[1878,"k"]],"1878":[[2036,"k"]],"2037":[[1902,"k"]],"2038":[[2012,"k"]],"2012":[[2038,"k"]],"2040":[[1899,"k"]],"1899":[[2040,"k"],[3644,"m"]],"2041":[[2013,"k"]],"2044":[[1895,"k"]],"1895":[[2044,"k"],[3646,"m"],[6553,"v"]],"2045":[[1969,"k"]],"2046":[[1945,"k"]],"1945":[[2046,"k"]],"2047":[[1994,"k"]],"2048":[[1879,"k"]],"2049":[[1887,"k"]],"2050":[[1995,"k"]],"1995":[[2050,"k"]],"2051":[[1944,"k"]],"1944":[[2051,"k"],[6545,"v"]],"2052":[[1891,"k"]],"2053":[[1968,"k"]],"1968":[[2053,"k"]],"2054":[[1852,"k"]],"1852":[[2054,"k"]],"2056":[[1967,"k"]],"2059":[[1972,"k"]],"2061":[[1971,"k"]],"2062":[[1973,"k"]],"2064":[[1956,"k"]],"2066":[[1860,"k"]],"1860":[[2066,"k"]],"2067":[[1974,"k"]],"2068":[[1893,"k"]],"1893":[[2068,"k"]],"2069":[[1885,"k"]],"1885":[[2069,"k"]],"2070":[[1955,"k"]],"1955":[[2070,"k"]],"2074":[[1877,"k"]],"2075":[[1963,"k"]],"1963":[[2075,"k"]],"2076":[[1849,"k"]],"1849":[[2076,"k"]],"2077":[[1850,"k"]],"2081":[[1848,"k"]],"1848":[[2081,"k"]],"2083":[[1874,"k"]],"1874":[[2083,"k"]],"2084":[[1862,"k"]],"2086":[[1939,"k"]],"2087":[[1966,"k"]],"1966":[[2087,"k"],[6521,"v"]],"2088":[[1938,"k"]],"2089":[[1976,"k"]],"1976":[[2089,"k"]],"2090":[[1965,"k"]],"1965":[[2090,"k"]],"2092":[[1954,"k"]],"2094":[[1859,"k"]],"1859":[[2094,"k"],[3532,"m"]],"2095":[[1892,"k"]],"1892":[[2095,"k"],[3544,"m"]],"2097":[[1957,"k"]],"1957":[[2097,"k"]],"2098":[[1999,"k"]],"2099":[[1907,"k"]],"1907":[[2099,"k"],[3537,"m"]],"2100":[[1942,"k"]],"1942":[[2100,"k"]],"2101":[[1951,"k"]],"1951":[[2101,"k"]],"2102":[[1915,"k"]],"2104":[[1912,"k"]],"1912":[[2104,"k"]],"2105":[[1949,"k"]],"1949":[[2105,"k"]],"2109":[[1990,"k"]],"1990":[[2109,"k"]],"2111":[[1992,"k"]],"2114":[[1872,"k"]],"1872":[[2114,"k"],[3569,"m"]],"2118":[[1880,"k"]],"2120":[[1989,"k"]],"2121":[[1986,"k"]],"2122":[[1888,"k"]],"1888":[[2122,"k"],[3560,"m"]],"2123":[[1924,"k"]],"2124":[[1928,"k"]],"1928":[[2124,"k"]],"2126":[[1876,"k"]],"1876":[[2126,"k"]],"2127":[[1929,"k"]],"1929":[[2127,"k"]],"2128":[[1875,"k"]],"1875":[[2128,"k"]],"2129":[[1921,"k"]],"2130":[[1920,"k"]],"1920":[[2130,"k"]],"2131":[[1926,"k"]],"1926":[[2131,"k"],[3563,"m"]],"2132":[[1923,"k"]],"1923":[[2132,"k"],[3565,"m"]],"2133":[[1927,"k"]],"1927":[[2133,"k"],[6542,"v"]],"2134":[[1998,"k"]],"2135":[[1936,"k"]],"1936":[[2135,"k"],[3613,"m"]],"2139":[[1962,"k"]],"2142":[[1854,"k"]],"1854":[[2142,"k"]],"2143":[[1881,"k"]],"2144":[[1985,"k"]],"1985":[[2144,"k"],[6535,"v"]],"2148":[[1980,"k"]],"2149":[[1884,"k"]],"2150":[[1882,"k"]],"1882":[[2150,"k"],[6530,"v"]],"2154":[[1953,"k"]],"1953":[[2154,"k"]],"2156":[[1982,"k"]],"1982":[[2156,"k"]],"2158":[[1984,"k"]],"2160":[[1853,"k"]],"2161":[[1932,"k"]],"2162":[[1931,"k"]],"1931":[[2162,"k"],[3588,"m"],[6534,"v"]],"2165":[[1959,"k"]],"1959":[[2165,"k"]],"2169":[[1970,"k"]],"2170":[[1943,"k"]],"1943":[[2170,"k"],[3504,"m"]],"2171":[[1977,"k"]],"2173":[[1964,"k"]],"2175":[[1940,"k"]],"2177":[[1851,"k"]],"2178":[[1889,"k"]],"1889":[[2178,"k"],[6519,"v"]],"2179":[[1863,"k"]],"1863":[[2179,"k"],[3533,"m"]],"2181":[[1960,"k"]],"2183":[[1886,"k"]],"2185":[[2003,"k"]],"2003":[[2185,"k"],[3548,"m"]],"2186":[[1871,"k"]],"1871":[[2186,"k"]],"2187":[[1904,"k"]],"2188":[[1961,"k"]],"2189":[[1867,"k"]],"1867":[[2189,"k"],[6547,"v"]],"2190":[[1905,"k"]],"1905":[[2190,"k"]],"2191":[[2004,"k"]],"2004":[[2191,"k"],[3628,"m"]],"2192":[[1864,"k"]],"1864":[[2192,"k"],[3495,"m"]],"2194":[[1910,"k"]],"1910":[[2194,"k"]],"2195":[[1941,"k"]],"1941":[[2195,"k"]],"2196":[[1883,"k"]],"2197":[[1870,"k"]],"1870":[[2197,"k"]],"2200":[[1988,"k"]],"2201":[[1958,"k"]],"2205":[[1857,"k"]],"2208":[[1978,"k"]],"1978":[[2208,"k"],[3637,"m"]],"2210":[[1858,"k"]],"1858":[[2210,"k"]],"2217":[[1847,"k"]],"2219":[[2016,"k"]],"2220":[[2017,"k"]],"2232":[[2015,"k"]],"2233":[[1897,"k"]],"2234":[[1898,"k"]],"1898":[[2234,"k"],[6566,"v"]],"2235":[[1896,"k"]],"1896":[[2235,"k"],[3654,"m"]],"2249":[[1600,"k"]],"1600":[[2249,"k"]],"2250":[[1719,"k"]],"1719":[[2250,"k"],[2395,"k"],[3616,"m"],[6380,"r"]],"2252":[[1579,"k"]],"1579":[[2252,"k"]],"2255":[[1592,"k"]],"1592":[[2255,"k"]],"2256":[[1661,"k"]],"1661":[[2256,"k"],[3565,"m"],[6288,"r"]],"2260":[[1682,"k"]],"1682":[[2260,"k"],[6289,"r"]],"2262":[[1713,"k"]],"1713":[[2262,"k"]],"2263":[[1629,"k"]],"1629":[[2263,"k"],[3646,"m"],[6292,"r"]],"2264":[[1684,"k"]],"1684":[[2264,"k"],[6293,"r"]],"2265":[[1598,"k"]],"1598":[[2265,"k"],[3498,"m"],[6295,"r"]],"2268":[[1712,"k"]],"1712":[[2268,"k"]],"2269":[[1709,"k"]],"1709":[[2269,"k"]],"2270":[[1711,"k"]],"1711":[[2270,"k"]],"2271":[[1734,"k"]],"1734":[[2271,"k"],[6297,"r"]],"2272":[[1733,"k"]],"1733":[[2272,"k"],[3532,"m"],[6298,"r"]],"2274":[[1614,"k"]],"1614":[[2274,"k"],[3548,"m"],[6300,"r"]],"2275":[[1683,"k"]],"1683":[[2275,"k"],[6301,"r"]],"2276":[[1644,"k"]],"1644":[[2276,"k"],[3490,"m"],[6287,"r"]],"2278":[[1702,"k"]],"1702":[[2278,"k"],[3560,"m"],[6342,"r"]],"2279":[[1752,"k"]],"1752":[[2279,"k"],[6328,"r"]],"2280":[[1753,"k"]],"1753":[[2280,"k"]],"2281":[[1755,"k"]],"1755":[[2281,"k"],[6329,"r"]],"2283":[[1705,"k"]],"1705":[[2283,"k"],[3495,"m"],[6333,"r"]],"2285":[[1751,"k"]],"1751":[[2285,"k"],[6341,"r"]],"2286":[[1703,"k"]],"1703":[[2286,"k"],[6332,"r"]],"2287":[[1704,"k"]],"1704":[[2287,"k"],[6330,"r"]],"2289":[[1756,"k"]],"1756":[[2289,"k"],[3563,"m"],[6336,"r"]],"2292":[[1688,"k"]],"1688":[[2292,"k"],[6321,"r"]],"2296":[[1707,"k"]],"1707":[[2296,"k"],[3556,"m"],[6317,"r"]],"2297":[[1706,"k"]],"1706":[[2297,"k"],[3497,"m"],[6316,"r"]],"2301":[[1715,"k"]],"1715":[[2301,"k"],[6322,"r"]],"2302":[[1714,"k"]],"1714":[[2302,"k"],[3547,"m"],[6323,"r"]],"2303":[[1716,"k"]],"1716":[[2303,"k"],[6324,"r"]],"2306":[[1633,"k"]],"1633":[[2306,"k"]],"2309":[[1606,"k"]],"1606":[[2309,"k"],[2368,"k"],[6249,"r"]],"2311":[[1590,"k"]],"1590":[[2311,"k"],[2370,"k"],[3557,"m"],[6312,"r"]],"2312":[[1744,"k"]],"1744":[[2312,"k"],[2371,"k"]],"2313":[[1745,"k"]],"1745":[[2313,"k"],[2372,"k"]],"2316":[[1792,"k"]],"1792":[[2316,"k"],[2375,"k"]],"2318":[[1585,"k"]],"1585":[[2318,"k"],[2377,"k"],[6303,"r"]],"2319":[[1708,"k"]],"1708":[[2319,"k"],[3507,"m"],[6304,"r"]],"2320":[[1750,"k"]],"1750":[[2320,"k"],[6305,"r"]],"2323":[[1746,"k"]],"1746":[[2323,"k"],[6308,"r"]],"2324":[[1612,"k"]],"1612":[[2324,"k"],[3550,"m"],[6309,"r"]],"2325":[[1611,"k"]],"1611":[[2325,"k"],[6310,"r"]],"2326":[[1589,"k"]],"1589":[[2326,"k"],[6311,"r"]],"2327":[[1743,"k"]],"1743":[[2327,"k"]],"2332":[[2000,"k"]],"2344":[[1908,"k"]],"2346":[[2002,"k"]],"2349":[[1869,"k"]],"1869":[[2349,"k"]],"2350":[[1900,"k"]],"1900":[[2350,"k"],[3643,"m"]],"2352":[[1930,"k"]],"1930":[[2352,"k"],[3587,"m"]],"2362":[[1906,"k"]],"2363":[[2006,"k"]],"2006":[[2363,"k"]],"2368":[[1606,"k"]],"2370":[[1590,"k"]],"2371":[[1744,"k"]],"2372":[[1745,"k"]],"2375":[[1792,"k"]],"2377":[[1585,"k"]],"2378":[[1617,"k"]],"1617":[[2378,"k"],[3564,"m"],[6368,"r"]],"2380":[[1647,"k"]],"1647":[[2380,"k"],[3508,"m"],[6370,"r"]],"2381":[[1615,"k"]],"1615":[[2381,"k"]],"2382":[[1670,"k"]],"1670":[[2382,"k"]],"2383":[[1722,"k"]],"1722":[[2383,"k"]],"2385":[[1717,"k"]],"1717":[[2385,"k"],[3613,"m"],[6372,"r"]],"2386":[[1628,"k"]],"1628":[[2386,"k"],[3644,"m"],[6373,"r"]],"2388":[[1594,"k"]],"1594":[[2388,"k"],[3587,"m"],[6375,"r"]],"2389":[[1588,"k"]],"1588":[[2389,"k"],[6376,"r"]],"2390":[[1725,"k"]],"1725":[[2390,"k"]],"2391":[[1718,"k"]],"1718":[[2391,"k"]],"2392":[[1720,"k"]],"1720":[[2392,"k"],[3643,"m"],[6377,"r"]],"2393":[[1721,"k"]],"1721":[[2393,"k"],[3633,"m"],[6378,"r"]],"2395":[[1719,"k"]],"2396":[[1669,"k"]],"1669":[[2396,"k"],[6381,"r"]],"2398":[[1667,"k"]],"1667":[[2398,"k"],[3612,"m"]],"2400":[[1740,"k"]],"1740":[[2400,"k"],[3510,"m"]],"2401":[[1727,"k"]],"1727":[[2401,"k"],[6384,"r"]],"2402":[[1726,"k"]],"1726":[[2402,"k"],[3545,"m"],[6386,"r"]],"2403":[[1584,"k"]],"1584":[[2403,"k"],[6385,"r"]],"2405":[[1595,"k"]],"1595":[[2405,"k"],[3561,"m"],[6387,"r"]],"2407":[[1786,"k"]],"1786":[[2407,"k"],[6396,"r"]],"2408":[[1785,"k"]],"1785":[[2408,"k"],[6397,"r"]],"2409":[[1735,"k"]],"1735":[[2409,"k"],[2450,"k"],[3623,"m"],[6351,"r"],[6398,"r"]],"2410":[[1769,"k"]],"1769":[[2410,"k"],[6399,"r"]],"2411":[[1783,"k"]],"1783":[[2411,"k"],[6400,"r"]],"2412":[[1674,"k"]],"1674":[[2412,"k"],[3605,"m"],[6401,"r"]],"2413":[[1604,"k"]],"1604":[[2413,"k"],[6402,"r"]],"2414":[[1767,"k"]],"1767":[[2414,"k"],[6403,"r"]],"2415":[[1801,"k"]],"1801":[[2415,"k"],[6395,"r"]],"2416":[[1771,"k"]],"1771":[[2416,"k"],[6404,"r"]],"2417":[[1676,"k"]],"1676":[[2417,"k"],[6405,"r"]],"2419":[[1675,"k"]],"1675":[[2419,"k"],[2432,"k"],[6359,"r"],[6407,"r"]],"2425":[[1673,"k"]],"1673":[[2425,"k"],[3499,"m"],[6366,"r"]],"2427":[[1778,"k"]],"1778":[[2427,"k"],[6362,"r"]],"2429":[[1624,"k"]],"1624":[[2429,"k"],[6364,"r"]],"2431":[[1762,"k"]],"1762":[[2431,"k"],[6361,"r"]],"2432":[[1675,"k"]],"2433":[[1687,"k"]],"1687":[[2433,"k"],[3628,"m"],[6325,"r"]],"2434":[[1797,"k"]],"1797":[[2434,"k"],[6326,"r"]],"2436":[[1789,"k"]],"1789":[[2436,"k"],[6334,"r"]],"2437":[[1643,"k"]],"1643":[[2437,"k"]],"2440":[[1690,"k"]],"1690":[[2440,"k"],[6338,"r"]],"2443":[[1663,"k"]],"1663":[[2443,"k"]],"2444":[[1677,"k"]],"1677":[[2444,"k"]],"2445":[[1933,"k"]],"1933":[[2445,"k"],[6527,"v"]],"2446":[[1794,"k"]],"1794":[[2446,"k"],[3607,"m"],[6346,"r"]],"2447":[[1790,"k"]],"1790":[[2447,"k"],[6347,"r"]],"2448":[[1666,"k"]],"1666":[[2448,"k"],[6349,"r"]],"2450":[[1735,"k"]],"2451":[[1739,"k"]],"1739":[[2451,"k"],[6352,"r"]],"2452":[[1736,"k"]],"1736":[[2452,"k"],[3631,"m"],[6353,"r"]],"2453":[[1737,"k"]],"1737":[[2453,"k"],[6354,"r"]],"2454":[[1686,"k"]],"1686":[[2454,"k"],[3619,"m"],[6355,"r"],[6549,"v"]],"2456":[[1738,"k"]],"1738":[[2456,"k"],[3610,"m"],[6357,"r"]],"2457":[[1758,"k"]],"1758":[[2457,"k"],[3624,"m"],[6358,"r"]],"2459":[[1773,"k"]],"1773":[[2459,"k"],[3627,"m"],[6389,"r"]],"2460":[[1787,"k"]],"1787":[[2460,"k"],[6390,"r"]],"2461":[[1784,"k"]],"1784":[[2461,"k"],[6391,"r"]],"2466":[[1788,"k"]],"1788":[[2466,"k"]],"2468":[[1748,"k"]],"1748":[[2468,"k"],[3555,"m"]],"2477":[[1779,"k"]],"1779":[[2477,"k"],[3598,"m"]],"2478":[[1798,"k"]],"1798":[[2478,"k"],[6415,"r"]],"2482":[[1763,"k"]],"1763":[[2482,"k"],[3570,"m"],[6411,"r"]],"2483":[[1780,"k"]],"1780":[[2483,"k"],[3606,"m"],[6412,"r"]],"2484":[[1766,"k"]],"1766":[[2484,"k"],[3620,"m"],[6413,"r"]],"2485":[[1770,"k"]],"1770":[[2485,"k"],[3632,"m"],[6414,"r"]],"3486":[[2689,"m"],[1970,"m"],[1574,"m"],[3881,"m"],[3719,"m"]],"2689":[[3486,"m"],[6242,"r"]],"1574":[[3486,"m"],[6242,"r"]],"3488":[[1946,"m"],[1732,"m"]],"1732":[[3488,"m"],[6243,"r"]],"3490":[[1644,"m"]],"3495":[[1864,"m"],[1705,"m"]],"3496":[[1996,"m"]],"3497":[[1706,"m"],[3952,"m"],[3708,"m"]],"3498":[[2727,"m"],[1598,"m"],[4001,"m"]],"2727":[[3498,"m"],[6295,"r"]],"3499":[[2691,"m"],[1673,"m"],[3925,"m"],[3691,"m"]],"2691":[[3499,"m"]],"3504":[[2690,"m"],[1943,"m"],[1575,"m"],[3874,"m"],[3669,"m"]],"2690":[[3504,"m"]],"1575":[[3504,"m"]],"3507":[[1708,"m"]],"3508":[[1972,"m"],[1647,"m"],[4005,"m"],[3751,"m"]],"3509":[[1940,"m"],[1695,"m"],[3893,"m"],[3715,"m"]],"1695":[[3509,"m"]],"3510":[[1909,"m"],[1740,"m"],[3933,"m"],[3757,"m"]],"3513":[[1975,"m"],[1652,"m"],[3884,"m"],[3716,"m"]],"1975":[[3513,"m"]],"1652":[[3513,"m"],[6248,"r"]],"3515":[[2694,"m"],[1939,"m"],[1576,"m"],[4006,"m"],[3668,"m"],[3736,"m"],[3752,"m"]],"2694":[[3515,"m"],[6246,"r"]],"1576":[[3515,"m"],[6247,"r"]],"3517":[[1938,"m"],[1653,"m"],[3985,"m"],[3809,"m"]],"1653":[[3517,"m"]],"3531":[[1999,"m"],[1694,"m"]],"1694":[[3531,"m"]],"3532":[[2731,"m"],[1859,"m"],[1733,"m"],[3914,"m"],[3704,"m"]],"2731":[[3532,"m"]],"3533":[[2746,"m"],[1863,"m"],[3877,"m"],[3672,"m"]],"2746":[[3533,"m"]],"3534":[[1607,"m"],[3905,"m"],[3706,"m"]],"1607":[[3534,"m"]],"3537":[[2719,"m"],[1907,"m"],[1597,"m"]],"2719":[[3537,"m"]],"1597":[[3537,"m"]],"3538":[[1610,"m"]],"1610":[[3538,"m"]],"3541":[[1649,"m"],[3769,"m"]],"1649":[[3541,"m"]],"3543":[[1608,"m"]],"1608":[[3543,"m"]],"3544":[[2696,"m"],[1892,"m"],[1613,"m"],[3887,"m"],[3693,"m"]],"2696":[[3544,"m"],[6300,"r"]],"1613":[[3544,"m"]],"3545":[[1726,"m"],[4011,"m"],[3759,"m"]],"3547":[[2735,"m"],[1904,"m"],[1714,"m"]],"2735":[[3547,"m"],[6323,"r"]],"3548":[[2697,"m"],[2003,"m"],[1614,"m"],[4004,"m"]],"2697":[[3548,"m"]],"3550":[[1612,"m"],[3951,"m"],[3705,"m"]],"3551":[[1922,"m"],[1616,"m"],[3945,"m"],[3701,"m"]],"1922":[[3551,"m"]],"1616":[[3551,"m"],[6337,"r"]],"3552":[[2734,"m"],[1662,"m"],[3947,"m"],[3711,"m"]],"2734":[[3552,"m"],[6322,"r"]],"1662":[[3552,"m"]],"3553":[[2728,"m"],[1921,"m"]],"2728":[[3553,"m"]],"3554":[[1749,"m"],[3927,"m"],[3768,"m"]],"1749":[[3554,"m"]],"3555":[[2729,"m"],[1748,"m"],[3962,"m"],[3786,"m"]],"2729":[[3555,"m"],[6362,"r"]],"3556":[[1707,"m"]],"3557":[[1952,"m"],[1590,"m"],[3978,"m"],[3772,"m"]],"1952":[[3557,"m"]],"3558":[[1765,"m"]],"1765":[[3558,"m"]],"3560":[[1888,"m"],[1702,"m"],[3998,"m"],[3822,"m"]],"3561":[[1868,"m"],[1595,"m"],[4012,"m"],[3760,"m"]],"1868":[[3561,"m"]],"3562":[[2748,"m"],[1747,"m"],[3961,"m"],[3767,"m"]],"2748":[[3562,"m"],[6396,"r"]],"1747":[[3562,"m"]],"3563":[[1926,"m"],[1756,"m"],[3967,"m"],[3988,"m"],[3791,"m"],[3812,"m"]],"3564":[[2709,"m"],[1919,"m"],[1617,"m"],[3937,"m"],[3717,"m"]],"2709":[[3564,"m"]],"3565":[[2732,"m"],[1923,"m"],[1661,"m"],[3915,"m"],[3710,"m"]],"2732":[[3565,"m"],[6336,"r"]],"3567":[[1924,"m"],[1692,"m"],[3970,"m"],[3794,"m"]],"1692":[[3567,"m"],[6343,"r"]],"3569":[[1872,"m"]],"3570":[[1763,"m"]],"3572":[[1582,"m"],[3941,"m"],[3690,"m"]],"1582":[[3572,"m"]],"3578":[[1989,"m"],[1580,"m"]],"1580":[[3578,"m"]],"3581":[[2737,"m"],[1772,"m"],[3762,"m"]],"2737":[[3581,"m"]],"1772":[[3581,"m"]],"3587":[[2714,"m"],[1930,"m"],[1594,"m"],[3932,"m"],[3683,"m"]],"2714":[[3587,"m"],[6375,"r"]],"3588":[[2717,"m"],[1931,"m"],[1578,"m"],[3921,"m"],[3679,"m"]],"2717":[[3588,"m"]],"1578":[[3588,"m"]],"3590":[[1983,"m"]],"1983":[[3590,"m"]],"3591":[[2705,"m"],[1679,"m"],[3909,"m"],[3729,"m"]],"2705":[[3591,"m"],[6407,"r"]],"1679":[[3591,"m"]],"3596":[[1884,"m"],[1658,"m"],[3981,"m"],[3805,"m"]],"1658":[[3596,"m"]],"3598":[[1980,"m"],[1779,"m"],[3912,"m"]],"3605":[[1934,"m"],[1674,"m"],[3834,"m"]],"3606":[[1780,"m"]],"3607":[[1794,"m"]],"3608":[[1768,"m"]],"1768":[[3608,"m"]],"3610":[[1738,"m"],[3918,"m"],[3996,"m"],[3676,"m"],[3820,"m"]],"3611":[[1918,"m"],[3899,"m"]],"3612":[[1991,"m"],[1667,"m"],[4009,"m"],[3756,"m"]],"1991":[[3612,"m"]],"3613":[[2712,"m"],[1936,"m"],[1717,"m"],[3934,"m"],[3753,"m"]],"2712":[[3613,"m"]],"3615":[[2008,"m"],[3966,"m"],[3790,"m"]],"3616":[[2710,"m"],[1719,"m"],[4008,"m"],[3755,"m"]],"2710":[[3616,"m"],[6372,"r"]],"3617":[[2706,"m"],[2007,"m"],[1619,"m"],[3992,"m"],[3816,"m"]],"2706":[[3617,"m"]],"1619":[[3617,"m"]],"3618":[[2747,"m"]],"2747":[[3618,"m"],[6409,"r"]],"3619":[[1686,"m"],[3965,"m"],[3789,"m"]],"3620":[[1935,"m"],[1766,"m"],[3995,"m"],[3819,"m"]],"1935":[[3620,"m"]],"3621":[[1623,"m"],[3891,"m"]],"1623":[[3621,"m"]],"3622":[[2733,"m"],[1761,"m"],[3923,"m"]],"2733":[[3622,"m"]],"1761":[[3622,"m"],[6344,"r"]],"3623":[[2749,"m"],[1735,"m"]],"2749":[[3623,"m"],[6398,"r"]],"3624":[[2738,"m"],[1916,"m"],[1758,"m"],[3969,"m"],[3765,"m"]],"2738":[[3624,"m"],[6403,"r"]],"3626":[[2708,"m"],[1764,"m"]],"2708":[[3626,"m"]],"1764":[[3626,"m"]],"3627":[[2699,"m"],[1773,"m"]],"2699":[[3627,"m"]],"3628":[[2004,"m"],[1687,"m"],[3973,"m"],[3983,"m"],[3797,"m"],[3807,"m"]],"3629":[[2722,"m"]],"2722":[[3629,"m"]],"3631":[[1736,"m"],[3920,"m"],[3678,"m"]],"3632":[[2742,"m"],[1770,"m"],[3950,"m"],[3695,"m"]],"2742":[[3632,"m"]],"3633":[[1902,"m"],[1721,"m"],[3936,"m"],[3700,"m"]],"3634":[[2744,"m"],[1901,"m"],[1620,"m"],[3963,"m"],[3787,"m"]],"2744":[[3634,"m"],[6406,"r"]],"1901":[[3634,"m"],[6552,"v"]],"1620":[[3634,"m"]],"3636":[[1979,"m"],[3916,"m"]],"3637":[[1978,"m"],[3907,"m"],[3724,"m"]],"3643":[[1900,"m"],[1720,"m"],[3935,"m"],[3699,"m"]],"3644":[[2730,"m"],[1899,"m"],[1628,"m"],[4007,"m"],[3754,"m"]],"2730":[[3644,"m"],[6292,"r"]],"3645":[[1777,"m"],[3944,"m"],[3773,"m"]],"1777":[[3645,"m"],[6241,"r"]],"3646":[[1895,"m"],[1629,"m"],[3999,"m"],[3783,"m"],[3821,"m"]],"3648":[[1894,"m"],[3872,"m"],[3667,"m"],[3740,"m"]],"1894":[[3648,"m"]],"3649":[[2688,"m"],[1969,"m"],[1630,"m"],[3882,"m"],[3696,"m"]],"2688":[[3649,"m"],[6240,"r"]],"1630":[[3649,"m"],[6240,"r"]],"3650":[[2703,"m"],[1631,"m"]],"2703":[[3650,"m"],[6256,"r"]],"1631":[[3650,"m"],[6256,"r"]],"3652":[[2015,"m"],[1632,"m"],[3878,"m"],[3673,"m"],[3739,"m"]],"1632":[[3652,"m"]],"3653":[[1897,"m"],[1634,"m"],[3888,"m"],[3692,"m"]],"1634":[[3653,"m"]],"3654":[[1896,"m"],[1641,"m"]],"1641":[[3654,"m"]],"3655":[[2751,"m"],[1642,"m"],[3943,"m"],[3718,"m"]],"2751":[[3655,"m"]],"1642":[[3655,"m"],[6255,"r"]],"3656":[[2693,"m"],[2017,"m"],[1637,"m"],[3880,"m"],[3675,"m"]],"2693":[[3656,"m"]],"1637":[[3656,"m"]],"3657":[[2014,"m"],[1635,"m"]],"1635":[[3657,"m"]],"3658":[[1847,"m"],[3879,"m"],[3674,"m"]],"3659":[[1639,"m"]],"1639":[[3659,"m"],[6567,"v"]],"3881":[[3486,"m"],[6242,"r"]],"3719":[[3486,"m"],[6242,"r"]],"3487":[[3871,"m"],[3666,"m"]],"3871":[[3487,"m"]],"3666":[[3487,"m"]],"3952":[[3497,"m"]],"3708":[[3497,"m"]],"4001":[[3498,"m"],[6295,"r"]],"3925":[[3499,"m"],[6342,"r"]],"3691":[[3499,"m"]],"3502":[[3976,"m"],[3800,"m"]],"3976":[[3502,"m"]],"3800":[[3502,"m"]],"3874":[[3504,"m"]],"3669":[[3504,"m"]],"4005":[[3508,"m"],[6370,"r"]],"3751":[[3508,"m"],[6370,"r"]],"3893":[[3509,"m"]],"3715":[[3509,"m"]],"3933":[[3510,"m"]],"3757":[[3510,"m"]],"3884":[[3513,"m"],[6248,"r"]],"3716":[[3513,"m"],[6248,"r"]],"3514":[[3873,"m"],[3883,"m"],[3892,"m"]],"3873":[[3514,"m"]],"3883":[[3514,"m"],[6246,"r"]],"3892":[[3514,"m"],[6247,"r"]],"4006":[[3515,"m"]],"3668":[[3515,"m"]],"3736":[[3515,"m"],[6247,"r"]],"3752":[[3515,"m"]],"3985":[[3517,"m"]],"3809":[[3517,"m"]],"3914":[[3532,"m"],[6298,"r"]],"3704":[[3532,"m"]],"3877":[[3533,"m"]],"3672":[[3533,"m"]],"3905":[[3534,"m"],[6329,"r"]],"3706":[[3534,"m"],[6298,"r"],[6329,"r"]],"3769":[[3541,"m"]],"3887":[[3544,"m"]],"3693":[[3544,"m"]],"4011":[[3545,"m"],[6386,"r"]],"3759":[[3545,"m"],[6386,"r"]],"4004":[[3548,"m"],[6300,"r"]],"3951":[[3550,"m"]],"3705":[[3550,"m"]],"3945":[[3551,"m"],[6362,"r"]],"3701":[[3551,"m"],[6362,"r"]],"3947":[[3552,"m"]],"3711":[[3552,"m"]],"3927":[[3554,"m"]],"3768":[[3554,"m"]],"3962":[[3555,"m"],[6337,"r"]],"3786":[[3555,"m"],[6337,"r"],[6540,"v"]],"3978":[[3557,"m"]],"3772":[[3557,"m"]],"3998":[[3560,"m"],[6340,"r"]],"3822":[[3560,"m"],[6340,"r"]],"4012":[[3561,"m"],[6387,"r"]],"3760":[[3561,"m"],[6387,"r"]],"3961":[[3562,"m"],[6341,"r"]],"3767":[[3562,"m"]],"3967":[[3563,"m"],[6336,"r"]],"3988":[[3563,"m"],[6396,"r"]],"3791":[[3563,"m"],[6336,"r"]],"3812":[[3563,"m"],[6396,"r"]],"3937":[[3564,"m"],[6368,"r"]],"3717":[[3564,"m"],[6368,"r"]],"3915":[[3565,"m"]],"3710":[[3565,"m"]],"3970":[[3567,"m"],[6343,"r"]],"3794":[[3567,"m"],[6343,"r"]],"3941":[[3572,"m"]],"3690":[[3572,"m"],[6270,"r"],[6277,"r"]],"3577":[[3895,"m"],[3723,"m"]],"3895":[[3577,"m"]],"3723":[[3577,"m"]],"3762":[[3581,"m"]],"3932":[[3587,"m"],[6375,"r"]],"3683":[[3587,"m"],[6375,"r"]],"3921":[[3588,"m"]],"3679":[[3588,"m"]],"3909":[[3591,"m"]],"3729":[[3591,"m"],[6407,"r"],[6530,"v"]],"3594":[[3885,"m"],[3722,"m"]],"3885":[[3594,"m"]],"3722":[[3594,"m"]],"3981":[[3596,"m"]],"3805":[[3596,"m"],[6529,"v"]],"3912":[[3598,"m"]],"3834":[[3605,"m"],[6401,"r"]],"3918":[[3610,"m"]],"3996":[[3610,"m"],[6357,"r"]],"3676":[[3610,"m"]],"3820":[[3610,"m"],[6357,"r"]],"3899":[[3611,"m"]],"4009":[[3612,"m"]],"3756":[[3612,"m"]],"3934":[[3613,"m"],[6372,"r"]],"3753":[[3613,"m"],[6285,"r"],[6372,"r"]],"3966":[[3615,"m"],[6356,"r"]],"3790":[[3615,"m"],[6356,"r"],[6536,"v"]],"4008":[[3616,"m"],[6380,"r"]],"3755":[[3616,"m"],[6380,"r"]],"3992":[[3617,"m"],[6409,"r"]],"3816":[[3617,"m"],[6409,"r"]],"3965":[[3619,"m"],[6355,"r"]],"3789":[[3619,"m"],[6355,"r"]],"3995":[[3620,"m"],[6345,"r"]],"3819":[[3620,"m"],[6345,"r"],[6526,"v"]],"3891":[[3621,"m"]],"3923":[[3622,"m"],[6344,"r"],[6407,"r"]],"3969":[[3624,"m"],[6358,"r"]],"3765":[[3624,"m"],[6393,"r"]],"3973":[[3628,"m"],[6325,"r"]],"3983":[[3628,"m"]],"3797":[[3628,"m"],[6325,"r"]],"3807":[[3628,"m"]],"3920":[[3631,"m"],[6364,"r"]],"3678":[[3631,"m"],[6364,"r"]],"3950":[[3632,"m"]],"3695":[[3632,"m"]],"3936":[[3633,"m"],[6378,"r"]],"3700":[[3633,"m"],[6378,"r"]],"3963":[[3634,"m"],[6349,"r"]],"3787":[[3634,"m"],[6349,"r"]],"3916":[[3636,"m"]],"3907":[[3637,"m"]],"3724":[[3637,"m"]],"3935":[[3643,"m"],[6377,"r"]],"3699":[[3643,"m"],[6377,"r"]],"4007":[[3644,"m"],[6373,"r"]],"3754":[[3644,"m"],[6373,"r"]],"3944":[[3645,"m"],[6241,"r"]],"3773":[[3645,"m"],[6241,"r"]],"3999":[[3646,"m"],[6292,"r"]],"3783":[[3646,"m"],[6348,"r"]],"3821":[[3646,"m"]],"3872":[[3648,"m"]],"3667":[[3648,"m"]],"3740":[[3648,"m"]],"3882":[[3649,"m"],[6240,"r"]],"3696":[[3649,"m"],[6240,"r"],[6272,"r"]],"3878":[[3652,"m"]],"3673":[[3652,"m"]],"3739":[[3652,"m"]],"3888":[[3653,"m"]],"3692":[[3653,"m"]],"3943":[[3655,"m"]],"3718":[[3655,"m"]],"3880":[[3656,"m"]],"3675":[[3656,"m"]],"3879":[[3658,"m"]],"3674":[[3658,"m"]],"3660":[[3954,"m"],[3732,"m"]],"3954":[[3660,"m"]],"3732":[[3660,"m"],[6281,"r"]],"3662":[[3930,"m"],[3714,"m"]],"3930":[[3662,"m"]],"3714":[[3662,"m"]],"4777":[[215,"w"]],"4778":[[226,"w"]],"4781":[[408,"w"]],"4784":[[290,"w"]],"4785":[[239,"w"]],"4786":[[307,"w"]],"4787":[[332,"w"]],"4789":[[284,"w"]],"4791":[[381,"w"]],"381":[[4791,"w"],[7392,"G"]],"4792":[[361,"w"]],"4793":[[409,"w"]],"4794":[[418,"w"]],"4795":[[402,"w"]],"4796":[[2495,"w"]],"2495":[[4796,"w"]],"4803":[[360,"w"]],"4806":[[332,"w"]],"4807":[[289,"w"]],"4815":[[257,"w"]],"4828":[[296,"w"]],"4838":[[410,"w"]],"4860":[[332,"w"]],"4861":[[397,"w"]],"4783":[[4799,"w"]],"4799":[[4783,"w"]],"4862":[[317,"L"]],"4863":[[310,"L"]],"4864":[[308,"L"]],"4865":[[300,"L"]],"4866":[[296,"L"]],"4867":[[370,"L"]],"4868":[[365,"L"]],"4869":[[221,"L"]],"4870":[[283,"L"]],"4871":[[375,"L"]],"4872":[[329,"L"]],"4873":[[424,"L"]],"4874":[[233,"L"]],"4875":[[239,"L"]],"4876":[[324,"L"]],"4877":[[368,"L"]],"4878":[[224,"L"]],"4879":[[243,"L"]],"4880":[[260,"L"]],"4881":[[281,"L"]],"4882":[[306,"L"]],"4883":[[231,"L"]],"4884":[[407,"L"]],"4885":[[406,"L"]],"4886":[[266,"L"]],"4887":[[238,"L"]],"4888":[[229,"L"]],"4889":[[353,"L"]],"4890":[[287,"L"]],"4891":[[297,"L"]],"4892":[[232,"L"]],"4893":[[271,"L"]],"4894":[[292,"L"]],"4895":[[268,"L"]],"4896":[[318,"L"]],"4897":[[412,"L"]],"4898":[[418,"L"],[7403,"G"]],"4899":[[290,"L"]],"4900":[[309,"L"]],"4901":[[364,"L"]],"4902":[[358,"L"]],"358":[[4902,"L"]],"4903":[[312,"L"]],"4904":[[216,"L"]],"4905":[[257,"L"]],"4906":[[371,"L"]],"4907":[[345,"L"]],"4908":[[346,"L"]],"4909":[[316,"L"]],"4910":[[273,"L"]],"4911":[[253,"L"]],"4912":[[279,"L"]],"4913":[[359,"L"]],"359":[[4913,"L"]],"4914":[[269,"L"]],"4915":[[220,"L"]],"4916":[[223,"L"]],"223":[[4916,"L"]],"4917":[[423,"L"]],"4918":[[294,"L"]],"4919":[[327,"L"]],"4920":[[356,"L"]],"4921":[[256,"L"]],"4922":[[248,"L"]],"4923":[[298,"L"]],"4924":[[330,"L"]],"4925":[[293,"L"]],"4926":[[241,"L"]],"4927":[[250,"L"]],"4928":[[335,"L"]],"4929":[[354,"L"]],"4930":[[288,"L"]],"4931":[[284,"L"]],"4932":[[259,"L"]],"6240":[[2688,"r"],[1630,"r"],[3696,"r"],[3882,"r"]],"6241":[[2752,"r"],[1777,"r"],[3773,"r"],[3944,"r"]],"2752":[[6241,"r"]],"6242":[[2689,"r"],[1574,"r"],[3719,"r"],[3881,"r"]],"6243":[[1732,"r"]],"6244":[[3726,"r"],[3890,"r"]],"3726":[[6244,"r"],[6515,"v"]],"3890":[[6244,"r"]],"6245":[[1685,"r"]],"1685":[[6245,"r"]],"6246":[[2694,"r"],[1731,"r"],[3883,"r"]],"1731":[[6246,"r"]],"6247":[[1576,"r"],[3736,"r"],[3892,"r"]],"6248":[[2762,"r"],[1652,"r"],[3716,"r"],[3884,"r"]],"2762":[[6248,"r"]],"6249":[[1606,"r"],[3902,"r"]],"3902":[[6249,"r"]],"6250":[[2764,"r"],[1700,"r"],[3811,"r"],[3987,"r"]],"2764":[[6250,"r"]],"1700":[[6250,"r"]],"3811":[[6250,"r"]],"3987":[[6250,"r"]],"6251":[[2724,"r"],[3818,"r"],[3994,"r"]],"2724":[[6251,"r"]],"3818":[[6251,"r"]],"3994":[[6251,"r"]],"6254":[[1958,"r"]],"6255":[[2766,"r"],[1642,"r"],[3735,"r"],[3897,"r"]],"2766":[[6255,"r"]],"3735":[[6255,"r"]],"3897":[[6255,"r"]],"6256":[[2703,"r"],[1631,"r"]],"6257":[[2780,"r"]],"2780":[[6257,"r"]],"6258":[[2776,"r"]],"2776":[[6258,"r"]],"6259":[[2778,"r"]],"2778":[[6259,"r"]],"6260":[[2779,"r"]],"2779":[[6260,"r"]],"6261":[[2777,"r"]],"2777":[[6261,"r"]],"6262":[[2775,"r"],[3743,"r"],[3957,"r"]],"2775":[[6262,"r"]],"3743":[[6262,"r"]],"3957":[[6262,"r"]],"6264":[[3781,"r"]],"3781":[[6264,"r"]],"6266":[[3681,"r"]],"3681":[[6266,"r"]],"6268":[[3686,"r"]],"3686":[[6268,"r"],[6402,"r"]],"6270":[[3690,"r"]],"6272":[[3696,"r"]],"6276":[[3688,"r"]],"3688":[[6276,"r"]],"6277":[[3690,"r"]],"6281":[[3732,"r"]],"6282":[[3731,"r"]],"3731":[[6282,"r"],[6527,"v"]],"6284":[[3680,"r"]],"3680":[[6284,"r"],[6390,"r"]],"6285":[[3753,"r"]],"6287":[[1644,"r"]],"6288":[[1661,"r"],[4003,"r"]],"4003":[[6288,"r"]],"6289":[[1682,"r"]],"6292":[[2730,"r"],[1629,"r"],[3999,"r"]],"6293":[[1684,"r"],[4002,"r"]],"4002":[[6293,"r"]],"6295":[[2727,"r"],[1598,"r"],[4001,"r"]],"6297":[[1734,"r"]],"6298":[[1733,"r"],[3706,"r"],[3914,"r"]],"6300":[[2696,"r"],[1614,"r"],[4004,"r"]],"6301":[[1683,"r"],[4000,"r"]],"4000":[[6301,"r"]],"6303":[[1585,"r"]],"6304":[[1708,"r"]],"6305":[[1750,"r"]],"6308":[[1746,"r"]],"6309":[[1612,"r"]],"6310":[[1611,"r"]],"6311":[[1589,"r"]],"6312":[[1590,"r"],[3843,"r"]],"3843":[[6312,"r"]],"6316":[[1706,"r"],[3859,"r"]],"3859":[[6316,"r"]],"6317":[[1707,"r"],[3860,"r"]],"3860":[[6317,"r"]],"6318":[[3861,"r"]],"3861":[[6318,"r"]],"6319":[[3677,"r"],[3919,"r"]],"3677":[[6319,"r"]],"3919":[[6319,"r"]],"6321":[[1688,"r"]],"6322":[[2734,"r"],[1715,"r"],[3850,"r"]],"3850":[[6322,"r"]],"6323":[[2735,"r"],[1714,"r"],[3851,"r"]],"3851":[[6323,"r"]],"6324":[[2736,"r"],[1716,"r"],[3852,"r"]],"2736":[[6324,"r"]],"3852":[[6324,"r"]],"6325":[[1687,"r"],[3797,"r"],[3973,"r"]],"6326":[[1797,"r"]],"6327":[[2757,"r"],[1741,"r"],[3798,"r"],[3974,"r"]],"2757":[[6327,"r"]],"1741":[[6327,"r"]],"3798":[[6327,"r"]],"3974":[[6327,"r"]],"6328":[[1752,"r"]],"6329":[[1755,"r"],[3706,"r"],[3905,"r"]],"6330":[[1704,"r"]],"6331":[[1691,"r"],[3792,"r"],[3968,"r"]],"1691":[[6331,"r"]],"3792":[[6331,"r"],[6546,"v"]],"3968":[[6331,"r"]],"6332":[[1703,"r"]],"6333":[[1705,"r"]],"6334":[[2726,"r"],[1789,"r"],[3795,"r"],[3971,"r"]],"2726":[[6334,"r"]],"3795":[[6334,"r"]],"3971":[[6334,"r"]],"6336":[[2732,"r"],[1756,"r"],[3791,"r"],[3967,"r"]],"6337":[[1616,"r"],[3786,"r"],[3962,"r"]],"6338":[[2713,"r"],[1690,"r"],[3784,"r"],[3960,"r"]],"2713":[[6338,"r"]],"3784":[[6338,"r"]],"3960":[[6338,"r"]],"6340":[[3822,"r"],[3998,"r"]],"6341":[[1751,"r"],[3785,"r"],[3961,"r"]],"3785":[[6341,"r"]],"6342":[[1702,"r"],[3823,"r"],[3925,"r"]],"3823":[[6342,"r"]],"6343":[[1692,"r"],[3794,"r"],[3970,"r"]],"6344":[[1761,"r"],[3830,"r"],[3923,"r"]],"3830":[[6344,"r"]],"6345":[[1680,"r"],[3819,"r"],[3995,"r"]],"1680":[[6345,"r"]],"6346":[[1794,"r"]],"6347":[[1790,"r"],[3796,"r"],[3972,"r"]],"3796":[[6347,"r"],[6537,"v"]],"3972":[[6347,"r"]],"6348":[[1776,"r"],[3783,"r"],[3959,"r"]],"1776":[[6348,"r"]],"3959":[[6348,"r"]],"6349":[[1666,"r"],[3787,"r"],[3963,"r"]],"6351":[[1735,"r"]],"6352":[[1739,"r"],[3799,"r"],[3975,"r"]],"3799":[[6352,"r"]],"3975":[[6352,"r"]],"6353":[[1736,"r"]],"6354":[[1737,"r"],[3788,"r"],[3964,"r"]],"3788":[[6354,"r"]],"3964":[[6354,"r"]],"6355":[[1686,"r"],[3789,"r"],[3965,"r"]],"6356":[[3790,"r"],[3966,"r"]],"6357":[[1738,"r"],[3820,"r"],[3996,"r"]],"6358":[[1758,"r"],[3793,"r"],[3969,"r"]],"3793":[[6358,"r"]],"6359":[[1675,"r"],[3831,"r"]],"3831":[[6359,"r"]],"6360":[[2704,"r"],[1757,"r"],[3728,"r"],[3922,"r"]],"2704":[[6360,"r"]],"1757":[[6360,"r"]],"3728":[[6360,"r"]],"3922":[[6360,"r"]],"6361":[[1762,"r"],[3829,"r"]],"3829":[[6361,"r"]],"6362":[[2729,"r"],[1778,"r"],[3701,"r"],[3945,"r"]],"6364":[[1624,"r"],[3678,"r"],[3920,"r"]],"6366":[[1673,"r"],[3824,"r"]],"3824":[[6366,"r"]],"6368":[[2707,"r"],[1617,"r"],[3717,"r"],[3937,"r"]],"2707":[[6368,"r"]],"6370":[[1647,"r"],[3751,"r"],[4005,"r"]],"6372":[[2710,"r"],[1717,"r"],[3753,"r"],[3934,"r"]],"6373":[[2711,"r"],[1628,"r"],[3754,"r"],[4007,"r"]],"2711":[[6373,"r"]],"6375":[[2714,"r"],[1594,"r"],[3683,"r"],[3932,"r"]],"6376":[[1588,"r"],[3682,"r"],[3931,"r"]],"3682":[[6376,"r"]],"3931":[[6376,"r"]],"6377":[[1720,"r"],[3699,"r"],[3935,"r"]],"6378":[[1721,"r"],[3700,"r"],[3936,"r"]],"6380":[[1719,"r"],[3755,"r"],[4008,"r"]],"6381":[[1669,"r"]],"6384":[[1727,"r"],[3758,"r"],[4010,"r"]],"3758":[[6384,"r"]],"4010":[[6384,"r"]],"6385":[[2741,"r"],[1584,"r"],[3761,"r"],[4013,"r"]],"2741":[[6385,"r"]],"3761":[[6385,"r"]],"4013":[[6385,"r"]],"6386":[[2718,"r"],[1726,"r"],[3759,"r"],[4011,"r"]],"2718":[[6386,"r"]],"6387":[[1595,"r"],[3760,"r"],[4012,"r"]],"6388":[[3806,"r"],[3982,"r"]],"3806":[[6388,"r"]],"3982":[[6388,"r"]],"6389":[[1773,"r"]],"6390":[[2698,"r"],[1787,"r"],[3680,"r"],[3926,"r"]],"2698":[[6390,"r"]],"3926":[[6390,"r"]],"6391":[[1784,"r"]],"6392":[[3764,"r"]],"3764":[[6392,"r"]],"6393":[[3765,"r"]],"6395":[[1801,"r"]],"6396":[[2748,"r"],[1786,"r"],[3812,"r"],[3988,"r"]],"6397":[[1785,"r"],[3833,"r"],[3939,"r"]],"3833":[[6397,"r"]],"3939":[[6397,"r"]],"6398":[[2749,"r"],[1735,"r"],[3826,"r"]],"3826":[[6398,"r"]],"6399":[[2750,"r"],[1769,"r"],[3817,"r"],[3993,"r"]],"2750":[[6399,"r"]],"3817":[[6399,"r"],[6550,"v"]],"3993":[[6399,"r"]],"6400":[[1783,"r"],[3832,"r"]],"3832":[[6400,"r"]],"6401":[[1674,"r"],[3834,"r"]],"6402":[[1604,"r"],[3686,"r"],[3938,"r"]],"3938":[[6402,"r"]],"6403":[[2738,"r"],[1767,"r"],[3828,"r"]],"3828":[[6403,"r"]],"6404":[[1771,"r"]],"6405":[[2721,"r"],[1676,"r"],[3815,"r"],[3991,"r"]],"2721":[[6405,"r"]],"3815":[[6405,"r"]],"3991":[[6405,"r"]],"6406":[[2744,"r"],[3813,"r"],[3989,"r"]],"3813":[[6406,"r"]],"3989":[[6406,"r"]],"6407":[[2705,"r"],[1675,"r"],[3729,"r"],[3923,"r"]],"6408":[[3814,"r"],[3990,"r"]],"3814":[[6408,"r"]],"3990":[[6408,"r"]],"6409":[[2747,"r"],[3816,"r"],[3992,"r"]],"6410":[[1782,"r"]],"1782":[[6410,"r"]],"6411":[[1763,"r"]],"6412":[[1780,"r"]],"6413":[[1766,"r"]],"6414":[[1770,"r"]],"6415":[[1798,"r"]],"6416":[[1793,"r"],[3840,"r"]],"1793":[[6416,"r"]],"3840":[[6416,"r"]],"6513":[[1970,"v"]],"6536":[[3790,"v"]],"6563":[[2016,"v"]],"6537":[[3796,"v"]],"6564":[[1897,"v"]],"6515":[[1865,"v"],[3726,"v"]],"6538":[[1918,"v"]],"6565":[[2015,"v"]],"6516":[[1972,"v"]],"6539":[[1992,"v"]],"6566":[[1898,"v"]],"6517":[[1956,"v"]],"6540":[[1986,"v"],[3786,"v"]],"6567":[[1639,"v"]],"6518":[[1851,"v"]],"6568":[[1640,"v"]],"1640":[[6568,"v"]],"6519":[[1889,"v"]],"6542":[[1927,"v"]],"6520":[[1862,"v"]],"6543":[[1866,"v"]],"1866":[[6543,"v"]],"6521":[[1966,"v"]],"6544":[[3747,"v"]],"3747":[[6544,"v"]],"6522":[[1964,"v"]],"6545":[[1944,"v"],[3702,"v"]],"3702":[[6545,"v"]],"6523":[[1954,"v"]],"6546":[[1906,"v"],[3792,"v"]],"6547":[[1867,"v"]],"6525":[[1853,"v"]],"6548":[[2007,"v"]],"6526":[[3819,"v"]],"6549":[[1686,"v"]],"6527":[[1933,"v"],[3731,"v"]],"6550":[[1903,"v"],[3817,"v"]],"1903":[[6550,"v"]],"6528":[[1934,"v"]],"6551":[[2009,"v"]],"6529":[[1980,"v"],[3805,"v"]],"6552":[[1901,"v"]],"6530":[[1882,"v"],[3729,"v"]],"6553":[[1895,"v"]],"6531":[[1981,"v"]],"1981":[[6531,"v"]],"6554":[[1969,"v"]],"6559":[[1448,"v"]],"6533":[[1984,"v"],[3804,"v"]],"3804":[[6533,"v"]],"6534":[[1931,"v"]],"6561":[[1911,"v"]],"6535":[[1985,"v"]],"6562":[[2017,"v"]],"7368":[[215,"G"]],"7369":[[226,"G"]],"7370":[[289,"G"]],"7371":[[332,"G"]],"7372":[[312,"G"]],"7373":[[379,"G"]],"379":[[7373,"G"]],"7374":[[242,"G"]],"7375":[[217,"G"]],"7376":[[361,"G"]],"7377":[[265,"G"]],"7378":[[307,"G"]],"7379":[[397,"G"]],"7380":[[287,"G"]],"7381":[[245,"G"]],"7382":[[303,"G"]],"7383":[[285,"G"]],"7384":[[294,"G"]],"7385":[[393,"G"]],"7386":[[348,"G"]],"348":[[7386,"G"]],"7387":[[353,"G"]],"7389":[[230,"G"]],"7390":[[315,"G"]],"7391":[[405,"G"]],"405":[[7391,"G"]],"7392":[[381,"G"]],"7393":[[331,"G"]],"7394":[[270,"G"]],"7395":[[310,"G"]],"7396":[[390,"G"]],"7398":[[323,"G"]],"7399":[[257,"G"]],"7400":[[276,"G"]],"7401":[[235,"G"]],"7402":[[342,"G"]],"7403":[[4898,"G"]]};
