@@ -626,7 +626,7 @@ function paintPage(D, p, rs, ph) {
   const nAll = mCount(mdAll), allHTML = nAll > mCount(md) ? `<details class="allm"><summary>Show all ${nAll} matches, including loose ones</summary><p class="s">Every paint a conversion chart lists, however far its swatch is from ${esc(p.n)}'s, plus the 2 or 3 nearest swatches in every brand.</p>${grid('ch', 'near', mdAll)}${grid('xch', 'xnear', mdAll) ? `<h3>${mt ? 'Non-metallic colours' : 'Metallic matches'}</h3>${grid('xch', 'xnear', mdAll)}` : ''}</details>` : '';
   const body = `<h1>${esc(p.n)} equivalent and alternatives</h1>
 <div class="panel hero"><div class="big" style="background:${p.h}" role="img" aria-label="Estimated swatch colour ${p.h}"></div>
-<dl><dt>Brand</dt><dd><a href="/paints/${br.slug}">${esc(br.name)}</a></dd><dt>Range</dt><dd>${esc(range)}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd>${p.tri ? `<dt>Flexible Triad</dt><dd>${esc(p.tri.n)}, step ${p.tri.s} of 6</dd>` : ''}<dt>Swatch</dt><dd>${p.h} (estimate)</dd></dl></div>
+<dl><dt>Brand</dt><dd><a href="/paints/${br.slug}">${esc(br.name)}</a></dd><dt>Range</dt><dd>${esc(range)}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd>${p.tri ? `<dt>Flexible Triad</dt><dd>${esc(p.tri.n)}, step ${p.tri.s} of 6</dd>` : ''}<dt>Swatch</dt><dd>${p.h} (estimate)</dd><dt><abbr title="Lightness, chroma (how vivid) and hue angle">OKLCH</abbr></dt><dd>${okTxt(p.h)}</dd></dl></div>
 <p>Looking for a substitute for ${esc(brandName)} ${esc(p.n)}? These are the closest paints in each other brand on The Painters Desk.
 <span class="ck">✓</span> means a manufacturer or community conversion chart lists it as an equivalent; ≈ means it is the nearest swatch colour; <span class="cmpx">⇄</span> puts the two paints side by side.
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Swatches are estimates, so check the real paints before you commit.</p>
@@ -902,7 +902,7 @@ function comparePage(D, a, b) {
   const desc = `${who(a)} vs ${who(b)}: ΔE ${d.toFixed(0)} (${closeness(d)})${words.length ? `; ${b.n} is ${words.join(', ')}` : ''}${chart ? '; listed as equivalents in a conversion chart' : ''}. Swatches side by side, plus closer alternatives. Swatch colours are estimates.`;
   const ans = `${closeness(d)[0].toUpperCase() + closeness(d).slice(1)} match (ΔE ${d.toFixed(0)}).` + (words.length ? ` ${b.n} is ${words.join(', ')} than ${a.n}.` : ` The swatches are almost the same.`) + (a.t !== b.t ? ' They are different kinds of paint.' : '');
   const side = p => `<div class="panel"><div class="big" style="background:${p.h};width:100%;height:140px;border-radius:12px" role="img" aria-label="Estimated swatch colour ${p.h}"></div>
-<h2><a href="${p.url}">${esc(p.n)}</a></h2><dl><dt>Brand</dt><dd><a href="/paints/${D.brands[p.b].slug}">${esc(D.brands[p.b].name)}</a></dd><dt>Range</dt><dd>${esc(D.GL[p.g])}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd><dt>Swatch</dt><dd>${p.h} (estimate)</dd></dl></div>`;
+<h2><a href="${p.url}">${esc(p.n)}</a></h2><dl><dt>Brand</dt><dd><a href="/paints/${D.brands[p.b].slug}">${esc(D.brands[p.b].name)}</a></dd><dt>Range</dt><dd>${esc(D.GL[p.g])}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd><dt>Swatch</dt><dd>${p.h} (estimate)</dd><dt><abbr title="Lightness, chroma (how vivid) and hue angle">OKLCH</abbr></dt><dd>${okTxt(p.h)}</dd></dl></div>`;
   const alts = (p, q) => {
     const bi = q.b, pool = D.brands[bi].paints.filter(x => x !== p && x !== q && isMetT(x) === isMetT(p) && (x.g !== 'p' || p.g === 'p')), sameT = pool.filter(x => x.t === p.t);
     const xs = (sameT.length ? sameT : pool).map(x => ({ p: x, d: dE(p, x) })).sort((u, v) => u.d - v.d).slice(0, 3);
@@ -1649,6 +1649,13 @@ export const TECH = {
 };
 // Guide ramps: every technique guide now has a Ramps technique, so these are the same as TECH.
 const RAMPS = TECH;
+// OKLCH notation of a hex swatch (lightness %, chroma, hue angle), as the app shows it (okTxt in app.js).
+const okTxt = hex => {
+  const n = parseInt(hex.slice(1), 16), l = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v > .04045 ? ((v + .055) / 1.055) ** 2.4 : v / 12.92 });
+  const L = Math.cbrt(.4122214708 * l[0] + .5363325363 * l[1] + .0514459929 * l[2]), M = Math.cbrt(.2119034982 * l[0] + .6806995451 * l[1] + .1073969566 * l[2]), S = Math.cbrt(.0883024619 * l[0] + .2817188376 * l[1] + .6299787005 * l[2]);
+  const ol = .2104542553 * L + .793617785 * M - .0040720468 * S, a = 1.9779984951 * L - 2.428592205 * M + .4505937099 * S, b = .0259040371 * L + .7827717662 * M - .808675766 * S, C = Math.hypot(a, b);
+  return `oklch(${(ol * 100).toFixed(1)}% ${C.toFixed(3)} ${C < .002 ? 'none' : ((Math.atan2(b, a) * 180 / Math.PI + 360) % 360).toFixed(1)})`;
+};
 const labHex = ([L, A, B]) => {
   const fy = (L + 16) / 116, iv = t => t ** 3 > .008856 ? t ** 3 : (t - 16 / 116) / 7.787, X = iv(fy + A / 500) * .95047, Y = iv(fy), Z = iv(fy - B / 200) * 1.08883;
   const s = v => { v = v > .0031308 ? 1.055 * v ** (1 / 2.4) - .055 : 12.92 * v; return Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0') };
