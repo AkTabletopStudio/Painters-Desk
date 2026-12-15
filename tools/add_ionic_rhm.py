@@ -8,7 +8,8 @@ and 20 three-bottle sets IONIC-0580..0599 (Base + Metallic Wash + Highlight of o
 Swatch = median RGB of the middle square (image px 152,390-293,531) of the painted metallic sphere on the left of each
 800x800 product photo, measured in a browser on the owner's PC (photos not kept). These are glossy metal spheres, so
 every swatch is an estimate; Highlights come out very pale.
-Left out: IONIC-0829 Royal Blue Metallic Wash (AMMO's photo reuses the 0809 Base sphere, so no colour for it yet).
+IONIC-0829 Royal Blue Metallic Wash: AMMO's photo reuses the 0809 Base sphere, so it has the same swatch as the Base (owner chose
+to add it anyway, 2026-12-15); the real wash is darker.
 0858/0859: the product pages call 0859 Tarnished and 0858 Burnished, but the 0859 bottle label reads 'BURNISHED METAL
 IONIC-0859 HIGHLIGHT', its sphere is grey like Burnished Base, and every other Highlight is Base + 40. Here 0858 = Tarnished,
 0859 = Burnished (label + numbering + colour), see the PR.
@@ -23,7 +24,7 @@ Scarlet Red|f16f7e|b14548|f2c3cc
 Deep Magenta|e585b4|c9386d|f2cbe3
 Royal Purple|c88ac6|7a3f7a|ecd4ec
 Astral Violet|ae7cb3|815e89|e5d4e8
-Royal Blue|5c7fa2||b5cadc
+Royal Blue|5c7fa2|5c7fa2|b5cadc
 Crystal Blue|3baad6|1e5e86|addfe9
 Mercury Turquoise|43bdc1|2a7c80|b1e5e6
 Shimmering Green|51ae88|41715d|b3ddd0

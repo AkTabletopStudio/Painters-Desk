@@ -9527,6 +9527,7 @@ Scarlet Red Metallic Wash|IONIC-0825|#b14548
 Deep Magenta Metallic Wash|IONIC-0826|#c9386d
 Royal Purple Metallic Wash|IONIC-0827|#7a3f7a
 Astral Violet Metallic Wash|IONIC-0828|#815e89
+Royal Blue Metallic Wash|IONIC-0829|#5c7fa2
 Crystal Blue Metallic Wash|IONIC-0830|#1e5e86
 Mercury Turquoise Metallic Wash|IONIC-0831|#2a7c80
 Shimmering Green Metallic Wash|IONIC-0832|#41715d
