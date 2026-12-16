@@ -812,7 +812,7 @@ const mo=document.getElementById('mMore');if(mo)mo.onclick=()=>{MATCH_ALL=!MATCH
 function neutralShow(p){if(MODE==='mix'&&blendFill(p))return;if(MODE==='nmm'||MODE==='mix'){sel=null;NB=p;nmmSkip=[];draw();return}document.getElementById('sel').innerHTML=`<b>Selected:</b> <div class="chips"><span class="chip"><i style="background:${p.h}"></i>${p.n} <span style="color:var(--mut)">${p.c}</span></span></div><p class="s">Neutral paint: it sits outside the hue wheel. Use it to dull a neighboring color or set value in an underpainting; warm greys pair with oranges and flesh, cool greys with blues.</p>`+matchHTML(p);wireMatch(p);window.pdRecipesFor&&pdRecipesFor(p)}
 // Last wheel selection: {t,g:[fully ticked ranges],k:[other ticked paint keys]}, kept in this browser and (via account.js) on the account.
 const WK='pd-wheel',GS=[...new Set(P.map(p=>p.g))];
-function selNow(){const g=GS.filter(x=>P.every(p=>p.g!==x||p.on));return{t:Date.now(),g,k:P.filter(p=>p.on&&!p.mix&&!g.includes(p.g)).map(p=>p.k)}}
+function selNow(){const g=GS.filter(x=>BYG[x].every(p=>p.on)),gs=new Set(g);return{t:Date.now(),g,k:P.filter(p=>p.on&&!p.mix&&!gs.has(p.g)).map(p=>p.k)}}
 function selLocal(){try{const w=JSON.parse(localStorage.getItem(WK));return w&&w.t?w:null}catch(e){return null}}
 // The 42 Two Thin Coats triad paints that were range 'k' until 22 Oct 2026 keep a selection saved under their old keys.
 const K0=P.findIndex(p=>p.n==='Doom Death Black'),wasK=p=>p.i>=K0&&p.i<K0+42;
@@ -825,16 +825,20 @@ function remember(){const w=selNow();w.u=SEL_U;try{localStorage.setItem(WK,JSON.
 const W0=selLocal();if(W0){selApply(W0);if(W0.u)SEL_U=W0.u}else P.forEach(p=>p.on=!!on[p.g]);
 // The Change paints list (every paint, tens of thousands of elements) is only built the first time the pop-up opens:
 // building it with the page made every page slow to open on phones.
-const tree=document.getElementById('tree');let treeOk=false;
-const treeBuild=()=>{if(treeOk)return;treeOk=true;tree.innerHTML=treeHTML('data-gc','data-bc',bi=>TREE[bi][1].some(x=>x.ps.some(i=>on[P[i].g])))};
+// TR keeps its elements so a tick updates them without searching the list: ps = [checkbox, paint], bc = brand counts, r = section id -> [checkbox, count].
+const tree=document.getElementById('tree');let TR=null;
+const treeBuild=()=>{if(TR)return;tree.innerHTML=treeHTML('data-gc','data-bc',bi=>TREE[bi][1].some(x=>x.ps.some(i=>on[P[i].g])));
+ const r={};tree.querySelectorAll('input[data-r]').forEach(e=>r[e.dataset.r]=[e]);tree.querySelectorAll('[data-gc]').forEach(e=>r[e.dataset.gc].push(e));
+ TR={ps:[...tree.querySelectorAll('input[data-i]')].map(e=>[e,P[+e.dataset.i]]),bc:[...tree.querySelectorAll('[data-bc]')],r}};
+const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 // Search text without apostrophes, so 'Tau Light Ochre' finds T'au Light Ochre.
 const sq=t=>t.toLowerCase().replace(/['’‘`]/g,''),qv=()=>sq(document.getElementById('q').value.trim()),match=(p,q)=>sq(p.n+' '+p.c).includes(q);
 const refresh=()=>{sel=null;NB=null;layout();renderNeu();draw()};
 function boxes(){
- const q=qv();if(treeOk)tree.querySelectorAll('input[data-i]').forEach(e=>e.checked=P[+e.dataset.i].on);
- let tot=0;
- TREE.forEach(([bn,ss],bi)=>{let bo=0;ss.forEach(x=>bo+=x.ps.filter(i=>P[i].on).length);if(treeOk)tree.querySelector(`[data-bc="${bi}"]`).textContent=bo?'('+bo+' selected)':'';tot+=bo});
- if(treeOk)Object.entries(SETS).forEach(([id,x])=>{const m=x.ps.map(i=>P[i]),o=m.filter(p=>p.on).length,mm=q?m.filter(p=>match(p,q)):m,mo=mm.filter(p=>p.on).length;const cb=tree.querySelector(`input[data-r="${id}"]`);cb.checked=mm.length>0&&mo===mm.length;cb.indeterminate=mo>0&&mo<mm.length;tree.querySelector(`[data-gc="${id}"]`).textContent=o+'/'+m.length});
+ let tot=0;const bo=TREE.map(([bn,ss])=>{let n=0;ss.forEach(x=>x.ps.forEach(i=>{if(P[i].on)n++}));tot+=n;return n});
+ if(TR){const q=qv();TR.ps.forEach(([e,p])=>{if(e.checked!==p.on)e.checked=p.on});TR.bc.forEach((e,bi)=>put(e,bo[bi]?'('+bo[bi]+' selected)':''));
+  for(const id in SETS){const[cb,gc]=TR.r[id],ps=SETS[id].ps;let o=0,mm=0,mo=0;ps.forEach(i=>{const p=P[i];if(p.on)o++;if(!q||match(p,q)){mm++;if(p.on)mo++}});
+   cb.checked=mm>0&&mo===mm;cb.indeterminate=mo>0&&mo<mm;put(gc,o+'/'+ps.length)}}
  document.getElementById('cnt').textContent=tot+' selected';wChips(tot)}
 function sync(){boxes();refresh();remember()}
 /* "Showing:" bar above the wheel: one chip per fully ticked range, one per brand for loose paints, ✕ unticks them.
@@ -857,7 +861,7 @@ function wChips(tot){
  svg.setAttribute('aria-label',tot?'Colour wheel: '+tot+(tot>1?' paints':' paint')+' ('+ls+') arranged by hue and lightness':'Colour wheel, no paints picked yet')}
 document.getElementById('wchips').addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(!b)return;WCH[+b.dataset.wc].ps.forEach(i=>P[i].on=false);sync()});
 const pickDlg=document.getElementById('pickDlg');
-function openPick(){if(!treeOk){treeBuild();boxes()}pickDlg.showModal();document.getElementById('q').focus()}
+function openPick(){if(!TR){treeBuild();boxes()}pickDlg.showModal();document.getElementById('q').focus()}
 document.getElementById('pickBtn').onclick=openPick;
 document.getElementById('pickOk').onclick=()=>pickDlg.close();
 
