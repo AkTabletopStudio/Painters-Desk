@@ -613,7 +613,8 @@ const BR_OF={};BRANDS.forEach(([bn,gs],bi)=>gs.forEach(g=>BR_OF[g]=bi));
 // Paint tree sections (wheel and My paints). A brand whose metallics or pearls are spread over mixed ranges gets one Metallics and one
 // Pearls section at the end, with a sub-heading per original range; pure metallic ranges of that brand fold in. Paints keep their range (p.g),
 // so collections, saved wheels and recipes are untouched. SETS: section or sub-heading id -> {l: label, w: sub-heading name in prompts, ps: paint indices}.
-const SETS={},TREE=BRANDS.map(([bn,gs],bi)=>{const of=g=>P.filter(p=>p.g===g),kd=p=>{const t=paintType(p);return t==='met'||t==='pearl'?t:''};
+const BYG={};P.forEach(p=>(BYG[p.g]=BYG[p.g]||[]).push(p));
+const SETS={},TREE=BRANDS.map(([bn,gs],bi)=>{const of=g=>BYG[g]||[],kd=p=>{const t=paintType(p);return t==='met'||t==='pearl'?t:''};
  const pure=(g,t)=>of(g).every(p=>kd(p)===t),pull={};['met','pearl'].forEach(t=>pull[t]=gs.some(g=>!pure(g,t)&&of(g).some(p=>kd(p)===t)));
  const out=[],X={met:{id:'met'+bi,l:'Metallics',subs:[]},pearl:{id:'pearl'+bi,l:'Pearls',subs:[]}};
  gs.forEach(g=>{const keep=[];of(g).forEach(p=>{const t=kd(p);if(t&&pull[t]){const ss=X[t].subs;let u=ss.find(u=>u.g===g);if(!u)ss.push(u={id:X[t].id+'.'+g,g,l:GL[g],w:GL[g]+' '+X[t].l.toLowerCase(),ps:[]});u.ps.push(p.i)}else keep.push(p.i)});
@@ -785,8 +786,10 @@ function extraPaint(x,h,o){const r=parseInt(h.slice(1,3),16)/255,gg=parseInt(h.s
  let H=0;if(d){H=mx===r?((gg-b)/d)%6:mx===gg?(b-r)/d+2:(r-gg)/d+4;H=(H*60+360)%360}
  const p={h,H,W:wH(H,h),S:d?d/(1-Math.abs(2*L-1)):0,L,lum:.299*r+.587*gg+.114*b,i:P.length,lab:hexLab(h),...o};
  Object.defineProperty(p,'on',{get:()=>true,set(){},enumerable:true});P.push(p);return p}
-window.pdSetMixes=list=>{MIXL=list||[];extraBuild()};
-window.pdSetCustom=list=>{CUSL=list||[];extraBuild()};
+// Both lists in one go, so loading the account lays the wheel out once; with nothing before and nothing now there is nothing to redo.
+window.pdSetExtras=(mixes,cus)=>{mixes=mixes||[];cus=cus||[];if(!mixes.length&&!cus.length&&!MIXL.length&&!CUSL.length)return;MIXL=mixes;CUSL=cus;extraBuild()};
+window.pdSetMixes=list=>pdSetExtras(list,CUSL);
+window.pdSetCustom=list=>pdSetExtras(MIXL,list);
 function extraBuild(){P.length=P0;const list=MIXL;
  (list||[]).forEach(x=>{const m=(x.parts||[]).map(y=>[KEY[y.k],y.parts]).filter(y=>y[0]);if(m.length<2)return;m.forEach(([q])=>{if(!q.ks)q.ks=KSv(q.h)});
   extraPaint(x,m.length===x.parts.length?kmHex(m):x.hex,{n:x.name,c:'My mix',g:'µ',k:'µ|'+x.id+'|'+x.name,mix:{id:x.id,m}})});
@@ -811,7 +814,7 @@ const mo=document.getElementById('mMore');if(mo)mo.onclick=()=>{MATCH_ALL=!MATCH
 function neutralShow(p){if(MODE==='mix'&&blendFill(p))return;if(MODE==='nmm'||MODE==='mix'){sel=null;NB=p;nmmSkip=[];draw();return}document.getElementById('sel').innerHTML=`<b>Selected:</b> <div class="chips"><span class="chip"><i style="background:${p.h}"></i>${p.n} <span style="color:var(--mut)">${p.c}</span></span></div><p class="s">Neutral paint: it sits outside the hue wheel. Use it to dull a neighboring color or set value in an underpainting; warm greys pair with oranges and flesh, cool greys with blues.</p>`+matchHTML(p);wireMatch(p);window.pdRecipesFor&&pdRecipesFor(p)}
 // Last wheel selection: {t,g:[fully ticked ranges],k:[other ticked paint keys]}, kept in this browser and (via account.js) on the account.
 const WK='pd-wheel',GS=[...new Set(P.map(p=>p.g))];
-function selNow(){const g=GS.filter(x=>P.every(p=>p.g!==x||p.on));return{t:Date.now(),g,k:P.filter(p=>p.on&&!p.mix&&!g.includes(p.g)).map(p=>p.k)}}
+function selNow(){const g=GS.filter(x=>BYG[x].every(p=>p.on)),gs=new Set(g);return{t:Date.now(),g,k:P.filter(p=>p.on&&!p.mix&&!gs.has(p.g)).map(p=>p.k)}}
 function selLocal(){try{const w=JSON.parse(localStorage.getItem(WK));return w&&w.t?w:null}catch(e){return null}}
 // The 42 Two Thin Coats triad paints that were range 'k' until 22 Oct 2026 keep a selection saved under their old keys.
 const K0=P.findIndex(p=>p.n==='Doom Death Black'),wasK=p=>p.i>=K0&&p.i<K0+42;
@@ -822,16 +825,22 @@ function selApply(w){const g=new Set(w.g||[]),k=new Set(w.k||[]);P.forEach(p=>p.
 let onSelSave=null,SEL_U='';
 function remember(){const w=selNow();w.u=SEL_U;try{localStorage.setItem(WK,JSON.stringify(w))}catch(e){}if(onSelSave)onSelSave(w)}
 const W0=selLocal();if(W0){selApply(W0);if(W0.u)SEL_U=W0.u}else P.forEach(p=>p.on=!!on[p.g]);
-const tree=document.getElementById('tree');
-tree.innerHTML=treeHTML('data-gc','data-bc',bi=>TREE[bi][1].some(x=>x.ps.some(i=>on[P[i].g])));
+// The Change paints list (every paint, tens of thousands of elements) is only built the first time the pop-up opens:
+// building it with the page made every page slow to open on phones.
+// TR keeps its elements so a tick updates them without searching the list: ps = [checkbox, paint], bc = brand counts, r = section id -> [checkbox, count].
+const tree=document.getElementById('tree');let TR=null;
+const treeBuild=()=>{if(TR)return;tree.innerHTML=treeHTML('data-gc','data-bc',bi=>TREE[bi][1].some(x=>x.ps.some(i=>on[P[i].g])));
+ const r={};tree.querySelectorAll('input[data-r]').forEach(e=>r[e.dataset.r]=[e]);tree.querySelectorAll('[data-gc]').forEach(e=>r[e.dataset.gc].push(e));
+ TR={ps:[...tree.querySelectorAll('input[data-i]')].map(e=>[e,P[+e.dataset.i]]),bc:[...tree.querySelectorAll('[data-bc]')],r}};
+const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 // Search text without apostrophes, so 'Tau Light Ochre' finds T'au Light Ochre.
 const sq=t=>t.toLowerCase().replace(/['’‘`]/g,''),qv=()=>sq(document.getElementById('q').value.trim()),match=(p,q)=>sq(p.n+' '+p.c).includes(q);
 const refresh=()=>{sel=null;NB=null;layout();renderNeu();draw()};
 function boxes(){
- const q=qv();tree.querySelectorAll('input[data-i]').forEach(e=>e.checked=P[+e.dataset.i].on);
- let tot=0;
- TREE.forEach(([bn,ss],bi)=>{let bo=0;ss.forEach(x=>bo+=x.ps.filter(i=>P[i].on).length);tree.querySelector(`[data-bc="${bi}"]`).textContent=bo?'('+bo+' selected)':'';tot+=bo});
- Object.entries(SETS).forEach(([id,x])=>{const m=x.ps.map(i=>P[i]),o=m.filter(p=>p.on).length,mm=q?m.filter(p=>match(p,q)):m,mo=mm.filter(p=>p.on).length;const cb=tree.querySelector(`input[data-r="${id}"]`);cb.checked=mm.length>0&&mo===mm.length;cb.indeterminate=mo>0&&mo<mm.length;tree.querySelector(`[data-gc="${id}"]`).textContent=o+'/'+m.length});
+ let tot=0;const bo=TREE.map(([bn,ss])=>{let n=0;ss.forEach(x=>x.ps.forEach(i=>{if(P[i].on)n++}));tot+=n;return n});
+ if(TR){const q=qv();TR.ps.forEach(([e,p])=>{if(e.checked!==p.on)e.checked=p.on});TR.bc.forEach((e,bi)=>put(e,bo[bi]?'('+bo[bi]+' selected)':''));
+  for(const id in SETS){const[cb,gc]=TR.r[id],ps=SETS[id].ps;let o=0,mm=0,mo=0;ps.forEach(i=>{const p=P[i];if(p.on)o++;if(!q||match(p,q)){mm++;if(p.on)mo++}});
+   cb.checked=mm>0&&mo===mm;cb.indeterminate=mo>0&&mo<mm;put(gc,o+'/'+ps.length)}}
  document.getElementById('cnt').textContent=tot+' selected';wChips(tot)}
 function sync(){boxes();refresh();remember()}
 /* "Showing:" bar above the wheel: one chip per fully ticked range, one per brand for loose paints, ✕ unticks them.
@@ -854,7 +863,7 @@ function wChips(tot){
  svg.setAttribute('aria-label',tot?'Colour wheel: '+tot+(tot>1?' paints':' paint')+' ('+ls+') arranged by hue and lightness':'Colour wheel, no paints picked yet')}
 document.getElementById('wchips').addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(!b)return;WCH[+b.dataset.wc].ps.forEach(i=>P[i].on=false);sync()});
 const pickDlg=document.getElementById('pickDlg');
-function openPick(){pickDlg.showModal();document.getElementById('q').focus()}
+function openPick(){if(!TR){treeBuild();boxes()}pickDlg.showModal();document.getElementById('q').focus()}
 document.getElementById('pickBtn').onclick=openPick;
 document.getElementById('pickOk').onclick=()=>pickDlg.close();
 
@@ -918,7 +927,7 @@ tree.addEventListener('change',e=>{const t=e.target;
  sync()});
 // Clear all (here and on the wheel bar) is wired in account.js, which asks first when it would drop a lot of paints.
 document.getElementById('clr').onclick=()=>window.pdClearWheel?pdClearWheel():(P.forEach(p=>p.on=false),sync());
-document.getElementById('q').oninput=()=>{const q=qv();
+document.getElementById('q').oninput=()=>{treeBuild();const q=qv();
  tree.querySelectorAll('label.pi').forEach(l=>l.hidden=!!q&&!match(P[+l.dataset.i],q));
  tree.querySelectorAll('.sub').forEach(d=>d.hidden=!!q&&!d.querySelector('label.pi:not([hidden])'));
  tree.querySelectorAll('details.rg').forEach(d=>{const v=!!d.querySelector('label.pi:not([hidden])');d.hidden=!!q&&!v;d.open=!!q&&v});
@@ -2043,6 +2052,10 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventLi
 // Japanese Ink (ink) is the default for anyone who hasn't picked; Paint Pot is stored as ''.
 // On a first visit the same dialog opens as a picker: choices only preview until Confirm saves one.
 {const LOOKS={'':null,cyber:'#0d0221',grim:'#14120f',forest:'#2f4a24',dwarf:'#0b1311',abyss:'#041416',arcane:'#3b2616',frost:'#10273f',infernal:'#0b0605',bench:'#1d6650',ink:'#f2ebdb',desert:'#8a4a24',lab:'#eef5f4',steam:'#1a110b',egypt:'#1c0d06',void:'#05070f',classic:['#f3f4f6','#1e1f22'],classicd:'#1e1f22'},DEF='ink',dlg=document.getElementById('thDlg'),opts=dlg.querySelectorAll('.tho');
+// Each tile's font and picture (data-ff, data-bg) load only once the tile scrolls into view in the open pop-up, so a first visit
+// doesn't fetch every theme's fonts and art. The theme in use loads its own as usual.
+{const show=t=>{if(t.dataset.bg)t.style.background=t.dataset.bg;if(t.dataset.ff)t.style.fontFamily=t.dataset.ff;delete t.dataset.bg;delete t.dataset.ff},lazy=dlg.querySelectorAll('[data-bg],[data-ff]');
+ if(window.IntersectionObserver){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){show(e.target);io.unobserve(e.target)}}),{root:dlg,rootMargin:'150px'});lazy.forEach(t=>io.observe(t))}else lazy.forEach(show)}
 const ttl=document.getElementById('thT'),txt=document.getElementById('thP'),ok=document.getElementById('thOk'),T0=[ttl.textContent,txt.textContent,ok.textContent];
 const metas=[...document.querySelectorAll('meta[name="theme-color"]')],orig=metas.map(m=>m.content);
 const apply=l=>{if(!(l in LOOKS))l='';if(l)document.documentElement.dataset.look=l;else delete document.documentElement.dataset.look;

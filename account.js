@@ -243,7 +243,7 @@ async function loadMe(){
   WANTOK=!!wn&&!wn.unavailable;WANT=new Set(wn&&wn.paints||[]);
   meAt=Date.now()}
  else{OWN=null;DET=new Map();DETOK=false;ONLY_MINE=false;$('onlyMine').checked=false;onSelSave=null;SEL_U='';MIXOK=false;MIXES=[];CUSOK=false;CUS=[];WANTOK=false;WANT=new Set()}
- window.pdSetMixes&&pdSetMixes(MIXES);window.pdSetCustom&&pdSetCustom(CUS);
+ window.pdSetExtras&&pdSetExtras(MIXES,CUS);
  document.querySelectorAll('#v-welcome [data-api]').forEach(a=>a.hidden=!API);
  $('acct').innerHTML=ME?avHTML(ME)+'<span class="an">'+esc(ME.name)+'</span>':'Sign in';$('acct').title=ME?ME.name:'';
  $('mine').hidden=!ME;$('mineBtn').hidden=!ME;if(ME)mineLbl();
