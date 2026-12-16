@@ -613,7 +613,8 @@ const BR_OF={};BRANDS.forEach(([bn,gs],bi)=>gs.forEach(g=>BR_OF[g]=bi));
 // Paint tree sections (wheel and My paints). A brand whose metallics or pearls are spread over mixed ranges gets one Metallics and one
 // Pearls section at the end, with a sub-heading per original range; pure metallic ranges of that brand fold in. Paints keep their range (p.g),
 // so collections, saved wheels and recipes are untouched. SETS: section or sub-heading id -> {l: label, w: sub-heading name in prompts, ps: paint indices}.
-const SETS={},TREE=BRANDS.map(([bn,gs],bi)=>{const of=g=>P.filter(p=>p.g===g),kd=p=>{const t=paintType(p);return t==='met'||t==='pearl'?t:''};
+const BYG={};P.forEach(p=>(BYG[p.g]=BYG[p.g]||[]).push(p));
+const SETS={},TREE=BRANDS.map(([bn,gs],bi)=>{const of=g=>BYG[g]||[],kd=p=>{const t=paintType(p);return t==='met'||t==='pearl'?t:''};
  const pure=(g,t)=>of(g).every(p=>kd(p)===t),pull={};['met','pearl'].forEach(t=>pull[t]=gs.some(g=>!pure(g,t)&&of(g).some(p=>kd(p)===t)));
  const out=[],X={met:{id:'met'+bi,l:'Metallics',subs:[]},pearl:{id:'pearl'+bi,l:'Pearls',subs:[]}};
  gs.forEach(g=>{const keep=[];of(g).forEach(p=>{const t=kd(p);if(t&&pull[t]){const ss=X[t].subs;let u=ss.find(u=>u.g===g);if(!u)ss.push(u={id:X[t].id+'.'+g,g,l:GL[g],w:GL[g]+' '+X[t].l.toLowerCase(),ps:[]});u.ps.push(p.i)}else keep.push(p.i)});
@@ -822,16 +823,18 @@ function selApply(w){const g=new Set(w.g||[]),k=new Set(w.k||[]);P.forEach(p=>p.
 let onSelSave=null,SEL_U='';
 function remember(){const w=selNow();w.u=SEL_U;try{localStorage.setItem(WK,JSON.stringify(w))}catch(e){}if(onSelSave)onSelSave(w)}
 const W0=selLocal();if(W0){selApply(W0);if(W0.u)SEL_U=W0.u}else P.forEach(p=>p.on=!!on[p.g]);
-const tree=document.getElementById('tree');
-tree.innerHTML=treeHTML('data-gc','data-bc',bi=>TREE[bi][1].some(x=>x.ps.some(i=>on[P[i].g])));
+// The Change paints list (every paint, tens of thousands of elements) is only built the first time the pop-up opens:
+// building it with the page made every page slow to open on phones.
+const tree=document.getElementById('tree');let treeOk=false;
+const treeBuild=()=>{if(treeOk)return;treeOk=true;tree.innerHTML=treeHTML('data-gc','data-bc',bi=>TREE[bi][1].some(x=>x.ps.some(i=>on[P[i].g])))};
 // Search text without apostrophes, so 'Tau Light Ochre' finds T'au Light Ochre.
 const sq=t=>t.toLowerCase().replace(/['’‘`]/g,''),qv=()=>sq(document.getElementById('q').value.trim()),match=(p,q)=>sq(p.n+' '+p.c).includes(q);
 const refresh=()=>{sel=null;NB=null;layout();renderNeu();draw()};
 function boxes(){
- const q=qv();tree.querySelectorAll('input[data-i]').forEach(e=>e.checked=P[+e.dataset.i].on);
+ const q=qv();if(treeOk)tree.querySelectorAll('input[data-i]').forEach(e=>e.checked=P[+e.dataset.i].on);
  let tot=0;
- TREE.forEach(([bn,ss],bi)=>{let bo=0;ss.forEach(x=>bo+=x.ps.filter(i=>P[i].on).length);tree.querySelector(`[data-bc="${bi}"]`).textContent=bo?'('+bo+' selected)':'';tot+=bo});
- Object.entries(SETS).forEach(([id,x])=>{const m=x.ps.map(i=>P[i]),o=m.filter(p=>p.on).length,mm=q?m.filter(p=>match(p,q)):m,mo=mm.filter(p=>p.on).length;const cb=tree.querySelector(`input[data-r="${id}"]`);cb.checked=mm.length>0&&mo===mm.length;cb.indeterminate=mo>0&&mo<mm.length;tree.querySelector(`[data-gc="${id}"]`).textContent=o+'/'+m.length});
+ TREE.forEach(([bn,ss],bi)=>{let bo=0;ss.forEach(x=>bo+=x.ps.filter(i=>P[i].on).length);if(treeOk)tree.querySelector(`[data-bc="${bi}"]`).textContent=bo?'('+bo+' selected)':'';tot+=bo});
+ if(treeOk)Object.entries(SETS).forEach(([id,x])=>{const m=x.ps.map(i=>P[i]),o=m.filter(p=>p.on).length,mm=q?m.filter(p=>match(p,q)):m,mo=mm.filter(p=>p.on).length;const cb=tree.querySelector(`input[data-r="${id}"]`);cb.checked=mm.length>0&&mo===mm.length;cb.indeterminate=mo>0&&mo<mm.length;tree.querySelector(`[data-gc="${id}"]`).textContent=o+'/'+m.length});
  document.getElementById('cnt').textContent=tot+' selected';wChips(tot)}
 function sync(){boxes();refresh();remember()}
 /* "Showing:" bar above the wheel: one chip per fully ticked range, one per brand for loose paints, ✕ unticks them.
@@ -854,7 +857,7 @@ function wChips(tot){
  svg.setAttribute('aria-label',tot?'Colour wheel: '+tot+(tot>1?' paints':' paint')+' ('+ls+') arranged by hue and lightness':'Colour wheel, no paints picked yet')}
 document.getElementById('wchips').addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(!b)return;WCH[+b.dataset.wc].ps.forEach(i=>P[i].on=false);sync()});
 const pickDlg=document.getElementById('pickDlg');
-function openPick(){pickDlg.showModal();document.getElementById('q').focus()}
+function openPick(){if(!treeOk){treeBuild();boxes()}pickDlg.showModal();document.getElementById('q').focus()}
 document.getElementById('pickBtn').onclick=openPick;
 document.getElementById('pickOk').onclick=()=>pickDlg.close();
 
@@ -918,7 +921,7 @@ tree.addEventListener('change',e=>{const t=e.target;
  sync()});
 // Clear all (here and on the wheel bar) is wired in account.js, which asks first when it would drop a lot of paints.
 document.getElementById('clr').onclick=()=>window.pdClearWheel?pdClearWheel():(P.forEach(p=>p.on=false),sync());
-document.getElementById('q').oninput=()=>{const q=qv();
+document.getElementById('q').oninput=()=>{treeBuild();const q=qv();
  tree.querySelectorAll('label.pi').forEach(l=>l.hidden=!!q&&!match(P[+l.dataset.i],q));
  tree.querySelectorAll('.sub').forEach(d=>d.hidden=!!q&&!d.querySelector('label.pi:not([hidden])'));
  tree.querySelectorAll('details.rg').forEach(d=>{const v=!!d.querySelector('label.pi:not([hidden])');d.hidden=!!q&&!v;d.open=!!q&&v});
