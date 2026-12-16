@@ -448,10 +448,10 @@ async function me(request, env, url) {
   // forum: the Forum pages work (migration 0018). chat: the Chat page works (migration 0019).
   // forum is off for everyone, admins included, until FORUM_OPEN is set to 1 (paused 2026-10-31, hidden from admins too 2026-11-19).
   // msgPhotos: photos can be sent in Messages (migration 0023).
-  const notes = await hasNotes(env), messages = await hasMessages(env), msgPhotos = messages && await hasMsgPhotos(env), follows = await hasFollows(env), forum = await hasForum(env) && forumOpen(env, user), chat = await hasChat(env);
+  const notes = await hasNotes(env), messages = await hasMessages(env), msgPhotos = messages && await hasMsgPhotos(env), cmPhotos = await hasCmPhotos(env), follows = await hasFollows(env), forum = await hasForum(env) && forumOpen(env, user), chat = await hasChat(env);
   // Email + password sign-up is always available; logins includes 'email' once a password is set.
   // mail: confirmation and password-reset emails can be sent.
-  return json({ user, logins, providers, passwords: true, mail: mailReady(env), notes, messages, msgPhotos, follows, forum, chat, devLogin: devOn(env, url), autoDev: devOn(env, url) && env.PREVIEW === '1', ...(boot ? { boot: await boot } : {}) });
+  return json({ user, logins, providers, passwords: true, mail: mailReady(env), notes, messages, msgPhotos, cmPhotos, follows, forum, chat, devLogin: devOn(env, url), autoDev: devOn(env, url) && env.PREVIEW === '1', ...(boot ? { boot: await boot } : {}) });
 }
 
 async function sessionCookie(env, url, userId) {
@@ -978,6 +978,7 @@ async function deleteAccount(request, env) {
   await revokeApple(env, u.id);
   const imgs = (await env.DB.prepare('SELECT id FROM images WHERE user_id = ?').bind(u.id).all()).results.map(i => i.id);
   await deleteImages(env, imgs);
+  const cmImgs = await commentImages(env, 'recipe_id IN (SELECT id FROM recipes WHERE user_id = ?)', [u.id]);
   try { await env.DB.prepare('DELETE FROM wants WHERE user_id = ?').bind(u.id).run(); } catch (e) { if (!noWants(e)) throw e; }
   // Child rows go first so this works whether or not D1 enforces the foreign keys.
   await env.DB.batch([
@@ -1030,6 +1031,7 @@ async function deleteAccount(request, env) {
     env.DB.prepare('DELETE FROM identities WHERE user_id = ?').bind(u.id),
     env.DB.prepare('DELETE FROM users WHERE id = ?').bind(u.id),
   ]);
+  await dropUnusedImages(env, cmImgs);
   return json({ ok: true }, 200, { 'Set-Cookie': setCookie(new URL(request.url), SESSION_COOKIE, '', { maxAge: 0 }) });
 }
 
@@ -1076,7 +1078,8 @@ const loadSchema = env => {
   return schemaP = env.DB.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'
     UNION ALL SELECT 'users.' || name FROM pragma_table_info('users')
     UNION ALL SELECT 'collection.' || name FROM pragma_table_info('collection')
-    UNION ALL SELECT 'messages.' || name FROM pragma_table_info('messages')`).all()
+    UNION ALL SELECT 'messages.' || name FROM pragma_table_info('messages')
+    UNION ALL SELECT 'comments.' || name FROM pragma_table_info('comments')`).all()
     .then(r => new Set(r.results.map(x => x.name)), e => { schemaP = null; throw e; });
 };
 async function hasSchema(env, key) {
@@ -1508,8 +1511,8 @@ async function getRecipe(request, env, id) {
   let comments = [];
   if (r.visibility === 'public') {
     comments = (await env.DB.prepare(
-      `SELECT c.id, c.body, c.created_at, c.user_id, u.name, ${AVATAR} AS avatar FROM comments c JOIN users u ON u.id = c.user_id WHERE c.recipe_id = ? AND u.blocked = 0 ORDER BY c.created_at`
-    ).bind(id).all()).results.map(c => ({ id: c.id, body: c.body, created_at: c.created_at, author: { id: c.user_id, name: c.name, avatar: c.avatar } }));
+      `SELECT c.id, c.body, ${await hasCmPhotos(env) ? 'c.images' : "'[]' AS images"}, c.created_at, c.user_id, u.name, ${AVATAR} AS avatar FROM comments c JOIN users u ON u.id = c.user_id WHERE c.recipe_id = ? AND u.blocked = 0 ORDER BY c.created_at`
+    ).bind(id).all()).results.map(c => ({ id: c.id, body: c.body, images: JSON.parse(c.images), created_at: c.created_at, author: { id: c.user_id, name: c.name, avatar: c.avatar } }));
   }
   const out = recipeOut(r);
   const linked = out.kind === 'tutorial' ? await linkedRecipes(env, out.steps, u?.id) : {};
@@ -1635,6 +1638,7 @@ async function deleteRecipe(request, env, id) {
   const u = await requireUser(request, env);
   const r = await env.DB.prepare('SELECT user_id, cover, steps FROM recipes WHERE id = ?').bind(id).first();
   if (!r || (r.user_id !== u.id && !u.admin)) throw new HttpError(404, 'Recipe not found');
+  const cmImgs = await commentImages(env, 'recipe_id = ?', [id]);
   await env.DB.batch([
     env.DB.prepare('DELETE FROM comments WHERE recipe_id = ?').bind(id),
     env.DB.prepare('DELETE FROM votes WHERE recipe_id = ?').bind(id),
@@ -1642,6 +1646,7 @@ async function deleteRecipe(request, env, id) {
     env.DB.prepare('DELETE FROM recipes WHERE id = ?').bind(id),
   ]);
   await deleteImages(env, recipeImages({ cover: r.cover, steps: JSON.parse(r.steps || '[]') }));
+  await dropUnusedImages(env, cmImgs);
   return json({ ok: true });
 }
 
@@ -1813,6 +1818,8 @@ async function moderation(request, env) {
     for (const img of JSON.parse(m.images)) add(img, { type: 'chat', id: m.room_id, msg: m.id, title: m.name });
   if (await hasMsgPhotos(env)) for (const m of (await env.DB.prepare("SELECT m.id, m.images, c.id AS conv, c.kind FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE m.images != '[]'").all()).results)
     for (const img of JSON.parse(m.images)) add(img, { type: 'message', id: m.conv, kind: m.kind });
+  if (await hasCmPhotos(env)) for (const c of (await env.DB.prepare("SELECT c.recipe_id, c.images, r.title FROM comments c JOIN recipes r ON r.id = c.recipe_id WHERE c.images != '[]'").all()).results)
+    for (const img of JSON.parse(c.images)) add(img, { type: 'comment', id: c.recipe_id, title: c.title });
   if (await hasSchema(env, 'backlog')) for (const b of (await env.DB.prepare('SELECT user_id, name, photo FROM backlog WHERE photo IS NOT NULL').all()).results)
     add(b.photo, { type: 'backlog', id: b.user_id, title: b.name });
   if (await hasSchema(env, 'custom_paints')) for (const c of (await env.DB.prepare('SELECT user_id, name, photo FROM custom_paints WHERE photo IS NOT NULL').all()).results)
@@ -1879,6 +1886,8 @@ async function adminDeleteImage(request, env, id) {
     stmts.push(env.DB.prepare('UPDATE chat_messages SET images = ? WHERE id = ?').bind(JSON.stringify(JSON.parse(m.images).filter(i => i !== id)), m.id));
   if (await hasMsgPhotos(env)) for (const m of (await env.DB.prepare('SELECT id, images FROM messages WHERE images LIKE ?').bind(`%"${id}"%`).all()).results)
     stmts.push(env.DB.prepare('UPDATE messages SET images = ? WHERE id = ?').bind(JSON.stringify(JSON.parse(m.images).filter(i => i !== id)), m.id));
+  if (await hasCmPhotos(env)) for (const c of (await env.DB.prepare('SELECT id, images FROM comments WHERE images LIKE ?').bind(`%"${id}"%`).all()).results)
+    stmts.push(env.DB.prepare('UPDATE comments SET images = ? WHERE id = ?').bind(JSON.stringify(JSON.parse(c.images).filter(i => i !== id)), c.id));
   await env.DB.batch(stmts);
   await deleteImages(env, [id]);
   return json({ ok: true });
@@ -1907,25 +1916,45 @@ async function resolveReport(request, env, id) {
 
 /* ---------- comments (public recipes, signed-in users) ---------- */
 
+// A comment holds up to CM_PHOTOS photos once migration 0032 adds comments.images; until then comments are text only.
+const CM_PHOTOS = 4, COMMENT_GAP = 10000;
+let cmPhotosReady = false;
+async function hasCmPhotos(env) {
+  if (!cmPhotosReady) cmPhotosReady = await hasSchema(env, 'comments.images');
+  return cmPhotosReady;
+}
+// The photo ids on the comments that match a WHERE clause, to tidy away once those comments are deleted.
+async function commentImages(env, where, args) {
+  if (!await hasCmPhotos(env)) return [];
+  return (await env.DB.prepare(`SELECT images FROM comments WHERE images != '[]' AND ${where}`).bind(...args).all()).results.flatMap(c => JSON.parse(c.images));
+}
+
 async function addComment(request, env, recipeId) {
   const u = await requireUser(request, env), b = await body(request);
   if (u.blocked) throw new HttpError(403, 'This account has been blocked from commenting');
-  const text = str(b.body, 2000, 'Comment', { required: true });
+  const pics = await hasCmPhotos(env), text = str(b.body, 2000, 'Comment');
+  const images = pics ? [...new Set((Array.isArray(b.images) ? b.images : []).filter(i => typeof i === 'string' && IMAGE_ID.test(i)))] : [];
+  if (images.length > CM_PHOTOS) throw new HttpError(400, `Too many photos (max ${CM_PHOTOS})`);
+  if (!text && !images.length) throw new HttpError(400, pics ? 'Write a comment or add a photo' : 'Comment is required');
+  await checkImagesOwned(env, u, images);
   const r = await env.DB.prepare('SELECT visibility FROM recipes WHERE id = ?').bind(recipeId).first();
   if (!r || r.visibility !== 'public') throw new HttpError(404, 'Recipe not found');
-  const last = await env.DB.prepare('SELECT MAX(created_at) AS t FROM comments WHERE user_id = ?').bind(u.id).first();
-  if (last?.t && now() - last.t < 10000) throw new HttpError(429, 'Please wait a few seconds before commenting again');
+  // The gap check and the insert are one statement, so two quick posts can't both slip past it.
   const id = crypto.randomUUID(), t = now();
-  await env.DB.prepare('INSERT INTO comments (id, recipe_id, user_id, body, created_at) VALUES (?, ?, ?, ?, ?)').bind(id, recipeId, u.id, text, t).run();
-  return json({ comment: { id, body: text, created_at: t, author: { id: u.id, name: u.name, avatar: u.avatar } } }, 201);
+  const ins = await env.DB.prepare(`INSERT INTO comments (id, recipe_id, user_id, body, ${pics ? 'images, ' : ''}created_at)
+    SELECT ?1, ?2, ?3, ?4, ${pics ? '?6, ' : ''}?5 WHERE NOT EXISTS (SELECT 1 FROM comments WHERE user_id = ?3 AND created_at > ?5 - ${COMMENT_GAP})`)
+    .bind(id, recipeId, u.id, text, t, ...(pics ? [JSON.stringify(images)] : [])).run();
+  if (!ins.meta.changes) throw new HttpError(429, 'Please wait a few seconds before commenting again');
+  return json({ comment: { id, body: text, images, created_at: t, author: { id: u.id, name: u.name, avatar: u.avatar } } }, 201);
 }
 
 // A comment can be removed by its author, by the recipe's owner, or by an admin.
 async function deleteComment(request, env, id) {
   const u = await requireUser(request, env);
-  const c = await env.DB.prepare('SELECT c.user_id, r.user_id AS owner FROM comments c JOIN recipes r ON r.id = c.recipe_id WHERE c.id = ?').bind(id).first();
+  const c = await env.DB.prepare(`SELECT c.user_id, r.user_id AS owner, ${await hasCmPhotos(env) ? 'c.images' : "'[]' AS images"} FROM comments c JOIN recipes r ON r.id = c.recipe_id WHERE c.id = ?`).bind(id).first();
   if (!c || (c.user_id !== u.id && c.owner !== u.id && !u.admin)) throw new HttpError(404, 'Comment not found');
   await env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(id).run();
+  await dropUnusedImages(env, JSON.parse(c.images));
   return json({ ok: true });
 }
 
@@ -2585,11 +2614,11 @@ async function cleanPost(env, u, b) {
 
 // Delete photos no recipe, profile, portfolio, chat message or other post still uses (a photo can be reused across them).
 async function dropUnusedImages(env, ids) {
-  const cm = await hasCommissions(env), ch = await hasChat(env), mp = await hasMsgPhotos(env), bl = await hasSchema(env, 'backlog'), cu = await hasSchema(env, 'custom_paints'), gone = [];
+  const cm = await hasCommissions(env), ch = await hasChat(env), mp = await hasMsgPhotos(env), cp = await hasCmPhotos(env), bl = await hasSchema(env, 'backlog'), cu = await hasSchema(env, 'custom_paints'), gone = [];
   for (const id of new Set(ids)) {
     const like = `%"${id}"%`;
     const used = await env.DB.prepare(`SELECT 1 FROM recipes WHERE cover = ?1 OR steps LIKE ?2 UNION ALL SELECT 1 FROM users WHERE avatar_image = ?1
-      UNION ALL SELECT 1 FROM forum_posts WHERE images LIKE ?2${cm ? ' UNION ALL SELECT 1 FROM commissions WHERE photos LIKE ?2' : ''}${ch ? ' UNION ALL SELECT 1 FROM chat_messages WHERE images LIKE ?2' : ''}${mp ? ' UNION ALL SELECT 1 FROM messages WHERE images LIKE ?2' : ''}${bl ? ' UNION ALL SELECT 1 FROM backlog WHERE photo = ?1' : ''}${cu ? ' UNION ALL SELECT 1 FROM custom_paints WHERE photo = ?1' : ''} LIMIT 1`).bind(id, like).first();
+      UNION ALL SELECT 1 FROM forum_posts WHERE images LIKE ?2${cm ? ' UNION ALL SELECT 1 FROM commissions WHERE photos LIKE ?2' : ''}${ch ? ' UNION ALL SELECT 1 FROM chat_messages WHERE images LIKE ?2' : ''}${mp ? ' UNION ALL SELECT 1 FROM messages WHERE images LIKE ?2' : ''}${cp ? ' UNION ALL SELECT 1 FROM comments WHERE images LIKE ?2' : ''}${bl ? ' UNION ALL SELECT 1 FROM backlog WHERE photo = ?1' : ''}${cu ? ' UNION ALL SELECT 1 FROM custom_paints WHERE photo = ?1' : ''} LIMIT 1`).bind(id, like).first();
     if (!used) gone.push(id);
   }
   await deleteImages(env, gone);
@@ -3529,7 +3558,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 // Members write at most CHAT_PER_MINUTE / CHAT_PER_HOUR / CHAT_PER_DAY messages, CHAT_GAP apart (or the room's slow mode).
 const CHAT_MAX = 1000, CHAT_PHOTOS = 4, CHAT_PAINTS = 6, CHAT_MENTIONS = 5, CHAT_PAGE = 50;
 const CHAT_GAP = 2000, CHAT_PER_MINUTE = 15, CHAT_PER_HOUR = 200, CHAT_PER_DAY = 1000, CHAT_PINS = 20;
-const CHAT_EMOJI = ['👍', '❤️', '😂', '😮', '🔥', '🎨'];
+const CHAT_EMOJI = ['👍', '❤️', '😂', '😮', '🔥', '🎨', '👏', '😍', '🙌', '🎉', '💯', '👀'];
 let chatReady = false;
 async function hasChat(env) {
   if (!chatReady) chatReady = await hasSchema(env, 'chat_messages');
