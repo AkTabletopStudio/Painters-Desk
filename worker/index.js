@@ -126,8 +126,9 @@ async function handle(request, env, ctx) {
     // Serving a page only counts as '[served]' (or a bot). A person is counted when the page's own script
     // reports back through /api/hit (PEOPLE_JS), which crawlers that only fetch the HTML never do.
     ctx?.waitUntil(countVisit(request, env, url.pathname, null, url, true));
-    return /text\/html/.test(r.headers.get('content-type') || '')
-      ? new HTMLRewriter().on('body', { element: e => e.append(PEOPLE_JS, { html: true }) }).transform(r) : r;
+    if (!/text\/html/.test(r.headers.get('content-type') || '')) return r;
+    const js = await peopleJs(request, env);
+    return new HTMLRewriter().on('body', { element: e => e.append(js, { html: true }) }).transform(r);
   }
   // Community photos used in public posts (paint pages and the app show them; search engines may fetch them).
   if (isPhotoPath(url.pathname)) return servePhoto(request, env, url);
@@ -3031,27 +3032,98 @@ const FEEDBACK_KINDS = { bug: 'Bug', suggestion: 'Suggestion', paint: 'Paint sug
 // are reported by the page itself through /api/hit; the paint pages and guides are counted here as they're served.
 const BOT_UA = /bot|crawl|spider|slurp|preview|fetch|monitor|headless|lighthouse|curl|wget|python|axios|node-fetch/i;
 // Crawlers that pretend to be a browser are counted as '[crawler]' instead of as people. Tell-tales: a cloud or
-// hosting network (people browse from home and mobile networks), or, for the paint pages and guides, a page load
-// without the headers every current browser sends when someone opens a page.
+// hosting network (people browse from home and mobile networks), a browser that isn't what its User-Agent says,
+// or, for the paint pages and guides, a page load without the headers every current browser sends.
 const CLOUD_ASN = new Set([16509, 14618, 8987, 396982, 15169, 19527, 8075, 14061, 24940, 213230, 16276, 35540, 63949,
   45102, 37963, 132203, 45090, 31898, 136907, 55990, 51167, 20473, 60781, 12876, 9009, 212238, 62240, 40021, 36352, 46606]);
+// Hosting networks by name, for the ones not in CLOUD_ASN. Cloudflare, Akamai and Fastly are left out on purpose:
+// iCloud Private Relay (real Safari users) comes through them.
+const CLOUD_ORG = /hosting|data ?cent(er|re)|datacamp|\bvps\b|server|colocation|hetzner|\bovh|digitalocean|linode|vultr|choopa|contabo|leaseweb|m247|scaleway|kamatera|zenlayer|hostinger|ionos|alibaba|aliyun|tencent|huawei cloud|oracle|amazon|\baws\b|google cloud|azure/i;
+// Chromium-based browsers that may not send client hints (Android WebView in-app browsers, iOS Chrome/Edge on WebKit, ...).
+const CH_EXEMPT = /; wv\)|SamsungBrowser|YaBrowser|UCBrowser|MiuiBrowser|HeyTapBrowser|Electron|Puffin|Silk|CriOS|EdgiOS/;
+const CH_PLATFORM = { Windows: /Windows/, macOS: /Macintosh|Mac OS X/, 'Chrome OS': /CrOS/, Android: /Android|Linux/, Linux: /Linux|X11/ };
+// Every request a real Chrome or Edge (90+) makes over https carries Sec-CH-UA, never naming HeadlessChrome, and its
+// Sec-CH-UA-Platform agrees with the User-Agent. Automation that only swaps the User-Agent gets these wrong.
+function fakeBrowser(h, ua) {
+  const ch = h.get('Sec-CH-UA');
+  if (ch && /headless/i.test(ch)) return 'headless';
+  const m = /Chrome\/(\d+)/.exec(ua);
+  if (!m || +m[1] < 90 || CH_EXEMPT.test(ua)) return '';
+  if (!ch) return 'no-hints';
+  const want = CH_PLATFORM[(h.get('Sec-CH-UA-Platform') || '').replace(/"/g, '')];
+  return want && !want.test(ua) ? 'platform' : '';
+}
 // kind: 'nav' = a page load served by the Worker, 'beacon' = a paint page or guide reporting back from the
-// browser (a real browser's fetch always carries Sec-Fetch-Site: same-origin), 'app' = an app view from account.js.
+// browser (a real browser's fetch() always carries Sec-Fetch-Site: same-origin and Sec-Fetch-Mode: cors),
+// 'app' = an app view from account.js. Returns why it looks like a crawler, or '' for a person.
 function isCrawler(request, kind) {
-  if (CLOUD_ASN.has(request.cf?.asn)) return true;
   const h = request.headers;
-  if (kind === 'beacon') return h.get('Sec-Fetch-Site') !== 'same-origin' || !h.get('Accept-Language');
-  return kind === 'nav' && (!h.get('Accept-Language') || h.get('Sec-Fetch-Mode') !== 'navigate');
+  if (CLOUD_ASN.has(request.cf?.asn) || CLOUD_ORG.test(request.cf?.asOrganization || '')) return 'cloud';
+  const fake = fakeBrowser(h, h.get('User-Agent') || '');
+  if (fake) return fake;
+  if (kind === 'beacon') return h.get('Sec-Fetch-Site') !== 'same-origin' || !h.get('Accept-Language')
+    || (h.get('Sec-Fetch-Mode') && h.get('Sec-Fetch-Mode') !== 'cors') ? 'beacon-headers' : '';
+  return kind === 'nav' && (!h.get('Accept-Language') || h.get('Sec-Fetch-Mode') !== 'navigate') ? 'nav-headers' : '';
+}
+
+// The visitor's network, loosely (IPv4 /16, IPv6 /48), so a phone hopping addresses inside its carrier still matches.
+function ipNet(request) {
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  return ip.includes(':') ? ip.split(':').slice(0, 3).join(':') : ip.split('.').slice(0, 2).join('.');
+}
+
+// Daily salts (traffic_salt keeps today and the two days before), cached per Worker instance.
+const SALTS = new Map();
+async function daySalt(env, day, make) {
+  if (SALTS.has(day)) return SALTS.get(day);
+  if (make) await env.DB.prepare('INSERT OR IGNORE INTO traffic_salt (day, salt) VALUES (?, ?)').bind(day, crypto.randomUUID()).run();
+  const row = await env.DB.prepare('SELECT salt FROM traffic_salt WHERE day = ?').bind(day).first();
+  if (row) { if (SALTS.size > 5) SALTS.clear(); SALTS.set(day, row.salt); }
+  return row?.salt || null;
+}
+
+// A ticket handed out with each paint page or guide: when it was served, to which network, and whether that page
+// load already looked like a crawler. The page's report-back must bring it, so a person is only counted for a
+// page load that passed the checks, from the same network, and a report can't be made without loading the page.
+async function navTicket(request, env) {
+  try {
+    const t = now(), why = isCrawler(request, 'nav') || BOT_UA.test(request.headers.get('User-Agent') || '') && 'ua' || '';
+    const salt = await daySalt(env, new Date(t).toISOString().slice(0, 10), true);
+    if (!salt) return '';
+    const base = t.toString(36) + '.' + why;
+    return base + '.' + (await sha256(salt + '|ticket|' + base + '|' + ipNet(request))).slice(0, 20);
+  } catch (e) { return ''; }
+}
+// What's wrong with a report-back's ticket: '' = fine, null = too old to check (counted on the other checks alone).
+async function ticketProblem(request, env, k) {
+  const m = typeof k === 'string' && /^([0-9a-z]{6,12})\.([\w-]{0,20})\.([0-9a-f]{20})$/.exec(k);
+  if (!m) return 'no-ticket';
+  const t = parseInt(m[1], 36);
+  if (!(t <= now() + 60000)) return 'bad-ticket';
+  if (now() - t > 36 * 3600000) return null;
+  const salt = await daySalt(env, new Date(t).toISOString().slice(0, 10), false);
+  if (!salt) return null;
+  const base = m[1] + '.' + m[2];
+  if ((await sha256(salt + '|' + 'ticket|' + base + '|' + ipNet(request))).slice(0, 20) !== m[3]) return 'ip-changed';
+  return m[2] ? 'nav-' + m[2] : '';
 }
 
 // Added to every paint page and guide. It reports the visit once the page is on screen in a real browser
 // (not one driven by automation) and the reader either does something (scroll, tap, key) or stays 4 seconds.
-// Pages fetched without running scripts, or closed straight away, stay '[served]' only.
-const PEOPLE_JS = `<script>(function(){var n=navigator,d=document,done=0,tm=0;if(n.webdriver||!window.fetch)return;
-function go(){if(done||d.visibilityState!=='visible')return;done=1;clearTimeout(tm);E.forEach(function(e){removeEventListener(e,go,true)});
- fetch('/api/hit',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({p:location.pathname,r:d.referrer})}).catch(function(){})}
+// Pages fetched without running scripts, or closed straight away, stay '[served]' only. It also sends the
+// page's ticket and a few signs of a headless browser: no window frame (o), no languages (l), a window exactly
+// the size of the screen without being full screen (s); plus how it fired (i = did something, v = stayed).
+const PEOPLE_JS_A = `<script>(function(){var n=navigator,d=document,w=window,done=0,tm=0,K='`;
+const PEOPLE_JS_B = `';if(n.webdriver||!w.fetch)return;
+function go(e){if(done||d.visibilityState!=='visible')return;done=1;clearTimeout(tm);E.forEach(function(e){removeEventListener(e,go,true)});
+ var s=w.screen||{},f=(!w.outerWidth&&!w.outerHeight?'o':'')+(n.languages&&!n.languages.length?'l':'')
+ +(w.innerWidth===s.width&&w.innerHeight===s.height&&!d.fullscreenElement&&!(w.matchMedia&&matchMedia('(display-mode: fullscreen)').matches)?'s':'');
+ fetch('/api/hit',{method:'POST',credentials:'same-origin',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({p:location.pathname,r:d.referrer,k:K,f:f,g:e?'i':'v',z:w.innerWidth+'x'+w.innerHeight})}).catch(function(){})}
 var E=['scroll','pointerdown','keydown','touchstart'];E.forEach(function(e){addEventListener(e,go,{capture:true,passive:true})});
-function wait(){clearTimeout(tm);if(d.visibilityState==='visible')tm=setTimeout(go,4000)}wait();d.addEventListener('visibilitychange',wait)})()</script>`;
+function wait(){clearTimeout(tm);if(d.visibilityState==='visible')tm=setTimeout(function(){go()},4000)}wait();d.addEventListener('visibilitychange',wait)})()</script>`;
+async function peopleJs(request, env) {
+  return PEOPLE_JS_A + (await navTicket(request, env)) + PEOPLE_JS_B;
+}
 
 async function hit(request, env, url) {
   const b = await body(request);
@@ -3060,43 +3132,62 @@ async function hit(request, env, url) {
   const path = /^#\/[\w-]{0,40}(\/[\w-]{1,40})?$/.test(p) ? p
     : p.length <= 300 && /^\/[\w\-./%~]*$/.test(p) && isSeoPath(p) && p !== '/sitemap.xml' ? p : null;
   if (!path) throw new HttpError(400, 'Bad page');
-  await countVisit(request, env, path, typeof b.r === 'string' ? b.r : null, url);
+  await countVisit(request, env, path, typeof b.r === 'string' ? b.r : null, url, false, b);
   return new Response(null, { status: 204 });
 }
 
-let SALT = null;
+const VIEW_SQL = 'INSERT INTO page_views (hour, path, views) VALUES (?, ?, 1) ON CONFLICT (hour, path) DO UPDATE SET views = views + 1';
 // served = a paint page or guide as the Worker sends it: counted only as '[served]' (or a bot), never as a person.
 // Other page loads (shared links) still count as people when they pass the 'nav' crawler check.
-async function countVisit(request, env, path, referrer, url, served = false) {
+// b = a report-back's body (ticket k, headless signs f, how it fired g, window size z).
+// Report-backs turned away are counted as '[crawler]' plus one '[why] <reason>' row, so the daily report can show
+// which check caught them. Comparison-page visits that pass get a '[fp] ...' row (network, country, how it fired,
+// came from, window size; no address) while we make sure the check is tight enough. All '[...]' rows are not people.
+async function countVisit(request, env, path, referrer, url, served = false, b = null) {
   try {
     const ua = request.headers.get('User-Agent') || '';
     const t = now(), iso = new Date(t).toISOString(), hour = iso.slice(0, 13), day = iso.slice(0, 10);
     const kind = served || path === '/r' ? 'nav' : path.startsWith('#') ? 'app' : 'beacon';
-    const bot = !ua || BOT_UA.test(ua) ? '[bots]' : isCrawler(request, kind) ? '[crawler]' : served ? '[served]' : null;
-    if (bot) {
-      await env.DB.prepare('INSERT INTO page_views (hour, path, views) VALUES (?, ?, 1) ON CONFLICT (hour, path) DO UPDATE SET views = views + 1').bind(hour, bot).run();
+    let why = !ua || BOT_UA.test(ua) ? 'ua' : isCrawler(request, kind);
+    if (!why && kind === 'beacon') {
+      const f = typeof b?.f === 'string' ? b.f.replace(/[^ols]/g, '').slice(0, 3) : '';
+      why = f ? 'headless-' + f : (await ticketProblem(request, env, b?.k)) || '';
+    }
+    if (why) {
+      const q = [env.DB.prepare(VIEW_SQL).bind(hour, why === 'ua' ? '[bots]' : '[crawler]')];
+      if (why !== 'ua' && kind !== 'nav') q.push(env.DB.prepare(VIEW_SQL).bind(hour, '[why] ' + why));
+      await env.DB.batch(q);
       return;
     }
-    if (SALT?.day !== day) {
-      await env.DB.prepare('INSERT OR IGNORE INTO traffic_salt (day, salt) VALUES (?, ?)').bind(day, crypto.randomUUID()).run();
-      const row = await env.DB.prepare('SELECT salt FROM traffic_salt WHERE day = ?').bind(day).first();
-      SALT = { day, salt: row.salt };
+    if (served) {
+      await env.DB.prepare(VIEW_SQL).bind(hour, '[served]').run();
+      return;
+    }
+    const salt = await daySalt(env, day, true);
+    if (!SALTS.has('swept:' + day)) {
       // A new day: forget old salts and visitor rows so nothing links back to an older day.
+      SALTS.set('swept:' + day, 1);
       const old = new Date(t - 2 * 86400000).toISOString().slice(0, 10);
       await env.DB.batch([
         env.DB.prepare('DELETE FROM traffic_salt WHERE day < ?').bind(old),
         env.DB.prepare('DELETE FROM visitors WHERE day < ?').bind(old),
       ]);
     }
-    const id = await sha256(SALT.salt + '|' + (request.headers.get('CF-Connecting-IP') || '') + '|' + ua);
+    const id = await sha256(salt + '|' + (request.headers.get('CF-Connecting-IP') || '') + '|' + ua);
     const q = [
-      env.DB.prepare('INSERT INTO page_views (hour, path, views) VALUES (?, ?, 1) ON CONFLICT (hour, path) DO UPDATE SET views = views + 1').bind(hour, path),
+      env.DB.prepare(VIEW_SQL).bind(hour, path),
       env.DB.prepare('INSERT INTO visitors (id, day, last) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET last = excluded.last').bind(id, day, t),
     ];
     let host = '';
     try { host = referrer ? new URL(referrer).hostname.replace(/^www\./, '') : ''; } catch (e) {}
     if (host && host !== url.hostname && host.length <= 100) {
       q.push(env.DB.prepare('INSERT INTO referrers (hour, host, n) VALUES (?, ?, 1) ON CONFLICT (hour, host) DO UPDATE SET n = n + 1').bind(hour, host));
+    }
+    if (kind === 'beacon' && path.includes('/vs/')) {
+      const z = typeof b?.z === 'string' && /^\d{2,5}x\d{2,5}$/.test(b.z) ? b.z : '?';
+      const fp = ['[fp]', 'AS' + (request.cf?.asn || '?'), request.cf?.country || '?', b?.g === 'i' ? 'did' : 'stayed',
+        host === url.hostname ? 'site' : host || 'direct', z].join(' ');
+      q.push(env.DB.prepare(VIEW_SQL).bind(hour, fp.slice(0, 120)));
     }
     await env.DB.batch(q);
   } catch (e) {
