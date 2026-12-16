@@ -375,6 +375,44 @@ g.querySelector('.plx').onclick=function(){g.close()};
 g.addEventListener('click',function(ev){if(ev.target!==g)return;var r=g.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)g.close()});
 g.addEventListener('close',function(){n++})})()</script>`;
 
+// "Use my paints" on guide pages: a switch under the title that adds a Your paints row to each picks table and ramp grid
+// (data-pool/-t/-r from mineAttrs), ✓ on every paint the painter owns, and the nearest owned paint after each paint named in
+// the text. One POST /api/collection/fit (fitOwned) per page. On by default for signed-in painters; off is kept in pd-mine.
+const MINE_JS = `<script>(function(){var d=document,blocks=d.querySelectorAll('table.pk[data-t],.grid[data-t]'),h1=d.querySelector('h1');
+function inText(a){return !a.closest('table.cv,.grid[data-t],#plDlg,nav,footer,.mineI')}
+var refs=[].filter.call(d.querySelectorAll('a.pr[href^="/paints/"],ul.m.sr a[href^="/paints/"]'),inText);
+if(!h1||(!blocks.length&&!refs.length))return;
+function e(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function pref(){try{return localStorage.getItem('pd-mine')!=='0'}catch(x){return true}}
+function me(){try{return !!localStorage.getItem('pd-me')}catch(x){return false}}
+var bar=d.createElement('section');bar.className='panel mineBar';bar.innerHTML='<label class="mineSw"><input type="checkbox" role="switch" id="mineOn"><span class="mineK" aria-hidden="true"></span><b>Use my paints</b></label><p class="s" id="mineS">Show the paints from your collection that come closest to the ones in this guide.</p>';
+var at=h1.nextElementSibling&&/\\b(prose|hero)\\b/.test(h1.nextElementSibling.className)?h1.nextElementSibling:h1;at.after(bar);
+var sw=d.getElementById('mineOn'),S=d.getElementById('mineS'),got=null,busy=false;
+function clear(){d.querySelectorAll('.mineX').forEach(function(x){x.remove()});d.querySelectorAll('.mineO').forEach(function(x){x.classList.remove('mineO')})}
+function cell(m,r){return m?'<a class="pr" href="'+e(m.u)+'"><i class="sw" style="background:'+e(m.h)+'"></i>'+e(m.n)+'</a><em>'+e(m.b)+' '+e(m.r)+' · ΔE '+m.d+', '+e(m.q)+'</em>':'<em>'+(r?'None of your paints fit':'–')+'</em>'}
+function draw(x){clear();var own={};(x.own||[]).forEach(function(u){own[u]=1});
+ [].forEach.call(blocks,function(b,i){var R=b.dataset.r.split('|'),W=(b.dataset.w||'').split(','),M=x.sets[i]||[];
+  if(b.tagName==='TABLE'){var tr=d.createElement('tr');tr.className='mine mineX';tr.innerHTML='<td><b>★ Your paints</b></td>'+R.map(function(r,k){return'<td>'+cell(M[k],1)+'</td>'}).join('');b.tBodies[0].prepend(tr)}
+  else{var c=d.createElement('div');c.className='br mine mineX';c.innerHTML='<h3>★ Your paints</h3><div class="chip">'+R.map(function(r,k){return'<i style="background:'+(M[k]?e(M[k].h):'transparent')+'"></i>'}).join('')+'</div><ol class="ramp">'+R.map(function(r,k){var m=M[k];
+   return m?'<li><i class="sw" style="background:'+e(m.h)+'"></i><span><a href="'+e(m.u)+'">'+e(m.n)+'</a><em>'+e(r)+' · '+e(m.b)+' '+e(m.r)+' · ΔE '+m.d+', '+e(m.q)+(W[k]?' · 1:'+e(W[k])+' paint to water':'')+'</em></span></li>':'<li><i class="sw"></i><span>'+e(r)+'<em>None of your paints fit</em></span></li>'}).join('')+'</ol></div>';b.prepend(c)}
+  b.querySelectorAll('a[href^="/paints/"]').forEach(function(a){if(own[a.getAttribute('href')]&&!a.closest('.mine'))a.classList.add('mineO')})});
+ refs.forEach(function(a){var u=a.getAttribute('href'),m=x.paints[u],s=d.createElement('span');s.className='mineI mineX';
+  if(own[u]){a.classList.add('mineO');return}if(!m)return;
+  s.innerHTML=' → yours: <a class="pr" href="'+e(m.u)+'"><i class="sw" style="background:'+e(m.h)+'"></i>'+e(m.n)+'</a> <span class="mineQ">('+e(m.q)+(m.t?', a different kind of paint':'')+')</span>';a.after(s)});
+ var N=x.n+' paint'+(x.n===1?'':'s')+' in your collection';
+ if(!blocks.length&&!d.querySelector('.mineI,a.mineO')){S.textContent='None of the '+N+' is a stand-in for the paints in this guide.';return}
+ S.innerHTML=(blocks.length?'Each table and ramp starts with <b>★ Your paints</b>: the closest fit from the '+N+'. ':'The closest of the '+N+' is shown after each paint. ')+'<span class="mineO">✓</span> marks paints you own. Swatch colours are estimates, so check against your real pots.'}
+function note(h){clear();S.innerHTML=h}
+function load(){if(got){draw(got);return}if(busy)return;busy=true;S.textContent='Finding your closest paints…';
+ var sets=[].map.call(blocks,function(b){return{pool:b.dataset.pool,t:b.dataset.t.split(',')}}),paints=refs.map(function(a){return a.getAttribute('href')}).filter(function(u,i,A){return A.indexOf(u)===i});
+ fetch('/api/collection/fit',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({sets:sets,paints:paints})})
+ .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){busy=false;if(!sw.checked)return;
+  if(!x.user){note('<a href="/#/account">Sign in</a> and add the paints you own in <a href="/#/collection">My collection</a>, and this guide will show the closest of your own paints next to every pick.');return}
+  if(!x.n){note('Add the paints you own in <a href="/#/collection">My collection</a> (tick them, scan them or add a whole set), and this guide will show the closest of your own paints next to every pick.');return}
+  got=x;draw(x)}).catch(function(){busy=false;note('Couldn’t load your paints just now. Try again in a moment.')})}
+sw.checked=pref()&&me();sw.onchange=function(){try{localStorage.setItem('pd-mine',sw.checked?'1':'0')}catch(x){}if(sw.checked)load();else{clear();S.textContent='Show the paints from your collection that come closest to the ones in this guide.'}};
+if(sw.checked)load()})()</script>`;
+
 // ld: extra schema.org objects for this page (the breadcrumb trail is always added). og: 'website' or 'article'.
 // img: a share picture of this page's own (default: the site's), with imgAlt, and its size when it isn't 1200x630.
 // Chat shows when the site has chat (as the app does); Feedback posts to /api/feedback like account.js.
@@ -499,7 +537,7 @@ table.cv td .sw{display:inline-block;vertical-align:-5px;margin-right:6px}
 table.cv em{display:block;font-style:normal;font-size:12px;color:var(--mut)}
 ol.ramp{list-style:none;margin:0;padding:0}
 ol.ramp li{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
-ol.ramp em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
+ol.ramp em{display:block;font-style:normal;font-size:13px;color:var(--mut)}.mineBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}.mineBar p.s{margin:0;flex:1;min-width:240px}.mineSw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:17px}.mineSw input{position:absolute;opacity:0;width:1px;height:1px}.mineK{width:46px;height:26px;border:3px solid var(--ink);border-radius:999px;background:var(--bg);position:relative;flex:none}.mineK::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:left .15s}.mineSw input:checked+.mineK{background:var(--tea,#0f7a6e)}.mineSw input:checked+.mineK::after{left:22px;background:#fff}.mineSw input:focus-visible+.mineK{outline:3px solid var(--blu,#2563eb);outline-offset:2px}tr.mine td{background:color-mix(in srgb,var(--tea,#0f7a6e) 14%,var(--card))!important;border-top:3px solid var(--ink)}tr.mine+tr td{border-top:3px solid var(--ink)}.br.mine{outline:3px solid var(--tea,#0f7a6e);outline-offset:4px;border-radius:6px}.mineO::after{content:' ✓';color:var(--tea,#0f7a6e);font-weight:700}span.mineO::after{content:''}span.mineO{color:var(--tea,#0f7a6e);font-weight:700}.mineI{font-size:.92em}.mineQ{color:var(--mut)}
 .chip{display:flex;height:18px;border:2px solid var(--ink);border-radius:9px;overflow:hidden;margin:4px 0 10px}.chip i{flex:1}
 .schs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin:12px 0}
 .sch h3{margin:0 0 6px;font-size:17px}.sch svg{display:block;margin:0 auto 6px;color:var(--ink);max-width:100%;height:auto}.sch p{margin:0 0 8px;font-size:15px}
@@ -542,7 +580,7 @@ The Painters Desk is unofficial and not affiliated with or endorsed by any paint
 </div>
 ${THEME.dlg}
 ${THEME.fabs}${THEME.fabs ? FAB_JS : ''}
-${path.startsWith('/guides') ? PL_DLG : ''}
+${path.startsWith('/guides') ? PL_DLG + MINE_JS : ''}
 ${path.startsWith('/guides') || path.startsWith('/paints/') ? WANT_JS : ''}
 <script>(function(){var d=document,h=d.documentElement,g=d.getElementById('thDlg'),os=g?g.querySelectorAll('.tho'):[];
 function ic(){var l=h.dataset.look;d.querySelectorAll('img.pdi').forEach(function(m){m.src=l?'/icons/themes/'+l+'.svg':m.dataset.def})}ic();
@@ -853,6 +891,37 @@ export async function closestOwned(env, url, key, keys) {
   const mine = own.filter(q => q !== p).map(q => ({ q, d: dE(p, q) })).sort((a, b) => a.d - b.d).slice(0, 3);
   return { n: own.length, own: own.includes(p), mine: mine.map(({ q, d }) => ({ n: label(q), b: short(D.brands[q.b]), r: D.GL[q.g] || '', h: q.h, u: q.url, vs: vsUrl(p, q),
     d: Math.round(d), q: closeness(d), t: isMetT(q) !== isMetT(p) || (q.t === 'wash') !== (p.t === 'wash') ? 1 : 0 })) };
+}
+
+// For POST /api/collection/fit ("Use my paints" on guides, MINE_JS): a painter's own paints in place of a guide's picks.
+// sets: [{pool, t: [hex...]}] are the guide's tables and ramps; each gets the same fit as the brand rows (lightness-weighted,
+// no repeats) over the owned paints of that pool. paints: [url...] are paint links in the text; each gets ✓ when owned, else
+// the nearest owned paint of the same kind (metallic, wash, contrast, opaque) by ΔE, or of any kind when none of that kind is owned.
+// sets and paints are capped (40 and 400) so one request stays small.
+export async function fitOwned(env, url, keys, { sets = [], paints = [] } = {}) {
+  const D = await load(env, url);
+  const byKey = D.byKey || (D.byKey = new Map(D.P.filter(q => q.url).map(q => [q.g + '|' + q.c + '|' + q.n, q])));
+  const byUrl = D.byUrl || (D.byUrl = new Map(D.P.filter(q => q.url).map(q => [q.url, q])));
+  const own = [...new Set(keys)].map(k => byKey.get(k)).filter(Boolean), ownSet = new Set(own);
+  const out = (q, d) => ({ n: label(q), b: short(D.brands[q.b]), r: D.GL[q.g] || '', h: q.h, u: q.url, d: Math.round(d), q: closeness(d) });
+  const hexOk = h => typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h);
+  const S = (Array.isArray(sets) ? sets : []).slice(0, 40).map(x => {
+    const [ok] = CRAFT_POOL[x && x.pool] || CRAFT_POOL.op, t = (x && Array.isArray(x.t) ? x.t : []).slice(0, 12);
+    if (!t.every(hexOk)) return [];
+    return fit(t.map(h => ({ t: hexLab(h) })), own.filter(ok)).map(s => s.p ? out(s.p, s.d) : null);
+  });
+  const kind = q => isMetT(q) ? 'met' : q.t === 'con' ? 'con' : tyG(q.t) === 'wash' ? 'wash' : q.t === 'tech' || q.t === 'fx' ? q.t : 'op';
+  const P = {};
+  (Array.isArray(paints) ? paints : []).slice(0, 400).forEach(u => {
+    const p = typeof u === 'string' && byUrl.get(u);
+    if (!p || P[u]) return;
+    if (ownSet.has(p)) { P[u] = { o: 1 }; return }
+    const near = pool => pool.map(q => ({ q, d: dE(p, q) })).sort((a, b) => a.d - b.d)[0];
+    // Primers, varnishes, mediums and fluorescents only ever get one of their own kind.
+    const k = kind(p), m = near(own.filter(q => kind(q) === k)) || (k === 'tech' || k === 'fx' ? null : near(own));
+    if (m) P[u] = { ...out(m.q, m.d), vs: vsUrl(p, m.q), t: kind(m.q) !== k ? 1 : 0 };
+  });
+  return { n: own.length, own: own.map(q => q.url), sets: S, paints: P };
 }
 
 // "⇄ Compare two paints" button (All paints and the conversion chart): a pop-up with two paint pickers that goes to the pair's
@@ -1734,7 +1803,7 @@ function techPage(D, g) {
     return `<section class="panel"><h2>${esc(b.n)}</h2>
 <p class="s">Target ramp (darkest to lightest):</p><div class="chip">${T.map(x => `<i style="background:${labHex(x.t)}" title="${esc(x.r)}"></i>`).join('')}</div>
 <p>Closest fit overall: <b>${esc(top.br.name)}</b> (average ΔE ${top.avg.toFixed(1)} per step).</p>
-<div class="grid">${res.map(x => `<div class="br"><h3><a href="/paints/${x.br.slug}">${esc(x.br.name)}</a></h3><div class="chip">${x.R.map(s => `<i style="background:${s.p ? s.p.h : 'transparent'}"></i>`).join('')}</div><ol class="ramp">${x.R.map(s => s.p ? `<li><i class="sw" style="background:${s.p.h}"></i><span><a href="${s.p.url}">${esc(label(s.p))}</a><em>${esc(s.r)} · ${esc(D.GL[s.p.g])} · ΔE ${s.d.toFixed(0)}, ${grade(s.d)}${water(s)}</em></span></li>` : '').join('')}</ol></div>`).join('')}</div></section>`;
+<div class="grid"${mineAttrs('op', T.map(x => labHex(x.t)), T.map(x => x.r), T.map(x => x.w))}>${res.map(x => `<div class="br"><h3><a href="/paints/${x.br.slug}">${esc(x.br.name)}</a></h3><div class="chip">${x.R.map(s => `<i style="background:${s.p ? s.p.h : 'transparent'}"></i>`).join('')}</div><ol class="ramp">${x.R.map(s => s.p ? `<li><i class="sw" style="background:${s.p.h}"></i><span><a href="${s.p.url}">${esc(label(s.p))}</a><em>${esc(s.r)} · ${esc(D.GL[s.p.g])} · ΔE ${s.d.toFixed(0)}, ${grade(s.d)}${water(s)}</em></span></li>` : '').join('')}</ol></div>`).join('')}</div></section>`;
   });
   const path = '/guides/' + g.slug, title = g.title, wheel = `/#/?ramp=${g.q}`;
   const shift = c => c[1] < 4 || ex0[1] < 4 ? '–' : (d => Math.abs(d) < 1 ? '0°' : (d > 0 ? '+' : '−') + Math.abs(d) + '°')(Math.round(hdS(ex0[2], c[2])));
@@ -1998,6 +2067,8 @@ const CRAFT_POOL = { op: [p => p.ramp, 40], con: [p => p.t === 'con', 10], met: 
 // The nearest paint in each brand for each target colour, as a table (brands down, targets across). Opaque picks use the
 // same lightness-weighted fit as the ramps, without repeats; contrast, metallic and wash picks only look at paints of that type.
 // A target can be a hex or a paint ('citadel/macragge-blue'), which uses that paint's swatch, so the box paint is the target.
+// data-pool/-t/-r on a guide's picks table or ramp grid: what MINE_JS ("Use my paints") sends to /api/collection/fit.
+const mineAttrs = (pool, hexes, names, w) => ` data-pool="${pool}" data-t="${hexes.join(',')}" data-r="${esc(names.join('|'))}"${w && w.some(Boolean) ? ` data-w="${w.map(x => x || '').join(',')}"` : ''}`;
 function picksTable(D, { steps, pool = 'op' }) {
   const [ok, min] = CRAFT_POOL[pool], grade = closeness;
   const hexOf = h => { if (h[0] === '#') return h; const p = bySlugPath(D, h); if (!p) throw new Error('Unknown paint in guide picks: ' + h); return p.h };
@@ -2012,7 +2083,7 @@ function picksTable(D, { steps, pool = 'op' }) {
   const rows = D.brands.map(br => ({ br, pool: br.paints.filter(ok) })).filter(x => x.pool.length >= min).sort((a, b) => popRank(a.br) - popRank(b.br))
     .map(x => [`<a href="/paints/${x.br.slug}">${esc(short(x.br))}</a>`, ...fitNamed(x.pool).map(s => !s.p ? '–' : s.d > 20 ? `<em>No close match</em>` :
       `<a class="pr" href="${s.p.url}"><i class="sw" style="background:${s.p.h}"></i>${esc(s.p.n)}</a><em>${esc(D.GL[s.p.g])} · ΔE ${s.d.toFixed(0)}, ${grade(s.d)}</em>`)]);
-  return `<div class="tw"><table class="cv pk"><thead><tr><th>Brand</th>${T.map(x => `<th><i class="sw" style="background:${x.h}"></i>${esc(x.r)}</th>`).join('')}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
+  return `<div class="tw"><table class="cv pk"${mineAttrs(pool, T.map(x => x.h), T.map(x => x.r))}><thead><tr><th>Brand</th>${T.map(x => `<th><i class="sw" style="background:${x.h}"></i>${esc(x.r)}</th>`).join('')}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>
 <p class="s" style="margin-top:8px">Target colours along the top; under each, the closest paint in that brand by swatch colour (ΔE under 4 is very close, under 7 close, under 11 fair). Swatch colours are estimates, so check against the real pots.</p>`;
 }
 

@@ -1,6 +1,6 @@
 // The Painters Desk API: accounts (OAuth sign-in), paint collections, recipes/tutorials and comments.
 // Static files are served from the assets binding; only /api/* and the paint pages and guides (/paints, /guides, /sitemap.xml, see seo.js) run through this Worker.
-import { isSeoPath, seo, pageNotFound, closestOwned } from './seo.js';
+import { isSeoPath, seo, pageNotFound, closestOwned, fitOwned } from './seo.js';
 import { isSharePath, share } from './share.js';
 import { isPhotoPath, servePhoto, paintPhotos } from './photos.js';
 
@@ -191,6 +191,7 @@ async function route(request, env, url) {
   if (p === '/api/collection' && m === 'GET') return getCollection(request, env);
   if (p === '/api/collection' && m === 'PUT') return putCollection(request, env);
   if (p === '/api/collection/closest' && m === 'GET') return closestMine(request, env, url);
+  if (p === '/api/collection/fit' && m === 'POST') return fitMine(request, env, url);
   if (p === '/api/collection/backups' && m === 'GET') return listBackups(request, env);
   if (p === '/api/collection/restore' && m === 'POST') return restoreBackup(request, env);
   if (p === '/api/notes' && m === 'GET') return getNotes(request, env);
@@ -1040,6 +1041,15 @@ async function closestMine(request, env, url) {
   if (!u) return json({ user: false });
   const rows = (await env.DB.prepare('SELECT paint_key FROM collection WHERE user_id = ?').bind(u.id).all()).results;
   return json({ user: true, ...await closestOwned(env, url, url.searchParams.get('k') || '', rows.map(r => r.paint_key)) });
+}
+
+// "Use my paints" on guide pages (seo.js MINE_JS/fitOwned): the guide's picks and paint links redone from the painter's collection.
+async function fitMine(request, env, url) {
+  const u = await currentUser(request, env);
+  if (!u) return json({ user: false });
+  const b = await body(request);
+  const rows = (await env.DB.prepare('SELECT paint_key FROM collection WHERE user_id = ?').bind(u.id).all()).results;
+  return json({ user: true, ...await fitOwned(env, url, rows.map(r => r.paint_key), b || {}) });
 }
 
 async function getCollection(request, env) {
