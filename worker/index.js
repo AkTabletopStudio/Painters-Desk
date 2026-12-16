@@ -3040,7 +3040,7 @@ const CLOUD_ASN = new Set([16509, 14618, 8987, 396982, 15169, 19527, 8075, 14061
 // iCloud Private Relay (real Safari users) comes through them.
 const CLOUD_ORG = /hosting|data ?cent(er|re)|datacamp|\bvps\b|server|colocation|hetzner|\bovh|digitalocean|linode|vultr|choopa|contabo|leaseweb|m247|scaleway|kamatera|zenlayer|hostinger|ionos|alibaba|aliyun|tencent|huawei cloud|oracle|amazon|\baws\b|google cloud|azure/i;
 // Chromium-based browsers that may not send client hints (Android WebView in-app browsers, iOS Chrome/Edge on WebKit, ...).
-const CH_EXEMPT = /; wv\)|SamsungBrowser|YaBrowser|UCBrowser|MiuiBrowser|HeyTapBrowser|Electron|Puffin|Silk|CriOS|EdgiOS/;
+const CH_EXEMPT = /; wv\)|SamsungBrowser|YaBrowser|UCBrowser|MiuiBrowser|HeyTapBrowser|Electron|Puffin|Silk|CriOS|EdgiOS|DuckDuckGo|FBAN|FBAV|Instagram|Snapchat|Pinterest|Line\/|GSA\//;
 const CH_PLATFORM = { Windows: /Windows/, macOS: /Macintosh|Mac OS X/, 'Chrome OS': /CrOS/, Android: /Android|Linux/, Linux: /Linux|X11/ };
 // Every request a real Chrome or Edge (90+) makes over https carries Sec-CH-UA, never naming HeadlessChrome, and its
 // Sec-CH-UA-Platform agrees with the User-Agent. Automation that only swaps the User-Agent gets these wrong.
@@ -3104,8 +3104,10 @@ async function ticketProblem(request, env, k) {
   const salt = await daySalt(env, new Date(t).toISOString().slice(0, 10), false);
   if (!salt) return null;
   const base = m[1] + '.' + m[2];
-  if ((await sha256(salt + '|' + 'ticket|' + base + '|' + ipNet(request))).slice(0, 20) !== m[3]) return 'ip-changed';
-  return m[2] ? 'nav-' + m[2] : '';
+  // A page load that looked like a crawler can't be rescued by its report-back.
+  if (m[2]) return 'nav-' + m[2];
+  // The network changed since the page loaded (a phone moving from Wi-Fi to mobile data): still a person, but noted.
+  return (await sha256(salt + '|' + 'ticket|' + base + '|' + ipNet(request))).slice(0, 20) !== m[3] ? 'ip-changed' : '';
 }
 
 // Added to every paint page and guide. It reports the visit once the page is on screen in a real browser
@@ -3136,6 +3138,8 @@ async function hit(request, env, url) {
   return new Response(null, { status: 204 });
 }
 
+// Reasons a real person could occasionally trigger (window the size of the screen, missing browser hints, odd headers).
+const SOFT_WHY = /^(nav-)?(headless-s|no-hints|platform|beacon-headers|nav-headers)$/;
 const VIEW_SQL = 'INSERT INTO page_views (hour, path, views) VALUES (?, ?, 1) ON CONFLICT (hour, path) DO UPDATE SET views = views + 1';
 // served = a paint page or guide as the Worker sends it: counted only as '[served]' (or a bot), never as a person.
 // Other page loads (shared links) still count as people when they pass the 'nav' crawler check.
@@ -3153,6 +3157,10 @@ async function countVisit(request, env, path, referrer, url, served = false, b =
       const f = typeof b?.f === 'string' ? b.f.replace(/[^ols]/g, '').slice(0, 3) : '';
       why = f ? 'headless-' + f : (await ticketProblem(request, env, b?.k)) || '';
     }
+    // Soft signs a real person can show now and then. They still count as people when the visitor is signed in to
+    // an account (bots don't have one), and a network change always counts; each is noted in a '[kept] <reason>' row.
+    let kept = '';
+    if (why === 'ip-changed' || SOFT_WHY.test(why) && await currentUser(request, env).catch(() => null)) { kept = why; why = ''; }
     if (why) {
       const q = [env.DB.prepare(VIEW_SQL).bind(hour, why === 'ua' ? '[bots]' : '[crawler]')];
       if (why !== 'ua' && kind !== 'nav') q.push(env.DB.prepare(VIEW_SQL).bind(hour, '[why] ' + why));
@@ -3183,6 +3191,7 @@ async function countVisit(request, env, path, referrer, url, served = false, b =
     if (host && host !== url.hostname && host.length <= 100) {
       q.push(env.DB.prepare('INSERT INTO referrers (hour, host, n) VALUES (?, ?, 1) ON CONFLICT (hour, host) DO UPDATE SET n = n + 1').bind(hour, host));
     }
+    if (kept) q.push(env.DB.prepare(VIEW_SQL).bind(hour, '[kept] ' + kept));
     if (kind === 'beacon' && path.includes('/vs/')) {
       const z = typeof b?.z === 'string' && /^\d{2,5}x\d{2,5}$/.test(b.z) ? b.z : '?';
       const fp = ['[fp]', 'AS' + (request.cf?.asn || '?'), request.cf?.country || '?', b?.g === 'i' ? 'did' : 'stayed',
