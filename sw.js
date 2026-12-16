@@ -3,9 +3,10 @@
 const VERSION='painters-desk-v636';
 // The label and barcode readers in scan/ (about 15 MB, only used by Scan paints on My paints) keep their own cache, so a site update doesn't make phones download them again.
 const SCAN_CACHE='painters-desk-scan-1';
-// Only the core app is fetched up front: pages, scripts, icons, the base fonts and the default Japanese Ink theme's fonts and art.
+// Only the core app is fetched up front: pages, scripts, icons (cyber.svg is the page's built-in icon until the theme's loads), the base fonts
+// and the default Japanese Ink theme's fonts and art.
 // Other themes' fonts and art are cached by the fetch handler below the first time they are used.
-const FILES=['./','./index.html','./app.js','./account.js','./privacy','./terms','./data.js','./palettes.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-32.png','./icons/pot-192.png','./icons/pot-512.png','./icons/pot-32.png','./fonts/archivo-black.woff2','./fonts/rubik-400.woff2','./fonts/rubik-700.woff2','./fonts/zen-old-mincho-700.woff2','./themes/ink-mountains.svg','./themes/ink-shore.svg','./themes/ink-washi.svg','./themes/ink-line.svg','./icons/themes/ink.svg'];
+const FILES=['./','./index.html','./app.js','./account.js','./privacy','./terms','./data.js','./palettes.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/apple-touch-icon.png','./icons/favicon-32.png','./icons/pot-192.png','./icons/pot-512.png','./icons/pot-32.png','./fonts/archivo-black.woff2','./fonts/rubik-400.woff2','./fonts/rubik-700.woff2','./fonts/zen-old-mincho-700.woff2','./themes/ink-mountains.svg','./themes/ink-shore.svg','./themes/ink-washi.svg','./themes/ink-line.svg','./icons/themes/ink.svg','./icons/themes/cyber.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all(FILES.map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==SCAN_CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // API calls, sign-in redirects, the paint pages, guides and share links (/paints/..., /guides/..., /r/..., community photos /photos/..., built fresh by the Worker) always go to the network, never the cache.
