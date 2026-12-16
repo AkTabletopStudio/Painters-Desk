@@ -98,9 +98,8 @@ const cardMedia=r=>{const ph=r.cover&&r.kind!=='recipe'&&r.kind!=='palette';let 
  const bands=cls=>c.length?`<div class="cbands${cls}">${c.map(h=>`<i style="background:${h}"></i>`).join('')}</div>`:'';
  return ph?`<img src="${imgURL(r.cover)}" alt="" loading="lazy">${r.kind==='challenge'?bands(' mini'):''}`:bands('')};
 const cardHTML=r=>{const K=kindOf(r),dk=r.kind==='desk',n=dk?r.photos||1:r.kind==='tutorial'?r.steps:(r.layers||[]).length,ps=r.kind==='challenge'?[]:r.paints||[],pub=r.visibility==='public';
- return `<a class="card ccard k-${esc(r.kind)}" href="#/recipe/${esc(r.id)}"><div class="cmed">${cardMedia(r)}<span class="tag ${K.c}">${K.t}</span>${r.visibility==='private'?'<span class="tag cpriv">Private</span>':''}${n?`<span class="dn">${n} ${K.u}${n===1?'':'s'}</span>`:''}</div>
-<div class="cbody"><h3>${esc(r.title)}</h3>${r.summary?`<p class="csum">${esc(r.summary)}</p>`:''}${ps.length?`<div class="sw">${ps.slice(0,9).map(k=>swatch(BYKEY.get(k))).join('')}${ps.length>9?`<b>+${ps.length-9}</b>`:''}</div>`:''}
-<div class="cfoot">${avHTML(r.author)}<span class="cwho">${esc(r.author.name)}</span>${pub?`<span class="cst" title="${fmtDate(r.updated_at)} · ${plural(r.comments||0,'comment')}">${bottle(1)} ${r.votes.toLocaleString()} · ${plural(r.views,'view')}</span>`:''}</div></div></a>`};
+ return `<a class="dtile ctile k-${esc(r.kind)}" href="#/recipe/${esc(r.id)}" title="${esc(r.title)}"><div class="cmed">${cardMedia(r)}</div><span class="tag ${K.c} ckind">${K.t}</span>${r.visibility==='private'?'<span class="dn dp cpriv">Private</span>':''}${n?`<span class="dn">${n} ${K.u}${n===1?'':'s'}</span>`:''}
+<span class="cban"><b class="ctitle">${esc(r.title)}</b>${r.summary?`<span class="csum">${esc(r.summary)}</span>`:''}${ps.length?`<span class="cdots">${ps.slice(0,8).map(k=>swatch(BYKEY.get(k))).join('')}${ps.length>8?`<em>+${ps.length-8}</em>`:''}</span>`:''}<span class="cby">${avHTML(r.author)}<em>${esc(r.author.name)}</em>${pub?`<span class="cst">${bottle(1)} ${r.votes.toLocaleString()}</span>`:''}</span></span></a>`};
 // Showcase: one tile per post, just the photo with who posted it along the bottom (and a count when there are more photos).
 // The tiles sit in columns that keep each photo's own shape, so the wall of pictures runs on without gaps.
 const deskTile=(r,me)=>`<a class="dtile" href="#/recipe/${esc(r.id)}" title="${esc(r.title)}"><img src="${imgURL(r.cover)}" alt="${esc(r.title)} by ${esc(r.author.name)}" loading="lazy">${r.photos>1?`<span class="dn" aria-label="${r.photos} photos">▣ ${r.photos}</span>`:''}${r.visibility==='private'?'<span class="dn dp">Private</span>':''}${me?'':`<span class="dwho">${avHTML(r.author)}<b>${esc(r.author.name)}</b></span>`}</a>`;
@@ -525,7 +524,7 @@ async function renderProfile(id){
  ${d.desk?`<div class="panel dsec"><div class="dsh"><h2>Showcase</h2>${mine?'<a class="btn pri" href="#/new/desk">📷 Post a model</a>':''}</div>${d.desk.length?`<div class="dwall">${d.desk.map(x=>deskTile(x,1)).join('')}</div>${d.deskMore?'<p class="s">Showing the newest 60.</p>':''}`:`<p class="s">${mine?'Show what\'s on your painting desk: post a photo of a model, with paints and a few words if you like.':'No models posted yet.'}</p>`}</div>`:''}
  <div class="panel"><h2>Favourite paints</h2>${p.favourites.length?`<div class="chips" id="fp">${p.favourites.map(k=>pchip(k)).join('')}</div><button class="btn" id="fWheel" type="button">Show these on the wheel</button>`:`<p class="s">${mine?'You haven\'t picked any favourites yet. Add them on your account page.':'No favourite paints picked yet.'}</p>`}</div>
  <h2>Public recipes &amp; tutorials</h2>
- <div class="cards cgrid">${d.recipes.map(cardHTML).join('')||`<p class="s">${mine?'Nothing public yet. Make a recipe or tutorial public to show it here.':'Nothing shared yet.'}</p>`}</div>`;
+ <div class="dwall cwall">${d.recipes.map(cardHTML).join('')||`<p class="s">${mine?'Nothing public yet. Make a recipe or tutorial public to show it here.':'Nothing shared yet.'}</p>`}</div>`;
  el.querySelectorAll('#fp .chip').forEach(c=>c.onclick=()=>{const q=BYKEY.get(c.dataset.k);if(q)paintLook(q)});
  if($('fWheel'))$('fWheel').onclick=()=>showOnWheel(p.favourites);
  if($('pRep'))$('pRep').onclick=()=>openReport('user',p.id,p.name);
@@ -1320,7 +1319,7 @@ async function renderRecipes(k){
  ${rKind==='challenge'?'<section id="chalBox" class="panel chal"></section><h2 class="rsh">Finished challenges</h2>':''}${rKind==='palette'?'<h2 class="rsh">Shared by painters</h2>':''}
  ${pp?`<div class="row"><span class="chip" id="rPaintC"><i style="background:${pp.h}"></i>Using ${esc(pp.n)} <span class="x" title="Show all">×</span></span></div>`:''}
  <div class="bar cbar"><input id="rq" type="search" placeholder="Search ${T[0]}" aria-label="Search ${T[0]}">${SC.length>1?`<select id="rScope" class="inp" aria-label="Whose posts">${SC.map(([v,t])=>`<option value="${v}"${v===rScope?' selected':''}>${t}</option>`).join('')}</select>`:''}</div>
- <div id="rlist" class="${rKind==='desk'?'dwall':'cards cgrid'}"><p class="s">Loading…</p></div><div id="rmore" class="dmore"></div>
+ <div id="rlist" class="${rKind==='desk'?'dwall':'dwall cwall'}"><p class="s">Loading…</p></div><div id="rmore" class="dmore"></div>
  ${rKind==='palette'&&window.pdPalGallery?'<section id="rInsp" class="plv"></section>':''}`;
  if($('rInsp'))pdPalGallery($('rInsp'));
  if($('chalBox'))chalBox($('chalBox'));
