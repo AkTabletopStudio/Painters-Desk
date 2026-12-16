@@ -2052,6 +2052,10 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventLi
 // Japanese Ink (ink) is the default for anyone who hasn't picked; Paint Pot is stored as ''.
 // On a first visit the same dialog opens as a picker: choices only preview until Confirm saves one.
 {const LOOKS={'':null,cyber:'#0d0221',grim:'#14120f',forest:'#2f4a24',dwarf:'#0b1311',abyss:'#041416',arcane:'#3b2616',frost:'#10273f',infernal:'#0b0605',bench:'#1d6650',ink:'#f2ebdb',desert:'#8a4a24',lab:'#eef5f4',steam:'#1a110b',egypt:'#1c0d06',void:'#05070f',classic:['#f3f4f6','#1e1f22'],classicd:'#1e1f22'},DEF='ink',dlg=document.getElementById('thDlg'),opts=dlg.querySelectorAll('.tho');
+// Each tile's font and picture (data-ff, data-bg) load only once the tile scrolls into view in the open pop-up, so a first visit
+// doesn't fetch every theme's fonts and art. The theme in use loads its own as usual.
+{const show=t=>{if(t.dataset.bg)t.style.background=t.dataset.bg;if(t.dataset.ff)t.style.fontFamily=t.dataset.ff;delete t.dataset.bg;delete t.dataset.ff},lazy=dlg.querySelectorAll('[data-bg],[data-ff]');
+ if(window.IntersectionObserver){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){show(e.target);io.unobserve(e.target)}}),{root:dlg,rootMargin:'150px'});lazy.forEach(t=>io.observe(t))}else lazy.forEach(show)}
 const ttl=document.getElementById('thT'),txt=document.getElementById('thP'),ok=document.getElementById('thOk'),T0=[ttl.textContent,txt.textContent,ok.textContent];
 const metas=[...document.querySelectorAll('meta[name="theme-color"]')],orig=metas.map(m=>m.content);
 const apply=l=>{if(!(l in LOOKS))l='';if(l)document.documentElement.dataset.look=l;else delete document.documentElement.dataset.look;
