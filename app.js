@@ -786,8 +786,10 @@ function extraPaint(x,h,o){const r=parseInt(h.slice(1,3),16)/255,gg=parseInt(h.s
  let H=0;if(d){H=mx===r?((gg-b)/d)%6:mx===gg?(b-r)/d+2:(r-gg)/d+4;H=(H*60+360)%360}
  const p={h,H,W:wH(H,h),S:d?d/(1-Math.abs(2*L-1)):0,L,lum:.299*r+.587*gg+.114*b,i:P.length,lab:hexLab(h),...o};
  Object.defineProperty(p,'on',{get:()=>true,set(){},enumerable:true});P.push(p);return p}
-window.pdSetMixes=list=>{MIXL=list||[];extraBuild()};
-window.pdSetCustom=list=>{CUSL=list||[];extraBuild()};
+// Both lists in one go, so loading the account lays the wheel out once; with nothing before and nothing now there is nothing to redo.
+window.pdSetExtras=(mixes,cus)=>{mixes=mixes||[];cus=cus||[];if(!mixes.length&&!cus.length&&!MIXL.length&&!CUSL.length)return;MIXL=mixes;CUSL=cus;extraBuild()};
+window.pdSetMixes=list=>pdSetExtras(list,CUSL);
+window.pdSetCustom=list=>pdSetExtras(MIXL,list);
 function extraBuild(){P.length=P0;const list=MIXL;
  (list||[]).forEach(x=>{const m=(x.parts||[]).map(y=>[KEY[y.k],y.parts]).filter(y=>y[0]);if(m.length<2)return;m.forEach(([q])=>{if(!q.ks)q.ks=KSv(q.h)});
   extraPaint(x,m.length===x.parts.length?kmHex(m):x.hex,{n:x.name,c:'My mix',g:'µ',k:'µ|'+x.id+'|'+x.name,mix:{id:x.id,m}})});
