@@ -39,8 +39,8 @@ p.s{color:var(--mut);margin:0 0 12px;font-size:14px}
 #v-wheel>p.s{font-size:16px;max-width:720px;color:var(--fg);opacity:.85}
 .wrap{max-width:1100px;margin:auto}
 @media (min-width:1000px){.wrap{max-width:1440px}
-.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,30%);grid-template-rows:auto 1fr;grid-template-areas:"w s" "n s";column-gap:24px;align-items:start}
-.stage .wzw{grid-area:w}.stage #neup{grid-area:n;margin-top:20px}.stage #sel{grid-area:s;align-self:start}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,30%);grid-template-rows:auto auto 1fr;grid-template-areas:"w s" "l s" "n s";column-gap:24px;align-items:start}
+.stage .wzw{grid-area:w}.stage .wleg{grid-area:l}.stage #neup{grid-area:n;margin-top:20px}.stage #sel{grid-area:s;align-self:start}
 .stage #w{margin:12px 0 0}
 .stage #sel{position:sticky;top:12px;margin:12px 0 0;max-height:calc(100vh - 36px);overflow:auto;overscroll-behavior:contain}
 .stage #sel .mt .bl{flex-basis:100%;padding-top:0}}
@@ -85,6 +85,7 @@ dialog.pd.pickdlg{width:720px;max-width:calc(100vw - 24px);max-height:calc(100dv
 @media (max-width:560px){.pickdlg .pkft .btn{padding:7px 12px;font-size:14px}.pickdlg .pkft label{font-size:14px}}
 .wtools{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .stage{position:relative}
+.wleg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px;margin:6px 0 0;font-size:12px;font-weight:700;color:var(--mut)}.wleg span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.wleg svg{width:18px;height:18px;overflow:visible}.wleg path[style]{filter:drop-shadow(0 0 2px #c8f03c)!important}
 /* Solid behind the (sometimes see-through) theme card colour, so the wheel doesn't show through */
 dialog.pd.pickdlg{background:linear-gradient(var(--card),var(--card)),var(--bg)}
 .wtip{position:absolute;z-index:6;left:8%;top:6px;max-width:250px;padding:10px 34px 10px 14px;border:3px solid var(--ink);border-radius:14px;background:var(--yel);color:#111;font-weight:700;font-size:14px;box-shadow:4px 4px 0 var(--sh)}
@@ -1107,6 +1108,9 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <section id="v-changelog" hidden>
 <h1>What's new</h1>
 <p class="s">The main changes to The Painters Desk, newest first. Found a bug or have an idea? Use the Feedback button on any page.</p>
+<div class="panel cl"><h2>17 December 2026</h2><ul>
+<li data-a="wheel"><span class="tg nw">New</span><b>Paint types at a glance.</b> Paints on the colour wheel now have a shape for their type: base and layer paints stay round, metallics are hexagons, pearls are diamonds, contrast and speedpaints are rounded squares, washes and inks are drops (washes keep their dashed white outline), fluorescents are glowing starbursts and technical paints are octagons. A small key sits under the wheel, the Pick from the wheel pop-up uses the same shapes, and hovering a paint names its type.</li>
+</ul></div>
 <div class="panel cl"><h2>16 December 2026</h2><ul>
 <li data-a="site"><span class="tg up">Better</span><b>Faster on phones.</b> Pages open faster on phones and ticking paints on the wheel is quicker. The theme picker now loads each theme's look as you scroll to it, and the app saves less to your phone up front.</li>
 <li data-a="community"><span class="tg up">Better</span><b>Showcase-style post tiles.</b> Tutorials, recipes, palettes and Showcase posts now show as picture tiles like the Showcase wall: the photo or colour bands fill the tile, with the title, a short description, the paints and who posted it along the bottom.</li>
@@ -1484,6 +1488,7 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <div class="row nmode"><span class="seg" role="group" aria-label="Wheel mode"><button class="btn pri" type="button" id="mCol" aria-pressed="true">Colours</button><button class="btn" type="button" id="mNmm" aria-pressed="false" title="Build a light-to-dark ramp from one paint for NMM, OSL, gems, skin, highlights, glazes or drybrushing">Ramps</button><button class="btn" type="button" id="mMix" aria-pressed="false" title="Tap two paints and get the steps between and around them">Blends</button></span><button class="btn" type="button" id="hSch" aria-haspopup="dialog" title="Choose a colour harmony: complementary, split, analogous, triadic, rectangle, square or monochrome">Scheme: Complementary</button><span class="wtools" id="wTools"><button class="btn" type="button" id="hTy" aria-pressed="false" aria-haspopup="dialog" title="Choose which kinds of paint show on the wheel and in the neutrals">Paint types</button><button class="btn" type="button" id="phBtn" aria-haspopup="dialog" title="Pick the main colours out of a photo and find the closest paints">From a photo</button><button class="btn" type="button" id="chBtn" aria-haspopup="dialog" title="Get a random palette that follows colour theory and paint a model with only those paints">🎲 Challenge</button><button class="btn" type="button" id="twBtn" aria-haspopup="dialog" title="A classic colour theory wheel you can spin: it marks the scheme's colours and lists the closest paints you own">🎡 Theory wheel</button><label><input type="checkbox" id="lab" checked> Show labels</label><label title="Painter's: red, yellow and blue wheel, red opposite green. Traditional: screen colours, red opposite cyan. OKLab: hues spaced the way eyes see them, best for complements and triads. Chroma: OKLab hues, with greyed colours near the middle and the most vivid at the rim">Wheel <select id="trad" class="nsel"><option value="">Painter's</option><option value="1">Traditional</option><option value="ok">OKLab</option><option value="ch">Chroma</option></select></label></span><span id="nmmOpt" hidden><label>Technique <select id="nTech" class="nsel"></select></label><label>Steps <select id="nSteps" class="nsel"><option value="5">5</option><option value="7" selected>7</option></select></label> <label id="nTintL"><input type="checkbox" id="nTint"> <span id="nTintT">Tint the deepest shadow</span></label> <a id="nGuide" class="ngl" hidden></a></span></div>
 <div class="stage">
 <div class="wzw" id="wzw"><svg id="w" viewBox="0 0 1000 1000" role="img" aria-label="Colour wheel: the picked paints arranged by hue and lightness"></svg><div class="wzb" role="group" aria-label="Zoom the wheel"><button type="button" id="wzIn" aria-label="Zoom in" title="Zoom in">+</button><button type="button" id="wzOut" aria-label="Zoom out" title="Zoom out" disabled>−</button><button type="button" id="wzR" aria-label="Reset zoom" title="Show the whole wheel" hidden>⤢</button></div><span class="wzh" id="wzh" hidden></span></div>
+<div class="wleg" id="wleg" aria-label="Paint type shapes"></div>
 <div class="panel" id="sel"></div>
 <div class="panel" id="neup"><details id="neud"><summary><b>Neutrals, greys &amp; whites</b> <span class="s" id="neuN"></span></summary><p class="s" style="margin:8px 0">Tap a paint to inspect it.</p><div class="strip" id="neu"></div>
 <p class="s" style="margin-top:8px">Use Change paints to show any mix of paints from any brand. Basing textures appear in this list only, when selected.</p></details></div>
