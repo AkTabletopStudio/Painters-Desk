@@ -1,6 +1,6 @@
 // Offline cache. Bump VERSION whenever any site file changes so installed apps update.
 // import-aliases.js (450 KB, only used by the CSV import) isn't fetched up front: it is cached the first time an import needs it.
-const VERSION='painters-desk-v638';
+const VERSION='painters-desk-v639';
 // The label and barcode readers in scan/ (about 15 MB, only used by Scan paints on My paints) keep their own cache, so a site update doesn't make phones download them again.
 const SCAN_CACHE='painters-desk-scan-1';
 // Only the core app is fetched up front: pages, scripts, icons (cyber.svg is the page's built-in icon until the theme's loads), the base fonts

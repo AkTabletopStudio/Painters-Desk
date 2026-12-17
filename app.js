@@ -42,7 +42,7 @@ P.push({n,c,h,g,H,W:wH(H,h),S,L,lum:.299*r+.587*gg+.114*b,k:g+'|'+c+'|'+n,i:P.le
 let OWN=null,ONLY_MINE=false;const own=p=>!!p.mix||!!OWN&&OWN.has(p.k),star=p=>own(p)?'<b class="own" title="In your collection">★</b> ':'';
 let CH=[],NE=[],U=h=>h;const on={p:1},CX=500,CY=500;
 // Empty details panel on the wheel (Colours mode, nothing selected): what to do first.
-const SEL0='<b>Nothing selected yet</b><ol class="wtips"><li><span>Tap a paint on the wheel. Its <b>complements</b> sit opposite and its <b>neighbours</b> either side.</span></li><li><span><b>Matches</b> from other brands, and mixes from your own paints, show up here.</span></li><li><span>Switch to <b>Ramps</b> or <b>Blends</b> to build a shadow-to-highlight ramp or your own blend.</span></li></ol><p class="s" style="margin-top:10px">Rim = lighter, centre = darker. Dashed outline = wash, glowing outline = fluorescent. Greys and whites are under <b>Neutrals</b>. <a href="guides/colour-theory">How to read the wheel</a></p>';
+const SEL0='<b>Nothing selected yet</b><ol class="wtips"><li><span>Tap a paint on the wheel. Its <b>complements</b> sit opposite and its <b>neighbours</b> either side.</span></li><li><span><b>Matches</b> from other brands, and mixes from your own paints, show up here.</span></li><li><span>Switch to <b>Ramps</b> or <b>Blends</b> to build a shadow-to-highlight ramp or your own blend.</span></li></ol><p class="s" style="margin-top:10px">Rim = lighter, centre = darker. Each shape is a paint type, see the key under the wheel. Greys and whites are under <b>Neutrals</b>. <a href="guides/colour-theory">How to read the wheel</a></p>';
 // Metallics: the metallic ranges (incl. Vallejo TMM, Turbo Dork, AK 3rd Gen), anything labelled Met./Metallic, and metal names
 // in other ranges unless the name is a pigment colour (Chrome Oxide Green, Steel Legion Drab, Bronze Green...).
 const MET_G=new Set(['Ƀ','Ⱦ','ȹ','Ⱥ','ȸ','ȷ','ȵ','ȳ','ȱ','ȩ','ȫ','Ȯ','Ƞ','ȣ','Ȟ','ș','Ȕ','ȕ','Ȗ','Ȃ','Ȅ','ǭ','ā','Ą','Ǩ','ǩ','ƚ','ƛ','Ɯ','ƞ','Ɨ','Ɠ','ſ','ƃ','ƈ','Ɖ','Ǝ','Ň','Ĕ','D','I','Q','Ş','X','u','m','L','q','%','+','}','Ø','Ö']),MET_RX=/metal|\bgold\b|silver|bronze|brass|copper|steel|\biron\b|chrome|leadbelcher|retributor|balthasar|warplock|screaming bell|stormhost|liberator|auric|gehenna|sycorax|necron|runefang|ironbreaker|canoptek|fulgurite|hashut|skullcrusher|aluminium|aluminum|pewter|platinum|nickel/i;
@@ -58,6 +58,20 @@ const isPearl=p=>p.g==='Ɲ'||p.g==='Ǯ'||/\bpearl\b|iridescent|^interference /i.
 const legacyOf=p=>{const l=p.g==='Ŵ'&&(MT[p.i]||[]).find(m=>m[1]==='L');return l?P[l[0]]:null};
 const paintType=p=>p.pt||(p.pt=legacyOf(p)?paintType(legacyOf(p)):isPearl(p)?'pearl':isMet(p)?'met':p.g==='Ê'&&/^fluorescent /i.test(p.n)?'fx':p.g==='Z'&&/ glaze$|^transparent /i.test(p.n)?'ink':PT_G[p.g]||(/speedpaint|contrast/i.test(p.c)?'con':/\bwash$/i.test(p.c)||/\bwash\b|\bshade$/i.test(p.n)||(p.g==='A'||p.g==='Ħ')&&/ tone$/i.test(p.n)?'wash':/\bink$/i.test(p.n)||/ ink$/i.test(p.c)?'ink':/fluo|^neon|effects$/i.test(p.n+'|'+p.c)?'fx':/^matt .*primer$|varnish$|^(shading|blending|chipping) medium$/i.test(p.n)?'tech':'op'));
 const CUS_TL={op:'Opaque (base / layer)',met:'Metallic',pearl:'Pearl',con:'Contrast / speedpaint',wash:'Wash / shade',ink:'Ink / glaze',fx:'Fluorescent / effect',tech:'Technical / medium'};
+const mkPoly=(n,x,y,r,rot,r2=r)=>{let d='';for(let i=0;i<n;i++){const a=rot+i*2*Math.PI/n,q=i%2?r2:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return d+'Z'};
+const mkDrop=(x,y,r)=>{r*=.98;return`M${x} ${y-r*1.45}C${x+r*.55} ${y-r*.85} ${x+r} ${y-r*.35} ${x+r} ${y+r*.15}A${r} ${r} 0 0 1 ${x-r} ${y+r*.15}C${x-r} ${y-r*.35} ${x-r*.55} ${y-r*.85} ${x} ${y-r*1.45}Z`};
+const PT_MARK={op:{d:(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`},
+ met:{d:(x,y,r)=>mkPoly(6,x,y,r*1.12,0)},
+ pearl:{d:(x,y,r)=>mkPoly(4,x,y,r*1.28,-Math.PI/2)},
+ con:{d:(x,y,r)=>{const k=r*.92,c=r*.35;return`M${x-k+c} ${y-k}H${x+k-c}Q${x+k} ${y-k} ${x+k} ${y-k+c}V${y+k-c}Q${x+k} ${y+k} ${x+k-c} ${y+k}H${x-k+c}Q${x-k} ${y+k} ${x-k} ${y+k-c}V${y-k+c}Q${x-k} ${y-k} ${x-k+c} ${y-k}Z`}},
+ wash:{d:mkDrop,o:()=>'stroke="#fff" stroke-dasharray="3 3"'},
+ ink:{d:mkDrop},
+ fx:{d:(x,y,r)=>mkPoly(16,x,y,r*1.22,-Math.PI/2,r*.98),o:p=>`stroke="${p.h}" style="filter:drop-shadow(0 0 6px ${p.h})"`},
+ tech:{d:(x,y,r)=>mkPoly(8,x,y,r*1.05,Math.PI/8)}};
+const mkT=p=>p.cus||p.mix?'op':paintType(p);
+const markD=(p,x,y,r)=>PT_MARK[mkT(p)].d(x,y,r);
+const markSt=p=>p.cus?'stroke="#1b1b1b" stroke-dasharray="1 4" stroke-linecap="round"':p.mix?'stroke="#1b1b1b" stroke-dasharray="7 4"':PT_MARK[paintType(p)].o?.(p)||'stroke="#1b1b1b"';
+const markTitle=p=>p.cus||p.mix?'':' · '+CUS_TL[paintType(p)];
 const PTYPES=[['met','Metallics','Metal paints, shifts and metallic effects'],['pearl','Pearls','Pearlescent and iridescent paints'],['con','Contrast & speedpaints','Contrast, Speedpaint, Xpress, 1-Step and Instant Colors one-coat paints'],['wash','Washes & shades','Recess shades, they only show over a basecoat'],['ink','Inks, glazes & transparents','Tint whatever is under them'],['fx','Fluorescents & special FX','Fluoro, blood, rust, corrosion and other effects'],['tech','Technical, primers & mediums','Texture, technical, primers, pigments, varnish and mediums']];
 // Hidden types live in pd-types; first visit hides the types that rarely help colour theory (metallics follow the old Hide metallics setting).
 let HIDE_T=new Set(['wash','ink','fx','tech','pearl']);try{const s=localStorage.getItem('pd-types');if(s!==null)HIDE_T=new Set(JSON.parse(s));else if(localStorage.getItem('pd-met')==='1')HIDE_T.add('met')}catch(e){}
@@ -561,14 +575,15 @@ if(sel&&!R&&!MX&&!HS){const ax=sel.W*Math.PI/180-Math.PI/2,ux=Math.cos(ax)/2,uy=
 s+=`<defs><linearGradient id="cg" x1="${.5-ux}" y1="${.5-uy}" x2="${.5+ux}" y2="${.5+uy}">${discStops(sel,comp,ana).map(([h,o])=>`<stop offset="${o.toFixed(4)}" stop-color="${h}"/>`).join('')}</linearGradient></defs><circle id="cgd" cx="${CX}" cy="${CY}" r="96" fill="url(#cg)" stroke="#1b1b1b" stroke-width="3"><title>Complements → ${sel.n} → neighbours</title></circle>`}
 const R0=WMD>=54?26:Math.round(WMD*4.6)/10,kk=R0/26,show=document.getElementById('lab').checked&&R0>=12;
 CH.forEach(p=>{const on=MX?ACT||BL.wait||MX.includes(p):R?R.some(x=>x.p===p):HS?HIN.has(p):!sel||p===sel||comp.includes(p)||ana.includes(p);const ls=lines(p.n),tc=p.lum>.55?'#111':'#fff';
-const st=p.cus?'stroke="#1b1b1b" stroke-dasharray="1 4" stroke-linecap="round"':p.mix?'stroke="#1b1b1b" stroke-dasharray="7 4"':(p.g==='W'||p.g==='s'||p.c.endsWith(' Wash'))?'stroke="#fff" stroke-dasharray="3 3"':p.g==='F'||p.g==='!'?`stroke="${p.h}" style="filter:drop-shadow(0 0 6px ${p.h})"`:'stroke="#1b1b1b"';
+const st=markSt(p);
 const sw=p===sel?5:comp.includes(p)?4:2;
-s+=`<g class="dot" data-i="${p.i}" opacity="${on?1:.2}"><circle cx="${p.x}" cy="${p.y}" r="${R0}" fill="${p.h}" ${st} stroke-width="${p===sel?4:2}"${comp.includes(p)||(R&&p!==sel&&R.some(x=>x.p===p))||(MX&&p!==sel&&MX.includes(p))||(HPK.has(p)&&p!==sel)?' stroke="#fff" stroke-width="4"':''}/>`+
-(show?`<g transform="translate(${p.x} ${p.y}) scale(${kk}) translate(${-p.x} ${-p.y})">`+ls.map((t,i)=>`<text x="${p.x}" y="${p.y-(ls.length*8-4)/1+i*8.5-2+4}" font-size="7.5" fill="${tc}">${t}</text>`).join('')+`<text x="${p.x}" y="${p.y+20-(ls.length>1?1:-3)-(ls.length>1?0:0)}" font-size="6.5" fill="${tc}" opacity=".8">${p.c}</text></g>`:'')+`<title>${p.n} (${p.c})</title></g>`});
+s+=`<g class="dot" data-i="${p.i}" opacity="${on?1:.2}"><path d="${markD(p,p.x,p.y,R0)}" fill="${p.h}" ${st} stroke-width="${p===sel?4:2}"${comp.includes(p)||(R&&p!==sel&&R.some(x=>x.p===p))||(MX&&p!==sel&&MX.includes(p))||(HPK.has(p)&&p!==sel)?' stroke="#fff" stroke-width="4"':''}/>`+
+(show?`<g transform="translate(${p.x} ${p.y}) scale(${kk}) translate(${-p.x} ${-p.y})">`+ls.map((t,i)=>`<text x="${p.x}" y="${p.y-(ls.length*8-4)/1+i*8.5-2+4}" font-size="7.5" fill="${tc}">${t}</text>`).join('')+`<text x="${p.x}" y="${p.y+20-(ls.length>1?1:-3)-(ls.length>1?0:0)}" font-size="6.5" fill="${tc}" opacity=".8">${p.c}</text></g>`:'')+`<title>${p.n} (${p.c})${markTitle(p)}</title></g>`});
 OFF.forEach(([p,x,y])=>{const ls=lines(p.n),tc=p.lum>.55?'#111':'#fff';s+=`<g class="dot ndot" data-i="${p.i}"><circle cx="${x}" cy="${y}" r="${R0+3}" fill="none" stroke="#1b1b1b" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${R0}" fill="${p.h}" stroke="#fff" stroke-width="4" stroke-dasharray="5 4"/>`+
  (show?`<g transform="translate(${x} ${y}) scale(${kk}) translate(${-x} ${-y})">`+ls.map((t,i)=>`<text x="${x}" y="${y-(ls.length*8-4)+i*8.5+2}" font-size="7.5" fill="${tc}">${t}</text>`).join('')+`<text x="${x}" y="${y+20-(ls.length>1?1:-3)}" font-size="6.5" fill="${tc}" opacity=".8">${p.c}</text></g>`:'')+`<title>${p.n} (${p.c}) · a grey or white from the Neutrals list</title></g>`});
 if(HS)s+=hOver(HS);
 svg.innerHTML=s;
+const ty=new Set(CH.map(mkT));document.getElementById('wleg').innerHTML=Object.keys(PT_MARK).filter(t=>ty.has(t)).map(t=>`<span><svg viewBox="-15 -15 30 30" aria-hidden="true"><path d="${markD({pt:t},0,0,9)}" fill="${t==='fx'?'#c8f03c':'#a39d92'}" ${markSt({pt:t,h:'#c8f03c'})} stroke-width="1.5"/></svg>${CUS_TL[t]}</span>`).join('');
 svg.querySelectorAll('.dot').forEach(e=>e.onclick=()=>e.classList.contains('ndot')?neutralShow(P[+e.dataset.i]):pick(P[+e.dataset.i]));
 neuMark(MX?'blend':'ramp');
 const chip=p=>`<span class="chip"><i style="background:${p.h}"></i>${star(p)}${p.n} <span style="color:var(--mut)">${p.c}</span></span>`;
@@ -2639,14 +2654,13 @@ window.pdWheelPick({title, have: keys already in, max, add: keys => {}}). Paint 
     const dx=a.x-CX,dy=a.y-CY,r=Math.min(455,Math.max(125,Math.hypot(dx,dy))),an=Math.atan2(dy,dx),da=Math.atan2(Math.sin(an-a.a0),Math.cos(an-a.a0)),aa=Math.abs(da)>LCAP?a.a0+Math.sign(da)*LCAP:an;
     a.x=CX+r*Math.cos(aa);a.y=CY+r*Math.sin(aa)}}
   R0=MD>=54?26:Math.round(MD*4.6)/10;return d}
- const dotSt=p=>(p.g==='W'||p.g==='s'||/ Wash$/.test(p.c))?'stroke="#fff" stroke-dasharray="3 3"':'stroke="#1b1b1b"';
  function draw(){const L=list(),ch=L.filter(onWheel),ne=L.filter(p=>!onWheel(p)).sort((a,b)=>a.L-b.L);D=place(ch);let s='';
   for(let h=0;h<360;h+=10){const a0=(h-5)*Math.PI/180-Math.PI/2,a1=(h+5)*Math.PI/180-Math.PI/2,R=480,r=110;
    s+=wSec(CX,CY,a0,a1,r,R,h)}
   s+=`<text x="${CX}" y="${CY-8}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="17">${CHW?'greyer ←':'darker ←'}</text><text x="${CX}" y="${CY+16}" text-anchor="middle" fill="currentColor" opacity=".5" font-size="17">${CHW?'→ more vivid (rim)':'→ lighter (rim)'}</text>`;
   const pk=new Set(picks);
   D.forEach(q=>{const p=q.p,on=pk.has(p.k),hv=have.has(p.k);
-   s+=`<g class="wpkd${on?' on':''}${hv?' hv':''}" data-i="${p.i}"${hv?' opacity=".45"':''}>${on?`<circle cx="${q.x}" cy="${q.y}" r="${R0+5}" fill="none" stroke="#1b1b1b" stroke-width="4"/>`:''}<circle cx="${q.x}" cy="${q.y}" r="${R0}" fill="${p.h}" ${on?'stroke="#fff" stroke-width="5"':dotSt(p)+' stroke-width="2"'}/>${on||hv?`<text x="${q.x}" y="${q.y+R0*.36}" text-anchor="middle" font-size="${R0}" font-weight="700" fill="${p.lum>.55?'#111':'#fff'}">✓</text>`:''}<title>${esc(p.n)} (${esc(p.c)})${hv?' · already added':''}</title></g>`});
+   s+=`<g class="wpkd${on?' on':''}${hv?' hv':''}" data-i="${p.i}"${hv?' opacity=".45"':''}>${on?`<path d="${markD(p,q.x,q.y,R0+5)}" fill="none" stroke="#1b1b1b" stroke-width="4"/>`:''}<path d="${markD(p,q.x,q.y,R0)}" fill="${p.h}" ${on?'stroke="#fff" stroke-width="5"':markSt(p)+' stroke-width="2"'}/>${on||hv?`<text x="${q.x}" y="${q.y+R0*.36}" text-anchor="middle" font-size="${R0}" font-weight="700" fill="${p.lum>.55?'#111':'#fff'}">✓</text>`:''}<title>${esc(p.n)} (${esc(p.c)})${markTitle(p)}${hv?' · already added':''}</title></g>`});
   if(!D.length)s+=`<text x="${CX}" y="${CY+60}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="20">No coloured paints here</text>`;
   svg.innerHTML=s;
   g('wpkNeu').innerHTML=ne.length?`<span class="s">Greys, whites &amp; blacks</span>`+ne.map(p=>`<button type="button" class="wpkn${pk.has(p.k)?' on':''}" data-i="${p.i}" title="${esc(p.n)} (${esc(p.c)})${have.has(p.k)?' · already added':''}"${have.has(p.k)?' disabled':''} style="background:${p.h}" aria-pressed="${pk.has(p.k)}" aria-label="${esc(p.n)}"></button>`).join(''):'';
