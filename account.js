@@ -1352,6 +1352,15 @@ async function renderRecipes(k){
 const imgURL=id=>'/api/images/'+encodeURIComponent(id);
 // Shrink a photo in the browser (long edge 1600px, JPEG) before uploading, so phone photos upload fast.
 // With icon set, crops the middle square and shrinks it to 256px for a profile icon.
+// A picture pasted into a writing box goes to the photo button beside it (chat, messages, comments, forum, listings),
+// through that button's own upload and limits: the nearest photo button inside the same form, panel, dialog or chat box.
+document.addEventListener('paste',e=>{const t=e.target,cd=e.clipboardData;
+ if(!cd||!t.matches?.('textarea,input[type=text],input[type=search],input:not([type])'))return;
+ const fs=[...cd.files].filter(f=>/^image\//.test(f.type));if(!fs.length)return;
+ const stop=t.closest('form,dialog,.panel,#chBox');
+ for(let n=t.parentElement;n;n=n.parentElement){const inp=n.querySelector('input[type=file][accept^="image"]:not(:disabled)');
+  if(inp){if(!cd.getData('text/plain'))e.preventDefault();const dt=new DataTransfer();fs.forEach(f=>dt.items.add(f));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));return}
+  if(n===stop)return}});
 async function uploadPhoto(file,icon){
  if(!/^image\//.test(file.type))throw new Error('Please choose a photo');
  const bmp=await createImageBitmap(file),c=document.createElement('canvas');
@@ -1443,7 +1452,7 @@ async function renderRecipe(id){
  ${mine||ME?.admin?`<div class="row">${mine?`<a class="btn" href="#/recipe/${esc(r.id)}/edit">Edit</a>`:''}<button class="btn dan" id="rDel" type="button">Delete</button></div>`:''}
  ${r.visibility==='public'&&!mine?`<p><button class="lnk rpb" type="button" id="rRep">⚑ Report this ${dsk?'post':K.t.toLowerCase()}</button></p>`:''}
  ${r.visibility==='public'?`<div class="panel"><h2>Discussion</h2><div id="cms">${d.comments.map(c=>cmHTML(c,canMod(c))).join('')||'<p class="s" id="nocm">No comments yet.</p>'}</div>
-  ${ME?`<label class="f"><span>Add a comment</span><textarea id="cBody" maxlength="2000" style="min-height:70px" class="inp"></textarea></label><div class="row"><button class="btn pri" id="cGo" type="button">Post comment</button><span class="err" id="cErr"></span></div>`:signInLink('Registered painters can join the discussion.')}</div>`
+  ${ME?`<label class="f"><span>Add a comment</span><textarea id="cBody" maxlength="2000" style="min-height:70px" class="inp"></textarea></label>${CM_ON()?'<div class="pgal ed mpics" id="cImgs"></div>':''}<div class="row"><button class="btn pri" id="cGo" type="button">Post comment</button>${CM_ON()?`<label class="btn" title="Add photos (up to ${CM_PICS}), or paste one into the comment">📷 Add photo<input type="file" accept="image/*" multiple hidden id="cFile"></label>`:''}<span class="err" id="cErr" role="alert"></span></div>`:signInLink('Registered painters can join the discussion.')}</div>`
   :(mine?'<p class="s">This is private, so only you can see it. Make it public to share it and open the discussion.</p>':'')}`;
  el.querySelectorAll('#rp .chip,.mix .chip[data-k]').forEach(c=>c.onclick=()=>{const p=BYKEY.get(c.dataset.k);if(p)paintLook(p)});
  // Show on wheel opens the view the post came from: a recipe's layers as a blend, a challenge on its scheme with the main colour
@@ -1466,10 +1475,26 @@ async function renderRecipe(id){
  if($('rDel'))$('rDel').onclick=async()=>{if($('rDel').dataset.c){await api('/recipes/'+r.id,{method:'DELETE'});location.hash=dsk?'#/recipes/desk':'#/recipes'}else{$('rDel').dataset.c=1;$('rDel').textContent='Click again to delete for good'}};
  const wireDel=()=>el.querySelectorAll('[data-dc]').forEach(b=>b.onclick=async()=>{await api('/comments/'+b.dataset.dc,{method:'DELETE'});b.closest('.cm').remove()});
  wireDel();
- if($('cGo'))$('cGo').onclick=async()=>{const t=$('cBody').value.trim();if(!t)return;$('cGo').disabled=true;$('cErr').textContent='';
-  try{const c=(await api(`/recipes/${r.id}/comments`,{method:'POST',body:{body:t}})).comment;$('nocm')?.remove();$('cms').insertAdjacentHTML('beforeend',cmHTML(c,true));$('cBody').value='';wireDel()}
-  catch(e){$('cErr').textContent=e.message}$('cGo').disabled=false}}
-const cmHTML=(c,del)=>`<div class="cm"><div class="who"><b>${who(c.author)}</b> · ${fmtDate(c.created_at)}${del?` <button class="lnk" data-dc="${esc(c.id)}" type="button">delete</button>`:''}</div><p>${linkify(c.body)}</p></div>`;
+ if($('cGo'))wireComment(r.id,wireDel)}
+// Comment box: text and, once the server has comment photos (cmPhotos), up to CM_PICS photos.
+// One post at a time: a second click or Ctrl+Enter while the first is still sending does nothing.
+const CM_PICS=4,CM_ON=()=>!!(INFO&&INFO.cmPhotos);
+function wireComment(rid,wireDel){
+ const T=$('cBody'),G=$('cGo'),E=$('cErr'),imgs=[];let up=0,sending=false;
+ const draw=()=>{const B=$('cImgs');if(!B)return;
+  B.innerHTML=imgs.map((id,i)=>`<div><img src="${imgURL(id)}" alt="Photo ${i+1}"><button class="x" type="button" data-xi="${i}" title="Remove photo" aria-label="Remove photo">×</button></div>`).join('');
+  B.querySelectorAll('[data-xi]').forEach(b=>b.onclick=()=>{imgs.splice(+b.dataset.xi,1);draw()})};
+ if($('cFile'))$('cFile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';
+  for(const f of fs){if(imgs.length>=CM_PICS){E.className='err';E.textContent=`Up to ${CM_PICS} photos a comment.`;break}
+   up++;E.className='s';E.textContent='Uploading photo…';
+   try{imgs.push(await uploadPhoto(f));draw();E.textContent=''}catch(err){E.className='err';E.textContent=err.message}up--}};
+ const post=async()=>{const t=T.value.trim();if(sending||(!t&&!imgs.length))return;
+  if(up){E.className='s';E.textContent='Wait for the photo to finish uploading.';return}
+  sending=true;G.disabled=true;E.className='err';E.textContent='';
+  try{const c=(await api(`/recipes/${rid}/comments`,{method:'POST',body:{body:t,images:imgs}})).comment;$('nocm')?.remove();$('cms').insertAdjacentHTML('beforeend',cmHTML(c,true));T.value='';imgs.length=0;draw();wireDel()}
+  catch(e){E.textContent=e.message}sending=false;G.disabled=false};
+ G.onclick=post;T.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();post()}}}
+const cmHTML=(c,del)=>`<div class="cm"><div class="who"><b>${who(c.author)}</b> · ${fmtDate(c.created_at)}${del?` <button class="lnk" data-dc="${esc(c.id)}" type="button">delete</button>`:''}</div>${c.body?`<p>${linkify(c.body)}</p>`:''}${c.images&&c.images.length?`<div class="cimgs">${c.images.map((id,i)=>`<a href="${imgURL(id)}" target="_blank" rel="noopener" data-big="${esc(id)}"><img src="${imgURL(id)}" alt="Photo ${i+1}" loading="lazy"></a>`).join('')}</div>`:''}</div>`;
 
 /* ---------- create / edit ---------- */
 const STEP_NAMES=['Prime','Zenithal','Base coat','Wash / shade','Layer','Highlight','Edge highlight','Glaze','Drybrush','Details','Freehand','Weathering','Basing','Varnish'];
@@ -1949,11 +1974,12 @@ function wireCompose(send){const F=$('mForm');if(!F)return;
    busy++;E.className='s';E.textContent='Uploading photo…';$('mSend').disabled=true;
    try{imgs.push(await uploadPhoto(f));draw();E.textContent=''}catch(err){E.className='err';E.textContent=err.message}
    busy--;$('mSend').disabled=!!busy}};
- F.onsubmit=async e=>{e.preventDefault();E.className='err';E.textContent='';
+ let sending=false;
+ F.onsubmit=async e=>{e.preventDefault();if(sending)return;E.className='err';E.textContent='';
   if(busy){E.className='s';E.textContent='Wait for the photo to finish uploading.';return}
   if(!$('mText').value.trim()&&!imgs.length){E.textContent=msgPhotosOn()?'Write a message or add a photo.':'Write a message.';$('mText').focus();return}
-  $('mSend').disabled=true;
-  try{await send($('mText').value,imgs.slice())}catch(err){E.className='err';E.textContent=err.message;$('mSend').disabled=false}};
+  $('mSend').disabled=true;sending=true;
+  try{await send($('mText').value,imgs.slice())}catch(err){E.className='err';E.textContent=err.message;$('mSend').disabled=false}sending=false};
  $('mText').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))F.requestSubmit()}}
 // asTeam: an admin opened this from the feedback list, so they act as the team (even on feedback they sent).
 async function inboxConv(id,asTeam){
@@ -2112,10 +2138,11 @@ function forumComposer(box,init,opts,send){
      if(!st.recipes.some(y=>y.id===r.id))st.recipes.push({id:r.id,kind:r.kind,title:r.title,author:r.author.name,layers:r.layers||[],cover:r.cover});I.value='';R.hidden=true;draw()})}catch(e){}},250)}}
  if(q('[data-cx]'))q('[data-cx]').onclick=opts.cancel;
  q('.fbody').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))q('form').requestSubmit()};
- q('form').onsubmit=async e=>{e.preventDefault();if(busy){msg('Please wait for the photos to finish uploading.',1);return}
-  const b=e.submitter||q('[type=submit]');b.disabled=true;msg(opts.going||'Posting…');
+ let sending=false;
+ q('form').onsubmit=async e=>{e.preventDefault();if(sending)return;if(busy){msg('Please wait for the photos to finish uploading.',1);return}
+  const b=e.submitter||q('[type=submit]');b.disabled=true;sending=true;msg(opts.going||'Posting…');
   try{await send({category:q('.fcs')?.value,title:q('.fti')?.value,body:q('.fbody').value,images:st.images,paints:st.paints,recipes:st.recipes.map(r=>r.id),website:q('.fweb').value})}
-  catch(err){msg(err.message,1);b.disabled=false}};
+  catch(err){msg(err.message,1);b.disabled=false}sending=false};
  return box}
 
 async function forumNew(cid){
@@ -2215,7 +2242,7 @@ function chatMsgHTML(m,prev){
   ${m.images.length?`<div class="cimgs">${m.images.map(id=>`<a href="${imgURL(id)}" target="_blank" data-big="${esc(id)}"><img src="${imgURL(id)}" alt="Photo" loading="lazy"></a>`).join('')}</div>`:''}
   ${m.paints.length?`<div class="chips cpp">${m.paints.map(k=>pchip(k)).join('')}</div>`:''}
   ${rx?`<div class="crxs">${rx}</div>`:''}`;
- const b=(a,t,i)=>`<button type="button" data-a="${a}" title="${t}" aria-label="${t}">${i}</button>`;
+ const b=(a,t,i)=>`<button type="button" data-a="${a}" aria-label="${t}">${i}</button>`;
  const acts=(CT.why?'':b('reply','Reply','↪')+b('react','React','☺'))+(mine&&!CT.why?b('edit','Edit','✎'):'')+(mine||ME.admin?b('del','Delete','🗑'):'')
   +(ME.admin?b('pin',m.pinned?'Unpin':'Pin','📌')+b('hide',m.hiddenByMod?'Restore':'Remove for everyone',m.hiddenByMod?'↺':'⊘')+(!mine&&m.author.id?b('mute','Mute in chat','🔇'):''):'')
   +(!mine&&m.author.id?b('report','Report','⚑'):'');
@@ -2382,8 +2409,8 @@ function chatOpen(c,mid){
  if(mid)chatJump(mid);else if(first&&matchMedia('(hover: hover)').matches)$('chT')?.focus()}
 function chatBox(){
  $('chBox').innerHTML=CT.why?`<p class="s">${esc(CT.why)}</p><p class="s" id="chE" role="alert"></p>`:`<div class="creply" id="chRep" hidden></div><div class="catt"><div class="pgal ed" id="chImgs"></div><div class="chips" id="chPcs"></div></div>
-  <div class="fps" id="chPs" hidden></div><div class="res cat" id="chAt" hidden></div>
-  <div class="cin"><label class="btn sm" title="Add a photo" aria-label="Add a photo">📷<input type="file" accept="image/*" multiple hidden id="chF"></label><button class="btn sm" type="button" id="chPB" title="Tag a paint" aria-label="Tag a paint">🎨</button>
+  <div class="fps" id="chPs" hidden></div><div class="cemo" id="chEm" role="group" aria-label="Emoji" hidden></div><div class="res cat" id="chAt" hidden></div>
+  <div class="cin"><label class="btn sm" title="Add a photo" aria-label="Add a photo">📷<input type="file" accept="image/*" multiple hidden id="chF"></label><button class="btn sm" type="button" id="chPB" title="Tag a paint" aria-label="Tag a paint">🎨</button><button class="btn sm" type="button" id="chEB" title="Add an emoji" aria-label="Add an emoji" aria-expanded="false">😀</button>
   <textarea id="chT" rows="1" maxlength="1000" placeholder="Message #${esc(CT.room.name)}" aria-label="Message"></textarea><button class="btn pri" type="button" id="chS">Send</button></div>
   <p class="s" id="chE" role="alert"></p>`;
  if(!CT.why)chatComposer()}
@@ -2398,6 +2425,8 @@ $('chatPop').addEventListener('keydown',e=>{if(e.key==='Escape'&&$('chOn')?.clas
 $('chatPop').addEventListener('click',e=>{if(innerWidth<=700&&e.target.closest('a[href^="#/"]'))chatHide()});
 
 // The writing box: text with @mentions, a photo or two, paint chips, and the message being replied to.
+// The chat composer's emoji picker: everyday faces and hands first, then the hobby bench.
+const CHAT_EMOJI=['😀','😄','😂','🤣','😊','😍','🥰','😎','🤩','🤔','😮','😢','😭','😅','🙃','😴','🤯','🥳','👍','👎','👏','🙌','🙏','💪','👀','✌️','🤞','👋','❤️','🧡','💛','💚','💙','💜','🖤','🤍','🔥','✨','💯','⭐','🎉','✅','❌','⚠️','🎨','🖌️','🖍️','🧪','💧','🎲','⚔️','🛡️','🐉','💀','🧙','🏰','🤖','👾','🌈','☕'];
 function chatComposer(){
  const T=$('chT'),A=$('chAt'),E=$('chE');
  const grow=()=>{T.style.height='auto';T.style.height=Math.min(160,T.scrollHeight+6)+'px'};
@@ -2412,6 +2441,11 @@ function chatComposer(){
   for(const f of fs){if(CT.images.length>=C_PHOTOS){E.textContent=`Up to ${C_PHOTOS} photos a message.`;break}
    CT.busy++;E.className='s';E.textContent='Uploading photo…';try{CT.images.push(await uploadPhoto(f));draw();E.textContent=''}catch(err){E.className='err';E.textContent=err.message}CT.busy--}};
  $('chPB').onclick=()=>{const b=$('chPs');b.hidden=!b.hidden;if(!b.hidden&&!b.firstChild)paintSearch(b,()=>CT.paints,k=>{if(CT.paints.length>=C_PAINTS){E.textContent=`Up to ${C_PAINTS} paints a message.`;return}CT.paints.push(k);draw();b.hidden=true;b.querySelector('input[type=search]').value='';b.querySelector('.res').hidden=true;T.focus()});if(!b.hidden)b.querySelector('input').focus()};
+ // Emoji go in at the caret; the picker stays open for a few in a row and keeps the caret in the box.
+ const EP=$('chEm'),EB=$('chEB'),emo=on=>{EP.hidden=!on;EB.setAttribute('aria-expanded',on);if(on&&!EP.firstChild)EP.innerHTML=CHAT_EMOJI.map(em=>`<button type="button" data-em="${em}" aria-label="${em}">${em}</button>`).join('')};
+ EB.onclick=()=>{emo(EP.hidden);T.focus()};
+ EP.onmousedown=e=>e.preventDefault();
+ EP.onclick=e=>{const b=e.target.closest('[data-em]');if(!b)return;T.focus();T.setRangeText(b.dataset.em,T.selectionStart,T.selectionEnd,'end');grow()};
  // @mentions: painters online or recently talking here first, then anyone on the Painters list.
  let at=null,hits=[],pick=0,seq=0,tm=0;
  const close=()=>{at=null;A.hidden=true};
@@ -2430,16 +2464,18 @@ function chatComposer(){
  T.onkeydown=e=>{
   if(!A.hidden&&hits.length){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();pick=(pick+(e.key==='ArrowDown'?1:hits.length-1))%hits.length;show();return}
    if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();choose(pick);return}if(e.key==='Escape'){close();return}}
+  if(e.key==='Escape'&&!EP.hidden){emo(false);return}
   if(e.key==='Escape'&&CT.reply){CT.reply=null;draw();return}
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
- const send=async()=>{if(CT.busy){E.className='err';E.textContent='Please wait for the photo to finish uploading.';return}
+ let sending=false;
+ const send=async()=>{if(sending)return;if(CT.busy){E.className='err';E.textContent='Please wait for the photo to finish uploading.';return}
   const body=T.value.trim();if(!body&&!CT.images.length)return;
   const mentions=[...CT.ment].filter(([,n])=>body.includes('@'+n)).map(([id])=>id);
-  $('chS').disabled=true;E.className='s';E.textContent='';
+  sending=true;$('chS').disabled=true;E.className='s';E.textContent='';
   try{const r=await api(`/chat/rooms/${CT.room.id}/messages`,{method:'POST',body:{body,images:CT.images,paints:CT.paints,mentions,reply_to:CT.reply?.id||null}});
-   T.value='';grow();CT.images=[];CT.paints=[];CT.reply=null;CT.ment=new Map();draw();chatIncoming([r.message])}
+   T.value='';grow();emo(false);CT.images=[];CT.paints=[];CT.reply=null;CT.ment=new Map();draw();chatIncoming([r.message])}
   catch(err){E.className='err';E.textContent=err.message}
-  $('chS').disabled=false;T.focus()};
+  sending=false;$('chS').disabled=false;T.focus()};
  $('chS').onclick=send}
 
 // Clicks on messages: reactions, replies, the action buttons, paint chips and "show it" on blocked painters.
