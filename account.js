@@ -227,7 +227,7 @@ async function loadMe(){
  let got=false;try{const early=window.pdMe;window.pdMe=null;INFO=await (early?early.catch(()=>api('/me?boot=1')):api('/me?boot=1'));ME=INFO.user;got=true;API=!!(ME||INFO.devLogin||INFO.providers.length||INFO.passwords)
   // PR test sites sign you in as a shared test account (until you sign out in this tab).
   ;if(!ME&&INFO.autoDev){let no=false;try{no=sessionStorage.getItem('pd-noauto')==='1'}catch(e){}if(!no){location.replace('/api/auth/dev?name=Test%20Painter&return='+encodeURIComponent(location.pathname+location.hash));return}}}catch(e){API=false;ME=null}
- BOOT=INFO&&INFO.boot||null;if(INFO)delete INFO.boot;
+ BOOT=INFO&&INFO.boot||null;if(INFO)delete INFO.boot;let release=null;
  NOTEN=BOOT&&typeof BOOT.notes==='number'?BOOT.notes:0;// read now: chatStart() clears BOOT
  // Remember who is signed in (name and picture only) so the next page load shows it in the nav straight away (inline script in index.html).
  if(got)try{if(ME)localStorage.setItem('pd-me',JSON.stringify({name:ME.name||'',avatar:ME.avatar||'',chat:!!INFO.chat}));else localStorage.removeItem('pd-me')}catch(e){}
@@ -235,6 +235,7 @@ async function loadMe(){
   // The account's collection, wheel, mixes and shopping list load side by side, so the page settles sooner.
   const no=()=>null,B=BOOT||{},got=(k,path)=>B[k]?Promise.resolve(B[k]):api(path).catch(no);
   const [col,wh,mx,wn,cu]=await Promise.all([got('collection','/collection'),got('wheel','/me/wheel'),got('mixes','/mixes'),got('wants','/wants'),got('custom','/custom')]);
+  release=window.pdHoldLayout&&pdHoldLayout();
   if(col){const ks=col.paints;OWN=ownSet(ks);DETOK=col.details!=null;DET=new Map(Object.entries(col.details||{}));const old=ks.filter(k=>RENAMED[k]);if(old.length)api('/collection',{method:'PUT',body:{add:old.map(k=>RENAMED[k]),remove:old}}).catch(()=>{})}else OWN=new Set();
   wheelSync(wh);
   MIXOK=!!mx&&!mx.unavailable;MIXES=mx&&mx.mixes||[];
@@ -242,7 +243,7 @@ async function loadMe(){
   WANTOK=!!wn&&!wn.unavailable;WANT=new Set(wn&&wn.paints||[]);
   meAt=Date.now()}
  else{OWN=null;DET=new Map();DETOK=false;ONLY_MINE=false;$('onlyMine').checked=false;onSelSave=null;SEL_U='';MIXOK=false;MIXES=[];CUSOK=false;CUS=[];WANTOK=false;WANT=new Set()}
- window.pdSetExtras&&pdSetExtras(MIXES,CUS);
+ window.pdSetExtras&&pdSetExtras(MIXES,CUS);release&&release();
  document.querySelectorAll('#v-welcome [data-api]').forEach(a=>a.hidden=!API);
  $('acct').innerHTML=ME?avHTML(ME)+'<span class="an">'+esc(ME.name)+'</span>':'Sign in';$('acct').title=ME?ME.name:'';
  $('mine').hidden=!ME;$('mineBtn').hidden=!ME;if(ME)mineLbl();
@@ -829,10 +830,18 @@ function canScore(){const by={};P.forEach(q=>{if(q.mix||q.g==='B'||!OWN.has(q.k)
 // The best mix from your paints for each colour, kept until the collection changes (What can I paint? and Plan share it).
 // Each mix takes tens of milliseconds and the panel needs a few hundred, so renderCan first notes which are missing (CANQ),
 // works them out in small pieces after the tab has opened, then draws: doing them all at once froze the Paints button.
-let CANMX=new Map(),CANMK='',CANQ=null,CANTOK=0;
-function canBest(t){const k=OWN.size+'|'+[...OWN].slice(-3).join();if(CANMK!==k){CANMK=k;CANMX=new Map()}
- const h=t.p?t.p.k:t.h;if(CANMX.has(h))return CANMX.get(h);if(CANQ){CANQ.set(h,t);return null}
- const m=mixFor(t.p||{n:t.label,k:'plan|'+t.h,h:t.h,lab:t.lab}).mixes[0]||null;CANMX.set(h,m);return m}
+// They are also kept on this device (pd-canmx) for the same owned paints and swatches, so opening Paints again in a later
+// visit doesn't work them all out again: on a phone that took half a minute of busy, laggy page every time.
+let CANMX=new Map(),CANHX=new Map(),CANMK='',CANQ=null,CANTOK=0,CANSIG='',CANNEW=0;
+function canSig(){let s='',h=2166136261;[...OWN].sort().forEach(k=>{const p=BYKEY.get(k);if(p&&!p.mix)s+=k+p.h});
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+s.length}
+function canLoad(){CANSIG=canSig();CANNEW=0;try{const o=JSON.parse(localStorage.getItem('pd-canmx')||'null');if(!o||o.s!==CANSIG)return;
+ o.m.forEach(([h,hx,d,m])=>{const ps=m&&m.map(([k,n])=>[BYKEY.get(k),n]);if(ps&&ps.some(x=>!x[0]))return;ps&&ps.forEach(([q])=>{if(!q.ks)q.ks=KSv(q.h)});
+  CANMX.set(h,ps?{m:ps,d}:null);CANHX.set(h,hx)})}catch(e){}}
+function canSave(){if(!CANNEW)return;CANNEW=0;try{localStorage.setItem('pd-canmx',JSON.stringify({s:CANSIG,m:[...CANMX].map(([h,x])=>[h,CANHX.get(h),x&&x.d,x&&x.m.map(([q,n])=>[q.k,n])])}))}catch(e){}}
+function canBest(t){const k=OWN.size+'|'+[...OWN].slice(-3).join();if(CANMK!==k){CANMK=k;CANMX=new Map();CANHX=new Map();canLoad()}
+ const h=t.p?t.p.k:t.h,hx=t.p?t.p.h:t.h;if(CANMX.has(h)&&CANHX.get(h)===hx)return CANMX.get(h);if(CANQ){CANQ.set(h,t);return null}
+ const m=mixFor(t.p||{n:t.label,k:'plan|'+t.h,h:t.h,lab:t.lab}).mixes[0]||null;CANMX.set(h,m);CANHX.set(h,hx);CANNEW++;return m}
 function renderCan(){const box=$('can'),wr=$('cand');if(!box||!wr)return;clearTimeout(CANT);const tok=++CANTOK;
  if(!OWN||!OWN.size){wr.hidden=true;return}wr.hidden=false;
  const q=CANQ=new Map();let all,html;try{all=canScore();html=canHTML(all)}finally{CANQ=null}
@@ -840,8 +849,10 @@ function renderCan(){const box=$('can'),wr=$('cand');if(!box||!wr)return;clearTi
   const l=[...q.values()];let i=0;
   const step=()=>{if(tok!==CANTOK||$('v-paints').hidden)return;const t=performance.now();do canBest(l[i++]);while(i<l.length&&performance.now()-t<12);
    if(i<l.length)setTimeout(step,0);else renderCan()};
-  setTimeout(step,0);return}
- const ready=all.filter(x=>!x.miss).length;$('canN').textContent=ready?`(${ready} ready to paint)`:'';box.innerHTML=html;
+  // Only once the panel is on screen (or nearly): opening Paints to edit the collection shouldn't start half a minute of work on a phone.
+  const go=()=>{if(tok===CANTOK)setTimeout(step,0)};
+  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();go()}},{rootMargin:'300px'});io.observe(wr)}else go();return}
+ canSave();const ready=all.filter(x=>!x.miss).length;$('canN').textContent=ready?`(${ready} ready to paint)`:'';box.innerHTML=html;
  if(!box.dataset.w){box.dataset.w=1;box.addEventListener('click',e=>{const f=e.target.closest('[data-canf]'),p=e.target.closest('[data-canp]'),w=e.target.closest('[data-canw]');
   if(f){CANF=f.dataset.canf;CANALL=false;try{localStorage.setItem('pd-canf',CANF)}catch(er){}renderCan()}
   else if(e.target.id==='canMore'){CANALL=true;renderCan()}

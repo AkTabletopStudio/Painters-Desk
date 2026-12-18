@@ -86,7 +86,10 @@ const onWheel=p=>p.g!=='B'&&(/^(met|pearl)$/.test(paintType(p))?(p.S>=.14||Math.
 // Dot spacing (MD) shrinks as more paints are shown so they fit in the ring between the centre disc and the rim (radius 125-455),
 // and push-apart can't move a dot more than LCAP (18°) round from its own hue, so a busy wheel still puts every paint at its colour.
 let WMD=54;const LCAP=18*Math.PI/180;
-function layout(){const vis=p=>p.on&&shown(p);CH=P.filter(p=>vis(p)&&onWheel(p));const chs=new Set(CH);NE=P.filter(p=>vis(p)&&!chs.has(p)).sort((a,b)=>a.L-b.L);
+// While the account loads, the saved wheel and the custom paints/mixes each asked for a layout; holding them gives one (~0.6 s on a phone with 400 paints shown).
+let LHOLD=0,LWANT=false;
+window.pdHoldLayout=()=>{LHOLD++;let done=false;const r=()=>{if(done)return;done=true;if(!--LHOLD&&LWANT){LWANT=false;layout()}};setTimeout(r,0);return r};
+function layout(){if(LHOLD){LWANT=true;return}const vis=p=>p.on&&shown(p);CH=P.filter(p=>vis(p)&&onWheel(p));const chs=new Set(CH);NE=P.filter(p=>vis(p)&&!chs.has(p)).sort((a,b)=>a.L-b.L);
 const N=CH.length;WMD=N>140?Math.max(14,Math.min(44,.85*Math.sqrt(601e3/(.866*N)))):54;const MD=WMD,IT=N>2000?200:N>800?300:500;const rks=wRank(CH);CH.forEach(p=>p.rk=rks.get(p));
 U=h=>h;
 CH.forEach(p=>{const a=U(p.W)*Math.PI/180-Math.PI/2,r=wRad(p,p.rk);p.a0=a;p.ox=CX+r*Math.cos(a);p.oy=CY+r*Math.sin(a);p.x=p.ox;p.y=p.oy});
@@ -732,6 +735,12 @@ for(let a=1;a<=5;a++)for(let b=1;b<=5;b++)if(a+b<=6&&gcd(a,b)===1)MX2.push([a,b]
 for(let a=1;a<=4;a++)for(let b=1;b<=4;b++)for(let c=1;c<=4;c++)if(a+b+c<=7&&gcd(gcd(a,b),c)===1)MX3.push([a,b,c]);
 const mixRate=d=>mq(d)[1];
 let MIXC=null;
+// The k-th smallest value of a (k from 0), reordering a. Picks the pair cut-off in linear time instead of sorting every pair.
+function kth(a,k){let l=0,r=a.length-1;while(l<r){const x=a[(l+r)>>1];let i=l,j=r;
+ while(i<=j){while(a[i]<x)i++;while(a[j]>x)j--;if(i<=j){const t=a[i];a[i]=a[j];a[j]=t;i++;j--}}
+ if(k<=j)r=j;else if(k>=i)l=i;else break}return a[k]}
+// Puts the indexes of the 6 lowest scores in r into o[0..5], lowest first (ties by index), without sorting them all.
+function low6(r,o){let n=0;for(let z=0;z<r.length;z++){const x=r[z];if(n===6&&x>=r[o[5]])continue;let p=n<6?n++:5;while(p>0&&r[o[p-1]]>x){o[p]=o[p-1];p--}o[p]=z}}
 function mixFor(p){if(MIXC&&MIXC.p===p&&MIXC.o===OWN)return MIXC.r;
 const t=p.lab,pool=P.filter(q=>own(q)&&!q.mix&&q!==p&&q.g!=='B'&&nmmOK(q));pool.forEach(q=>{if(!q.ks)q.ks=KSv(q.h)});
 const T=KSv(p.h),W=T.map(k=>1/(k+.08)**2),dl=l=>de00(l,t),n=pool.length;
@@ -745,7 +754,7 @@ const[W0,W1,W2]=W,[T0,T1,T2]=T;
 for(let i=0;i<n;i++){const a0=KS[i*3],a1=KS[i*3+1],a2=KS[i*3+2],d0=T0-a0,d1=T1-a1,d2=T2-a2;for(let j=i+1;j<n;j++){
  const u0=KS[j*3]-a0,u1=KS[j*3+1]-a1,u2=KS[j*3+2]-a2,num=W0*u0*d0+W1*u1*d1+W2*u2*d2,den=W0*u0*u0+W1*u1*u1+W2*u2*u2,f=den?Math.min(.9,Math.max(.1,num/den)):.5;
  const e0=f*u0-d0,e1=f*u1-d1,e2=f*u2-d2;R[z++]=W0*e0*e0+W1*e1*e1+W2*e2*e2}}
-const lim4=np>400?R.slice().sort()[399]:Infinity,cand=[];z=0;
+const lim4=np>400?kth(R.slice(),399):Infinity,cand=[];z=0;
 for(let i=0;i<n;i++)for(let j=i+1;j<n;j++,z++)if(R[z]<=lim4)cand.push([R[z],i,j]);
 cand.sort((a,b)=>a[0]-b[0]);
 const two=cand.slice(0,400).map(([,i,j])=>{const A=pool[i].ks,B=pool[j].ks;let best=null;
@@ -757,7 +766,7 @@ const top=[...new Set([...two.slice(0,30).flatMap(x=>x.m.map(y=>y[0])),...near.s
 const r3=new Float64Array(MX3.length),o3=MX3.map((w,z)=>z);
 for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++)for(let k=j+1;k<top.length;k++){const q=[top[i],top[j],top[k]],a=q[0].ks,b=q[1].ks,c=q[2].ks;let best=null;
  for(let z=0;z<MX3.length;z++){const w=MX3[z],s=w[0]+w[1]+w[2];let r=0;for(let h=0;h<3;h++){const e=(w[0]*a[h]+w[1]*b[h]+w[2]*c[h])/s-T[h];r+=W[h]*e*e}r3[z]=r}
- o3.sort((x,y)=>r3[x]-r3[y]);
+ low6(r3,o3);
  for(let u=0;u<6;u++){const w=MX3[o3[u]],s=w[0]+w[1]+w[2],d=dl(ksLab([0,1,2].map(h=>(w[0]*a[h]+w[1]*b[h]+w[2]*c[h])/s)));if(!best||d<best.d)best={m:q.map((x,z)=>[x,w[z]]),d}}three.push(best)}
 three.sort((a,b)=>a.d-b.d);
 // Keep mixes that beat the closest paint they already own, no pair twice, the larger share first. A 3-paint mix has to earn its place.
