@@ -1,6 +1,6 @@
 // The Painters Desk API: accounts (OAuth sign-in), paint collections, recipes/tutorials and comments.
 // Static files are served from the assets binding; only /api/* and the paint pages and guides (/paints, /guides, /sitemap.xml, see seo.js) run through this Worker.
-import { isSeoPath, seo, pageNotFound, closestOwned, fitOwned, paintByKey } from './seo.js';
+import { isSeoPath, seo, pageNotFound, closestOwned, fitOwned, paintByKey, paintByUrl } from './seo.js';
 import { isSharePath, share } from './share.js';
 import { isPhotoPath, servePhoto, paintPhotos, paintSwatches, SWATCH_BASES } from './photos.js';
 
@@ -1369,8 +1369,11 @@ async function addSwatch(request, env, url) {
   const u = await requireUser(request, env);
   if (!await hasSchema(env, 'paint_swatches')) throw new HttpError(503, "Painted swatches aren't switched on yet");
   if (u.blocked) throw new HttpError(403, 'This account has been blocked from sharing');
-  const b = await body(request), key = typeof b.paint === 'string' && b.paint.length <= 120 ? b.paint : '';
-  if (!key || !await paintByKey(env, url, key)) throw new HttpError(400, 'Paint not found');
+  // The paint by its page address (url, as the pop-ups send) or its key (paint).
+  const b = await body(request), q = typeof b.url === 'string' && b.url.length <= 200 ? await paintByUrl(env, url, b.url)
+    : typeof b.paint === 'string' && b.paint.length <= 120 ? await paintByKey(env, url, b.paint) : null;
+  if (!q) throw new HttpError(400, 'Pick a paint from the list');
+  const key = q.g + '|' + q.c + '|' + q.n;
   const image = IMAGE_ID.test(String(b.image || '')) ? String(b.image) : '';
   if (!image) throw new HttpError(400, 'Add a photo of your swatch');
   const hex = String(b.hex || '').trim().toLowerCase();
