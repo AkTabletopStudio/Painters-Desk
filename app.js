@@ -2049,7 +2049,11 @@ const SG_SETS=[
 {n:'Burnished Metal Real Heavy Metal Set',b:'AMMO by Mig',c:'IONIC-0599',g:'ȔȕȖ',src:'https://www.migjimenez.com/en/783-real-heavy-metal-sets',p:['Burnished Metal Base','Burnished Metal Metallic Wash','Burnished Metal Highlight']}];
 // Entries with no paint on the site yet go in s.un, and the card names them.
 // An entry is a code, a name, or 'Name|Code' when a range repeats names (Tone Pro tones T1-T5).
-const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];return s.ps=s.p.map(x=>{const[l,xc]=x.toLowerCase().split('|'),q=P.find(q=>s.g.includes(q.g)&&(xc?q.n.toLowerCase()===l&&q.c.toLowerCase()===xc:q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
+// Only the set's own ranges are searched (BYG), in catalogue order: searching all of P for every entry blocked the Paints tab for a second or more.
+let SG_PI=null;
+const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];if(!SG_PI)SG_PI=new Map(P.map((p,i)=>[p,i]));
+ const pool=[...new Set(s.g)].flatMap(g=>BYG[g]||[]).sort((a,b)=>SG_PI.get(a)-SG_PI.get(b));
+ return s.ps=s.p.map(x=>{const[l,xc]=x.toLowerCase().split('|'),q=pool.find(q=>(xc?q.n.toLowerCase()===l&&q.c.toLowerCase()===xc:q.c===x||q.n.toLowerCase()===l));if(!q)s.un.push(x);return q}).filter(Boolean)};
 // Scores each set by the gaps its paints you don't own would close: colour areas with nothing in them (the main thing), ramp steps with
 // nothing close, and missing essentials. Sets from a brand you already use get the same small lead as single paints (×1.25).
 // Ties go to the set with fewer paints you already own. r = suggestPaints() result.
