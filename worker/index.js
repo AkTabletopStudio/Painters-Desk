@@ -1,8 +1,8 @@
 // The Painters Desk API: accounts (OAuth sign-in), paint collections, recipes/tutorials and comments.
 // Static files are served from the assets binding; only /api/* and the paint pages and guides (/paints, /guides, /sitemap.xml, see seo.js) run through this Worker.
-import { isSeoPath, seo, pageNotFound, closestOwned, fitOwned } from './seo.js';
+import { isSeoPath, seo, pageNotFound, closestOwned, fitOwned, paintByKey } from './seo.js';
 import { isSharePath, share } from './share.js';
-import { isPhotoPath, servePhoto, paintPhotos } from './photos.js';
+import { isPhotoPath, servePhoto, paintPhotos, paintSwatches, SWATCH_BASES } from './photos.js';
 
 const SESSION_COOKIE = 'pd_session';
 const OAUTH_COOKIE = 'pd_oauth';
@@ -294,6 +294,9 @@ async function route(request, env, url) {
   if (p === '/api/images' && m === 'POST') return uploadImage(request, env);
   if ((r = p.match(/^\/api\/images\/([\w-]+)$/)) && m === 'GET') return getImage(request, env, r[1]);
   if (p === '/api/paint-photos' && m === 'GET') return json({ photos: (await paintPhotos(env, url.searchParams.get('paint') || '', 24)) || [] });
+  if (p === '/api/swatches' && m === 'GET') return getSwatches(request, env, url);
+  if (p === '/api/swatches' && m === 'POST') return addSwatch(request, env, url);
+  if ((r = p.match(/^\/api\/swatches\/([\w-]+)$/)) && m === 'DELETE') return deleteSwatch(request, env, r[1]);
   if (p === '/api/reports' && m === 'POST') return addReport(request, env, url);
   if (p === '/api/admin/moderation' && m === 'GET') return moderation(request, env);
   if ((r = p.match(/^\/api\/admin\/images\/([\w-]+)$/))) {
@@ -990,6 +993,7 @@ async function deleteAccount(request, env) {
     ...(await hasSchema(env, 'collection_backups') ? [env.DB.prepare('DELETE FROM collection_backups WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'backlog') ? [env.DB.prepare('DELETE FROM backlog WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'custom_paints') ? [env.DB.prepare('DELETE FROM custom_paints WHERE user_id = ?').bind(u.id)] : []),
+    ...(await hasSchema(env, 'paint_swatches') ? [env.DB.prepare('DELETE FROM paint_swatches WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasCommissions(env) ? [
       env.DB.prepare('DELETE FROM commissions WHERE user_id = ?').bind(u.id),
       env.DB.prepare('DELETE FROM commission_messages WHERE painter_id = ? OR sender_id = ?').bind(u.id, u.id),
@@ -1349,6 +1353,51 @@ async function suggestCustom(request, env, url, id) {
   const res = await sendFeedback(new Request(request.url, { method: 'POST', headers: h, body: JSON.stringify({ kind: 'paint', message, page: '/#/paints' }) }), env, url);
   await env.DB.prepare('UPDATE custom_paints SET suggested_at = ? WHERE id = ? AND user_id = ?').bind(now(), id, u.id).run();
   return json({ ok: true, conversation: (await res.json()).conversation || null });
+}
+
+// Painted swatches (migration 0033): painters add their own photo of a catalogue paint brushed out, with the colour they
+// picked from it. They show on the paint's page (seo.js swatchesHTML, photos.js paintSwatches) next to the site's estimate,
+// which they never change. One per painter per paint (a new one replaces the old), SWATCHES_PER_DAY a day.
+const SWATCHES_PER_DAY = 30;
+async function getSwatches(request, env, url) {
+  const list = await paintSwatches(env, url.searchParams.get('paint') || '', 60);
+  if (list === null) return json({ swatches: [], unavailable: true });
+  const u = await currentUser(request, env);
+  return json({ swatches: list.map(x => ({ ...x, mine: !!u && x.author_id === u.id })), user: !!u, admin: !!u?.admin });
+}
+async function addSwatch(request, env, url) {
+  const u = await requireUser(request, env);
+  if (!await hasSchema(env, 'paint_swatches')) throw new HttpError(503, "Painted swatches aren't switched on yet");
+  if (u.blocked) throw new HttpError(403, 'This account has been blocked from sharing');
+  const b = await body(request), key = typeof b.paint === 'string' && b.paint.length <= 120 ? b.paint : '';
+  if (!key || !await paintByKey(env, url, key)) throw new HttpError(400, 'Paint not found');
+  const image = IMAGE_ID.test(String(b.image || '')) ? String(b.image) : '';
+  if (!image) throw new HttpError(400, 'Add a photo of your swatch');
+  const hex = String(b.hex || '').trim().toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(hex)) throw new HttpError(400, 'Tap your photo to pick the colour');
+  await checkImagesOwned(env, u, [image]);
+  const base = SWATCH_BASES[b.base] ? b.base : '', note = cuText(b.note, 200), t = now();
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM paint_swatches WHERE user_id = ? AND created_at > ?').bind(u.id, t - 86400000).first();
+  if (n.n >= SWATCHES_PER_DAY) throw new HttpError(429, "You've added a lot of swatches today, please try again tomorrow");
+  const old = await env.DB.prepare('SELECT id, image FROM paint_swatches WHERE user_id = ? AND paint_key = ?').bind(u.id, key).first();
+  const id = old ? old.id : crypto.randomUUID();
+  if (old) await env.DB.prepare('UPDATE paint_swatches SET image = ?, hex = ?, base = ?, note = ?, created_at = ? WHERE id = ?').bind(image, hex, base, note, t, id).run();
+  else await env.DB.prepare('INSERT INTO paint_swatches (id, user_id, paint_key, image, hex, base, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').bind(id, u.id, key, image, hex, base, note, t).run();
+  if (old && old.image !== image) await dropUnusedImages(env, [old.image]);
+  return json({ ok: true, id, replaced: !!old }, old ? 200 : 201);
+}
+// The painter who added it, or an admin, removes a swatch. Its open reports are closed with it.
+async function deleteSwatch(request, env, id) {
+  const u = await requireUser(request, env);
+  if (!await hasSchema(env, 'paint_swatches')) throw new HttpError(503, "Painted swatches aren't switched on yet");
+  const row = await env.DB.prepare('SELECT user_id, image FROM paint_swatches WHERE id = ?').bind(id).first();
+  if (!row || (row.user_id !== u.id && !u.admin)) throw new HttpError(404, 'Swatch not found');
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM paint_swatches WHERE id = ?').bind(id),
+    env.DB.prepare("UPDATE reports SET status = 'done', resolved_at = ? WHERE kind = 'swatch' AND target_id = ? AND status = 'open'").bind(now(), id),
+  ]);
+  await dropUnusedImages(env, [row.image]);
+  return json({ ok: true });
 }
 
 const noMixes = e => /no such table: mixes/i.test(String(e && e.message));
@@ -1755,7 +1804,7 @@ const REPORTS_PER_HOUR = 10;
 async function addReport(request, env, url) {
   const b = await body(request);
   if (b.website) return json({ ok: true });
-  const kind = ['user', 'message', 'forum', 'chat'].includes(b.kind) ? b.kind : 'recipe';
+  const kind = ['user', 'message', 'forum', 'chat', 'swatch'].includes(b.kind) ? b.kind : 'recipe';
   const target = typeof b.id === 'string' && RECIPE_ID.test(b.id) ? b.id : '';
   const reason = REPORT_REASONS[b.reason] ? b.reason : 'other';
   const note = str(b.note, 1000, 'Details');
@@ -1776,6 +1825,12 @@ async function addReport(request, env, url) {
     // A chat message, by its id. Only members can see chat, so only members can report it.
     row = u && await hasChat(env) && await env.DB.prepare('SELECT r.id AS room_id, r.name, m.id FROM chat_messages m JOIN chat_rooms r ON r.id = m.room_id WHERE m.id = ?').bind(target).first();
     if (!row) throw new HttpError(404, 'Message not found');
+  } else if (kind === 'swatch') {
+    // A painted swatch on a paint page (migration 0033): an open report hides it until an admin deals with it.
+    const s = await hasSchema(env, 'paint_swatches') && await env.DB.prepare('SELECT paint_key FROM paint_swatches WHERE id = ?').bind(target).first();
+    const paint = s && await paintByKey(env, url, s.paint_key);
+    if (!paint) throw new HttpError(404, 'Swatch not found');
+    row = { name: paint.n, url: paint.url };
   } else row = kind === 'recipe'
     ? await env.DB.prepare("SELECT title AS name FROM recipes WHERE id = ? AND visibility = 'public'").bind(target).first()
     : await env.DB.prepare('SELECT name FROM users WHERE id = ?').bind(target).first();
@@ -1787,7 +1842,7 @@ async function addReport(request, env, url) {
     .bind(crypto.randomUUID(), kind, target, reason, note, u?.id || null, ip, t).run();
   const to = env.FEEDBACK_TO || adminEmails(env)[0];
   if (to) {
-    const what = kind === 'recipe' ? `"${row.name}" (${url.origin}/#/recipe/${target})` : kind === 'forum' ? `a forum post in "${row.name}" (${url.origin}/#/forum/t/${row.thread_id})` : kind === 'chat' ? `a chat message in #${row.name} (${url.origin}/#/chat/${row.room_id}?m=${target})` : kind === 'message' ? `a private message from ${row.name}` : `the profile of ${row.name} (${url.origin}/#/u/${target})`;
+    const what = kind === 'recipe' ? `"${row.name}" (${url.origin}/#/recipe/${target})` : kind === 'forum' ? `a forum post in "${row.name}" (${url.origin}/#/forum/t/${row.thread_id})` : kind === 'chat' ? `a chat message in #${row.name} (${url.origin}/#/chat/${row.room_id}?m=${target})` : kind === 'swatch' ? `a painted swatch of ${row.name} (${url.origin}${row.url}#swatches)` : kind === 'message' ? `a private message from ${row.name}` : `the profile of ${row.name} (${url.origin}/#/u/${target})`;
     try {
       await sendMail(env, to, `[Painters Desk] Report: ${REPORT_REASONS[reason]}`,
         `Someone reported ${what}.\n\nReason: ${REPORT_REASONS[reason]}\n\n${note ? 'Details: ' + note + '\n\n' : ''}Reported by: ${u ? u.name : 'someone not signed in'}`,
@@ -1824,6 +1879,11 @@ async function moderation(request, env) {
     add(b.photo, { type: 'backlog', id: b.user_id, title: b.name });
   if (await hasSchema(env, 'custom_paints')) for (const c of (await env.DB.prepare('SELECT user_id, name, photo FROM custom_paints WHERE photo IS NOT NULL').all()).results)
     add(c.photo, { type: 'custom', id: c.user_id, title: c.name });
+  const swatchPaint = async k => { const x = await paintByKey(env, new URL(request.url), k); return x ? { name: x.n, url: x.url } : { name: k.split('|').slice(2).join('|'), url: '' }; };
+  if (await hasSchema(env, 'paint_swatches')) for (const x of (await env.DB.prepare('SELECT user_id, paint_key, image FROM paint_swatches').all()).results) {
+    const sp = await swatchPaint(x.paint_key);
+    add(x.image, { type: 'swatch', id: sp.url, title: sp.name });
+  }
   const person = id => { const x = users.get(id); return x ? { id: x.id, name: x.name, blocked: !!x.blocked, unconfirmed: !!x.email && !x.email_verified, created_at: x.created_at } : { id, name: '(deleted account)', blocked: false }; };
   const imgRow = i => ({ id: i.id, hidden: !!i.hidden, scan: i.scan, size: i.size, created_at: i.created_at, user: person(i.user_id), used: usedIn.get(i.id) || [] });
   const images = (await env.DB.prepare('SELECT * FROM images ORDER BY created_at DESC LIMIT 60').all()).results.map(imgRow);
@@ -1853,6 +1913,11 @@ async function moderation(request, env) {
       o.user = m?.user_id ? person(m.user_id) : null;
       if (o.user && chat) o.user.muted = (await env.DB.prepare('SELECT until FROM chat_mutes WHERE user_id = ? AND until > ?').bind(m.user_id, now()).first())?.until || null;
       o.images = m ? await imgById(JSON.parse(m.images || '[]')) : [];
+    } else if (r.kind === 'swatch') {
+      const x = await hasSchema(env, 'paint_swatches') && await env.DB.prepare('SELECT * FROM paint_swatches WHERE id = ?').bind(r.target_id).first();
+      o.swatch = x ? { id: x.id, hex: x.hex, note: x.note, paint: await swatchPaint(x.paint_key) } : null;
+      o.user = x ? person(x.user_id) : null;
+      o.images = x ? await imgById([x.image]) : [];
     } else {
       o.user = person(r.target_id);
       const icon = r.kind === 'user' && users.get(r.target_id)?.avatar_image;
@@ -1888,6 +1953,8 @@ async function adminDeleteImage(request, env, id) {
     stmts.push(env.DB.prepare('UPDATE messages SET images = ? WHERE id = ?').bind(JSON.stringify(JSON.parse(m.images).filter(i => i !== id)), m.id));
   if (await hasCmPhotos(env)) for (const c of (await env.DB.prepare('SELECT id, images FROM comments WHERE images LIKE ?').bind(`%"${id}"%`).all()).results)
     stmts.push(env.DB.prepare('UPDATE comments SET images = ? WHERE id = ?').bind(JSON.stringify(JSON.parse(c.images).filter(i => i !== id)), c.id));
+  // A painted swatch is its photo, so the swatch goes with it.
+  if (await hasSchema(env, 'paint_swatches')) stmts.push(env.DB.prepare('DELETE FROM paint_swatches WHERE image = ?').bind(id));
   await env.DB.batch(stmts);
   await deleteImages(env, [id]);
   return json({ ok: true });
@@ -2614,11 +2681,14 @@ async function cleanPost(env, u, b) {
 
 // Delete photos no recipe, profile, portfolio, chat message or other post still uses (a photo can be reused across them).
 async function dropUnusedImages(env, ids) {
-  const cm = await hasCommissions(env), ch = await hasChat(env), mp = await hasMsgPhotos(env), cp = await hasCmPhotos(env), bl = await hasSchema(env, 'backlog'), cu = await hasSchema(env, 'custom_paints'), gone = [];
+  const cm = await hasCommissions(env), ch = await hasChat(env), mp = await hasMsgPhotos(env), cp = await hasCmPhotos(env), bl = await hasSchema(env, 'backlog'), cu = await hasSchema(env, 'custom_paints'), sw = await hasSchema(env, 'paint_swatches'), gone = [];
+  // One EXISTS per place a photo can be used, joined with OR: D1 refuses a compound SELECT (UNION ALL) with this many terms.
+  const where = ['SELECT 1 FROM recipes WHERE cover = ?1 OR steps LIKE ?2', 'SELECT 1 FROM users WHERE avatar_image = ?1', 'SELECT 1 FROM forum_posts WHERE images LIKE ?2',
+    cm && 'SELECT 1 FROM commissions WHERE photos LIKE ?2', ch && 'SELECT 1 FROM chat_messages WHERE images LIKE ?2', mp && 'SELECT 1 FROM messages WHERE images LIKE ?2',
+    cp && 'SELECT 1 FROM comments WHERE images LIKE ?2', bl && 'SELECT 1 FROM backlog WHERE photo = ?1', cu && 'SELECT 1 FROM custom_paints WHERE photo = ?1',
+    sw && 'SELECT 1 FROM paint_swatches WHERE image = ?1'].filter(Boolean).map(q => `EXISTS (${q})`).join(' OR ');
   for (const id of new Set(ids)) {
-    const like = `%"${id}"%`;
-    const used = await env.DB.prepare(`SELECT 1 FROM recipes WHERE cover = ?1 OR steps LIKE ?2 UNION ALL SELECT 1 FROM users WHERE avatar_image = ?1
-      UNION ALL SELECT 1 FROM forum_posts WHERE images LIKE ?2${cm ? ' UNION ALL SELECT 1 FROM commissions WHERE photos LIKE ?2' : ''}${ch ? ' UNION ALL SELECT 1 FROM chat_messages WHERE images LIKE ?2' : ''}${mp ? ' UNION ALL SELECT 1 FROM messages WHERE images LIKE ?2' : ''}${cp ? ' UNION ALL SELECT 1 FROM comments WHERE images LIKE ?2' : ''}${bl ? ' UNION ALL SELECT 1 FROM backlog WHERE photo = ?1' : ''}${cu ? ' UNION ALL SELECT 1 FROM custom_paints WHERE photo = ?1' : ''} LIMIT 1`).bind(id, like).first();
+    const used = (await env.DB.prepare(`SELECT ${where} AS used`).bind(id, `%"${id}"%`).first())?.used;
     if (!used) gone.push(id);
   }
   await deleteImages(env, gone);

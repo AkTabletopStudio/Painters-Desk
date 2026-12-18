@@ -9,7 +9,7 @@ import { ANATOMY, HAIR, SHAPES, JOBS, CARE, MISTAKES, PICKS } from './brush-guid
 import { CRAFT, CRAFT_DATE } from './craft-guides.js';
 import { ARMY, ARMY_FAC, ARMY_SCHEMES } from './army-guides.js';
 import { cardPNG, cardResponse } from './card.js';
-import { paintPhotos, allPaintPhotos } from './photos.js';
+import { paintPhotos, allPaintPhotos, paintSwatches } from './photos.js';
 
 const SITE = 'https://paintersdesk.com';
 // The all-brands conversion chart (allChartPage): its address, the colour-match cut-off, the 'closer by colour' gap and the default columns.
@@ -110,8 +110,8 @@ export async function seo(request, env, url) {
     if (br && !s) r = send(brandPage(D, br));
     else if (paint && !vs && url.searchParams.has('look')) return send(JSON.stringify(paintLook(D, paint)), 'application/json; charset=utf-8');
     else if (paint && !vs) {
-      const [rs, ph] = await Promise.all([usedIn(env, paint), paintPhotos(env, paint.g + '|' + paint.c + '|' + paint.n, 12)]);
-      r = send(paintPage(D, paint, rs, ph));
+      const k = paint.g + '|' + paint.c + '|' + paint.n, [rs, ph, sw] = await Promise.all([usedIn(env, paint), paintPhotos(env, k, 12), paintSwatches(env, k, 24)]);
+      r = send(paintPage(D, paint, rs, ph, sw));
     }
     else if (paint && other && !extra && paint !== other) {
       // One address per pair: the other order redirects, so search engines see a single page.
@@ -141,6 +141,12 @@ export async function load(env, url) {
   DATA = parse(data, app);
   THEME = theme(index);
   return DATA;
+}
+
+// One catalogue paint by its key (range|code|name), or null. For the API (painted swatches).
+export async function paintByKey(env, url, key) {
+  const D = await load(env, url), [g, c, ...n] = String(key || '').split('|');
+  return D.P.find(x => x.g === g && x.c === c && x.n === n.join('|')) || null;
 }
 
 // The inline script that sets <html data-look> and the theme CSS block, with relative url()s made absolute.
@@ -509,6 +515,17 @@ i.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);flex:n
 .cmpx{display:inline-block;margin:0 0 0 2px;padding:0 7px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--fg);font-weight:700;font-size:13px;line-height:18px;text-decoration:none;white-space:nowrap;vertical-align:1px}a.cmpx:hover,a.cmpx:focus-visible{background:var(--yel);color:#1b1b1b}
 p.pbtns{display:flex;flex-wrap:wrap;gap:10px}.cmp2b{margin:4px 0 14px}.cmp2b .btn{cursor:pointer}dialog.cmp2{width:min(480px,calc(100vw - 32px));min-height:min(440px,calc(100vh - 32px))}dialog.cmp2 input{font:inherit;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:linear-gradient(var(--card),var(--card)),var(--bg);color:var(--fg)}.c2s{margin:12px 0}.c2s:first-of-type{position:relative;z-index:2}
 .c2p{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 0}.c2p em{font-style:normal;font-size:13px;color:var(--mut)}#cmp2Go{cursor:pointer}#cmp2Go[aria-disabled=true]{opacity:.5;cursor:not-allowed;box-shadow:none}
+/* Painted swatches on paint pages (swatchesHTML) and the Add your swatch pop-up. */
+.swl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:0 0 10px;padding:0;list-style:none}.swl li{margin:0}.swl figure{margin:0}
+.swl a.swph{display:block;aspect-ratio:1;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:3px 3px 0 var(--sh)}.swl img{display:block;width:100%;height:100%;object-fit:cover}
+.swl figcaption{text-align:left;font-size:13px;line-height:1.3;margin-top:6px}.swl figcaption em{display:block;font-style:normal;color:var(--mut)}.swl .swn{overflow-wrap:anywhere}
+.swpk{display:flex;align-items:center;gap:6px}.swpk i.sw{width:18px;height:18px;margin:0}.swact{margin-top:4px;font:inherit;font-size:12px;background:none;border:0;padding:0;color:var(--mut);text-decoration:underline;cursor:pointer}
+dialog.swd{max-width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}dialog#swDlg label,dialog#swRp label{display:block;font-weight:700;font-size:14px;margin:0 0 12px}
+dialog#swDlg input:not([type=file]),dialog#swDlg select,dialog#swRp input,dialog#swRp select{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;padding:8px 12px;border:3px solid var(--ink);border-radius:12px;background:var(--card);color:var(--fg)}
+dialog#swDlg input[type=file]{display:block;margin-top:6px;font:inherit;font-size:14px;max-width:100%}
+.swcv{position:relative;margin:0 0 12px;line-height:0}.swcv canvas{width:100%;height:auto;border:3px solid var(--ink);border-radius:12px;cursor:crosshair;touch-action:manipulation}
+#swDot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #1b1b1b;pointer-events:none}
+.swcmp{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 12px;font-size:14px}.swcmp span{display:flex;align-items:center;gap:6px}.swcmp i.sw{margin:0}.swcmp em{font-style:normal;color:var(--mut);width:100%}
 /* Community photos on paint pages: one row that scrolls sideways, so the matches stay near the top. */
 .ppstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0;list-style:none}
 .ppstrip li{flex:0 0 150px;scroll-snap-align:start;margin:0}
@@ -645,7 +662,7 @@ function photosHTML(p, ph) {
   return `<section class="panel"><h2>Painted with ${esc(p.n)}</h2><p class="s">Photos from painters on The Painters Desk: tutorial steps, Showcase models and challenge entries that use ${esc(p.n)}. Tap one to see how it was painted.</p><ul class="ppstrip">${ph.map(li).join('')}</ul></section>`;
 }
 
-function paintPage(D, p, rs, ph) {
+function paintPage(D, p, rs, ph, sw) {
   const br = D.brands[p.b], range = D.GL[p.g] || '', md = matches(D, p), mdAll = matches(D, p, true);
   const best = md.map(o => ({ br: o.br, m: bestOf(p, [...o.ch, ...o.near]) })).filter(o => o.m);
   const mt = isMetT(p), grid = (a, b, md0 = md) => { const g = md0.filter(o => o[a].length || o[b].length); return g.length ? `<div class="grid">${g.map(o => `<section class="panel br"><h2>${esc(o.br.name)}</h2><ul class="m">${o[a].map(m => item(m, 1)).join('')}${o[b].map(m => item(m, 0)).join('')}</ul></section>`).join('')}</div>` : '' };
@@ -674,6 +691,7 @@ ${p.now ? `<p>${esc(p.n)} is an old Army Painter Warpaints colour. Army Painter'
 ${amzUrl(D, p) ? `<p class="s amz">Paid link: ${AMZ_NOTE} Prices and stock are on Amazon.</p>` : ''}
 ${stdLinksHTML(D, p)}
 ${mineHTML(p)}
+${swatchesHTML(p, sw)}
 ${photosHTML(p, ph)}
 ${mt ? `<h2 class="sec">Metallic matches</h2><p class="s">${esc(p.n)} is a metallic${p.t === 'pearl' ? ' (pearl)' : ''} paint, so these are metallic and pearl paints only.</p>` : ''}
 ${grid('ch', 'near')}
@@ -872,6 +890,68 @@ function diffWords(a, b) {
 
 // "Closest in my collection" on paint pages: the browser asks GET /api/collection/closest (worker/index.js -> closestOwned) and
 // fills this in for a signed-in painter; signed-out visitors and search engines never see it.
+// Painted swatches (photos.js paintSwatches, migration 0033): painters' own photos of this paint brushed out, each with the
+// colour they picked from it and how far that is from the site's estimate. Shown beside the estimate, never instead of it.
+// sw: the list, or null when the table isn't there yet (the section is left out). The script adds the Add your swatch
+// pop-up (photo, tap to pick the colour, primer, note), Remove on the painter's own swatch, and Report on the others.
+const SW_BASE = { white: 'white primer', grey: 'grey primer', black: 'black primer' };
+function swatchesHTML(p, sw) {
+  if (!sw) return '';
+  const key = JSON.stringify(p.g + '|' + p.c + '|' + p.n).replace(/</g, '\\u003c');
+  const li = x => { const d = dE(p, { lab: hexLab(x.hex) });
+    return `<li data-sw="${esc(x.id)}" data-by="${esc(x.author_id)}"><figure><a class="swph" href="/photos/${esc(x.img)}" target="_blank" rel="noopener"><img src="/photos/${esc(x.img)}/s" alt="${esc(`${p.n} painted swatch by ${x.author}`)}" width="480" height="480" loading="lazy" decoding="async"></a>
+<figcaption><span class="swpk"><i class="sw" style="background:${esc(x.hex)}"></i><b>${esc(x.hex)}</b></span><em>ΔE ${d.toFixed(0)} from the estimate, ${closeness(d)}</em><em>by <a href="/#/u/${encodeURIComponent(x.author_id)}">${esc(x.author)}</a>${SW_BASE[x.base] ? ' · over ' + SW_BASE[x.base] : ''}</em>${x.note ? `<em class="swn">“${esc(x.note)}”</em>` : ''}</figcaption></figure></li>` };
+  return `<section class="panel" id="swatches"><h2>Painted swatches of ${esc(p.n)}</h2>
+<p class="s">Real swatches painted and photographed by painters on The Painters Desk, with the colour each one picked from their photo. Light, camera and primer all change how a photo looks, so these sit beside the site's estimate (${p.h}) rather than replace it.</p>
+${sw.length ? `<ul class="swl">${sw.map(li).join('')}</ul>` : `<p class="s">No painted swatches of ${esc(p.n)} yet. If you've painted it, add the first one.</p>`}
+<p class="pbtns"><button class="btn" type="button" id="swAdd">＋ Add your swatch</button></p></section>
+<dialog class="pd swd" id="swDlg" aria-labelledby="swT"><form id="swF" method="dialog"><h2 id="swT">Add your swatch of ${esc(p.n)}</h2>
+<div id="swIn" hidden><p>Sign in to add your painted swatch.</p><div class="row"><button class="btn" type="button" data-swx>Cancel</button><a class="btn pri" href="/#/account">Sign in</a></div></div>
+<div id="swBody" hidden><p>Paint a patch of ${esc(p.n)}, take a photo in daylight, then tap the painted part to pick its colour.</p>
+<label class="swfl">Photo <input type="file" id="swFile" accept="image/*"></label>
+<div class="swcv" id="swCv" hidden><canvas id="swC" aria-label="Your photo. Tap the painted part to pick its colour."></canvas><i id="swDot"></i></div>
+<div class="swcmp" id="swCmp" hidden><span><i class="sw" id="swMine"></i> Your colour <b id="swHex"></b></span><span><i class="sw" style="background:${p.h}"></i> Site estimate <b>${p.h}</b></span><em>Tap another spot to pick again.</em></div>
+<label>Painted over <select id="swBase"><option value="">Not saying</option><option value="white">White primer</option><option value="grey">Grey primer</option><option value="black">Black primer</option></select></label>
+<label>Note (optional) <input id="swNote" maxlength="200" placeholder="e.g. two thin coats, matt varnish"></label>
+<p class="s" id="swRe" hidden>This replaces the swatch you added before.</p>
+<p class="err" id="swErr"></p>
+<div class="row"><button class="btn" type="button" data-swx>Cancel</button><button class="btn pri" type="submit" id="swGo" disabled>Add swatch</button></div></div></form></dialog>
+<dialog class="pd" id="swRp" aria-labelledby="swRT"><form id="swRF" method="dialog"><h2 id="swRT">Report this swatch</h2><p>It stays hidden until we've looked at it.</p>
+<label>Reason <select id="swRr"><option value="spam">Not this paint, or spam</option><option value="nudity">Nudity or sexual content</option><option value="violence">Violence or gore</option><option value="hate">Hate or harassment</option><option value="other">Something else</option></select></label>
+<label>Details (optional) <input id="swRn" maxlength="300"></label><p class="err" id="swRe2"></p>
+<div class="row"><button class="btn" type="button" data-swx>Cancel</button><button class="btn pri dan" type="submit">Send report</button></div></form></dialog>
+<script>(function(){var d=document,$=function(i){return d.getElementById(i)},K=${key},D=$('swDlg'),R=$('swRp'),me=null,adm=false,mine=null,img=null,hex='',rid='';
+function lin(v){v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92}function gam(v){v=v>.0031308?1.055*Math.pow(v,1/2.4)-.055:12.92*v;return Math.round(Math.max(0,Math.min(1,v))*255)}
+d.querySelectorAll('[data-swx]').forEach(function(b){b.onclick=function(){b.closest('dialog').close()}});
+[D,R].forEach(function(g){g.onclick=function(e){if(e.target===g)g.close()}});
+fetch('/api/swatches?paint='+encodeURIComponent(K),{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(x){if(!x)return;me=x.user;adm=x.admin;
+ x.swatches.forEach(function(s){if(s.mine)mine=s});
+ d.querySelectorAll('#swatches li[data-sw]').forEach(function(li){var s=x.swatches.filter(function(s){return s.id===li.dataset.sw})[0],b=d.createElement('button');b.type='button';b.className='swact';
+  if(s&&(s.mine||adm)){b.textContent=s.mine?'Remove mine':'Remove (admin)';b.onclick=function(){if(b.dataset.c){b.disabled=true;fetch('/api/swatches/'+encodeURIComponent(s.id),{method:'DELETE',credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;li.remove()}).catch(function(){b.disabled=false;b.textContent='Could not remove'})}else{b.dataset.c=1;b.textContent='Tap again to remove'}}}
+  else{b.textContent='Report';b.onclick=function(){rid=li.dataset.sw;$('swRe2').textContent='';$('swRF').reset();R.showModal()}}
+  li.querySelector('figcaption').append(b)})}).catch(function(){});
+$('swAdd').onclick=function(){$('swIn').hidden=!!me;$('swBody').hidden=!me;$('swRe').hidden=!mine;$('swErr').textContent='';D.showModal()};
+var C=$('swC'),X=C.getContext('2d'),full=d.createElement('canvas'),FX=full.getContext('2d',{willReadFrequently:true});
+function pick(fx,fy){var r=Math.max(3,Math.round(Math.min(full.width,full.height)*.02)),x0=Math.max(0,Math.round(fx*full.width)-r),y0=Math.max(0,Math.round(fy*full.height)-r),w=Math.min(full.width-x0,2*r),h=Math.min(full.height-y0,2*r),px=FX.getImageData(x0,y0,w,h).data,s=[0,0,0],n=0;
+ for(var i=0;i<px.length;i+=4){s[0]+=lin(px[i]);s[1]+=lin(px[i+1]);s[2]+=lin(px[i+2]);n++}
+ hex='#'+s.map(function(v){return gam(v/n).toString(16).padStart(2,'0')}).join('');
+ var dot=$('swDot');dot.style.left=fx*100+'%';dot.style.top=fy*100+'%';dot.style.background=hex;
+ $('swMine').style.background=hex;$('swHex').textContent=hex;$('swCmp').hidden=false;$('swGo').disabled=!img}
+$('swFile').onchange=function(){var f=this.files[0];img=null;$('swGo').disabled=true;$('swErr').textContent='';if(!f)return;
+ createImageBitmap(f).then(function(b){var k=Math.min(1,1600/Math.max(b.width,b.height));full.width=Math.round(b.width*k);full.height=Math.round(b.height*k);FX.drawImage(b,0,0,full.width,full.height);
+  var v=Math.min(1,640/full.width);C.width=Math.round(full.width*v);C.height=Math.round(full.height*v);X.drawImage(full,0,0,C.width,C.height);$('swCv').hidden=false;img=full;pick(.5,.5)})
+ .catch(function(){$('swErr').textContent='That photo could not be opened. Try a JPEG or PNG.'})};
+C.onclick=function(e){var r=C.getBoundingClientRect();pick(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))};
+function post(u,b,t){return fetch(u,{method:'POST',credentials:'same-origin',headers:{'Content-Type':t||'application/json'},body:b}).then(function(r){return r.json().catch(function(){return {}}).then(function(x){if(!r.ok)throw new Error(x.error||'Something went wrong ('+r.status+')');return x})})}
+$('swF').onsubmit=function(e){e.preventDefault();if(!img||!hex)return;var g=$('swGo');g.disabled=true;g.textContent='Uploading…';$('swErr').textContent='';
+ new Promise(function(ok){full.toBlob(ok,'image/jpeg',.85)}).then(function(b){return post('/api/images',b,'image/jpeg')})
+ .then(function(x){return post('/api/swatches',JSON.stringify({paint:K,image:x.id,hex:hex,base:$('swBase').value,note:$('swNote').value}))})
+ .then(function(){location.hash='swatches';location.reload()})
+ .catch(function(err){$('swErr').textContent=err.message;g.disabled=false;g.textContent='Add swatch'})};
+$('swRF').onsubmit=function(e){e.preventDefault();post('/api/reports',JSON.stringify({kind:'swatch',id:rid,reason:$('swRr').value,note:$('swRn').value}))
+ .then(function(){R.close();var li=d.querySelector('#swatches li[data-sw="'+rid+'"]');if(li)li.remove()}).catch(function(err){$('swRe2').textContent=err.message})}})()</script>`;
+}
+
 function mineHTML(p) {
   const key = JSON.stringify(p.g + '|' + p.c + '|' + p.n).replace(/</g, '\\u003c');
   return `<section class="panel" id="mine" hidden><h2>Closest in my collection</h2><div id="mineB"></div></section>
