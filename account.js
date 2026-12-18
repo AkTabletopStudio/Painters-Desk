@@ -832,6 +832,10 @@ function canScore(){const by={};P.forEach(q=>{if(q.mix||q.g==='B'||!OWN.has(q.k)
 // works them out in small pieces after the tab has opened, then draws: doing them all at once froze the Paints button.
 // They are also kept on this device (pd-canmx) for the same owned paints and swatches, so opening Paints again in a later
 // visit doesn't work them all out again: on a phone that took half a minute of busy, laggy page every time.
+// The Edit my collection tree, built in pieces and kept between Paints visits (renderPaints).
+let TRC=null,TRN=0;
+function trMore(all){if(!TRC){TRC=document.createElement('div');TRN=0}const t=performance.now();
+ while(TRN<TREE.length&&(all||performance.now()-t<12))TRC.insertAdjacentHTML('beforeend',treeHTML('data-pc','data-pb',null,TRN++));return TRN>=TREE.length}
 let CANMX=new Map(),CANHX=new Map(),CANMK='',CANQ=null,CANTOK=0,CANSIG='',CANNEW=0;
 function canSig(){let s='',h=2166136261;[...OWN].sort().forEach(k=>{const p=BYKEY.get(k);if(p&&!p.mix)s+=k+p.h});
  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)+'.'+s.length}
@@ -974,7 +978,10 @@ function renderPaints(){
  renderShop();renderCustom();renderMixes();renderPlan();loadPlanRecs();loadArmies().then(()=>{renderPlan();renderCan()});renderCan();stStep2();{const d=$('cand');try{d.open=localStorage.getItem('pd-cand')!=='0'}catch(e){d.open=true}d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-cand',d.open?'1':'0')}catch(e){}})}{const d=$('plnd');if(!d.open)try{d.open=localStorage.getItem('pd-plnd')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-plnd',d.open?'1':'0')}catch(e){}})}const tr=$('ptree');
  // The collection tree (every paint in the database, tens of thousands of elements) is only built the first time the pop-up
  // opens: building it with the page made the Paints tab slow to open on phones.
- let trOk=false;const trBuild=()=>{if(trOk)return;trOk=true;tr.innerHTML=treeHTML('data-pc','data-pb');counts();filt()};
+ // It is built one brand at a time while the page is idle and kept for later Paints visits (TRC), so the first Edit my
+ // collection tap doesn't freeze a phone for most of a second. It sits inside #ptree, which carries this visit's listeners.
+ let trOk=false;const trBuild=()=>{if(trOk)return;trOk=true;trMore(true);if(TRC.parentNode!==tr){TRC.querySelectorAll('details[open]').forEach(d=>d.open=false);tr.appendChild(TRC)}counts();filt()};
+ {const idle=()=>{if(trOk||$('v-paints').hidden||$('ptree')!==tr)return;if(!trMore())(window.requestIdleCallback||setTimeout)(idle)};setTimeout(idle,1500)}
  const q=()=>sq($('pq').value.trim()),only=()=>$('pOwned').checked,vis=p=>(!q()||sq(p.n+' '+p.c).includes(q()))&&(!only()||OWN.has(p.k));
  const counts=()=>{if(trOk){tr.querySelectorAll('input[data-i]').forEach(e=>e.checked=OWN.has(P[+e.dataset.i].k));
   TREE.forEach(([bn,ss],bi)=>{let bo=0;ss.forEach(x=>bo+=x.ps.filter(i=>OWN.has(P[i].k)).length);tr.querySelector(`[data-pb="${bi}"]`).textContent=bo?'('+bo+' owned)':''});
@@ -1027,7 +1034,12 @@ function renderPaints(){
    if(!r){SUGC={k:sk,r};sugGo();return}
    const l=[...r.mine,...r.other];let i=0;
    const step=()=>{if(tok!==SUGT)return;const t=performance.now();while(i<l.length&&performance.now()-t<12)sgMixOne(l[i++]);
-    if(i<l.length){setTimeout(step,0);return}r.mine=sgMixSort(r.mine);r.other=sgMixSort(r.other);SUGC={k:sk,r};sugGo()};
+    if(i<l.length){setTimeout(step,0);return}r.mine=sgMixSort(r.mine);r.other=sgMixSort(r.other);
+    // Then the paint sets, a few at a time, kept with the suggestions so redraws don't score them again.
+    const z=sgSetsScorer(OWN,r,bi),done=[];let j=0;
+    const sets=()=>{if(tok!==SUGT)return;const t=performance.now();while(z&&j<z.list.length&&performance.now()-t<12)done.push(z.one(z.list[j++]));
+     if(z&&j<z.list.length){setTimeout(sets,0);return}SUGC={k:sk,r,sets:z?z.done(done):[]};sugGo()};
+    sets()};
    setTimeout(step,0);return}
   const r=sugLast=SUGC.r;
   if(!r){box.innerHTML='<p class="s">Tick the paints you own below and suggestions for filling the gaps in your collection show up here.</p>';$('sugN').textContent='';return}
@@ -1037,7 +1049,7 @@ function renderPaints(){
   const mixL=o=>o.mix?`<div class="sgm">Or mix it from your paints (ΔE ${o.mix.d.toFixed(0)}): ${mixParts(o.mix.m,esc)}${MIXOK?` <button type="button" class="lnk" data-smx>Save as my mix</button>`:''}</div>`:'';
   const row=sugRow=o=>`<div class="sgr${o.mix?' sgmx':''}" data-ri="${sugRows.indexOf(o)}"><span class="nsw" data-pq style="background:${o.p.h}"></span><div class="nnm"><button type="button" class="lnk sgnm" data-pq title="More about ${esc(o.p.n)}"><b>${esc(o.p.n)}</b></button><span>${esc(GL[o.p.g])}${o.p.c?' · '+esc(o.p.c):''}</span><div class="sgf">${(o.fills.length>5?o.fills.slice(0,4):o.fills).map(fl).join('')}${o.fills.length>5?`<button type="button" class="lnk sgt sgmore" data-pq>+${o.fills.length-4} more</button>`:''}</div>${mixL(o)}${o.alt.length?`<div class="sgo">Or: ${o.alt.map((a,j)=>`<button type="button" class="lnk" data-sw="${j}" title="Show ${esc(a.n)} here instead"><i style="background:${a.h}"></i>${esc(a.n)} <em>${esc(GL[a.g])}</em></button>`).join(' ')}</div>`:''}</div><div class="sga"><button class="btn" type="button" data-sa="${esc(o.p.k)}" aria-label="Add ${esc(o.p.n)} to my collection">Add</button>${wantBtn(o.p)}<button type="button" class="lnk sgx" data-sx title="Not interested: hide ${esc(o.p.n)}" aria-label="Not interested in ${esc(o.p.n)}">Not interested</button></div></div>`;
   // Paint sets: each card says what the set would fill, how many of its paints you already own, and shows every paint (yours ticked).
-  const sets=sugSets=suggestSets(OWN,r,bi),cnt=(n,w)=>n+' '+w+(n===1?'':'s');
+  const sets=sugSets=SUGC.sets||(SUGC.sets=suggestSets(OWN,r,bi)),cnt=(n,w)=>n+' '+w+(n===1?'':'s');
   const setRow=(o,i)=>{const f=[o.cells.length?`<span class="sgt">${cnt(o.cells.length,'colour gap')}: ${esc(o.cells.slice(0,6).join(', '))}${o.cells.length>6?' and more':''}</span>`:'',o.ramp?`<span class="sgt">${cnt(o.ramp,'ramp step')}</span>`:'',o.es.length?`<span class="sgt">Essential: ${esc(o.es.join(', ').toLowerCase())}</span>`:''].join('');
    return`<div class="sgset" data-si="${sets.indexOf(o)}"><div class="nnm"><b>${esc(o.s.n)}</b><span>${esc(o.s.b.split(' / ')[0])}${o.s.c?' · '+esc(o.s.c):''} · ${o.ps.length} paints${o.s.x?', '+esc(o.s.x):''}</span></div>
    <div class="sgf">${f}</div><div class="sgsw">${o.ps.map(p=>`<button type="button" class="${OWN.has(p.k)?'on':''}" data-spq="${esc(p.k)}" style="background:${p.h}" title="${esc(p.n)}${OWN.has(p.k)?' (yours)':''}">${OWN.has(p.k)?'✓':''}</button>`).join('')}</div>
