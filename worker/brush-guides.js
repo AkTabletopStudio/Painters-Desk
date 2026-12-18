@@ -88,7 +88,7 @@ export const PICKS = [
     ],
   },
   {
-    h: 'Fine detail', s: 'Short-haired brushes for eyes and tiny detail. Try a good size 0 or 1 round first: it may be all you need.',
+    h: 'Fine detail', s: 'Short-haired brushes for eyes and tiny detail. Try a good size 0 or 1 round first. It may be all you need.',
     rows: [
       ['Artis Opus Series M', 'Hair not listed', 'Short hair for fine detail and precision, sizes 000 to 2.', 'Mid', 'https://www.loadeddice.uk/products/artis-opus-series-d-and-m-complete-10-brush-set'],
       ['Army Painter Wargamer Insane Detail', 'Hair not listed', 'White handle, for eyes and other very fine details.', 'Budget', 'https://thearmypainter.com/blogs/explore/a-brush-for-every-job'],

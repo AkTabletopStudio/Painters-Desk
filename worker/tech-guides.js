@@ -18,7 +18,7 @@ export const TECH_TEXT = {
       ["Where do the drybrush paints on this page come from?", "Each ramp is picked from the {pool} opaque paints on the colour wheel, with a list for each of the {rampbrands} brands that have at least 40 of them. Swatches are estimates, so try your ramp on a spare base first."],
     ],
     intro: [
-      'Drybrushing picks out raised detail with a brush that has almost no paint left on it. You load the brush, wipe nearly all the paint off onto kitchen roll, then flick it lightly across the model. The few pigment grains left on the bristles catch only on the ridges and edges, and the recesses stay dark. Fur, hair, stone, scales, chainmail, bases and rough terrain come alive in minutes.',
+      'Drybrushing picks out raised detail with a brush that has almost no paint left on it. You load the brush, wipe nearly all the paint off onto kitchen roll, then flick it lightly across the model. The few pigment grains left on the bristles catch only on the ridges and edges, and the recesses stay dark. Fur, hair, stone, scales, chainmail, bases and rough terrain take on shape and texture in minutes.',
       'It is the first highlighting technique most painters learn, because it is fast, forgiving and works best on exactly the textured surfaces that are slow to highlight by hand. Two or three drybrush layers, each lighter and lighter-handed than the last, over a dark basecoat (and a wash, if you like) is a complete, tabletop-ready finish.',
     ],
     need: [
@@ -28,13 +28,13 @@ export const TECH_TEXT = {
       'Optional: a dark wash over the basecoat before you start, to deepen the recesses.',
     ],
     steps: {
-      'Basecoat': 'Paint the whole area in the dark basecoat and let it dry. This is the colour the recesses will stay. If you like, give it a dark wash and let that dry too: it fills the deepest gaps and makes the drybrush layers stand out more.',
+      'Basecoat': 'Paint the whole area in the dark basecoat and let it dry. This is the colour the recesses will stay. If you like, give it a dark wash and let that dry too. It fills the deepest gaps and makes the drybrush layers stand out more.',
       'Drybrush 1': 'Dip just the tips of the bristles in the first drybrush colour, then wipe almost all of it off on kitchen roll, until a stroke on the back of your hand leaves only a faint dusty mark. Flick the brush back and forth across the area, firmly enough to catch every raised texture. Build it up over several passes rather than loading more paint.',
       'Drybrush 2': 'Wipe the brush even drier and use lighter strokes, so this layer catches only the higher ridges and edges. Leave the first drybrush showing on the lower texture. On fur, brush across the direction of the hair, not along it, so the bristles catch the strands.',
       'Final dusting': 'Barely any paint and the lightest touch, only on the highest points and on the areas that face the light: the tops of shoulders and heads, the upper edges of rocks, the tips of fur. A small brush helps keep it where you want it.',
     },
     colour: [
-      'A drybrush ramp is a value ramp: each layer is lighter than the one below, because it only shows on the raised texture that would catch the light. The basecoat is dark on purpose (around lightness 25 to 35 for most colours) so the recesses read as shadow, and the final dusting climbs toward lightness 80 to 90.',
+      'A drybrush ramp is a value ramp. Each layer is lighter than the one below, because it only shows on the raised texture that would catch the light. The basecoat is dark on purpose (around lightness 25 to 35 for most colours) so the recesses read as shadow, and the final dusting climbs toward lightness 80 to 90.',
       'Saturation drops as the layers get lighter, down to about a third of the basecoat\'s by the final dusting. Drybrushing lays dry, broken specks of paint over a rough surface, which already looks dusty and slightly chalky; a bright, saturated light layer makes that worse. A muted, slightly warm light colour (a bone or a pale sand, rather than pure white) looks like light falling on the texture, the same warm-light idea as in the <a href="/guides/colour-theory">colour theory guide</a>.',
       'Because each layer only shows where the texture is high enough to catch it, the jumps between drybrush steps can be bigger than between layering steps. The texture does the blending: the eye mixes the specks of each colour with the colour underneath.',
     ],
@@ -57,10 +57,10 @@ export const TECH_TEXT = {
     faq: [
       ["Is NMM harder than using metallic paint?", "Yes. You have to plan where the reflections go and blend from near black to near white over a short distance. A flat sword blade or a pauldron rim in gold is the easiest place to start."],
       ["What colours do I need for gold NMM?", "A very dark brown, a warm mid brown or ochre, a strong yellow, a pale cream and white for the glint. Steel is the same idea with blue-black, cool greys and a near-white."],
-      ["Why does my NMM look flat?", "Not enough contrast. Push the darkest step almost to black, keep the brightest spot small and put it right next to a dark reflection: that sharp jump is what reads as polished metal. The brand lists on this page pick from {pool} opaque paints, so you can build the ramp from one brand."],
+      ["Why does my NMM look flat?", "Not enough contrast. Push the darkest step almost to black, keep the brightest spot small and put it right next to a dark reflection. That sharp jump is what reads as polished metal. The brand lists on this page pick from {pool} opaque paints, so you can build the ramp from one brand."],
     ],
     intro: [
-      'Non-metallic metal, or NMM, paints metal with ordinary opaque paints instead of metallic ones. Real metal is shiny because it mirrors its surroundings: it shows very dark reflections right next to very bright ones. NMM fakes that with extreme contrast, going from almost black to almost white over a short distance, so the eye reads the surface as polished metal even though the paint is matt.',
+      'Non-metallic metal, or NMM, paints metal with ordinary opaque paints instead of metallic ones. Real metal is shiny because it mirrors its surroundings. It shows very dark reflections right next to very bright ones. NMM fakes that with extreme contrast, going from almost black to almost white over a short distance, so the eye reads the surface as polished metal even though the paint is matt.',
       'It takes practice, but it has real advantages. Metallic paint looks different in every light and photographs badly; NMM looks the same everywhere, sits in harmony with the rest of the model, and lets you decide exactly where the light falls. Gold is the most popular NMM, followed by steel and silver; bronze and copper work the same way with a warmer, redder base.',
     ],
     need: [
@@ -75,18 +75,18 @@ export const TECH_TEXT = {
       'Dark mid': 'Blend the shadow into the base with thin layers or a two-brush blend. This step stops the jump from dark to mid looking like a stripe.',
       'Base': 'The base is the colour the metal reads as from a distance: the gold or steel itself. Paint it over the lit half of every surface.',
       'Highlight': 'Paint a narrower band of the highlight where the light falls, leaving base showing all around it. On a sword, this is often a line near the edge or a patch near the tip.',
-      'Bright highlight': 'A smaller band inside the highlight. By now you are near white, so keep it tight: the smaller the brightest area, the shinier the metal looks.',
+      'Bright highlight': 'A smaller band inside the highlight. By now you are near white, so keep it tight. The smaller the brightest area, the shinier the metal looks.',
       'Glint': 'Finish with tiny dots or a short sharp line of the glint on the edges and corners that catch the most light. Two or three well-placed glints do more than a dozen.',
     },
     colour: [
-      'NMM uses the full value range, from about 9 to 98 on the CIELAB lightness scale (0 is black, 100 is white). That huge contrast is what makes it read as metal. A ramp that stops at a mid grey or starts at a mid brown looks like painted cloth, not metal.',
+      'NMM uses the full value range, from about 9 to 98 on the CIELAB lightness scale (0 is black, 100 is white). That contrast is what makes it read as metal. A ramp that stops at a mid grey or starts at a mid brown looks like painted cloth, not metal.',
       'Saturation drops at both ends. Shadows lose most of their colour, falling to about a third of the base\'s saturation at the deepest step, and the highlights fade toward an ivory or white glint. Only the middle of the ramp carries the full colour, which is how real gold looks too.',
-      'Warm metals shift hue as well. Gold, bronze and brass lean toward a red-brown in the shadows and toward a pale yellow, almost ivory, in the highlights. That warm-to-cool and dark-to-light shift is the same idea as in the <a href="/guides/colour-theory">colour theory guide</a>: it makes the ramp look lit, rather than just darker and lighter. Steel and silver stay a cool, nearly neutral grey all the way up.',
+      'Warm metals shift hue as well. Gold, bronze and brass lean toward a red-brown in the shadows and toward a pale yellow, almost ivory, in the highlights. That warm-to-cool and dark-to-light shift is the same idea as in the <a href="/guides/colour-theory">colour theory guide</a>. It makes the ramp look lit, rather than only darker and lighter. Steel and silver stay a cool, nearly neutral grey all the way up.',
     ],
     wheel: [
       'For NMM, the Ramps mode treats a paint as a warm metal when it is reasonably saturated and sits between red and yellow-green (gold, bronze, brass, copper). Its shadows then turn up to 60% of the way toward a red-brown, and its highlights up to half way toward a pale yellow. Anything else, steel or a coloured metal, keeps its own hue.',
       'The deepest step sits at lightness 9 with 30% of the base\'s saturation, and the steps between rise evenly to the base. The highlights climb toward lightness 96, losing saturation as they go, and the glint is a near white at lightness 98.',
-      '<b>Tint the deepest shadow</b> swaps the darkest step for a coloured shadow: a purple under gold and other warm metals, a warm brown under steel and greys, and the complement under anything else. Many NMM painters use a tinted shadow to make the metal feel part of the scene.',
+      '<b>Tint the deepest shadow</b> swaps the darkest step for a coloured shadow: a purple under gold and other warm metals, a warm brown under steel and greys, and the complement under anything else. Many NMM painters use a tinted shadow so the metal picks up the colours around it.',
     ],
     mistakes: [
       'Not going dark or light enough. If the darkest step is a mid brown or the lightest a pale yellow, it will read as yellow cloth. Push both ends.',
@@ -112,7 +112,7 @@ export const TECH_TEXT = {
       'A glow colour: a saturated, fairly bright paint in the colour of the light (green, orange, blue and so on).',
       'Paints for the steps between the unlit surface and a near-white hot core (the ramps below).',
       'Thin paint and patience. OSL is built in many thin layers or glazes so the glow fades smoothly.',
-      'A clear idea of where the light goes: it only hits surfaces that face the source and nothing in the source\'s shadow.',
+      'A clear idea of where the light goes. It only hits surfaces that face the source and nothing in the source\'s shadow.',
     ],
     steps: {
       'Unlit surface': 'Paint the area around the light in the unlit step first: a dark, fairly dull version of the light\'s colour. Everything the glow will touch should start darker than it would without OSL, or the glow won\'t show.',
@@ -124,7 +124,7 @@ export const TECH_TEXT = {
       'Light source': 'The source itself: the brightest point on the model, nearly white. A tiny dot or line is enough.',
     },
     colour: [
-      'The glow ramp is saturation first and lightness second. It starts from a dark surface with very little colour, the saturation climbs steeply through the falloff and glow edge to the full glow colour, and then the highlights fade to a near-white core. This is how real light behaves: a bright light washes out to white at its centre and is most colourful a little way out from it.',
+      'The glow ramp is saturation first and lightness second. It starts from a dark surface with very little colour, the saturation climbs steeply through the falloff and glow edge to the full glow colour, and then the highlights fade to a near-white core. This is how real light behaves. A bright light washes out to white at its centre and is most colourful a little way out from it.',
       'The hottest steps lean a little toward yellow, the way a flame or a bright bulb looks warmer and paler at its core. The unlit surface can lean toward the glow\'s complement instead (an option on the wheel), which makes the glow look even brighter by contrast. That is the same complementary contrast described in the <a href="/guides/colour-theory">colour theory guide</a>.',
       'Keep the rest of the model a step or two darker and duller than usual. OSL is relative: a glow on a brightly lit model just looks like a coloured patch.',
     ],
@@ -165,13 +165,13 @@ export const TECH_TEXT = {
       'Shadow': 'Paint a crescent of the shadow step that blends away from the deep shadow, toward the far side.',
       'Dark mid': 'Blend toward the middle of the gem with a slightly larger crescent.',
       'Base': 'The middle band of the gem, the colour the stone reads as.',
-      'Reflected light': 'On the side away from the light (usually the bottom), paint a crescent of the reflected light: this is the light that passed through the stone and comes out here.',
+      'Reflected light': 'On the side away from the light (usually the bottom), paint a crescent of the reflected light. This is the light that passed through the stone and comes out here.',
       'Bright reflection': 'A smaller crescent inside the reflected light, hugging the rim.',
       'Glint': 'A single white dot on the side nearest the light, opposite the reflection. Make it sharp and small. Add a gloss varnish when the model is finished if you like.',
     },
     colour: [
       'Unlike most ramps, a gem ramp keeps its colour almost the whole way. The deepest shadow still has about 70% of the base\'s saturation and the reflected light keeps more than three quarters of it, so the stone stays rich and jewel-like. Only the glint is near white.',
-      'Its value range is wide, from lightness 8 in the deepest shadow toward 86 in the reflections, with a near-white glint at 98. That contrast inside a tiny area is what makes a gem pop. A gem also stands out best when the colours around it contrast with it: a red gem on green or blue armour, a green lens on red, the complementary pairs from the <a href="/guides/colour-theory">colour theory guide</a>.',
+      'Its value range is wide, from lightness 8 in the deepest shadow toward 86 in the reflections, with a near-white glint at 98. That contrast inside a tiny area is what makes a gem look like it sparkles. A gem also stands out best when the colours around it contrast with it: a red gem on green or blue armour, a green lens on red, the complementary pairs from the <a href="/guides/colour-theory">colour theory guide</a>.',
       'The hue stays the same all the way through, because coloured glass doesn\'t change hue as it gets lighter or darker; it only gets denser or thinner.',
     ],
     wheel: [
@@ -198,7 +198,7 @@ export const TECH_TEXT = {
       ["Is there a skin ramp for my brand?", "Each example skin tone has a ramp for each of the {rampbrands} brands with at least 40 opaque paints, all picked from {pool} paints in total. On the colour wheel you can build one from the paints you own."],
     ],
     intro: [
-      'Skin is the part of a miniature people look at first, especially the face. A good skin ramp gives the face shape (brow, cheekbones, nose and chin), and keeps it looking alive: warm and slightly red in the shadows, paler and a little more yellow on the highest points.',
+      'Skin is the part of a miniature people look at first, especially the face. A good skin ramp gives the face shape (brow, cheekbones, nose and chin), and keeps it looking like living skin, warm and slightly red in the shadows, paler and a little more yellow on the highest points.',
       'The same ramp shape works for every skin tone, from pale to dark, and for fantasy skin too: orcs, undead, daemons or blue-skinned aliens. Pick the base skin colour, and the ramp builds the shadows and highlights around it. Below are ramps for six human skin tones, from pale to very dark, with the closest real paints in every brand; for any other skin, tap its colour on the wheel.',
     ],
     need: [
@@ -219,7 +219,7 @@ export const TECH_TEXT = {
       'Skin is translucent, and blood shows through it most where it is thin or shaded. That is why skin shadows look warmer and redder than the base, not just darker. The highlights go the other way: paler, a little more yellow and less saturated, because light bounces off the surface before it can pick up much colour.',
       'The ramp runs from about lightness 18 in the deepest shadow to 91 at the top highlight, and keeps most of its saturation in the shadows. A grey or black shadow on skin looks dirty or dead, which is fine for zombies but not for heroes.',
       'Every skin tone uses the same shape of ramp, so the six ramps below differ in where they start, not in how they work. Olive skin leans more yellow-green in the base and highlights, so keep its shadows a warm brown rather than red. Brown, dark and very dark skin have less room below the base for shadows, so the contrast comes mostly from the highlights: make them clearly lighter and warmer, and keep the deepest shadow close to a rich dark brown rather than black.',
-      'Many painters add a cool or purple tint to the deepest shadows for extra depth, especially on pale skin: it is a hint of the complement, the same trick as in the <a href="/guides/colour-theory">colour theory guide</a>. For dark skin, keep the highlights warm and lean them toward a soft golden or coppery tone rather than grey.',
+      'Many painters add a cool or purple tint to the deepest shadows for extra depth, especially on pale skin. It is a hint of the complement, the same method as in the <a href="/guides/colour-theory">colour theory guide</a>. For dark skin, keep the highlights warm and lean them toward a soft golden or coppery tone rather than grey.',
     ],
     wheel: [
       'In Skin mode, tap a skin colour (or any colour for alien skin). The shadows run evenly from lightness 18 up to your paint, keeping at least 85% of its saturation, and lean up to half way toward a warm red at the deepest step. The highlights climb toward lightness 90, getting paler and turning gradually toward yellow. The top highlight is a pale, barely-coloured version at lightness 91.',
@@ -245,7 +245,7 @@ export const TECH_TEXT = {
     ],
     intro: [
       'Zenithal highlighting paints a model as if it were lit by a single light directly overhead, the way the sun lights things at noon (the zenith is the point straight above you). Surfaces facing up are lightest, surfaces facing down are darkest, and every panel, fold and muscle gets its own small gradient from dark at the bottom to light at the top.',
-      'Volumetric highlighting is the same idea taken further: each separate shape (a shoulder pad, a fold of cloth, a helmet) is treated as its own volume and given its own light-to-dark gradient. Many painters start with a zenithal spray of white over black primer to map the light, then glaze or layer colour on top. The steps below are for painting the light in with paint, which works over any primer.',
+      'Volumetric highlighting is the same idea taken further. Each separate shape (a shoulder pad, a fold of cloth, a helmet) is treated as its own volume and given its own light-to-dark gradient. Many painters start with a zenithal spray of white over black primer to map the light, then glaze or layer colour on top. The steps below are for painting the light in with paint, which works over any primer.',
     ],
     need: [
       'A base colour and paints for two shadow steps and up to four highlight steps (the ramps below).',
@@ -263,7 +263,7 @@ export const TECH_TEXT = {
       'Top highlight': 'Only the highest points, nearest the light: the top of the head, shoulders, the crests of the highest folds.',
     },
     colour: [
-      'A zenithal ramp is mostly about value: the hue stays the same, the lights rise toward lightness 92 and the shadows drop to about a third of the base\'s lightness. Saturation drops at both ends, to about 60% in the deepest shadow and to about a third at the top highlight, which keeps the extremes from looking garish.',
+      'A zenithal ramp is mostly about value. The hue stays the same, the lights rise toward lightness 92 and the shadows drop to about a third of the base\'s lightness. Saturation drops at both ends, to about 60% in the deepest shadow and to about a third at the top highlight, which keeps the extremes from looking garish.',
       'The ramp has more highlight steps than shadow steps on purpose. From the tabletop, most of what you see of a model is its top half, so the steps you can see best are the highlights. That also means the whole model reads as lit from above, which helps the eye make sense of its shape from a distance.',
       'For extra depth, lean the deepest shadow toward the colour\'s complement (an option on the wheel): a blue with a hint of orange-brown in the shadows, a red with a hint of green. See the <a href="/guides/colour-theory">colour theory guide</a> for why that works.',
     ],
@@ -297,7 +297,7 @@ export const TECH_TEXT = {
       'Paint thinned a little, but not as thin as for layering: it should flow off the brush in a clean line without flooding.',
     ],
     steps: {
-      'Base': 'The base colour, already painted. Shade it first if you like: a wash in the recesses makes the edges stand out more.',
+      'Base': 'The base colour, already painted. Shade it first if you like. A wash in the recesses makes the edges stand out more.',
       'Edge': 'Run a line along every edge and raised line with the side of the brush. Drag the brush along the edge rather than painting with the tip.',
       'Edge 1': 'Run a line along every edge and raised line with the side of the brush. Drag the brush along the edge rather than painting with the tip.',
       'Edge 2': 'A thinner line inside the first, only on the edges that face the light (usually the top edges).',
@@ -305,7 +305,7 @@ export const TECH_TEXT = {
     },
     colour: [
       'Edge highlights are about value contrast. The edges rise from your base colour toward lightness 90, and the fine edge goes 85% of the way to near-white. Their saturation drops a little at each step (and to a third of the base\'s at the fine edge) so the edges look lit rather than like a different, brighter colour.',
-      'A common trap is edging with a colour that is the same lightness as the base but more saturated: it looks like piping, not light. Another is going straight to white: a pure white edge on dark blue looks like a chalk line. The steps in between keep it believable.',
+      'A common trap is edging with a colour that is the same lightness as the base but more saturated. It looks like piping, not light. Another is going straight to white. A pure white edge on dark blue looks like a chalk line. The steps in between keep it believable.',
       'Black is a special case. A pure grey edge on black can look cold and flat, so many painters edge black with a dark blue-grey or a dark brown-grey to give it a little colour. You can tap a slightly coloured near-black on the wheel to get that.',
     ],
     wheel: [
@@ -350,9 +350,9 @@ export const TECH_TEXT = {
       'Final glaze': 'The thinnest glaze, only on the highest points. It takes several coats to show, which is what makes it smooth.',
     },
     colour: [
-      'Because each glaze only partly covers the one below, glazing mixes colours on the model. A glaze of a lighter colour over a dark one lands somewhere in between, which is why a glazing ramp can use bigger jumps between paints than a layering ramp: the glaze fills in the steps for you.',
+      'Because each glaze only partly covers the one below, glazing mixes colours on the model. A glaze of a lighter colour over a dark one lands somewhere in between, which is why a glazing ramp can use bigger jumps between paints than a layering ramp. The glaze fills in the steps for you.',
       'The ramp runs from about 40% of the base\'s lightness (never below 8) up to 85% of the way to lightness 90, losing a little saturation at each end. A glaze of the complement is a classic way to dull or deepen a colour, which is why you can lean the deepest glaze toward the complement; see the <a href="/guides/colour-theory">colour theory guide</a>.',
-      'The water ratios follow one rule: the further a step is from the base, the thinner it goes. The base is 1:1, the first highlight and shadow glazes 1:3 to 1:4, and the outer steps 1:5 to 1:6.',
+      'The water ratios follow one rule. The further a step is from the base, the thinner it goes. The base is 1:1, the first highlight and shadow glazes 1:3 to 1:4, and the outer steps 1:5 to 1:6.',
     ],
     wheel: [
       'In Glazing mode, tap your base colour. The shadow glazes run evenly from 40% of your paint\'s lightness (never below 8) up to it, keeping 75% to 100% of its saturation; the highlight glazes climb toward a point 85% of the way from your paint to lightness 90, losing a little saturation at each step, and the final glaze sits at that point with half your paint\'s saturation. The hue doesn\'t change.',

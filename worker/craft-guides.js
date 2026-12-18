@@ -35,11 +35,11 @@ export const CRAFT = [
           ['fx', 'Fluorescents and effects', 'fluorescent-paints', 'Neon brights that glow under UV, plus blood, rust and other effects.'],
           ['tech', 'Technical, primers and mediums', 'technical-paints', 'Textures, crackle, gemstone and other special finishes, plus primers, mediums and varnish.'],
         ] },
-        'Dry paints and air paints are not separate types here: they are opaque paints made thicker or thinner for one job, so they count as base and layer paints above.',
+        'Dry paints and air paints are not separate types here. They are opaque paints made thicker or thinner for one job, so they count as base and layer paints above.',
       ] },
       { h: 'Base paints', body: [
         'A base paint is an opaque, heavily pigmented paint made to cover in one or two coats, even over a black or dark primer. It is the first colour on each area of the model: armour, cloth, skin, leather. Base paints tend to sit at the darker, richer end of a colour, because the shading and highlights are built from there.',
-        'Citadel splits its opaque paints into Base and Layer ranges, so a Citadel base paint like [[citadel/mephiston-red]] or [[citadel/macragge-blue]] covers better than the layer paints next to it on the rack. Most other brands make one opaque range that does both jobs (Army Painter Warpaints Fanatic, Vallejo Game Color and Model Color, Pro Acryl, AK 3rd Gen, Scale75, Two Thin Coats and more), and simply make the darker colours a little more opaque.',
+        'Citadel splits its opaque paints into Base and Layer ranges, so a Citadel base paint like [[citadel/mephiston-red]] or [[citadel/macragge-blue]] covers better than the layer paints next to it on the rack. Most other brands make one opaque range that does both jobs (Army Painter Warpaints Fanatic, Vallejo Game Color and Model Color, Pro Acryl, AK 3rd Gen, Scale75, Two Thin Coats and more), and make the darker colours a little more opaque.',
         'How to use it: thin it slightly (cream consistency) and put on <b>two thin coats</b> rather than one thick one. See <a href="/guides/thinning-paints-and-wet-palettes">thinning paints</a> for the consistencies.',
       ] },
       { h: 'Layer paints', body: [
@@ -67,7 +67,7 @@ export const CRAFT = [
         { types: 'con' },
       ] },
       { h: 'Inks, glazes and transparents', body: [
-        'These are transparent colours. Where a wash is mostly about shadow, an ink or glaze is about colour: it tints whatever is under it without hiding it.',
+        'These are transparent colours. Where a wash is mostly about shadow, an ink or glaze is about colour. It tints whatever is under it without hiding it.',
         { ul: [
           '<b>Inks</b> are intensely pigmented and very fluid. A drop or two tints a mix, brightens a dull colour or makes a strong wash. Thinned right down, they make glazes and filters. Some dry glossy.',
           '<b>Glazes and transparents</b> are made ready to use: thin, see-through colour for building up a smooth blend, deepening a shadow or shifting a colour slightly warmer or cooler. See <a href="/guides/glazing">glazing</a> for the method.',
@@ -78,7 +78,7 @@ export const CRAFT = [
       ] },
       { h: 'Metallic paints', body: [
         'Metallic paints carry fine metal or mica flakes, so they catch the light and look like metal. Silvers, steels, golds, brasses, bronzes and coppers make up most of them, plus coloured metallics for candy-bright armour. A wash over a metallic gives it shadow and age; a brighter metallic on the edges gives it a shine.',
-        'Metallic paint behaves differently from normal paint: the flakes settle fast (stir or shake often), they can travel and leave a sparkle in other colours, so keep a separate water pot, and they look best over a smooth, dark basecoat. Thinning too much with water spreads the flakes out and the metal looks grainy; a little medium is better.',
+        'Metallic paint behaves differently from normal paint. The flakes settle fast (stir or shake often), they can travel and leave a sparkle in other colours, so keep a separate water pot, and they look best over a smooth, dark basecoat. Thinning too much with water spreads the flakes out and the metal looks grainy; a little medium is better.',
         'Painting metal <em>without</em> metallic paint, using normal paints to paint the reflections, is called <b>non-metallic metal</b> (NMM). It is a different technique with opaque paints; see <a href="/guides/best-paints-for-nmm">NMM</a>.',
         'Vallejo True Metallic Metal and Scale75 Metal n\' Alchemy are whole metal ranges built in light, base and shade steps, and most opaque ranges include a few metallics too. Metallics are split from normal paints in matches on the site, so a gold is only ever matched with other golds.',
         { types: 'met' },
@@ -127,7 +127,7 @@ export const CRAFT = [
       ] },
       { h: 'Which types do I need to start?', body: [
         'You can paint a whole army with three kinds: a set of <b>opaque base and layer paints</b> in the colours of your scheme, a <b>black or dark brown shade</b> for shadows, and one <b>silver and one gold</b> metallic. Add contrast or speed paints if you want to paint faster, a few inks or glazes when you start blending, and the special paints as each model calls for them.',
-        'When you look for an equivalent of a paint on the site, pick one of the same type: a Citadel Shade is best swapped for another brand\'s wash, not an opaque paint of the same colour. The matches on each paint page say when two paints are different types.',
+        'When you look for an equivalent of a paint on the site, pick one of the same type. A Citadel Shade is best swapped for another brand\'s wash, not an opaque paint of the same colour. The matches on each paint page say when two paints are different types.',
       ] },
     ],
     faq: [
@@ -151,7 +151,7 @@ export const CRAFT = [
     ],
     sections: [
       { h: 'How thin is thin enough?', body: [
-        'There is no single ratio, because every brand and every pot is different: a new pot is thinner than one that has been open for a year, and pigments vary even within a range. So judge by how the paint behaves, not by counting drops. The common descriptions are:',
+        'There is no single ratio, because every brand and every pot is different. A new pot is thinner than one that has been open for a year, and pigments vary even within a range. So judge by how the paint behaves, not by counting drops. The common descriptions are:',
         { table: [['Consistency', 'Roughly', 'Use it for'], [
           ['Straight from the pot', 'Paint as it comes', 'Drybrushing, texture, and a first coat on a big flat area if you are quick and careful.'],
           ['Melted ice cream or cream', 'About 2 parts paint to 1 water', 'Basecoats on figures, especially over a dark primer. Flows, but still covers in two coats.'],
@@ -173,7 +173,7 @@ export const CRAFT = [
           '<b>Airbrush thinner</b> is made for spraying: water, medium and flow improver in one, such as [[vallejo/airbrush-thinner]]. It is also a good all-purpose thinner for the brush.',
           '<b>Retarder</b> slows drying, which helps with wet blending and in hot or dry rooms.',
         ] },
-        'Don\'t thin metallics with too much water: the flakes separate from the binder and you get a patchy, grey finish. Thin them with a medium, or only a little water. Contrast and speed paints should be thinned with their own medium, not water, or they stop flowing evenly (see <a href="/guides/contrast-and-speed-paints">contrast and speed paints</a>).',
+        'Don\'t thin metallics with too much water. The flakes separate from the binder and you get a patchy, grey finish. Thin them with a medium, or only a little water. Contrast and speed paints should be thinned with their own medium, not water, or they stop flowing evenly (see <a href="/guides/contrast-and-speed-paints">contrast and speed paints</a>).',
       ] },
       { h: 'How to make a wet palette', body: [
         'A wet palette is a shallow box with a damp sponge under a sheet of paper. The paper lets just enough water through to keep the paint on top wet for hours, so thinned paint doesn\'t dry out while you work and you can come back to a colour or mix later. It is cheap to make and it is the single biggest upgrade for most beginners.',
@@ -320,7 +320,7 @@ export const CRAFT = [
         'If you have one airbrush, a 0.3 mm or 0.35 mm needle is a good place to start.',
       ] },
       { h: 'Thinning paint for the airbrush', body: [
-        'Airbrush paint should be about the consistency of skimmed milk: it should run off the stirring stick in a smooth thin stream and coat the side of the cup in a thin, see-through film. Thicker paint clogs and spits; much thinner paint runs and pools.',
+        'Airbrush paint should be about the consistency of skimmed milk. It should run off the stirring stick in a smooth thin stream and coat the side of the cup in a thin, see-through film. Thicker paint clogs and spits; much thinner paint runs and pools.',
         { table: [['Paint', 'Starting point'], [
           ['Air ranges (made for the airbrush)', 'Straight from the bottle, or with a few drops of thinner. Some can be thinned a little more for fine work.'],
           ['Ordinary brush acrylics', 'Roughly 1 part paint to 1 part airbrush thinner, then adjust. Many need more thinner than that.'],
@@ -328,7 +328,7 @@ export const CRAFT = [
           ['Metallics', 'Thin with airbrush thinner, not water, so the flakes stay suspended.'],
           ['Tamiya acrylics and lacquers', 'Thin with the maker\'s own thinner; Tamiya acrylics are often thinned with X-20A or a lacquer thinner. Lacquers need good ventilation.'],
         ]] },
-        'Thin with airbrush thinner rather than water where you can: it keeps the binder strong and dries more evenly. Add paint first and thinner second, mix in the cup with an old brush, and test on a plastic spoon or card before the model. Ranges made for the airbrush on the site:',
+        'Thin with airbrush thinner rather than water where you can. It keeps the binder strong and dries more evenly. Add paint first and thinner second, mix in the cup with an old brush, and test on a plastic spoon or card before the model. Ranges made for the airbrush on the site:',
         { ranges: 'air' },
         'Ordinary paints thinned for spraying are fine too: [[vallejo/airbrush-thinner]] and a drop of [[vallejo/flow-improver]] are the usual helpers.',
       ] },
@@ -403,7 +403,7 @@ export const CRAFT = [
     sections: [
       { h: 'How they work', body: [
         'A contrast-style paint is somewhere between a wash and a basecoat. It flows like a wash, so gravity and surface tension pull it into the recesses, which come out dark. On the raised areas it stays thin, so the light primer shows through as a highlight. Because it is very transparent, <b>the primer underneath matters a lot</b>: over white the result is bright, over grey it is darker and duller, and over black most colours barely show.',
-        'That is also their weakness: they show every flaw and every brush mark on flat areas, they can pool and leave tide marks on big panels, and the result is never quite as smooth as layered paint. They are best on textured, detailed areas (cloth folds, fur, scales, skin, leather) and less good on big smooth panels.',
+        'That is also their weakness. They show every flaw and every brush mark on flat areas, they can pool and leave tide marks on big panels, and the result is never quite as smooth as layered paint. They are best on textured, detailed areas (cloth folds, fur, scales, skin, leather) and less good on big smooth panels.',
       ] },
       { h: 'How to use them', body: [{ ol: [
         'Prime white, a light grey or a bone colour, or zenithal prime (see <a href="/guides/priming-and-varnishing-miniatures">priming</a>). [[citadel/wraithbone]] and [[citadel/grey-seer]] are Citadel\'s two light undercoats for exactly this.',
@@ -421,7 +421,7 @@ export const CRAFT = [
       { h: 'The ranges on the site', body: [
         'These are the contrast-style ranges on The Painters Desk, with how many colours each one has on the site. Swatches are the colour each paint gives over a white or light primer, so they are estimates; the real result depends on your primer and how much paint pools.',
         { ranges: 'con' },
-        'Every brand behaves a little differently: some are thinner and pool more, some are more opaque and cover more, some dry with a sheen. Brand descriptions are on each brand\'s page, and the comparison below shows the closest colour in each range.',
+        'Every brand behaves a little differently. Some are thinner and pool more, some are more opaque and cover more, some dry with a sheen. Brand descriptions are on each brand\'s page, and the comparison below shows the closest colour in each range.',
       ] },
       { h: 'The brands side by side', body: [
         'For each common colour, the nearest contrast-style paint in each range by swatch colour. Use it to find the equivalent of a paint you know, or to fill a gap in your collection from another range. Matches are by colour only, not by how the paint behaves.',
@@ -449,7 +449,7 @@ export const CRAFT = [
     blurb: 'Highlighting black without turning it grey, and shading white without making it dirty, with paints in every brand.',
     desc: 'How to paint black and white on miniatures: highlighting black armour and cloth with grey ramps, cool vs warm black, how to paint white that stays white, shading white with grey or warm tones, and the closest paints in every brand for each step.',
     intro: [
-      'Black and white are the two colours that look easiest and are hardest to paint. Pure black has no highlights to show its shape, so it reads as a flat hole; pure white has no shadows, so it looks like bare primer. The trick with both is that you never actually use much pure black or pure white. Black is really a ramp of dark greys; white is really a ramp of light greys.',
+      'Black and white are the two colours that look easiest and are hardest to paint. Pure black has no highlights to show its shape, so it reads as a flat hole; pure white has no shadows, so it looks like bare primer. You use very little pure black or pure white. Black is a ramp of dark greys, and white is a ramp of light greys.',
       'This guide gives the ramps for each, with the closest real paints in every brand on the site, and the mistakes that make black look grey and white look dirty.',
     ],
     sections: [
@@ -460,7 +460,7 @@ export const CRAFT = [
           '<b>Shade</b> (optional) with a black wash to make the recesses even darker and the finish even, if you used a slightly grey black.',
           '<b>Highlight 1</b>: a very dark grey on the upper half of each panel or fold, or as a broad <a href="/guides/edge-highlighting">edge highlight</a> on armour.',
           '<b>Highlight 2</b>: a mid-dark grey, on the edges and the tops of folds only.',
-          '<b>Final highlight</b>: a light grey (or a light blue-grey) as tiny points and the sharpest edges. Keep it really small.',
+          '<b>Final highlight</b>: a light grey (or a light blue-grey) as tiny points and the sharpest edges. Keep it to a few dots.',
         ] },
         { picks: { pool: 'op', steps: [['Black base', '#121214', /black/i], ['Highlight 1', '#2b2d31'], ['Highlight 2', '#4a4e55'], ['Final highlight', '#7d838b']] } },
         { h3: 'Cool, warm or coloured black' },
@@ -505,7 +505,7 @@ export const CRAFT = [
     blurb: 'Texture paint or sand, a drybrushed earth ramp, tufts and rims: a finished base in an evening.',
     desc: 'How to base miniatures: sand and PVA vs texture paints, painting and drybrushing earth, mud, sand, stone and snow, adding static grass and tufts, painting the base rim, simple scenic bases, and the closest paints in every brand.',
     intro: [
-      'A good base finishes a model. It frames the paint job, tells you where the model is (a desert, a forest, a ruined city) and ties an army together when every base matches. It is also one of the quickest parts of the model: a texture, a drybrush, a tuft and a painted rim takes an evening for a whole unit.',
+      'A good base finishes a model. It frames the paint job, tells you where the model is (a desert, a forest, a ruined city) and ties an army together when every base matches. It is also one of the quickest parts of the model. A texture, a drybrush, a tuft and a painted rim take an evening for a whole unit.',
       'This guide covers the simple, reliable way to base, then a few ideas for going further.',
     ],
     sections: [
@@ -540,7 +540,7 @@ export const CRAFT = [
       { h: 'Going further: simple scenic bases', body: [{ ul: [
         '<b>Cork</b> torn into chunks makes great rock outcrops and cliffs; glue it on before the texture.',
         '<b>Slate or bark</b> broken into flakes gives layered stone and ruins.',
-        '<b>Bits</b> from your spares box (skulls, broken weapons, pipes, rubble) tell a story. One or two per base.',
+        '<b>Bits</b> from your spares box (skulls, broken weapons, pipes, rubble) show what happened there. One or two per base.',
         '<b>Water</b>: paint a dark-to-light pond bed, then pour or brush on a water effect or several coats of gloss varnish.',
         '<b>Mud and blood</b>: [[citadel/stirland-mud]] mixed with a gloss varnish looks wet; [[citadel/blood-for-the-blood-god]] on boots and blades.',
       ] }] },
@@ -577,7 +577,7 @@ export const CRAFT = [
         { ul: [
           '<b>Sponge chipping</b>: tear a small piece of blister foam or sponge, dab it in a dark brown, wipe most of it off, and dab it on edges and corners. Quick, and the easiest way to start.',
           '<b>Brush chipping</b>: paint small, irregular chips with a fine brush in dark brown. Then, for the best effect, paint a lighter version of the base colour along the lower edge of each chip, as if light catches the edge of the broken paint.',
-          '<b>Hairspray or chipping medium</b>: paint or spray the metal or rust colour first, then a layer of hairspray or a chipping medium such as [[vallejo/chipping-medium]], then the top colour. When dry, wet it with water and scrub with an old brush or toothpick: the top colour chips away and the metal shows through, very realistically.',
+          '<b>Hairspray or chipping medium</b>: paint or spray the metal or rust colour first, then a layer of hairspray or a chipping medium such as [[vallejo/chipping-medium]], then the top colour. When dry, wet it with water and scrub with an old brush or toothpick. The top colour chips away and the metal shows through.',
         ] },
         'Chips colours: a dark, almost black brown for deep chips that show bare metal or primer, and a metallic like steel or gunmetal on the very edges that get worn shiny.',
       ] },
@@ -638,7 +638,7 @@ export const CRAFT = [
     desc: 'The classic way to paint a miniature: basecoat, shade with a wash, layer the midtone back over the raised areas, then edge highlight, with the closest paints in every brand for red, blue and green ramps, the order to paint a model in, and the mistakes to avoid.',
     intro: [
       "Most painted miniatures you see, from a tabletop army to a competition piece, are built the same way: a solid <b>basecoat</b>, a <b>shade</b> that puts shadow in the recesses, the <b>midtone layered back</b> over the raised areas, and one or two <b>highlights</b> on the edges. It is sometimes called the base, shade, layer, highlight method, and the paint ranges on the rack are designed around it.",
-      "It is the best place to start, because every step is forgiving: the wash hides an untidy basecoat, the layer tidies up the wash, and the highlights are small. Once it feels easy, the other techniques (glazing, wet blending, NMM) are refinements of the same idea.",
+      "It is the best place to start, because every step is forgiving. The wash hides an untidy basecoat, the layer tidies up the wash, and the highlights are small. Once it feels easy, the other techniques (glazing, wet blending, NMM) are refinements of the same idea.",
     ],
     sections: [
       { h: 'The four steps', body: [
@@ -651,7 +651,7 @@ export const CRAFT = [
         "An optional fifth step is a <b>final highlight</b>: an even lighter colour on the sharpest corners and the points where light would hit hardest. It is what makes a model look crisp from across the table.",
       ] },
       { h: 'Basecoat', body: [
-        "Thin the paint to a cream consistency and put on two thin coats, letting the first dry before the second (see <a href=\"/guides/thinning-paints-and-wet-palettes\">thinning paints</a>). Paint each area of the model in its own colour, and don't worry about small slips on the borders yet: you will tidy them in step 3.",
+        "Thin the paint to a cream consistency and put on two thin coats, letting the first dry before the second (see <a href=\"/guides/thinning-paints-and-wet-palettes\">thinning paints</a>). Paint each area of the model in its own colour, and don't worry about small slips on the borders yet. You will tidy them in step 3.",
         "Choose a basecoat that is a little darker than you want the finished colour to look. The highlights will lift it, and a basecoat that starts too light leaves the highlights nowhere to go.",
       ] },
       { h: 'Shade', body: [
@@ -710,7 +710,7 @@ export const CRAFT = [
     blurb: 'Why bright reds and yellows go streaky, the undercoats that fix it, and ramps that shade without turning muddy.',
     desc: 'How to paint red, yellow and orange on miniatures: why they cover badly, which undercoat to use under each, red and yellow ramps with the closest paints in every brand, how to shade yellow without it turning green, and contrast and speed paints for bright colours.',
     intro: [
-      "Bright reds, yellows and oranges are the colours most painters struggle with. Two coats leave them streaky, four coats fill the detail, and shading yellow with black turns it a sickly green. None of this is your fault: many of the brightest pigments are naturally transparent, so they need help from what is underneath.",
+      "Bright reds, yellows and oranges are the colours most painters struggle with. Two coats leave them streaky, four coats fill the detail, and shading yellow with black turns it a sickly green. The cause is the pigment. Many of the brightest pigments are naturally transparent, so they need help from what is underneath.",
       "This guide shows how to get them to cover, how to shade and highlight each one, and the closest paints in every brand for each step. For white, see <a href=\"/guides/how-to-paint-black-and-white\">painting black and white</a>.",
     ],
     sections: [
@@ -724,7 +724,7 @@ export const CRAFT = [
           ['Yellow', 'White primer, or a bone, cream or light brown basecoat', 'Yellow over dark is always patchy; over light it is bright in one or two coats.'],
           ['Orange', 'A light brown or a yellow-brown, or white primer', 'Orange sits between the two; a warm brown undercoat also gives you the shadow.'],
         ]] },
-        "Zenithal priming (dark from below, white from above) works especially well: the bright colour goes on in a thin coat and is already shaded. See <a href=\"/guides/priming-and-varnishing-miniatures\">priming</a>.",
+        "Zenithal priming (dark from below, white from above) works well here, because the bright colour goes on in a thin coat and is already shaded. See <a href=\"/guides/priming-and-varnishing-miniatures\">priming</a>.",
       ] },
       { h: 'Painting red', body: [
         { ol: [
@@ -741,14 +741,14 @@ export const CRAFT = [
         { ol: [
           "<b>Undercoat</b> white, bone or a light brown.",
           "<b>Basecoat</b> a warm, slightly orange yellow. Two thin coats.",
-          "<b>Shade</b> with brown or orange, never black: black and yellow make green. A thinned brown or sepia wash in the recesses is the classic choice.",
+          "<b>Shade</b> with brown or orange, never black, because black and yellow make green. A thinned brown or sepia wash in the recesses is the classic choice.",
           "<b>Layer</b> a bright yellow over the raised areas.",
           "<b>Highlight</b> with a pale lemon or cream yellow on the edges.",
         ] },
         { picks: { pool: 'op', steps: [['Shadow', '#8a5a1a'], ['Base', '#e0a020'], ['Mid', '#f4c82a'], ['Highlight', '#f8e070'], ['Final', '#fbf2c0']] } },
       ] },
       { h: 'Painting orange', body: [
-        "Orange is easier than either: it covers better than yellow and shades well with brown. Basecoat a burnt orange over a brown undercoat, shade with a brown wash, layer a clean orange, highlight with orange mixed towards yellow and finish with a pale peach.",
+        "Orange is easier than either. It covers better than yellow and shades well with brown. Basecoat a burnt orange over a brown undercoat, shade with a brown wash, layer a clean orange, highlight with orange mixed towards yellow and finish with a pale peach.",
         { picks: { pool: 'op', steps: [['Shadow', '#6a2a12'], ['Base', '#c0501a'], ['Mid', '#e07024'], ['Highlight', '#f29a40'], ['Final', '#f8c48a']] } },
       ] },
       { h: 'Contrast and speed paints for bright colours', body: [
@@ -815,7 +815,7 @@ export const CRAFT = [
           "Wipe the damp brush on a tissue and repeat, building up the colour in a few thin passes.",
           "Repeat with the next lighter colour over a smaller area.",
         ] },
-        "This is gentler than wet blending and works well on faces and muscles, where the areas are small and curved. The skin ramp in <a href=\"/guides/best-paints-for-skin-tones\">painting skin tones</a> blends nicely this way.",
+        "This is gentler than wet blending and works well on faces and muscles, where the areas are small and curved. The skin ramp in <a href=\"/guides/best-paints-for-skin-tones\">painting skin tones</a> blends well this way.",
       ] },
       { h: 'Troubleshooting', body: [{ ul: [
         "<b>The paint dries before you can blend.</b> Add retarder, work on a smaller area, or work in a cooler room.",
@@ -837,7 +837,7 @@ export const CRAFT = [
     blurb: 'Steel, gold and bronze with metallic paints: dark basecoats, coloured washes and bright edges, with metallics from every brand.',
     desc: 'How to paint true metallic metal (TMM) on miniatures: steel, silver, gold, brass, bronze and copper with metallic paints, the basecoats, washes and highlights for each, the closest metallic paints in every brand, coloured metals, colour-shift paints and how to varnish metallics.',
     intro: [
-      "True metallic metal, or TMM, simply means painting metal with metallic paint: paint with real metal or mica flakes in it that catches the light. It is the opposite of <a href=\"/guides/best-paints-for-nmm\">non-metallic metal (NMM)</a>, where the reflections are painted with normal colours. TMM is quicker, looks right from every angle and is how most armies get their armour and weapons done.",
+      "True metallic metal, or TMM, means painting metal with metallic paint, which has real metal or mica flakes in it that catch the light. It is the opposite of <a href=\"/guides/best-paints-for-nmm\">non-metallic metal (NMM)</a>, where the reflections are painted with normal colours. TMM is quicker, looks right from every angle and is how most armies get their armour and weapons done.",
       "Metallics behave a little differently from other paints, and the difference between a flat grey sword and a shining one is mostly in the shading and the edges. This guide covers both, with the nearest metallic paints in every brand for each step.",
     ],
     sections: [
@@ -898,7 +898,7 @@ export const CRAFT = [
     blurb: 'Skeletons, skulls, horns and ivory: a warm brown shadow, bone midtones and a creamy highlight, plus the one-coat way.',
     desc: 'How to paint bone on miniatures: skeletons, skulls, horns, teeth and ivory, a warm bone ramp with the closest paints in every brand, the quick wash method, contrast paints for bone, old and fresh bone, and common mistakes.',
     intro: [
-      "Bone turns up on almost every fantasy army: skeletons, skulls on banners, horns, teeth, tusks, ivory and parchment. It is a warm, off-white colour with lots of texture, which makes it ideal for quick methods: a wash and a drybrush will do a whole skeleton army.",
+      "Bone turns up on almost every fantasy army: skeletons, skulls on banners, horns, teeth, tusks, ivory and parchment. It is a warm, off-white colour with lots of texture, which makes it ideal for quick methods. A wash and a drybrush will do a whole skeleton army.",
       "This guide gives a bone ramp with the nearest paint in every brand for each step, the quick way and the neat way, and how to make bone look old, fresh or polished.",
     ],
     sections: [
@@ -942,7 +942,7 @@ export const CRAFT = [
     blurb: 'Belts, boots, straps and saddles: dark brown basecoats, scratches and worn edges, and black leather that still has shape.',
     desc: 'How to paint leather on miniatures: brown, tan and black leather ramps with the closest paints in every brand, worn edges, scratches and creases, quick leather with washes and contrast paints, and common mistakes.',
     intro: [
-      "Leather is everywhere on a miniature: belts, boots, pouches, straps, gloves, saddles and book covers. Done well, it gives a model texture and wear; done in one flat brown, it all blends together. The trick is a strong dark basecoat, warm highlights and a few small signs of wear.",
+      "Leather is everywhere on a miniature: belts, boots, pouches, straps, gloves, saddles and book covers. Done well, it gives a model texture and wear; done in one flat brown, it all blends together. It needs a strong dark basecoat, warm highlights and a few small signs of wear.",
       "This guide gives brown, tan and black leather ramps with the closest paint in every brand for each step, and the quick way for an army.",
     ],
     sections: [
@@ -1023,7 +1023,7 @@ export const CRAFT = [
     blurb: 'Where the light hits each fold, heavy versus thin fabric, and patterns, texture and trim, in any colour.',
     desc: 'How to paint cloth on miniatures: cloaks, robes, tabards and banners, where to place shadows and highlights on folds, heavy wool versus silk, a neutral cloth ramp with the closest paints in every brand, stippled texture, patterns and trim, and contrast paints on cloth.',
     intro: [
-      "Cloth is often the biggest area of a model, so it is where the shading shows most. The good news: folds are just a series of ridges and valleys, and once you know where the light falls on them, any colour of cloth is painted the same way.",
+      "Cloth is often the biggest area of a model, so it is where the shading shows most. Folds are a series of ridges and valleys. Once you know where the light falls on them, any colour of cloth is painted the same way.",
     ],
     sections: [
       { h: 'Reading the folds', body: [
@@ -1048,7 +1048,7 @@ export const CRAFT = [
         "<b>Wear</b>: lighter, dusty colour at the hem, and a few frayed edges.",
       ] }] },
       { h: 'Contrast paints on cloth', body: [
-        "Cloth is where contrast and speed paints shine: the deep folds take the dark pigment and the ridges stay lighter. Over a white or light grey prime, one coat gives a shaded cloak, and an opaque highlight on the ridges finishes it. See <a href=\"/guides/contrast-and-speed-paints\">contrast and speed paints</a>.",
+        "Contrast and speed paints suit cloth well. The deep folds take the dark pigment and the ridges stay lighter. Over a white or light grey prime, one coat gives a shaded cloak, and an opaque highlight on the ridges finishes it. See <a href=\"/guides/contrast-and-speed-paints\">contrast and speed paints</a>.",
       ] },
     ],
     faq: [
@@ -1153,9 +1153,9 @@ export const CRAFT = [
         "Already have a set? On your <a href=\"/#/collection\">My collection</a> page, <b>Add a paint set</b> (or <b>Find my set</b>) adds every paint in the box in one go. It covers starter sets, triads and mega sets from most brands on the site; search by the set's name, code or brand.",
       ] },
       { h: 'Choosing a brand', body: [
-        "Every major brand makes good paint, and you can mix brands freely: they are all water-based acrylics. The practical differences are:",
+        "Every major brand makes good paint, and you can mix brands freely, because they are all water-based acrylics. The practical differences are:",
         { ul: [
-          "<b>What your local shop stocks</b>: the paint you can buy when you run out is the one you'll keep using.",
+          "<b>What your local shop stocks</b>. The paint you can buy when you run out is the one you'll keep using.",
           "<b>Pots or dropper bottles</b>: Citadel uses open pots, which are easy to dip into but dry out faster; most other brands (Army Painter, Vallejo, Pro Acryl, AK, Two Thin Coats and more) use dropper bottles, which keep longer and make mixes repeatable.",
           "<b>Which guides you follow</b>: if a tutorial uses one brand, start there, and find the others with the <a href=\"/guides/conversion-chart\">conversion chart</a>.",
         ] },
@@ -1182,11 +1182,11 @@ export const CRAFT = [
   {
     slug: 'replacing-a-discontinued-paint', mod: '2026-12-14', col: 3, label: 'Replacing a paint', date: '2026-12-05',
     title: 'How to replace a discontinued or hard-to-find miniature paint',
-    blurb: 'Find the closest paint in another brand, read how close a match really is, and keep an army looking the same.',
+    blurb: 'Find the closest paint in another brand, read how close a match is, and keep an army looking the same.',
     desc: 'How to find a replacement for a discontinued, renamed or hard-to-find miniature paint: finding equivalents across brands, how close each match is, chart equivalents versus colour matches, matching the paint type, old Army Painter Warpaints and Vallejo names, mixing a replacement and checking before you buy.',
     intro: [
       "Sooner or later every painter runs out of a paint they can't buy again: the range was discontinued, the colour was renamed, the shop doesn't stock it, or it is a pot from a brand that isn't sold where you live. If it is the main colour of a half-painted army, that matters.",
-      "This guide shows how to find the closest replacement on The Painters Desk, how to tell how close a match really is, and what to do when nothing is close enough. As with everything on the site, the swatch colours are estimates from charts and photos, so a match is a strong starting point, not a guarantee.",
+      "This guide shows how to find the closest replacement on The Painters Desk, how to tell how close a match is, and what to do when nothing is close enough. As with everything on the site, the swatch colours are estimates from charts and photos, so a match is a strong starting point, not a guarantee.",
     ],
     sections: [
       { h: 'Find the paint', body: [
@@ -1251,7 +1251,7 @@ export const CRAFT = [
     ],
     sections: [
       { h: 'Lightening a colour', body: [
-        "Adding white makes most colours lighter, but also cooler and chalkier: red goes pink, brown goes grey-beige. That is fine for blues, greys and pastel highlights, but for warm colours, lighten with a lighter neighbour instead:",
+        "Adding white makes most colours lighter, but also cooler and chalkier. Red goes pink, and brown goes grey-beige. That is fine for blues, greys and pastel highlights, but for warm colours, lighten with a lighter neighbour instead:",
         { table: [['To lighten', 'Add', 'Not'], [
           ['Red', 'Orange, then a warm flesh or salmon', 'White (turns pink)'],
           ['Yellow', 'A pale lemon or ivory', 'White alone (turns chalky)'],
@@ -1267,7 +1267,7 @@ export const CRAFT = [
         "To make a colour less bright, add a little of the colour opposite it on the wheel: a touch of green in red, purple in yellow, orange in blue. Mixed in small amounts, complements give rich, natural greys and browns instead of the flat grey you get from adding grey. Find any paint's complements by tapping it on the <a href=\"/\">colour wheel</a>, and read why it works in <a href=\"/guides/colour-theory\">colour theory</a>.",
       ] },
       { h: 'Mixing a colour you don\'t have', body: [
-        "Tap any paint on the colour wheel. If it isn't in your collection, <b>Mix it from your paints</b> looks for two- and three-paint mixes of the opaque paints you own that come close, with the ratio of each. It mixes the way pigments do (blue and yellow head towards green, not grey), but it works from swatch estimates, so treat every suggestion as a starting point and adjust by eye. Save the ones you like to <b>My mixes</b>. To keep a batch you've mixed as a paint of its own, use <b>Add custom paint</b> on My collection: it goes on your wheel and finds its closest paints.",
+        "Tap any paint on the colour wheel. If it isn't in your collection, <b>Mix it from your paints</b> looks for two- and three-paint mixes of the opaque paints you own that come close, with the ratio of each. It mixes the way pigments do (blue and yellow head towards green, not grey), but it works from swatch estimates, so treat every suggestion as a starting point and adjust by eye. Save the ones you like to <b>My mixes</b>. To keep a batch you've mixed as a paint of its own, use <b>Add custom paint</b> on My collection. It goes on your wheel and finds its closest paints.",
         "Mix in drops from dropper bottles, or with a brush-load as one part, and write the ratio down. For a colour you will use a lot (the main colour of an army), mix a big batch in an empty dropper bottle with a few mixing balls, so every model matches.",
       ] },
       { h: 'Mixing steps for a blend', body: [
@@ -1307,7 +1307,7 @@ export const CRAFT = [
     blurb: 'WWII vehicle and aircraft colours by standard number, the ranges made for scale models, and the scale effect.',
     desc: 'Painting military models and historical miniatures: RAL, RLM and FS colour standards and the paints labelled for them, the scale modelling ranges (Tamiya, Vallejo Model Color and Model Air, AK Real Colors and AFV, AMMO, Mr. Hobby, Army Painter Warpaints Historical), common WWII colours with the closest paint in every brand, the scale effect and camouflage.',
     intro: [
-      "Scale modellers and historical wargamers paint to a standard: a German tank was painted in a specific RAL colour, a Luftwaffe aircraft in RLM colours, an American one to an FS number. Paint makers label many of their paints with these numbers, and The Painters Desk lists them so you can find every paint made for a colour.",
+      "Scale modellers and historical wargamers paint to a standard. A German tank was painted in a specific RAL colour, a Luftwaffe aircraft in RLM colours, an American one to an FS number. Paint makers label many of their paints with these numbers, and The Painters Desk lists them so you can find every paint made for a colour.",
       "This guide explains the standards, the ranges made for military models, and the closest paint in every brand for common WWII colours. One warning up front: there is rarely a single correct shade. Original paint varied between factories and faded in service, and references disagree, so treat any match as a sensible starting point.",
     ],
     sections: [
