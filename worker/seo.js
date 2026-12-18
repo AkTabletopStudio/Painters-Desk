@@ -332,7 +332,7 @@ const label = p => p.n + (p.c ? ' (' + p.c + ')' : '');
 const closeness = d => d < 1.5 ? 'perfect' : d < 4 ? 'very close' : d < 7 ? 'close' : d < 11 ? 'fair' : d < 15 ? 'loose' : d < 22 ? 'very loose' : 'poor';
 const CLOSE_TXT = 'under 1.5 is a perfect match (you’d struggle to tell them apart), under 4 very close, under 7 close, under 11 fair, under 15 loose, under 22 very loose, and 22 or more a poor match';
 
-const OG_IMAGE = SITE + '/icons/og-image-f436108f.jpg';
+const OG_IMAGE = SITE + '/icons/og-image-bab653e6.jpg';
 const SITE_LD = { '@type': 'WebSite', '@id': SITE + '/#site', name: 'The Painters Desk', url: SITE + '/', publisher: { '@id': SITE + '/#org' } };
 const FB_PAGE = 'https://www.facebook.com/profile.php?id=61596527891779';
 const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'AK Tabletop Studio', url: SITE + '/', logo: SITE + '/icons/icon-512.png', sameAs: [FB_PAGE] };
@@ -1301,7 +1301,7 @@ const BRAND_INFO = {
   'mission-models': 'Mission Models is an American hobby paint maker. Mission Paints are water-based acrylics made ready to airbrush, for plastic, resin, metal and 3D-printed parts. The range has a large set of military, aircraft and vehicle colours named after RAL, FS and RLM standards, plus primary colours, heavy equipment colours, pearls and iridescents, colour change paints, transparents, metallics, chrome and primers. A Polyurethane Mix Additive and a thinner are sold to go with them.',
   folkart: 'FolkArt (by Plaid) is a budget craft acrylic sold in 2oz bottles almost everywhere, and a favourite for terrain and basecoating on a budget. Listed here: the Matte and Multi-Surface ranges, Metallic, Color Shift, Perle pearls, Treasure Gold, Neon, Glossy and Flat, with Plaid item numbers.',
   'bear-cavalry': 'Bear Cavalry is an American miniature painting company. Its paints are named after battles, songs and history, and come in reds, oranges, yellows, greens, blues, purples, greys and browns.',
-  'green-stuff-world': 'Green Stuff World is a Spanish hobby supplier. Alongside its standard acrylics it makes fluorescent, colour-shift, dipping and acrylic ink paints.',
+  'green-stuff-world': 'Green Stuff World is a Spanish hobby supplier. Alongside its standard acrylics it makes airbrush and flexible paints, fluorescent, colour-shift, dipping and acrylic ink paints, primers and sprays, and dry and liquid pigments.',
 };
 const TYPE_NAME = { op: 'opaque base and layer paints', met: 'metallics', pearl: 'pearls', con: 'one-coat contrast-style paints', wash: 'washes and shades', ink: 'inks, glazes and transparents', fx: 'fluorescents and effects', tech: 'technical paints, primers and mediums' };
 const short = br => br.name.replace(' / Warhammer', '');
