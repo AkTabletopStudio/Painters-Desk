@@ -1718,8 +1718,8 @@ ${CMP2_JS}
 .ac td.nm{color:var(--mut)}.acto{display:none!important}.ac .ck{cursor:pointer}
 /* Phones: one brand at a time from the Compare to picker, two columns that fit the screen, short cells (tap ✓ for the chart's name). */
 @media (max-width:700px){.acto{display:grid!important;flex:1 1 100%}.acb{display:none}.acf>label{flex:1 1 100%}.acf select,.acf input[type=search]{width:100%}
-.tw.ac{max-height:none;overflow:visible}.ac table.cv{width:100%;table-layout:fixed}.ac table.cv td,.ac table.cv td:first-child{min-width:0;max-width:none;width:50%;overflow-wrap:anywhere}
-.ac table.cv td em .rn,.ac table.cv td em .src{display:none}.ac table.cv td.so em .src{display:inline}.ac table.cv td em{font-size:13px}}.ac .alt{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--ink) 35%,transparent)}</style>
+.tw.ac{max-height:none;overflow:visible}.ac table.cv{width:100%}.ac table.cv td,.ac table.cv td:first-child,.ac table.cv thead th{min-width:0;max-width:none;width:50%;overflow-wrap:anywhere}
+.ac table.cv td em .rn,.ac table.cv td em .src{display:none}.ac table.cv tr>:nth-child(n+3){display:none}.ac table.cv td.so em .src{display:inline}.ac table.cv td em{font-size:13px}}.ac .alt{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--ink) 35%,transparent)}</style>
 <script>(function(){var d=document,F=d.getElementById('acFrom'),R=d.getElementById('acRange'),Q=d.getElementById('acQ'),B=d.getElementById('acBody'),H=d.getElementById('acHead'),N=d.getElementById('acN'),T=d.getElementById('acH'),DL=d.getElementById('acDl'),X=null,cache={};
 function e(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function cl(x){return x<1.5?'perfect':x<4?'very close':x<7?'close':x<11?'fair':x<15?'loose':x<22?'very loose':'poor'}
@@ -1749,7 +1749,7 @@ R.addEventListener('change',function(){X?draw():load(F.value)});TO.addEventListe
 function relay(){X?draw():load(F.value)}if(PH.addEventListener)PH.addEventListener('change',relay);
 function tick(ev){var c=ev.target.closest&&ev.target.closest('.ck');if(c&&c.closest('td')){c.closest('td').classList.toggle('so');ev.preventDefault()}}
 B.addEventListener('click',tick);B.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' ')tick(ev)});Q.addEventListener('input',function(){X?draw():load(F.value)});
-load(F.value,!PH.matches)})();</script>
+if(PH.matches){var h=H.rows[0].cells;if(h[1])T.textContent=h[0].textContent+' to '+h[1].textContent}load(F.value,true)})();</script>
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
   const html = page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, '2026-11-21'), ...faqLD(path, faq)] });
