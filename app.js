@@ -641,7 +641,7 @@ const SETS={},TREE=BRANDS.map(([bn,gs],bi)=>{const of=g=>BYG[g]||[],kd=p=>{const
  out.forEach(x=>SETS[x.id]=x);return[bn,out]});
 const treeRow=i=>{const p=P[i],e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));return`<label class="pi" data-i="${i}"><input type="checkbox" data-i="${i}"><i style="background:${p.h}"></i><span>${e(p.n)}${p.c?' <em>'+e(p.c)+'</em>':''}</span></label>`};
 // ca: attribute for the per-section count spans; ba: attribute (value = brand index) for the brand total; op(bi): open that brand.
-const treeHTML=(ca,ba,op)=>TREE.map(([bn,ss],bi)=>`<details class="br"${op&&op(bi)?' open':''}><summary><b>${bn}</b> <span class="n" ${ba}="${bi}"></span></summary>`+ss.map(s=>`<details class="rg" data-g="${s.id}"><summary><input type="checkbox" data-r="${s.id}"> ${s.l} <span class="n" ${ca}="${s.id}"></span></summary><div class="pl">`+(s.subs?s.subs.map(u=>`<div class="sub"><label class="sh"><input type="checkbox" data-r="${u.id}"> ${u.l} <span class="n" ${ca}="${u.id}"></span></label>`+u.ps.map(treeRow).join('')+'</div>').join(''):s.ps.map(treeRow).join(''))+'</div></details>').join('')+'</details>').join('');
+const treeHTML=(ca,ba,op,only)=>TREE.map(([bn,ss],bi)=>only!=null&&bi!==only?'':`<details class="br"${op&&op(bi)?' open':''}><summary><b>${bn}</b> <span class="n" ${ba}="${bi}"></span></summary>`+ss.map(s=>`<details class="rg" data-g="${s.id}"><summary><input type="checkbox" data-r="${s.id}"> ${s.l} <span class="n" ${ca}="${s.id}"></span></summary><div class="pl">`+(s.subs?s.subs.map(u=>`<div class="sub"><label class="sh"><input type="checkbox" data-r="${u.id}"> ${u.l} <span class="n" ${ca}="${u.id}"></span></label>`+u.ps.map(treeRow).join('')+'</div>').join(''):s.ps.map(treeRow).join(''))+'</div></details>').join('')+'</details>').join('');
 const hexLab=h=>rgbLab(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));
 function rgbLab(r,g,b){const f=v=>{v/=255;return v>.04045?Math.pow((v+.055)/1.055,2.4):v/12.92};
 r=f(r);g=f(g);b=f(b);
@@ -1011,12 +1011,13 @@ const gain=(p,x,c)=>x.kind==='cov'?(c===x.cell?12+Math.max(0,8-d76(p.lab,x.t))/2
 // Paints from a range the user already has get a small lead, and a paint name is only suggested once (some ranges repeat names).
 const myG=new Set(own.map(p=>p.g)),taken=new Set(own.map(p=>p.n.trim().toLowerCase()));
 // What each candidate would close is worked out once (it doesn't change between rounds); each round only skips the gaps already closed.
-function pick(gs,cands,n){const out=[],GN=new Map();cands.forEach(p=>{const c=sgCell(p),l=[];gs.forEach(x=>{const v=gain(p,x,c);if(v)l.push(x,v)});if(l.length)GN.set(p,l)});
+// Gaps that can't score are skipped before gain(): another colour area, or a ramp step 7+ apart in lightness alone (so ΔE 7+).
+function pick(gs,cands,n){const out=[],GN=new Map();cands.forEach(p=>{const c=sgCell(p),L=p.lab[0],l=[];for(const x of gs){if(x.kind==='cov'?x.cell!==c:Math.abs(L-x.t[0])>=7)continue;const v=gain(p,x,c);if(v)l.push(x,v)}if(l.length)GN.set(p,l)});
  for(let r=0;r<n;r++){let best=null,bs=0,bf=[];
  GN.forEach((l,p)=>{if(taken.has(p.n.trim().toLowerCase()))return;let s=0,f=[];for(let z=0;z<l.length;z+=2){const x=l[z];if(x.done)continue;s+=l[z+1];f.push(x)}if(myG.has(p.g))s*=1.25;if(s>bs){bs=s;best=p;bf=f}});
  if(!best||bs<5)break;bf.forEach(x=>x.done=1);taken.add(best.n.trim().toLowerCase());
  // A couple of alternatives that close most of the same gaps.
- const an=new Set(),alt=cands.filter(p=>!taken.has(p.n.trim().toLowerCase())).map(p=>{const c=sgCell(p);return{p,s:bf.reduce((a,x)=>a+gain(p,x,c),0)}}).filter(a=>a.s>=bs*.6).sort((a,b)=>b.s-a.s).filter(a=>{const k=a.p.n.trim().toLowerCase();return!an.has(k)&&an.add(k)}).slice(0,2).map(a=>a.p);
+ const an=new Set(),alt=cands.filter(p=>!taken.has(p.n.trim().toLowerCase())).map(p=>{const c=sgCell(p),L=p.lab[0];return{p,s:bf.reduce((a,x)=>x.kind==='cov'?x.cell!==c?a:a+gain(p,x,c):Math.abs(L-x.t[0])>=7?a:a+gain(p,x,c),0)}}).filter(a=>a.s>=bs*.6).sort((a,b)=>b.s-a.s).filter(a=>{const k=a.p.n.trim().toLowerCase();return!an.has(k)&&an.add(k)}).slice(0,2).map(a=>a.p);
  const by={};bf.forEach(x=>(by[x.g]=by[x.g]||[]).push(x.role));out.push({p:best,fills:Object.entries(by).map(([g,r])=>({g,r:[...new Set(r)]})),alt})}
  return out}
 const myB=new Set(own.map(p=>BR_OF[p.g])),hn=new Set(P.filter(p=>hide.has(p.k)).map(p=>p.n.trim().toLowerCase())),cand=all.filter(p=>!ownSet.has(p.k)&&!hide.has(p.k)&&!hn.has(p.n.trim().toLowerCase())),one=opt.brand!=null&&BRANDS[opt.brand];
@@ -2066,14 +2067,16 @@ const sgSetPaints=s=>{if(s.ps)return s.ps;s.un=[];if(!SG_PI)SG_PI=new Map(P.map(
 // Scores each set by the gaps its paints you don't own would close: colour areas with nothing in them (the main thing), ramp steps with
 // nothing close, and missing essentials. Sets from a brand you already use get the same small lead as single paints (×1.25).
 // Ties go to the set with fewer paints you already own. r = suggestPaints() result.
-function suggestSets(ownSet,r,brand){if(!r||!r.gaps)return[];const miss=r.ess.filter(x=>!x.have.length),myB=new Set(r.brands);
- return SG_SETS.filter(s=>brand==null||s.b===BRANDS[brand][0]).map(s=>{const ps=sgSetPaints(s),nw=ps.filter(p=>!ownSet.has(p.k)),ok=nw.filter(sgOK);
+// sgSetsScorer gives the sets to score, the score for one set and the final ranking, so the Paints tab can score a few sets
+// at a time between taps (scoring them all at once was a half-second freeze on phones); suggestSets does it in one go.
+function suggestSets(ownSet,r,brand){const z=sgSetsScorer(ownSet,r,brand);return z?z.done(z.list.map(z.one)):[]}
+function sgSetsScorer(ownSet,r,brand){if(!r||!r.gaps)return null;const miss=r.ess.filter(x=>!x.have.length),myB=new Set(r.brands);
+ return{list:SG_SETS.filter(s=>brand==null||s.b===BRANDS[brand][0]),one:s=>{const ps=sgSetPaints(s),nw=ps.filter(p=>!ownSet.has(p.k)),ok=nw.filter(sgOK);
   const cells=[],ramp=new Set();r.gaps.forEach(x=>{if(ok.some(p=>r.gain(p,x,sgCell(p))>0)){if(x.kind==='cov')cells.push(x.role);else ramp.add(x.g+'|'+x.role)}});
   const es=miss.filter(x=>{const t=SG_ESS.find(e=>e[0]===x.id)[3];return nw.some(t)}).map(x=>x.name);
-  return{s,ps,nw,have:ps.length-nw.length,cells,ramp:ramp.size,es,score:(cells.length*12+ramp.size*2+es.length*8)*(myB.has(s.b)?1.25:1)}})
- 
+  return{s,ps,nw,have:ps.length-nw.length,cells,ramp:ramp.size,es,score:(cells.length*12+ramp.size*2+es.length*8)*(myB.has(s.b)?1.25:1)}},
  // Ranked by gaps filled for the number of new paints (score ÷ √new), so a 126-paint complete set doesn't always win just by size.
- .filter(o=>o.score>0).map(o=>(o.rank=o.score/Math.sqrt(o.nw.length),o)).sort((a,b)=>b.rank-a.rank||a.have-b.have)}
+ done:l=>l.filter(o=>o.score>0).map(o=>(o.rank=o.score/Math.sqrt(o.nw.length),o)).sort((a,b)=>b.rank-a.rank||a.have-b.have)}}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 // Site theme picker. The choice lives in localStorage pd-look; an inline script in index.html applies it before first paint.
