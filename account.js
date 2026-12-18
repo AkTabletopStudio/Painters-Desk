@@ -776,7 +776,7 @@ function planTargets(v){if(!v)return null;const[s,id]=[v.slice(0,3),v.slice(4)];
 function planRow(t){const mineP=P.filter(q=>!q.mix&&q.g!=='B'&&OWN.has(q.k)&&plKind(q)===t.kind).map(q=>({q,d:d76(q.lab,t.lab)})).sort((a,b)=>a.d-b.d),best=mineP[0]||null;
  if(t.p&&OWN.has(t.p.k))return{t,st:'own'};
  if(best&&best.d<6)return{t,st:'close',best};
- if(t.kind==='op'){const m=mixFor(t.p||{n:t.label,k:'plan|'+t.h,h:t.h,lab:t.lab}).mixes[0];if(m&&m.d<4.5)return{t,st:'mix',mix:m,best}}
+ if(t.kind==='op'){const m=canBest(t);if(m&&m.d<4.5)return{t,st:'mix',mix:m,best}}
  let buy=t.alt?null:t.p;if(!buy){const myB=new Set([...OWN].map(k=>BYKEY.get(k)).filter(Boolean).map(p=>BR_OF[p.g])),c=P.filter(q=>!q.mix&&q.g!=='B'&&!OWN.has(q.k)&&plKind(q)===t.kind).map(q=>({q,d:d76(q.lab,t.lab)})).sort((a,b)=>a.d-b.d);
   const a=c[0],m=c.find(x=>myB.has(BR_OF[x.q.g]));buy=(m&&a&&m.d<=a.d+4?m:a||{}).q||null}
  return{t,st:'buy',buy,best}}
@@ -823,16 +823,31 @@ function canScore(){const by={};P.forEach(q=>{if(q.mix||q.g==='B'||!OWN.has(q.k)
  const out=[];vals.forEach(v=>{const T=planTargets(v);if(!T||!T.items.length)return;
   const left=T.items.filter(t=>!((t.p&&OWN.has(t.p.k))||(by[t.kind]||[]).some(q=>d76(q.lab,t.lab)<6)));
   // Mixes (opaque only, as in the plan) are only tried when at most 3 colours are left, so the list stays quick with big collections.
-  const mixed=left.length&&left.length<=3?left.filter(t=>t.kind==='op'&&canMix(t)).length:0,have=T.items.length-left.length+mixed;
+  const mixed=left.length&&left.length<=3?left.filter(t=>{const m=t.kind==='op'&&canBest(t);return m&&m.d<4.5}).length:0,have=T.items.length-left.length+mixed;
   out.push({v,k:v.slice(0,3),T,have,n:T.items.length,miss:T.items.length-have})});
  return out.sort((a,b)=>b.have/b.n-a.have/a.n||b.have-a.have||b.n-a.n||a.T.title.localeCompare(b.T.title))}
-let CANMX=new Map(),CANMK='';
-function canMix(t){const k=OWN.size+'|'+[...OWN].slice(-3).join();if(CANMK!==k){CANMK=k;CANMX=new Map()}
- const h=t.p?t.p.k:t.h;if(!CANMX.has(h)){const m=mixFor(t.p||{n:t.label,k:'plan|'+t.h,h:t.h,lab:t.lab}).mixes[0];CANMX.set(h,!!(m&&m.d<4.5))}return CANMX.get(h)}
-function renderCan(){const box=$('can'),wr=$('cand');if(!box||!wr)return;clearTimeout(CANT);
+// The best mix from your paints for each colour, kept until the collection changes (What can I paint? and Plan share it).
+// Each mix takes tens of milliseconds and the panel needs a few hundred, so renderCan first notes which are missing (CANQ),
+// works them out in small pieces after the tab has opened, then draws: doing them all at once froze the Paints button.
+let CANMX=new Map(),CANMK='',CANQ=null,CANTOK=0;
+function canBest(t){const k=OWN.size+'|'+[...OWN].slice(-3).join();if(CANMK!==k){CANMK=k;CANMX=new Map()}
+ const h=t.p?t.p.k:t.h;if(CANMX.has(h))return CANMX.get(h);if(CANQ){CANQ.set(h,t);return null}
+ const m=mixFor(t.p||{n:t.label,k:'plan|'+t.h,h:t.h,lab:t.lab}).mixes[0]||null;CANMX.set(h,m);return m}
+function renderCan(){const box=$('can'),wr=$('cand');if(!box||!wr)return;clearTimeout(CANT);const tok=++CANTOK;
  if(!OWN||!OWN.size){wr.hidden=true;return}wr.hidden=false;
- const all=canScore(),ready=all.filter(x=>!x.miss),cnt=k=>ready.filter(x=>x.k===k).length;
- $('canN').textContent=ready.length?`(${ready.length} ready to paint)`:'';
+ const q=CANQ=new Map();let all,html;try{all=canScore();html=canHTML(all)}finally{CANQ=null}
+ if(q.size){if(!box.firstChild)box.innerHTML='<p class="s">Working out what you can paint…</p>';
+  const l=[...q.values()];let i=0;
+  const step=()=>{if(tok!==CANTOK||$('v-paints').hidden)return;const t=performance.now();do canBest(l[i++]);while(i<l.length&&performance.now()-t<12);
+   if(i<l.length)setTimeout(step,0);else renderCan()};
+  setTimeout(step,0);return}
+ const ready=all.filter(x=>!x.miss).length;$('canN').textContent=ready?`(${ready} ready to paint)`:'';box.innerHTML=html;
+ if(!box.dataset.w){box.dataset.w=1;box.addEventListener('click',e=>{const f=e.target.closest('[data-canf]'),p=e.target.closest('[data-canp]'),w=e.target.closest('[data-canw]');
+  if(f){CANF=f.dataset.canf;CANALL=false;try{localStorage.setItem('pd-canf',CANF)}catch(er){}renderCan()}
+  else if(e.target.id==='canMore'){CANALL=true;renderCan()}
+  else if(p){try{localStorage.setItem('pd-plan',p.dataset.canp)}catch(er){}const d=$('plnd');d.open=true;renderPlan();d.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(w){setWant(w.dataset.canw.split('\n').filter(k=>!WANT.has(k)),true);w.textContent='Added to your shopping list';w.disabled=true}})}}
+function canHTML(all){const ready=all.filter(x=>!x.miss),cnt=k=>ready.filter(x=>x.k===k).length;
  const xs=all.filter(x=>!CANF||x.k===CANF),sh=xs.slice(0,CANALL?60:8);
  const summ=Object.keys(CAN_K).filter(k=>all.some(x=>x.k===k)).map(k=>`${cnt(k)} of ${all.filter(x=>x.k===k).length} ${CAN_K[k].toLowerCase()}`).join(', ');
  const lab={own:'you own it',close:'close enough',mix:'mix it',buy:'to buy'};
@@ -841,14 +856,9 @@ function renderCan(){const box=$('can'),wr=$('cand');if(!box||!wr)return;clearTi
   return`<div class="canc"><div class="nnm"><b><a href="${esc(x.T.link)}">${esc(x.T.title)}</a></b><span class="s">${esc(CAN_K[x.k])} · ${what}</span></div><span class="nq ${nb?nb===1?'fair':'loose':'close'}">${nb?nb+' to buy':'Ready'}</span>
   <div class="sgsw">${R.map(r=>`<span class="${r.st==='buy'?'nb':r.st==='mix'?'':'on'}" style="background:${r.t.h}" title="${esc(r.t.label)}: ${lab[r.st]}">${r.st==='own'||r.st==='close'?'✓':r.st==='mix'?'±':''}</span>`).join('')}</div>
   <div class="row"><button type="button" class="btn sm${nb?'':' pri'}" data-canp="${esc(x.v)}">${nb?'Plan it':'Paint it: see the paints'}</button>${buys.length&&WANTOK?`<button type="button" class="btn sm" data-canw="${esc(buys.join('\n'))}">Add the ${buys.length} to my shopping list</button>`:''}</div></div>`};
- box.innerHTML=`<p class="s">${ready.length?`Ready to paint with what you own: ${summ}.`:`Nothing is fully covered yet. These are the closest: ${summ} ready.`} A colour counts when you own the paint, own one of the same kind that's close (ΔE under 6), or can mix it. Swatches are estimates, so check paints in person.</p>
+ return`<p class="s">${ready.length?`Ready to paint with what you own: ${summ}.`:`Nothing is fully covered yet. These are the closest: ${summ} ready.`} A colour counts when you own the paint, own one of the same kind that's close (ΔE under 6), or can mix it. Swatches are estimates, so check paints in person.</p>
  <div class="chips canf" role="group" aria-label="Show">${['',...Object.keys(CAN_K)].filter(k=>!k||all.some(x=>x.k===k)).map(k=>`<button type="button" class="chip${CANF===k?' on':''}" data-canf="${k}" aria-pressed="${CANF===k}">${k?CAN_K[k]:'All'}</button>`).join('')}</div>
- <div>${sh.map(card).join('')}</div>${xs.length>sh.length?`<p><button type="button" class="btn" id="canMore">Show ${Math.min(60,xs.length)-sh.length} more</button></p>`:''}`;
- if(!box.dataset.w){box.dataset.w=1;box.addEventListener('click',e=>{const f=e.target.closest('[data-canf]'),p=e.target.closest('[data-canp]'),w=e.target.closest('[data-canw]');
-  if(f){CANF=f.dataset.canf;CANALL=false;try{localStorage.setItem('pd-canf',CANF)}catch(er){}renderCan()}
-  else if(e.target.id==='canMore'){CANALL=true;renderCan()}
-  else if(p){try{localStorage.setItem('pd-plan',p.dataset.canp)}catch(er){}const d=$('plnd');d.open=true;renderPlan();d.scrollIntoView({behavior:'smooth',block:'start'})}
-  else if(w){setWant(w.dataset.canw.split('\n').filter(k=>!WANT.has(k)),true);w.textContent='Added to your shopping list';w.disabled=true}})}}
+ <div>${sh.map(card).join('')}</div>${xs.length>sh.length?`<p><button type="button" class="btn" id="canMore">Show ${Math.min(60,xs.length)-sh.length} more</button></p>`:''}`}
 
 /* ---------- Set up your desk ---------- */
 // New painters with an empty collection get a two-step start, once per browser: step 1 (#stDlg in index.html) picks the
