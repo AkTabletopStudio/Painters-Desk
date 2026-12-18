@@ -83,7 +83,32 @@ export async function allPaintPhotos(env, per = 5) {
   return out;
 }
 
+// Painted swatches painters added for one paint (migration 0033), newest first. Left out: blocked painters, photos an
+// admin hid, and swatches with an open report. Returns null when the table isn't there yet, so pages leave the section out.
+export const SWATCH_BASES = { white: 'white primer', grey: 'grey primer', black: 'black primer' };
+export async function paintSwatches(env, key, limit = 24) {
+  try {
+    if (!env.DB || typeof key !== 'string' || !key || key.length > 120) return [];
+    const rows = (await env.DB.prepare(`SELECT s.id, s.image, s.hex, s.base, s.note, s.created_at, s.user_id, u.name AS author
+      FROM paint_swatches s JOIN users u ON u.id = s.user_id JOIN images i ON i.id = s.image
+      WHERE s.paint_key = ? AND u.blocked = 0 AND i.hidden = 0
+        AND NOT EXISTS (SELECT 1 FROM reports x WHERE x.kind = 'swatch' AND x.target_id = s.id AND x.status = 'open')
+      ORDER BY s.created_at DESC LIMIT ?`).bind(key, limit).all()).results;
+    return rows.map(r => ({ id: r.id, img: r.image, hex: r.hex, base: r.base, note: r.note, created_at: r.created_at, author: r.author || 'a painter', author_id: r.user_id }));
+  } catch (e) {
+    if (!/no such table/i.test(String(e && e.message))) console.error('paintSwatches', e);
+    return null;
+  }
+}
+
 export const isPhotoPath = p => /^\/photos\/[0-9a-f-]{36}(\/s)?$/.test(p);
+
+// A painted swatch's photo (paintSwatches) by a painter who isn't blocked.
+async function swatchPhoto(env, id) {
+  try {
+    return !!await env.DB.prepare('SELECT 1 FROM paint_swatches s JOIN users u ON u.id = s.user_id WHERE s.image = ? AND u.blocked = 0 LIMIT 1').bind(id).first();
+  } catch { return false; }
+}
 
 // GET /photos/<id> and /photos/<id>/s. The small copy is made once with the Images binding (PHOTOS) and kept in R2
 // as thumb/<id>; if the binding isn't there or the resize fails, the full photo is sent instead.
@@ -94,10 +119,10 @@ export async function servePhoto(request, env, url) {
   if (!env.IMAGES || !IMAGE_ID.test(id)) return nf();
   const row = await env.DB.prepare('SELECT hidden FROM images WHERE id = ?').bind(id).first();
   if (!row || row.hidden) return nf();
-  // Only photos in a public post by a painter who isn't blocked.
+  // Only photos in a public post or a painted swatch, by a painter who isn't blocked.
   const pub = await env.DB.prepare(`SELECT 1 FROM recipes r JOIN users u ON u.id = r.user_id
     WHERE r.visibility = 'public' AND u.blocked = 0 AND (r.cover = ? OR r.steps LIKE ?) LIMIT 1`).bind(id, `%"${id}"%`).first();
-  if (!pub) return nf();
+  if (!pub && !await swatchPhoto(env, id)) return nf();
   const headers = obj => ({
     'Content-Type': obj.httpMetadata?.contentType || 'image/jpeg',
     // Browsers keep a copy but check back, so a photo that gets hidden or deleted stops showing.
