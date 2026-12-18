@@ -89,10 +89,13 @@ let WMD=54;const LCAP=18*Math.PI/180;
 // While the account loads, the saved wheel and the custom paints/mixes each asked for a layout; holding them gives one (~0.6 s on a phone with 400 paints shown).
 let LHOLD=0,LWANT=false;
 window.pdHoldLayout=()=>{LHOLD++;let done=false;const r=()=>{if(done)return;done=true;if(!--LHOLD&&LWANT){LWANT=false;layout()}};setTimeout(r,0);return r};
-function layout(){if(LHOLD){LWANT=true;return}const vis=p=>p.on&&shown(p);CH=P.filter(p=>vis(p)&&onWheel(p));const chs=new Set(CH);NE=P.filter(p=>vis(p)&&!chs.has(p)).sort((a,b)=>a.L-b.L);
-const N=CH.length;WMD=N>140?Math.max(14,Math.min(44,.85*Math.sqrt(601e3/(.866*N)))):54;const MD=WMD,IT=N>2000?200:N>800?300:500;const rks=wRank(CH);CH.forEach(p=>p.rk=rks.get(p));
+// A tick that adds or removes a few paints starts from the last positions and settles in LWARM rounds instead of laying the whole wheel out again.
+let LPREV=null,LKEY='';const LWARM=60;
+function layout(){if(LHOLD){LWANT=true;return}const vis=p=>p.on&&shown(p),prev=LPREV,key=''+CHW+OKW+TRAD;CH=P.filter(p=>vis(p)&&onWheel(p));const chs=new Set(CH);
+let warm=!!prev&&key===LKEY;if(warm){let n=0;for(const p of CH)if(!prev.has(p)&&++n>8)break;for(const p of prev)if(!chs.has(p))n++;warm=n<=8}LPREV=chs;LKEY=key;NE=P.filter(p=>vis(p)&&!chs.has(p)).sort((a,b)=>a.L-b.L);
+const N=CH.length;WMD=N>140?Math.max(14,Math.min(44,.85*Math.sqrt(601e3/(.866*N)))):54;const MD=WMD,IT=warm?LWARM:N>2000?200:N>800?300:500;const rks=wRank(CH);CH.forEach(p=>p.rk=rks.get(p));
 U=h=>h;
-CH.forEach(p=>{const a=U(p.W)*Math.PI/180-Math.PI/2,r=wRad(p,p.rk);p.a0=a;p.ox=CX+r*Math.cos(a);p.oy=CY+r*Math.sin(a);p.x=p.ox;p.y=p.oy});
+CH.forEach(p=>{const a=U(p.W)*Math.PI/180-Math.PI/2,r=wRad(p,p.rk);p.a0=a;p.ox=CX+r*Math.cos(a);p.oy=CY+r*Math.sin(a);if(!warm||!prev.has(p)){p.x=p.ox;p.y=p.oy}});
 // Push-apart only checks dots in the same or neighbouring grid cells (cell = MD), so it scales with the number of dots, not its square.
 const G=Math.ceil(1000/MD)+3,cell=new Map(),ck=(x,y)=>(Math.floor(x/MD)+1)*G+Math.floor(y/MD)+1;
 for(let it=0;it<IT;it++){cell.clear();CH.forEach((p,i)=>{const k=ck(p.x,p.y),c=cell.get(k);if(c)c.push(i);else cell.set(k,[i])});
