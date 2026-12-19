@@ -29,7 +29,7 @@ const photo = pg => pg.evaluate(() => { const c = document.createElement('canvas
 // 1. The gear list.
 const A = await as('Ash Kolinsky');
 const L = (await api(A, 'gear')).d;
-ok(L.items.length >= 40 && L.cats.length === 9 && L.suggest === true, `gear list has ${L.items.length} items in 9 kinds and suggestions are on`);
+ok(L.items.length >= 87 && L.cats.length === 10 && L.suggest === true, `gear list has ${L.items.length} items in 10 kinds and suggestions are on`);
 
 // 2. Ash reviews a listed brush through the form, starting from the /gear page's button.
 await A.goto(B + '/#/new/review?type=gear');
