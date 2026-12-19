@@ -4,6 +4,7 @@ import { isSeoPath, seo, pageNotFound, closestOwned, fitOwned, paintByKey, paint
 import { isSharePath, share } from './share.js';
 import { isPhotoPath, servePhoto, paintPhotos, paintSwatches, SWATCH_BASES } from './photos.js';
 import { REVIEW, REVIEW_PHOTOS, reviewMeta, sameProduct } from './reviews.js';
+import { GEAR, GEAR_BY_ID, GEAR_CAT, GEAR_CATS, GEAR_ID, SUGGESTED } from './gear.js';
 
 const SESSION_COOKIE = 'pd_session';
 const OAUTH_COOKIE = 'pd_oauth';
@@ -296,6 +297,10 @@ async function route(request, env, url) {
   if ((r = p.match(/^\/api\/images\/([\w-]+)$/)) && m === 'GET') return getImage(request, env, r[1]);
   if (p === '/api/paint-photos' && m === 'GET') return json({ photos: (await paintPhotos(env, url.searchParams.get('paint') || '', 24)) || [] });
   if (p === '/api/reviews/spec' && m === 'GET') return json({ spec: REVIEW, photos: REVIEW_PHOTOS });
+  if (p === '/api/gear' && m === 'GET') return listGear(request, env);
+  if (p === '/api/gear' && m === 'POST') return suggestGear(request, env);
+  if (p === '/api/admin/gear' && m === 'GET') return adminGear(request, env);
+  if ((r = p.match(/^\/api\/admin\/gear\/([\w-]+)$/)) && m === 'PUT') return adminGearAct(request, env, r[1]);
   if (p === '/api/swatches' && m === 'GET') return getSwatches(request, env, url);
   if (p === '/api/swatches' && m === 'POST') return addSwatch(request, env, url);
   if ((r = p.match(/^\/api\/swatches\/([\w-]+)$/)) && m === 'DELETE') return deleteSwatch(request, env, r[1]);
@@ -1486,6 +1491,85 @@ const recipeOut = r => ({
   views: r.views || 0, votes: r.vote_count || 0, voted: !!r.voted, saved: !!r.saved, ...(r.kind === 'review' ? { owned: !!r.owned } : {}),
 });
 
+/* ---------- gear (worker/gear.js) ---------- */
+// The SQL condition that keeps reviews of suggested gear out of sight until an admin approves the gear. Curated gear,
+// paints and sets always pass. Before migration 0034 there are no suggestions, so no suggested gear can pass.
+async function gearShown(env) {
+  const g = "json_extract(r.meta, '$.gear.id')";
+  return await hasSchema(env, 'gear')
+    ? `(${g} IS NULL OR ${g} NOT LIKE 'u-%' OR EXISTS (SELECT 1 FROM gear gs WHERE gs.id = ${g} AND gs.status = 'ok'))`
+    : `(${g} IS NULL OR ${g} NOT LIKE 'u-%')`;
+}
+const gearOut = x => ({ id: x.id, n: x.name, b: x.brand, c: x.cat, ...(x.status === 'pending' ? { pending: true } : {}) });
+// One item a painter may review: curated, approved, or their own pending suggestion (an admin may use any pending one).
+async function findGear(env, id, u) {
+  if (typeof id !== 'string' || !GEAR_ID.test(id)) return null;
+  if (!SUGGESTED(id)) return GEAR_BY_ID.get(id) || null;
+  if (!await hasSchema(env, 'gear')) return null;
+  const x = await env.DB.prepare("SELECT * FROM gear WHERE id = ? AND (status = 'ok' OR (status = 'pending' AND (user_id = ? OR ?)))").bind(id, u?.id || '', u?.admin ? 1 : 0).first();
+  return x ? gearOut(x) : null;
+}
+// Everything on the gear list: curated, approved suggestions, and the viewer's own pending ones.
+// suggest: whether "Not listed? Suggest it" works yet (migration 0034 applied).
+async function gearList(env, uid = '') {
+  const suggest = await hasSchema(env, 'gear');
+  const extra = suggest ? (await env.DB.prepare("SELECT * FROM gear WHERE status = 'ok' OR (status = 'pending' AND user_id = ?) ORDER BY brand, name").bind(uid).all()).results.map(gearOut) : [];
+  return { cats: GEAR_CATS, items: [...GEAR, ...extra], suggest };
+}
+async function listGear(request, env) {
+  const u = await currentUser(request, env);
+  return json(await gearList(env, u?.id || ''));
+}
+// "Not listed? Suggest it": a new pending item the painter can review straight away. If the same name and brand is
+// already listed (or they suggested it before), that item comes back instead of a copy.
+async function suggestGear(request, env) {
+  const u = await requireUser(request, env), b = await body(request);
+  if (!await hasSchema(env, 'gear')) throw new HttpError(503, 'Suggesting gear is not switched on yet');
+  if (u.blocked) throw new HttpError(403, 'This account can\'t suggest gear');
+  const n = str(b.n, 100, 'Name', { required: true }), br = str(b.b, 60, 'Brand'), c = GEAR_CAT.has(b.c) ? b.c : null;
+  if (!c) throw new HttpError(400, 'Pick what kind of gear it is');
+  const same = x => x.n.toLowerCase() === n.toLowerCase() && x.b.toLowerCase() === br.toLowerCase();
+  const { items } = await gearList(env, u.id), hit = items.find(same);
+  if (hit) return json({ item: hit, existing: true });
+  const pending = (await env.DB.prepare("SELECT COUNT(*) AS n FROM gear WHERE user_id = ? AND status = 'pending'").bind(u.id).first()).n;
+  if (pending >= 10) throw new HttpError(429, 'You have 10 suggestions waiting for approval. Please wait for those first.');
+  const id = 'u-' + crypto.randomUUID().slice(0, 13);
+  await env.DB.prepare('INSERT INTO gear (id, name, brand, cat, user_id, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(id, n, br, c, u.id, now()).run();
+  return json({ item: { id, n, b: br, c, pending: true } }, 201);
+}
+// Admin: pending suggestions with who sent them and how many reviews wait on each.
+async function adminGear(request, env) {
+  await requireAdmin(request, env);
+  if (!await hasSchema(env, 'gear')) return json({ pending: [], items: GEAR, suggest: false });
+  const pending = (await env.DB.prepare(`SELECT g.*, u.name AS user_name,
+      (SELECT COUNT(*) FROM recipes r WHERE r.kind = 'review' AND json_extract(r.meta, '$.gear.id') = g.id) AS reviews
+    FROM gear g LEFT JOIN users u ON u.id = g.user_id WHERE g.status = 'pending' ORDER BY g.created_at`).all()).results
+    .map(x => ({ ...gearOut(x), user: x.user_id ? { id: x.user_id, name: x.user_name || '(deleted account)' } : null, reviews: x.reviews, created_at: x.created_at }));
+  return json({ pending, items: (await gearList(env)).items, suggest: true });
+}
+// Admin: approve (optionally fixing the name, brand or kind), refuse, or merge into another listed item. Renames and
+// merges rewrite the copy each review keeps in meta.gear.
+async function adminGearAct(request, env, id) {
+  await requireAdmin(request, env);
+  const b = await body(request);
+  if (!await hasSchema(env, 'gear')) throw new HttpError(503, 'Gear suggestions are not switched on yet');
+  const x = await env.DB.prepare('SELECT * FROM gear WHERE id = ?').bind(id).first();
+  if (!x) throw new HttpError(404, 'Suggestion not found');
+  const setCopy = (from, g) => env.DB.prepare(`UPDATE recipes SET meta = json_set(meta, '$.gear', json(?)) WHERE kind = 'review' AND json_extract(meta, '$.gear.id') = ?`)
+    .bind(JSON.stringify({ id: g.id, n: g.n, b: g.b, c: g.c }), from);
+  if (b.action === 'ok') {
+    const n = str(b.n ?? x.name, 100, 'Name', { required: true }), br = str(b.b ?? x.brand, 60, 'Brand'), c = GEAR_CAT.has(b.c) ? b.c : x.cat;
+    await env.DB.batch([env.DB.prepare("UPDATE gear SET name = ?, brand = ?, cat = ?, status = 'ok' WHERE id = ?").bind(n, br, c, id), setCopy(id, { id, n, b: br, c })]);
+  } else if (b.action === 'merge') {
+    const into = await findGear(env, b.into, { admin: true });
+    if (!into || into.pending || into.id === id) throw new HttpError(400, 'Pick a listed item to merge into');
+    await env.DB.batch([setCopy(id, into), env.DB.prepare("UPDATE gear SET status = 'no', merged_into = ? WHERE id = ?").bind(into.id, id)]);
+  } else if (b.action === 'no') {
+    await env.DB.prepare("UPDATE gear SET status = 'no' WHERE id = ?").bind(id).run();
+  } else throw new HttpError(400, 'Unknown action');
+  return json({ ok: true });
+}
+
 async function listRecipes(request, env, url) {
   const scope = ['mine', 'saved', 'following'].includes(url.searchParams.get('scope')) ? url.searchParams.get('scope') : 'public';
   const q = str(url.searchParams.get('q') || '', 100, 'Search');
@@ -1510,6 +1594,16 @@ async function listRecipes(request, env, url) {
   if (KINDS.includes(kind)) { where.push('r.kind = ?'); args.push(kind); }
   // Recipes that use one paint (the wheel's "Recipes using this paint"). Keys are stored as a JSON array, so match the quoted key.
   const paint = url.searchParams.get('paint');
+  if (kind === 'review') {
+    // Reviews of one piece of gear (its page's "See all"), or of one kind of product.
+    const gear = url.searchParams.get('gear'), type = url.searchParams.get('type');
+    if (gear && GEAR_ID.test(gear)) { where.push("json_extract(r.meta, '$.gear.id') = ?"); args.push(gear); }
+    if (type === 'gear') where.push("json_extract(r.meta, '$.gear.id') IS NOT NULL");
+    else if (type === 'set') where.push("json_extract(r.meta, '$.set.n') IS NOT NULL");
+    else if (type === 'paint') where.push("r.paints != '[]'");
+  }
+  // Reviews of gear that's still waiting for approval show only on their author's own list.
+  if (scope !== 'mine') where.push(await gearShown(env));
   if (paint && paint.length <= 120) { where.push("r.paints LIKE ? ESCAPE '\\'"); args.push(`%${JSON.stringify(paint).replace(/[\\%_]/g, c => '\\' + c)}%`); }
   const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit')) || 100));
   // Showcase scrolls on and on: newest posts first (an edit doesn't bring one back to the top), a page at a time.
@@ -1568,6 +1662,8 @@ async function getRecipe(request, env, id) {
   const u = await currentUser(request, env), r = await loadRecipe(env, id, u?.id);
   // Private recipes look missing to everyone but their owner.
   if (!r || (r.visibility !== 'public' && r.user_id !== u?.id)) throw new HttpError(404, 'Recipe not found');
+  if (r.kind === 'review' && r.user_id !== u?.id && !u?.admin && !await env.DB.prepare(`SELECT 1 FROM recipes r WHERE r.id = ? AND ${await gearShown(env)}`).bind(id).first())
+    throw new HttpError(404, 'Recipe not found');
   let comments = [];
   if (r.visibility === 'public') {
     comments = (await env.DB.prepare(
@@ -1643,7 +1739,9 @@ async function saveRecipe(request, env, id) {
     : kind === 'desk' ? { model: str(m.model, 120, 'Model') } : {};
   let review = null;
   if (kind === 'review') {
-    review = reviewMeta(m, paintKeys(Array.isArray(b.paints) ? b.paints : [], 1), msg => { throw new HttpError(400, msg); });
+    const gid = m.gear && typeof m.gear === 'object' ? m.gear.id : null, gear = gid ? await findGear(env, gid, u) : null;
+    if (gid && !gear) throw new HttpError(400, "That gear isn't on the list any more. Pick it again.");
+    review = reviewMeta(m, paintKeys(Array.isArray(b.paints) ? b.paints : [], 1), msg => { throw new HttpError(400, msg); }, gear);
     Object.assign(meta, review.meta);
   }
   const cover = typeof b.cover === 'string' && IMAGE_ID.test(b.cover) ? b.cover : '';

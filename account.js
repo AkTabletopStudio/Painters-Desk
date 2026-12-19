@@ -94,6 +94,7 @@ const KIND={recipe:{c:'trec',t:'Recipe',u:'layer'},tutorial:{c:'ttut',t:'Tutoria
 // (tutorials, Showcase, challenges) or the colour bands (recipes and palettes: one band per layer or colour), with the
 // kind tag and the step/layer/photo count on top. Then a one-line title, a short summary, paint dots and who posted it.
 const cardMedia=r=>{const ph=r.cover&&r.kind!=='recipe'&&r.kind!=='palette';let c=(r.layers||[]).map(layerHex).filter(Boolean);
+ if(!ph&&r.kind==='review'&&r.meta?.gear)return `<div class="gearph" aria-hidden="true">${rvProd(r).ic}</div>`;
  if(!c.length&&!ph)c=(r.kind==='review'?rvProd(r).hexes:r.paints||[]).map(k=>BYKEY.get(k)?.h).filter(Boolean).slice(0,8);
  const bands=cls=>c.length?`<div class="cbands${cls}">${c.map(h=>`<i style="background:${h}"></i>`).join('')}</div>`:'';
  return ph?`<img src="${imgURL(r.cover)}" alt="" loading="lazy">${r.kind==='challenge'?bands(' mini'):''}`:bands('')};
@@ -105,22 +106,28 @@ const cardHTML=r=>{if(r.kind==='review')return rvTile(r);const K=kindOf(r),dk=r.
    paints, a set is meta.set {n,b,c}. meta also holds rating (1-5), aspects, tags, used and had, whose labels come from
    GET /api/reviews/spec (REV_SPEC). Upvotes read as "Helpful" on reviews. */
 let REV_SPEC=null;const revSpec=async()=>REV_SPEC||(REV_SPEC=(await api('/reviews/spec')).spec);
+// Gear (brushes, airbrushes, tools: worker/gear.js) comes from GET /api/gear: the curated list, approved suggestions and
+// your own suggestions still waiting for approval. A gear review keeps {id,n,b,c} in meta.gear. The kinds' names and icons
+// are repeated here so tiles can show them before the list loads: keep them in step with GEAR_CATS.
+const GEAR_C={brush:['Brushes','🖌️'],drybrush:['Drybrushes','🧹'],airbrush:['Airbrushes','💨'],compressor:['Compressors','⚙️'],palette:['Palettes','🎨'],handle:['Painting handles','🛠️'],cutter:['Clippers & knives','✂️'],light:['Lights & magnifiers','💡'],other:['Other gear','🧰']};
+let GEAR_L=null;const gearList=async()=>GEAR_L||(GEAR_L=await api('/gear'));
 const rvSet=m=>m&&m.set?SG_SETS.find(s=>s.n===m.set.n&&s.b===m.set.b)||null:null;
 // What a review is about: name, brand and range line, swatch colour, and the paint keys whose colours stand in for a photo.
 function rvProd(r){const m=r.meta||{};
+ if(m.gear){const C=GEAR_C[m.gear.c]||GEAR_C.other;return{gear:m.gear,n:m.gear.n,sub:(m.gear.b?m.gear.b+' · ':'')+C[0],ic:C[1],hexes:[],h:'',p:null}}
  if(m.set){const s=rvSet(m),ks=s?sgSetPaints(s).map(p=>p.k):[];return{set:1,n:m.set.n,sub:'Paint set · '+m.set.b+(m.set.c?' · '+m.set.c:''),hexes:ks,h:ks.length?BYKEY.get(ks[0])?.h:'#999',p:null}}
  const p=BYKEY.get((r.paints||[])[0]);return p?{n:p.n,sub:(p.g in BR_OF?BRANDS[BR_OF[p.g]][0].split(' / ')[0]+' · ':'')+GL[p.g]+(p.c?' · '+p.c:''),hexes:[p.k],h:p.h,p}:{n:'A paint no longer on the site',sub:'',hexes:[],h:'#999',p:null}}
 const starsHTML=(v,cls='')=>{const f=Math.round(v);return `<span class="rvstars${cls?' '+cls:''}" role="img" aria-label="${v} out of 5 stars">${'★'.repeat(f)}<span>${'★'.repeat(5-f)}</span></span>`};
 const rvTile=r=>{const P=rvProd(r),pub=r.visibility==='public',rt=(r.meta||{}).rating||0;
  return `<a class="dtile ctile k-review" href="#/recipe/${esc(r.id)}" title="${esc(r.title)}"><div class="cmed">${cardMedia(r)}</div><span class="tag trev ckind">Review</span>${r.visibility==='private'?'<span class="dn dp cpriv">Private</span>':''}<span class="rvb" aria-label="${rt} out of 5 stars">★ ${rt}</span>
-<span class="cban"><b class="ctitle rvpt"><i style="background:${P.h}"></i>${esc(P.n)}</b><span class="rvhl">${esc(r.title)}</span>${r.summary?`<span class="csum">${esc(r.summary)}</span>`:''}<span class="cby">${avHTML(r.author)}<em>${esc(r.author.name)}</em>${pub?`<span class="cst" title="Found it helpful">👍 ${r.votes.toLocaleString()}</span>`:''}</span></span></a>`};
+<span class="cban"><b class="ctitle rvpt">${P.gear?`<i class="gic">${P.ic}</i>`:`<i style="background:${P.h}"></i>`}${esc(P.n)}</b><span class="rvhl">${esc(r.title)}</span>${r.summary?`<span class="csum">${esc(r.summary)}</span>`:''}<span class="cby">${avHTML(r.author)}<em>${esc(r.author.name)}</em>${pub?`<span class="cst" title="Found it helpful">👍 ${r.votes.toLocaleString()}</span>`:''}</span></span></a>`};
 // The top of one review: what it's about, the stars, detail ratings, how they used it, quick tags and the photos.
-function rvTop(r,spec){const P=rvProd(r),m=r.meta||{},S=spec[P.set?'set':'paint'],lab=(a,k)=>(a.find(x=>x[0]===k)||[])[1]||k;
+function rvTop(r,spec){const P=rvProd(r),m=r.meta||{},S=spec[P.gear?'gear':P.set?'set':'paint'],lab=(a,k)=>(a.find(x=>x[0]===k)||[])[1]||k;
  const asp=S.aspects.filter(([k])=>m.aspects&&m.aspects[k]);
  const facts=[(m.used||[]).length&&['Used for',m.used.map(k=>lab(spec.used,k)).join(', ')],m.had&&['Had it for',lab(spec.had,m.had).toLowerCase()]].filter(Boolean);
  const ph=[r.cover,...r.steps.map(s=>s.image)].filter(Boolean);
- return `<div class="rvtop"><div class="rvgal">${ph.length?`<a href="${imgURL(ph[0])}" target="_blank" data-big="${esc(ph[0])}"><img class="ph cover" src="${imgURL(ph[0])}" alt="${esc(r.title)}"></a>${ph.length>1?`<div class="dgal">${ph.slice(1).map((id,i)=>`<a href="${imgURL(id)}" target="_blank" data-big="${esc(id)}"><img class="ph" src="${imgURL(id)}" alt="${esc(r.title)}, photo ${i+2}" loading="lazy"></a>`).join('')}</div>`:''}`:`<div class="rvnoph">${P.hexes.slice(0,12).map(k=>`<i style="background:${BYKEY.get(k)?.h||'#999'}"></i>`).join('')}</div>`}</div>
- <div class="panel rvcard"><button class="rvprod" type="button" ${P.p?`data-k="${esc(P.p.k)}"`:'disabled'} title="${P.p?'More about this paint':''}"><span class="rvbig" style="background:${P.h}"></span><span><span class="s">${esc(P.sub)}</span><b>${esc(P.n)}</b><span class="s">${P.set?(rvSet(m)?sgSetPaints(rvSet(m)).length+' paints':''):'Swatch colour is an estimate'}</span></span></button>
+ return `<div class="rvtop"><div class="rvgal">${ph.length?`<a href="${imgURL(ph[0])}" target="_blank" data-big="${esc(ph[0])}"><img class="ph cover" src="${imgURL(ph[0])}" alt="${esc(r.title)}"></a>${ph.length>1?`<div class="dgal">${ph.slice(1).map((id,i)=>`<a href="${imgURL(id)}" target="_blank" data-big="${esc(id)}"><img class="ph" src="${imgURL(id)}" alt="${esc(r.title)}, photo ${i+2}" loading="lazy"></a>`).join('')}</div>`:''}`:`<div class="rvnoph${P.gear?' gearph':''}">${P.gear?P.ic:''}${P.hexes.slice(0,12).map(k=>`<i style="background:${BYKEY.get(k)?.h||'#999'}"></i>`).join('')}</div>`}</div>
+ <div class="panel rvcard">${P.gear?`<a class="rvprod" href="/gear/${encodeURIComponent(P.gear.id)}" title="All reviews of this"><span class="rvbig gic">${P.ic}</span><span><span class="s">${esc(P.sub)}</span><b>${esc(P.n)}</b><span class="s">See all its reviews</span></span></a>`:`<button class="rvprod" type="button" ${P.p?`data-k="${esc(P.p.k)}"`:'disabled'} title="${P.p?'More about this paint':''}"><span class="rvbig" style="background:${P.h}"></span><span><span class="s">${esc(P.sub)}</span><b>${esc(P.n)}</b><span class="s">${P.set?(rvSet(m)?sgSetPaints(rvSet(m)).length+' paints':''):'Swatch colour is an estimate'}</span></span></button>`}
  <p class="rvline">${starsHTML(m.rating,'big')}<b>${m.rating} · ${esc(spec.stars[m.rating]||'')}</b>${r.owned?'<span class="rvown">✓ In their collection</span>':''}</p>
  ${asp.length?`<div class="rvmeters">${asp.map(([k,l])=>`<span>${esc(l)}</span><i><b style="width:${m.aspects[k]*20}%"></b></i><em>${m.aspects[k]}</em>`).join('')}</div>`:''}
  ${facts.length?`<dl class="rvfacts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
@@ -1292,7 +1299,7 @@ $('wClr').onclick=clearWheel;
 $('onlyMine').onchange=e=>{ONLY_MINE=e.target.checked;if(sel||NB)draw()};
 
 /* ---------- recipes list ---------- */
-let rScope='public',rKind='all',rPaint='',rSort='top';
+let rScope='public',rKind='all',rPaint='',rSort='top',rType='',rGear=null;
 // Tutorials & Community: one page. It opens on All, every kind of post mixed together newest first, each card with its type badge.
 // The chips filter it to one kind (#/recipes/<kind>); Painters is the painter list (#/people), with Takes commissions (#/painters)
 // inside it. One + Create menu holds everything you can make, and Everyone / Mine / Saved / Following is a drop-down by the search.
@@ -1363,7 +1370,13 @@ function chalTake(r){CHAL={s:r.meta?.scheme||'',b:r.steps[0]?.mix[0]?.k,items:r.
 async function renderRecipes(k){
  rKind=['tutorial','recipe','palette','challenge','desk','review'].includes(k)?k:'all';
  // A paint page's See all reviews link: #/recipes/review?paint=<key>
- const hq=location.hash.match(/[?&]paint=([^&]+)/);if(hq){try{rPaint=decodeURIComponent(hq[1])}catch(e){}history.replaceState(null,'','#/recipes/'+rKind)}
+ // A gear page's See all: ?gear=<id>; the /gear list's All gear reviews: ?type=gear.
+ const hv=n=>{const x=location.hash.match(new RegExp('[?&]'+n+'=([^&]+)'));try{return x?decodeURIComponent(x[1]):null}catch(e){return null}};
+ const hp=hv('paint'),hg=hv('gear'),ht=hv('type');
+ if(hp!==null){rPaint=hp;rGear=null;rType=''}if(ht!==null)rType=['paint','set','gear'].includes(ht)?ht:'';
+ if(hg!==null){rGear={id:hg,n:'this gear'};rType='gear';rPaint='';gearList().then(L=>{const it=L.items.find(x=>x.id===hg);if(it&&rGear&&rGear.id===hg){rGear.n=it.n;const c=$('rGearN');if(c)c.textContent=it.n}}).catch(()=>{})}
+ if(hp!==null||hg!==null||ht!==null)history.replaceState(null,'','#/recipes/'+rKind);
+ if(rKind!=='review'){rType='';rGear=null}
  if(!ME)rScope='public';
  // Accounts unreachable (e.g. a preview build with no database): keep the chips and the Inspiration palettes, ask to sign in for the rest.
  if(!API){const el=$('v-recipes');el.innerHTML=commHead(rKind)+signInLink('Tutorials, recipes and shared palettes load from painters\' accounts.')+(rKind==='palette'&&window.pdPalGallery?'<section id="rInsp" class="plv"></section>':'');if(rKind==='challenge'){el.insertAdjacentHTML('beforeend','<section id="chalBox" class="panel chal"></section>');chalBox($('chalBox'))}if($('rInsp'))pdPalGallery($('rInsp'));return}
@@ -1373,14 +1386,15 @@ async function renderRecipes(k){
   recipe:['recipes','One colour, layer by layer from base to highlight: bone, purple robes, rusty metal and so on.'],
   palette:['palettes','Palette cards painters have shared, then our themed Inspiration palettes matched to your paints.'],
   desk:['models','Models from painters\' desks: finished, half done or still in grey.'],
-  review:['reviews','Painters rate the paints and paint sets they use: coverage, flow, finish, the pot, and photos of how it went on.'],
+  review:['reviews','Painters rate the paints, paint sets, brushes and tools they use, with photos of how it went. <a href="/gear">Browse brushes and gear</a>'],
   challenge:['challenge models','Get a random palette from your own paints, paint a model with only those paints, then post a photo of it.']}[rKind];
  const SC=[['public','Everyone'],['mine','Mine'],['saved','☆ Saved'],['following','Following']].filter(([v])=>v==='public'||(ME&&(v!=='following'||INFO.follows)));
  if(!SC.some(x=>x[0]===rScope))rScope='public';
  el.innerHTML=`${commHead(rKind)}${T[1]?`<p class="s ctl">${T[1]}</p>`:''}
  ${rKind==='challenge'?'<section id="chalBox" class="panel chal"></section><h2 class="rsh">Finished challenges</h2>':''}${rKind==='palette'?'<h2 class="rsh">Shared by painters</h2>':''}
+ ${rGear?`<div class="row"><span class="chip" id="rGearC">Reviews of <b id="rGearN">${esc(rGear.n)}</b> <span class="x" title="Show all">×</span></span></div>`:''}
  ${pp?`<div class="row"><span class="chip" id="rPaintC"><i style="background:${pp.h}"></i>${rKind==='review'?'Reviews of':'Using'} ${esc(pp.n)} <span class="x" title="Show all">×</span></span></div>`:''}
- <div class="bar cbar"><input id="rq" type="search" placeholder="Search ${T[0]}" aria-label="Search ${T[0]}">${SC.length>1?`<select id="rScope" class="inp" aria-label="Whose posts">${SC.map(([v,t])=>`<option value="${v}"${v===rScope?' selected':''}>${t}</option>`).join('')}</select>`:''}${rKind==='review'?`<select id="rSort" class="inp" aria-label="Order">${[['top','Most helpful'],['new','Newest'],['high','Highest rated'],['low','Lowest rated']].map(([v,t])=>`<option value="${v}"${v===rSort?' selected':''}>${t}</option>`).join('')}</select>`:''}</div>
+ <div class="bar cbar"><input id="rq" type="search" placeholder="Search ${T[0]}" aria-label="Search ${T[0]}">${SC.length>1?`<select id="rScope" class="inp" aria-label="Whose posts">${SC.map(([v,t])=>`<option value="${v}"${v===rScope?' selected':''}>${t}</option>`).join('')}</select>`:''}${rKind==='review'&&!rGear&&!pp?`<select id="rType" class="inp" aria-label="What kind">${[['','Everything'],['paint','Paints'],['set','Paint sets'],['gear','Brushes & gear']].map(([v,t])=>`<option value="${v}"${v===rType?' selected':''}>${t}</option>`).join('')}</select>`:''}${rKind==='review'?`<select id="rSort" class="inp" aria-label="Order">${[['top','Most helpful'],['new','Newest'],['high','Highest rated'],['low','Lowest rated']].map(([v,t])=>`<option value="${v}"${v===rSort?' selected':''}>${t}</option>`).join('')}</select>`:''}</div>
  <div id="rlist" class="${rKind==='desk'?'dwall':'dwall cwall'}"><p class="s">Loading…</p></div><div id="rmore" class="dmore"></div>
  ${rKind==='palette'&&window.pdPalGallery?'<section id="rInsp" class="plv"></section>':''}`;
  if($('rInsp'))pdPalGallery($('rInsp'));
@@ -1388,6 +1402,8 @@ async function renderRecipes(k){
  if($('rScope'))$('rScope').onchange=e=>{rScope=e.target.value;renderRecipes(rKind)};
  if($('rSort'))$('rSort').onchange=e=>{rSort=e.target.value;loadPage($('rlist'))};
  if($('rPaintC'))$('rPaintC').onclick=()=>{rPaint='';renderRecipes(rKind)};
+ if($('rGearC'))$('rGearC').onclick=()=>{rGear=null;renderRecipes(rKind)};
+ if($('rType'))$('rType').onchange=e=>{rType=e.target.value;loadPage($('rlist'))};
  let t=0;$('rq').oninput=()=>{clearTimeout(t);t=setTimeout(()=>loadPage($('rlist')),250)};
  const what=T[0],desk=rKind==='desk';
  const empty=()=>rScope==='mine'?(desk?'You have not posted any models yet. Use + Create to post one.':`You have not posted any ${what} yet. Use + Create to make one.`)
@@ -1397,7 +1413,7 @@ async function renderRecipes(k){
  // A page of posts at a time, newest first; the next page loads as you scroll near the end (or with Show more).
  let off=0,busy=false,more=false,gen=0,obs=null;
  async function loadPage(L,next){const g=next?gen:++gen,M=$('rmore');if(!next){off=0;more=false}else if(busy)return;busy=true;
-  try{const d=await api(`/recipes?scope=${rScope}${rKind==='all'?'':'&kind='+rKind}&sort=${rKind==='review'?rSort:'new'}&limit=30&offset=${off}&paint=${encodeURIComponent(rPaint)}&q=${encodeURIComponent($('rq').value)}`);
+  try{const d=await api(`/recipes?scope=${rScope}${rKind==='all'?'':'&kind='+rKind}&sort=${rKind==='review'?rSort:'new'}&limit=30&offset=${off}&paint=${encodeURIComponent(rPaint)}${rKind==='review'?`&type=${rType}${rGear?'&gear='+encodeURIComponent(rGear.id):''}`:''}&q=${encodeURIComponent($('rq').value)}`);
    if(g!==gen||!L.isConnected)return;
    const html=d.recipes.map(x=>desk?deskTile(x):cardHTML(x)).join('');
    if(!next)L.innerHTML=html||`<p class="s">${empty()}</p>`;
@@ -1753,10 +1769,13 @@ async function renderEdit(id,kind){
  // A paint page's Write a review link opens it with the paint picked (#/new/review?paint=<key>).
  async function drawReview(){let spec;try{spec=await revSpec()}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
   const m=r.meta;m.aspects={...(m.aspects||{})};m.tags=[...(m.tags||[])];m.used=[...(m.used||[])];m.had=m.had||'';
-  if(!id){const hq=location.hash.match(/[?&]paint=([^&]+)/);let k='';try{k=hq?decodeURIComponent(hq[1]):''}catch(e){}if(BYKEY.get(k))r.paints=[k];r.visibility='public'}
-  let type=m.set?'set':'paint',dupe=null;const bk=id?back:'#/recipes/review';
+  // A paint or gear page's Write a review: #/new/review?paint=<key>, ?gear=<id> or ?type=gear (the /gear list).
+  const hp=n=>{const x=location.hash.match(new RegExp('[?&]'+n+'=([^&]+)'));try{return x?decodeURIComponent(x[1]):''}catch(e){return ''}};
+  if(!id){const k=hp('paint');if(BYKEY.get(k))r.paints=[k];r.visibility='public';const g=hp('gear');
+   if(g){try{const it=(await gearList()).items.find(x=>x.id===g);if(it)m.gear={id:it.id,n:it.n,b:it.b,c:it.c,...(it.pending?{pending:1}:{})}}catch(e){}}}
+  let type=m.gear?'gear':m.set?'set':!id&&hp('type')==='gear'?'gear':'paint',dupe=null,gCat='';const bk=id?back:'#/recipes/review';
   el.innerHTML=`<p><a href="${bk}">← Back</a></p><h1>${id?'Edit your review':'Write a review'}</h1><div class="panel rvform">
-  <section class="rvst1"><h2><span class="rvn">1</span>What are you reviewing?</h2><div class="rvseg" role="radiogroup" aria-label="Product type">${[['paint','A paint'],['set','A paint set']].map(([v,t])=>`<button type="button" role="radio" data-ty="${v}">${t}</button>`).join('')}</div><div id="rvP"></div><p class="s" id="rvDupe" hidden></p></section>
+  <section class="rvst1"><h2><span class="rvn">1</span>What are you reviewing?</h2><div class="rvseg" role="radiogroup" aria-label="Product type">${[['paint','A paint'],['set','A paint set'],['gear','A brush or tool']].map(([v,t])=>`<button type="button" role="radio" data-ty="${v}">${t}</button>`).join('')}</div><div id="rvP"></div><p class="s" id="rvDupe" hidden></p></section>
   <section><h2><span class="rvn">2</span>Your rating</h2><div class="rvsp" id="rvStars" role="radiogroup" aria-label="Stars"></div><p class="s" id="rvStarL"></p>
    <details class="rvdet" open><summary>Rate the details (optional)</summary><div id="rvAsp"></div></details></section>
   <section><h2><span class="rvn">3</span>Photos <span class="s">optional, up to ${DESK_MAX}: the pot, a swatch, a model</span></h2><div id="dPh"></div></section>
@@ -1764,30 +1783,50 @@ async function renderEdit(id,kind){
    <label class="f"><span>Headline</span><input type="text" id="eTitle" maxlength="120" placeholder="e.g. Covers grey in two thin coats"></label>
    <label class="f"><span>Details (optional)</span><textarea id="eBody" maxlength="20000" style="min-height:110px" placeholder="What you painted, what it went over, how you thinned it, anything you'd warn someone about"></textarea></label>
    <div class="f"><span>Quick tags (optional)</span><div class="rvchips" id="rvTags"></div></div>
-   <div class="f"><span>I used it for (optional)</span><div class="rvchips" id="rvUsed"></div></div>
+   <div class="f" id="rvUsedF"><span>I used it for (optional)</span><div class="rvchips" id="rvUsed"></div></div>
    <label class="f"><span>I've had it for</span><select id="rvHad" class="inp"><option value="">Not saying</option>${spec.had.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
-   <div class="f"><span>Who can see it</span><label><input type="radio" name="eVis" value="public"> Public, in Community › Reviews, on the paint's page and on your profile</label><br><label><input type="radio" name="eVis" value="private"> Private, only me</label></div></section>
+   <div class="f"><span>Who can see it</span><label><input type="radio" name="eVis" value="public"> Public, in Community › Reviews, on its own page and on your profile</label><br><label><input type="radio" name="eVis" value="private"> Private, only me</label></div></section>
   <div class="row"><button class="btn pri" id="eSave" type="button">${id?'Save':'Post review'}</button><a class="btn" href="${bk}">Cancel</a><span class="err" id="eErr" role="alert"></span></div></div>`;
-  const prod=()=>type==='set'?(m.set&&m.set.n?{set:m.set}:null):(r.paints[0]&&BYKEY.get(r.paints[0])?{k:r.paints[0]}:null);
-  // Already reviewed this paint? Point to that review instead of letting them write a second one.
-  async function checkDupe(){const D=$('rvDupe');dupe=null;D.hidden=true;const pr=prod();if(!pr||!pr.k)return;
-   try{const x=(await api(`/recipes?scope=mine&kind=review&paint=${encodeURIComponent(pr.k)}&limit=5`)).recipes.find(y=>y.id!==id&&!(y.meta||{}).set);
-    if(x&&prod()?.k===pr.k){dupe=x;D.hidden=false;D.innerHTML=`You've already reviewed this paint. <a href="#/recipe/${esc(x.id)}/edit">Edit that review</a> instead.`}}catch(e){}}
+  const prod=()=>type==='set'?(m.set&&m.set.n?{set:m.set}:null):type==='gear'?(m.gear&&m.gear.id?{gear:m.gear}:null):(r.paints[0]&&BYKEY.get(r.paints[0])?{k:r.paints[0]}:null);
+  const prodP=pr=>rvProd({paints:pr.k?[pr.k]:[],meta:pr.set?{set:pr.set}:pr.gear?{gear:pr.gear}:{}});
+  const same=(a,b)=>!!a&&!!b&&(a.k?a.k===b.k:a.gear&&b.gear?a.gear.id===b.gear.id:false);
+  // Already reviewed this paint or gear? Point to that review instead of letting them write a second one.
+  async function checkDupe(){const D=$('rvDupe');dupe=null;D.hidden=true;const pr=prod();if(!pr||pr.set)return;
+   try{const x=(await api(`/recipes?scope=mine&kind=review&${pr.k?'paint='+encodeURIComponent(pr.k):'gear='+encodeURIComponent(pr.gear.id)}&limit=5`)).recipes.find(y=>y.id!==id&&(pr.gear||!(y.meta||{}).set));
+    if(x&&same(prod(),pr)){dupe=x;D.hidden=false;D.innerHTML=`You've already reviewed this. <a href="#/recipe/${esc(x.id)}/edit">Edit that review</a> instead.`}}catch(e){}}
   function drawProd(){el.querySelectorAll('[data-ty]').forEach(b=>{b.setAttribute('aria-checked',b.dataset.ty===type);b.classList.toggle('on',b.dataset.ty===type)});
-   const box=$('rvP'),pr=prod();
-   if(pr){const P=rvProd({paints:pr.k?[pr.k]:[],meta:pr.set?{set:pr.set}:{}});
-    box.innerHTML=`<div class="rvpick"><span class="rvbig" style="background:${P.h}"></span><span><b>${esc(P.n)}</b><span class="s">${esc(P.sub)}</span></span>${pr.k&&OWN.has(pr.k)?'<span class="rvown">✓ In your collection</span>':''}<button class="btn sm" type="button" id="rvChg">Change</button></div>`;
-    $('rvChg').onclick=()=>{if(type==='set')m.set=null;else r.paints=[];drawProd();drawAsp()};return}
+   const box=$('rvP'),pr=prod();$('rvUsedF').hidden=type==='gear';
+   if(pr){const P=prodP(pr);
+    box.innerHTML=`<div class="rvpick">${P.gear?`<span class="rvbig gic">${P.ic}</span>`:`<span class="rvbig" style="background:${P.h}"></span>`}<span><b>${esc(P.n)}</b><span class="s">${esc(P.sub)}</span></span>${pr.k&&OWN.has(pr.k)?'<span class="rvown">✓ In your collection</span>':''}<button class="btn sm" type="button" id="rvChg">Change</button></div>${pr.gear&&pr.gear.pending?'<p class="s">You suggested this. Until it\'s checked and added to the list, your review shows only to you.</p>':''}`;
+    $('rvChg').onclick=()=>{if(type==='set')m.set=null;else if(type==='gear')m.gear=null;else r.paints=[];drawProd();drawAsp()};return}
+   if(type==='gear'){drawGear(box);return}
    if(type==='paint'){paintSearch(box,()=>[],k=>{r.paints=[k];drawProd();checkDupe()});box.querySelector('input[type=search]').placeholder=`Search ${P.length.toLocaleString()} paints by name or code`;return}
    box.innerHTML=`<input class="inp" type="search" id="rvSQ" placeholder="Search ${SG_SETS.length} boxed sets by name, code or brand"><div class="res" id="rvSR" hidden></div>`;
    const q=$('rvSQ'),R=$('rvSR');q.oninput=()=>{const w=sq(q.value.trim()).split(/\s+/).filter(Boolean);if(!w.length){R.hidden=true;return}
     const hits=SG_SETS.filter(x=>{const h=sq([x.n,x.c||'',x.b].join(' '));return w.every(t=>h.includes(t))}).slice(0,30);R.hidden=false;
     R.innerHTML=hits.map(x=>`<div class="pi" data-si="${SG_SETS.indexOf(x)}"><i style="background:${BYKEY.get(sgSetPaints(x)[0]?.k)?.h||'#999'}"></i><span>${esc(x.n)} <em>${esc(x.b.split(' / ')[0])}${x.c?' · '+esc(x.c):''} · ${sgSetPaints(x).length} paints</em></span></div>`).join('')||'<div class="s" style="padding:6px">No sets match.</div>';
     R.querySelectorAll('[data-si]').forEach(d=>d.onclick=()=>{const x=SG_SETS[+d.dataset.si];m.set={n:x.n,b:x.b,c:x.c||''};drawProd()})};q.focus()}
+  // Gear: kind chips, a search box and the list, with "Not listed? Suggest it" for anything missing.
+  async function drawGear(box){box.innerHTML='<p class="s">Loading the gear list…</p>';let L;try{L=await gearList()}catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+   if(type!=='gear'||prod())return;
+   box.innerHTML=`<div class="rvchips" id="rvGC">${[['','All'],...L.cats.map(([k,t,i])=>[k,i+' '+t])].map(([k,t])=>`<button type="button" data-gc="${k}" class="${k===gCat?'on':''}" aria-pressed="${k===gCat}">${esc(t)}</button>`).join('')}</div>
+    <input class="inp" type="search" id="rvGQ" placeholder="Search ${L.items.length} brushes and tools by name or brand"><div class="res" id="rvGR"></div>
+    ${L.suggest?`<p class="s">Not listed? <button type="button" class="btn sm" id="rvGS">Suggest it</button></p><div class="rvgf" id="rvGF" hidden><label class="f"><span>Name</span><input class="inp" id="rvGN" maxlength="100" placeholder="e.g. Series 7 Miniature"></label><label class="f"><span>Brand</span><input class="inp" id="rvGB" maxlength="60" placeholder="e.g. Winsor & Newton"></label><label class="f"><span>Kind</span><select class="inp" id="rvGK">${L.cats.map(([k,t])=>`<option value="${k}"${k===gCat?' selected':''}>${esc(t)}</option>`).join('')}</select></label><div class="row"><button class="btn pri sm" type="button" id="rvGA">Add and review it</button><span class="err" id="rvGE" role="alert"></span></div><p class="s">It's checked before it shows to everyone. Your review stays visible only to you until then.</p></div>`:'<p class="s">Not listed? Tell us with the Feedback button and we\'ll add it.</p>'}`;
+   const pick=it=>{m.gear={id:it.id,n:it.n,b:it.b,c:it.c,...(it.pending?{pending:1}:{})};drawProd();drawAsp();checkDupe()};
+   const list=()=>{const w=sq($('rvGQ').value.trim()).split(/\s+/).filter(Boolean);
+    const hits=L.items.filter(x=>(!gCat||x.c===gCat)&&w.every(t=>sq(x.n+' '+x.b).includes(t))).sort((a,b)=>(a.b+a.n).localeCompare(b.b+b.n)).slice(0,60);
+    $('rvGR').innerHTML=hits.map(x=>`<div class="pi" data-gi="${esc(x.id)}"><i class="gic">${(GEAR_C[x.c]||GEAR_C.other)[1]}</i><span>${esc(x.n)} <em>${esc(x.b)}${x.pending?' · waiting for approval':''}</em></span></div>`).join('')||'<div class="s" style="padding:6px">Nothing matches. Suggest it below.</div>';
+    $('rvGR').querySelectorAll('[data-gi]').forEach(d=>d.onclick=()=>pick(L.items.find(x=>x.id===d.dataset.gi)))};
+   $('rvGQ').oninput=list;list();
+   $('rvGC').onclick=e=>{const b=e.target.closest('[data-gc]');if(!b)return;gCat=b.dataset.gc;$('rvGC').querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});if($('rvGK')&&gCat)$('rvGK').value=gCat;list()};
+   if($('rvGS'))$('rvGS').onclick=()=>{$('rvGF').hidden=false;$('rvGN').value=$('rvGQ').value.trim();$('rvGN').focus()};
+   if($('rvGA'))$('rvGA').onclick=async()=>{const b=$('rvGA'),E=$('rvGE');E.textContent='';b.disabled=true;
+    try{const d=await api('/gear',{method:'POST',body:{n:$('rvGN').value,b:$('rvGB').value,c:$('rvGK').value}});GEAR_L=null;pick(d.item)}catch(e){E.textContent=e.message;b.disabled=false}}}
   // The star buttons are made once; hovering only recolours them, so a tap always lands on the button it started on.
   $('rvStars').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-label="${i} star${i>1?'s':''}" data-st="${i}">★</button>`).join('');
   function drawStars(n){$('rvStars').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i<n);b.setAttribute('aria-checked',i+1===m.rating)});$('rvStarL').textContent=n?`${n} · ${spec.stars[n]}`:'Tap a star'}
-  function drawAsp(){const S=spec[type];Object.keys(m.aspects).forEach(k=>{if(!S.aspects.some(a=>a[0]===k))delete m.aspects[k]});m.tags=m.tags.filter(k=>S.tags.some(t=>t[0]===k));
+  function drawAsp(){const S={...spec[type]};if(type==='gear')S.tags=S.tags.filter(t=>!t[3]||(m.gear&&t[3].includes(m.gear.c)));
+   Object.keys(m.aspects).forEach(k=>{if(!S.aspects.some(a=>a[0]===k))delete m.aspects[k]});m.tags=m.tags.filter(k=>S.tags.some(t=>t[0]===k));
    $('rvAsp').innerHTML=S.aspects.map(([k,l,h])=>`<div class="rvasp"><span><b>${esc(l)}</b>${h?`<em>${esc(h)}</em>`:''}</span><span class="rvdots" data-a="${k}">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" class="${m.aspects[k]===i?'on':''}" aria-label="${esc(l)} ${i} of 5" aria-pressed="${m.aspects[k]===i}">${i}</button>`).join('')}</span></div>`).join('');
    $('rvTags').innerHTML=S.tags.map(([k,l,pro])=>`<button type="button" class="${pro?'pro':'con'}${m.tags.includes(k)?' on':''}" data-tg="${k}" aria-pressed="${m.tags.includes(k)}">${pro?'+':'−'} ${esc(l)}</button>`).join('')}
   $('rvUsed').innerHTML=spec.used.map(([k,l])=>`<button type="button" class="${m.used.includes(k)?'on':''}" data-us="${k}" aria-pressed="${m.used.includes(k)}">${esc(l)}</button>`).join('');
@@ -1804,14 +1843,14 @@ async function renderEdit(id,kind){
   el.querySelector(`input[name=eVis][value=${r.visibility}]`).checked=true;el.querySelectorAll('input[name=eVis]').forEach(x=>x.onchange=()=>r.visibility=x.value);
   drawProd();drawStars(m.rating||0);drawAsp();drawPh();checkDupe();
   $('eSave').onclick=async()=>{const er=$('eErr'),pr=prod();
-   if(!pr){er.textContent=type==='set'?'Pick the paint set you are reviewing.':'Pick the paint you are reviewing.';return}
-   if(dupe){er.textContent="You've already reviewed this paint. Edit that review instead.";return}
+   if(!pr){er.textContent=type==='set'?'Pick the paint set you are reviewing.':type==='gear'?'Pick the brush or tool you are reviewing.':'Pick the paint you are reviewing.';return}
+   if(dupe){er.textContent="You've already reviewed this. Edit that review instead.";return}
    if(!m.rating){er.textContent='Give it a rating from 1 to 5 stars.';$('rvStars').querySelector('button').focus();return}
    if(busy){er.textContent='Please wait for the photos to finish uploading.';return}
    $('eSave').disabled=true;er.textContent='';
-   const t=r.body.trim().replace(/\s+/g,' '),sum=t.length>300?t.slice(0,297).replace(/\s+\S*$/,'')+'…':t,P=rvProd({paints:pr.k?[pr.k]:[],meta:pr.set?{set:pr.set}:{}});
+   const t=r.body.trim().replace(/\s+/g,' '),sum=t.length>300?t.slice(0,297).replace(/\s+\S*$/,'')+'…':t,P=prodP(pr);
    const b={kind:'review',title:r.title.trim()||P.n,summary:sum,body:r.body,link:'',cover:dph[0]||'',steps:dph.slice(1).map(image=>({title:'',text:'',image,mix:[]})),
-    paints:pr.k?[pr.k]:[],meta:{rating:m.rating,aspects:m.aspects,tags:m.tags,used:m.used,had:m.had,...(pr.set?{set:pr.set}:{})},visibility:r.visibility};
+    paints:pr.k?[pr.k]:[],meta:{rating:m.rating,aspects:m.aspects,tags:m.tags,used:pr.gear?[]:m.used,had:m.had,...(pr.set?{set:pr.set}:{}),...(pr.gear?{gear:{id:pr.gear.id}}:{})},visibility:r.visibility};
    try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});location.hash='#/recipe/'+d.recipe.id}
    catch(e){er.textContent=e.message;$('eSave').disabled=false}}}
  if(r.kind==='challenge')drawChal();else if(r.kind==='desk')drawDesk();else if(r.kind==='review')drawReview();else draw()}
@@ -1952,7 +1991,7 @@ async function renderAdmin(){
  const el=$('v-admin');
  if(!ME?.admin){el.innerHTML='<h1>Moderation</h1><p class="s">Admins only.</p>';return}
  el.innerHTML='<h1>Moderation</h1><p class="s">Loading…</p>';
- let d;try{d=await api('/admin/moderation')}catch(e){el.innerHTML=`<h1>Moderation</h1><p class="err">${esc(e.message)}</p>`;return}
+ let d,G;try{[d,G]=await Promise.all([api('/admin/moderation'),api('/admin/gear').catch(()=>null)])}catch(e){el.innerHTML=`<h1>Moderation</h1><p class="err">${esc(e.message)}</p>`;return}
  const pers=u=>u?`<a href="#/u/${esc(u.id)}">${esc(u.name)}</a>${u.blocked?' <span class="tag dang">blocked</span>':''}${u.unconfirmed?' <span class="tag">email not confirmed</span>':''}`:'';
  const blockBtn=u=>u&&u.id!==ME.id&&u.name!=='(deleted account)'?`<button class="btn sm${u.blocked?'':' dan'}" type="button" data-blk="${esc(u.id)}" data-on="${u.blocked?0:1}">${u.blocked?'Unblock':'Block'} ${esc(u.name)}</button>`:'';
  const where=w=>w.type==='message'?(w.kind==='feedback'?`<a href="#/inbox/${esc(w.id)}/team">feedback conversation</a>`:'private message'):w.type==='chat'?`chat message in <a href="#/chat/${esc(w.id)}?m=${esc(w.msg)}"># ${esc(w.title)}</a>`:w.type==='forum'?`forum thread <a href="#/forum/t/${esc(w.id)}">${esc(w.title)}</a>`:w.type==='icon'?`<a href="#/u/${esc(w.id)}">profile icon</a>`:w.type==='backlog'?`backlog photo: ${esc(w.title)} (<a href="#/u/${esc(w.id)}">owner</a>)`:w.type==='portfolio'?`<a href="#/u/${esc(w.id)}">commission portfolio</a>`:w.type==='swatch'?`painted swatch of ${w.id?`<a href="${esc(w.id)}#swatches">${esc(w.title)}</a>`:esc(w.title)}`:`<a href="#/recipe/${esc(w.id)}">${esc(w.title)}</a> <span class="s">(${esc(w.kind)}, ${esc(w.visibility)})</span>`;
@@ -1976,8 +2015,14 @@ async function renderAdmin(){
   ${r.kind!=='upload'&&r.note?`<div class="steps">${linkify(r.note)}</div>`:''}
   ${r.images.length?`<div class="mgrid">${r.images.map(imgCard).join('')}</div>`:''}
   <div class="row">${r.post?`<button class="btn sm${r.post.hidden?'':' dan'}" type="button" data-fhide="${esc(r.post.id)}" data-on="${r.post.hidden?0:1}">${r.post.hidden?'Restore post':'Remove post'}</button>`:''}${r.chat?`<button class="btn sm${r.chat.hidden?'':' dan'}" type="button" data-chide="${esc(r.chat.id)}" data-on="${r.chat.hidden?0:1}">${r.chat.hidden?'Restore message':'Remove message'}</button>${r.user&&r.user.id!==ME.id?`<button class="btn sm" type="button" data-cmute="${esc(r.user.id)}" data-h="${r.user.muted?0:24}">${r.user.muted?'Lift chat mute':'Mute in chat for a day'}</button>`:''}`:''}${r.swatch?`<button class="btn sm dan" type="button" data-delsw="${esc(r.swatch.id)}">Delete this swatch</button>`:''}${r.kind==='recipe'&&r.target?`<button class="btn sm dan" type="button" data-delrec="${esc(r.target.id)}">Delete this ${esc(r.target.kind)}</button>`:''}${blockBtn(r.user)}<button class="btn sm pri" type="button" data-done>Mark as dealt with</button></div></div>`;
+ // Gear painters suggested for reviews: approve (fixing the name if needed), merge into a listed item, or refuse.
+ const gearCats=Object.entries(GEAR_C),gearCard=g=>`<div class="panel mgear" data-gear="${esc(g.id)}"><div class="row"><input class="inp" data-gf="n" value="${esc(g.n)}" maxlength="100" aria-label="Name"><input class="inp" data-gf="b" value="${esc(g.b)}" maxlength="60" aria-label="Brand" placeholder="Brand"><select class="inp" data-gf="c" aria-label="Kind">${gearCats.map(([k,[t]])=>`<option value="${k}"${k===g.c?' selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <p class="s">Suggested by ${pers(g.user)||'a deleted account'} · ${fmtDate(g.created_at)} · ${g.reviews} review${g.reviews===1?'':'s'} waiting on it</p>
+  <div class="row"><button class="btn sm pri" type="button" data-gok>Approve</button><select class="inp" data-ginto aria-label="Merge into"><option value="">Merge into…</option>${G.items.filter(x=>!x.pending).map(x=>`<option value="${esc(x.id)}">${esc((x.b?x.b+' ':'')+x.n)}</option>`).join('')}</select><button class="btn sm" type="button" data-gmerge>Merge</button><button class="btn sm dan" type="button" data-gno>Refuse</button></div></div>`;
+ const gearHTML=G&&G.suggest?`<h2>Gear suggestions (${G.pending.length})</h2><p class="s">Brushes and tools painters added when writing a review. Until you approve one, its reviews show only to their author. Merging moves its reviews onto the item you pick.</p>${G.pending.map(gearCard).join('')||'<p class="s">Nothing waiting.</p>'}`:'';
  el.innerHTML=`<h1>Moderation</h1>${INFO.messages?'<p><a class="btn" href="#/inbox?team">Read and answer feedback</a></p>':''}<p class="s">Hiding a photo stops it loading for everyone but admins, and you can show it again later. Removing a forum post or chat message hides it from everyone but admins, and you can restore it. Muting someone in chat lets them read but not write until it runs out. Deleting is for good. Blocking an account makes all its recipes private, hides its picture, profile text and comments, and stops it uploading, commenting or sharing.</p>
  <h2>Open reports (${d.reports.length})</h2>${d.reports.map(repCard).join('')||'<p class="s">No open reports.</p>'}
+ ${gearHTML}
  <h2>Newest photos</h2><div class="mgrid">${d.images.map(imgCard).join('')||'<p class="s">No photos yet.</p>'}</div>`;
  const act=async(b,fn)=>{b.disabled=true;try{await fn();renderAdmin()}catch(e){b.disabled=false;b.parentElement.insertAdjacentHTML('beforeend',`<span class="err">${esc(e.message)}</span>`)}};
  // Deleting and blocking ask for a second click.
@@ -1991,6 +2036,10 @@ async function renderAdmin(){
  el.querySelectorAll('[data-chide]').forEach(b=>b.onclick=()=>act(b,()=>api('/chat/messages/'+b.dataset.chide,{method:'PUT',body:{hidden:b.dataset.on==='1'}})));
  el.querySelectorAll('[data-cmute]').forEach(b=>b.onclick=()=>act(b,()=>api('/chat/mutes/'+b.dataset.cmute,{method:'PUT',body:{hours:+b.dataset.h}})));
  el.querySelectorAll('[data-fhide]').forEach(b=>b.onclick=()=>act(b,()=>api('/forum/posts/'+b.dataset.fhide,{method:'PUT',body:{hidden:b.dataset.on==='1'}})));
+ const gOf=b=>b.closest('[data-gear]'),gf=(b,f)=>gOf(b).querySelector(`[data-gf="${f}"]`).value;
+ el.querySelectorAll('[data-gok]').forEach(b=>b.onclick=()=>act(b,()=>api('/admin/gear/'+gOf(b).dataset.gear,{method:'PUT',body:{action:'ok',n:gf(b,'n'),b:gf(b,'b'),c:gf(b,'c')}}).then(()=>{GEAR_L=null})));
+ el.querySelectorAll('[data-gmerge]').forEach(b=>b.onclick=()=>{const into=gOf(b).querySelector('[data-ginto]').value;if(!into){b.parentElement.insertAdjacentHTML('beforeend','<span class="err">Pick an item to merge into.</span>');return}act(b,()=>api('/admin/gear/'+gOf(b).dataset.gear,{method:'PUT',body:{action:'merge',into}}).then(()=>{GEAR_L=null}))});
+ el.querySelectorAll('[data-gno]').forEach(b=>b.onclick=()=>twice(b,'Click again to refuse')&&act(b,()=>api('/admin/gear/'+gOf(b).dataset.gear,{method:'PUT',body:{action:'no'}})));
  el.querySelectorAll('[data-done]').forEach(b=>b.onclick=()=>act(b,()=>api('/admin/reports/'+b.closest('[data-rep]').dataset.rep,{method:'PUT',body:{status:'done'}})))}
 
 /* ---------- painters list ---------- */

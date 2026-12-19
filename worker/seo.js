@@ -10,7 +10,8 @@ import { CRAFT, CRAFT_DATE } from './craft-guides.js';
 import { ARMY, ARMY_FAC, ARMY_SCHEMES } from './army-guides.js';
 import { cardPNG, cardResponse } from './card.js';
 import { paintPhotos, allPaintPhotos, paintSwatches } from './photos.js';
-import { paintReviews } from './reviews.js';
+import { paintReviews, gearReviews, gearStats } from './reviews.js';
+import { GEAR, GEAR_CATS, GEAR_CAT, GEAR_ID } from './gear.js';
 
 const SITE = 'https://paintersdesk.com';
 // The all-brands conversion chart (allChartPage): its address, the colour-match cut-off, the 'closer by colour' gap and the default columns.
@@ -32,7 +33,7 @@ const NAV0 = '<nav class="top"><a href="/">Colour wheel</a><a href="/paints">Pai
 let THEME = { js: '', css: '', nav: NAV0, dlg: '', fabs: '' };
 
 export function isSeoPath(p) {
-  return p === '/sitemap.xml' || p === '/about' || p === '/privacy' || p === '/terms' || p === '/paints' || p.startsWith('/paints/') || p === '/guides' || p.startsWith('/guides/');
+  return p === '/sitemap.xml' || p === '/about' || p === '/privacy' || p === '/terms' || p === '/paints' || p.startsWith('/paints/') || p === '/guides' || p.startsWith('/guides/') || p === '/gear' || p.startsWith('/gear/');
 }
 
 export async function seo(request, env, url) {
@@ -40,7 +41,7 @@ export async function seo(request, env, url) {
   const D = await load(env, url);
   const p = url.pathname.replace(/\/+$/, '') || '/';
   let r;
-  if (p === '/sitemap.xml') r = send(sitemap(D, await allPaintPhotos(env)), 'application/xml; charset=utf-8');
+  if (p === '/sitemap.xml') r = send(sitemap(D, await allPaintPhotos(env), await (async () => { const st = await gearStats(env); return (await gearItems(env)).map(g => g.id).filter(id => st.has(id)); })()), 'application/xml; charset=utf-8');
   else if (p === '/about') r = send(aboutPage(D));
   else if (p === '/privacy' || p === '/terms') r = send(legalPage(await legalSource(env, url, p), p));
   else if (p === '/paints') r = send(indexPage(D));
@@ -61,6 +62,11 @@ export async function seo(request, env, url) {
     return Response.redirect(url.origin + (paint && paint.url ? paint.url : '/paints'), 302);
   }
   else if (p === '/guides') r = send(guidesPage(D));
+  else if (p === '/gear') r = send(gearIndexPage(await gearItems(env), await gearStats(env)));
+  else if (p.startsWith('/gear/')) {
+    const id = p.slice(6), g = GEAR_ID.test(id) && (await gearItems(env)).find(x => x.id === id);
+    r = g ? send(gearPage(g, await gearReviews(env, g.id))) : send(notFound(), 'text/html; charset=utf-8', 404);
+  }
   else if (p === `/guides/${ALL_SLUG}.json` || p === `/guides/${ALL_SLUG}.csv`) {
     // The all-brands chart as data (for its brand picker) or as a spreadsheet. Built once per Worker and kept in the edge cache.
     const f = url.searchParams.get('from') || 'citadel', from = brandBy(D, f), csv = p.endsWith('.csv');
@@ -533,6 +539,7 @@ dialog#swDlg input[type=file]{display:block;margin-top:6px;font:inherit;font-siz
 #swDot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #1b1b1b;pointer-events:none}
 .swcmp{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 12px;font-size:14px}.swcmp span{display:flex;align-items:center;gap:6px}.swcmp i.sw{margin:0}.swcmp em{font-style:normal;color:var(--mut);width:100%}
 /* Reviews on paint pages (reviewsHTML). */
+.gearic{display:grid;place-items:center;font-size:64px;background:var(--card,#fff)}
 .rvs{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:14px 22px;align-items:start;margin:0 0 12px}.rvsc{text-align:center}.rvsc b{display:block;font:700 46px/1 var(--hf,inherit)}.rvsc em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
 .stars{color:#b98a35;letter-spacing:1px;white-space:nowrap}.stars span{color:color-mix(in srgb,var(--ink) 22%,transparent)}
 .rvm{display:grid;grid-template-columns:auto minmax(40px,1fr) 2.4em;gap:4px 8px;align-items:center;font-size:13px;margin:0}.rvm i{display:block;height:7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.rvm i b{display:block;height:100%;background:var(--ink)}.rvm em{font-style:normal;font-weight:700;text-align:right}
@@ -601,7 +608,7 @@ dialog.pd p.err{color:#c4161f;font-size:14px;font-weight:700;margin:0}dialog.pd 
 html:not(.nofab) .totop{bottom:calc(78px + env(safe-area-inset-bottom,0px))}@media (max-width:700px){.fabs{bottom:calc(84px + env(safe-area-inset-bottom,0px))}html:not(.nofab) .totop{bottom:calc(146px + env(safe-area-inset-bottom,0px))}}
 html.native .amz{display:none!important}.legal h2{margin:20px 0 6px}.legal h2:first-child{margin-top:0}.legal p.s{margin:0 0 12px}
 ${THEME.css}</style></head>
-<body><div class="wrap navw">${path === '/' || path === '/about' || path === '/privacy' || path === '/terms' ? THEME.nav : THEME.nav.replace(`data-v="${path.startsWith('/guides') && path !== '/guides/' + ALL_SLUG ? 'guides' : 'list'}"`, '$& class="on"')}</div><div class="wrap">
+<body><div class="wrap navw">${path === '/' || path === '/about' || path === '/privacy' || path === '/terms' || path.startsWith('/gear') ? THEME.nav : THEME.nav.replace(`data-v="${path.startsWith('/guides') && path !== '/guides/' + ALL_SLUG ? 'guides' : 'list'}"`, '$& class="on"')}</div><div class="wrap">
 ${ptabs(path)}${path.startsWith('/paints') ? searchBox(path === '/paints/search' ? q : '') : ''}<nav class="crumbs">${crumbs.map(([n, u], k) => k === crumbs.length - 1 ? esc(n) : `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>
 ${body}
 <footer><p>© 2026 AK Tabletop Studio. Swatch colours are estimates and will differ from the real paints; cross-brand matches are close, never exact.
@@ -674,10 +681,15 @@ const photoAlt = (p, x) => `${p.n} on ${x.title}${x.step ? ', ' + x.step : ''}, 
 // when the database can't be read (the section is left out).
 const starTxt = v => { const f = Math.round(v); return `<span class="stars" aria-label="${v.toFixed(1)} out of 5">${'★'.repeat(f)}<span>${'★'.repeat(5 - f)}</span></span>` };
 function reviewsHTML(p, rv) {
+  const k = encodeURIComponent(p.g + '|' + p.c + '|' + p.n);
+  return reviewsBlock(p.n, rv, `paint=${k}`, 'coverage, flow, finish and the pot');
+}
+// The Reviews section of a paint or gear page. q: the app address part naming the product (paint=<key> or gear=<id>).
+function reviewsBlock(name, rv, q, what) {
   if (!rv) return '';
-  const k = encodeURIComponent(p.g + '|' + p.c + '|' + p.n), bar = (l, w, v) => `<span>${l}</span><i><b style="width:${Math.round(w)}%"></b></i><em>${v}</em>`;
-  const btns = `<p class="pbtns"><a class="btn" href="/#/new/review?paint=${k}" rel="nofollow">＋ Write a review</a>${rv.n > 2 ? ` <a class="btn" href="/#/recipes/review?paint=${k}">See all ${rv.n} reviews</a>` : ''}</p>`;
-  if (!rv.n) return `<section class="panel" id="reviews"><h2>Reviews of ${esc(p.n)}</h2><p class="s">No reviews of ${esc(p.n)} yet. If you've used it, tell other painters how it went: coverage, flow, finish and the pot.</p>${btns}</section>`;
+  const p = { n: name }, bar = (l, w, v) => `<span>${l}</span><i><b style="width:${Math.round(w)}%"></b></i><em>${v}</em>`;
+  const btns = `<p class="pbtns"><a class="btn" href="/#/new/review?${q}" rel="nofollow">＋ Write a review</a>${rv.n > 2 ? ` <a class="btn" href="/#/recipes/review?${q}">See all ${rv.n} reviews</a>` : ''}</p>`;
+  if (!rv.n) return `<section class="panel" id="reviews"><h2>Reviews of ${esc(p.n)}</h2><p class="s">No reviews of ${esc(p.n)} yet. If you've used it, tell other painters how it went: ${what}.</p>${btns}</section>`;
   const top = x => `<li>${starTxt(x.rating)} <b><a href="/#/recipe/${encodeURIComponent(x.id)}">${esc(x.title)}</a></b>${x.owned ? '<span class="own">✓ Owns it</span>' : ''}${x.summary ? `<p>${esc(x.summary)}</p>` : ''}<p>by <a href="/#/u/${encodeURIComponent(x.author_id)}">${esc(x.author)}</a> · ${x.votes} found it helpful</p></li>`;
   return `<section class="panel" id="reviews"><h2>Reviews of ${esc(p.n)}</h2>
 <div class="rvs"><div class="rvsc"><b>${rv.avg.toFixed(1)}</b><div>${starTxt(rv.avg)}<em>from ${rv.n} painter${rv.n === 1 ? '' : 's'}</em></div></div>
@@ -2176,7 +2188,8 @@ function bestBrushesPage(D, g) {
 <ul class="m u">${x.rows.map(([n, h, t, l, src]) => `<li><b>${n}</b><em>${h} · ${l}</em>${t}${src ? ` <a href="${src}" rel="nofollow noopener" target="_blank">Source</a>` : ''}</li>`).join('')}</ul></section>`;
   const body = `<h1>${esc(title)}</h1>
 <div class="prose"><p>There is no single best brush. There is a best brush for each job, and a good kit is a mix of cheap and expensive. Below are well-known brushes that miniature painters use, grouped by job. For what the hair types and shapes mean, see <a href="/guides/miniature-paint-brushes">brush types for miniature painting</a>.</p>
-<p><b>How we picked.</b> We only list brushes whose hair, sizes or purpose we could check on the maker's page or a stockist's listing, linked as the source. Price levels compare the brushes with each other; we don't give prices, because they change and differ by country. The Painters Desk doesn't sell brushes and earns nothing from these links. Brush names are trademarks of their makers.</p></div>
+<p><b>How we picked.</b> We only list brushes whose hair, sizes or purpose we could check on the maker's page or a stockist's listing, linked as the source. Price levels compare the brushes with each other; we don't give prices, because they change and differ by country. The Painters Desk doesn't sell brushes and earns nothing from these links. Brush names are trademarks of their makers.</p>
+<p>Want to know what other painters think of a brush? <a href="/gear">Brushes and gear</a> has star ratings and reviews from painters on this site.</p></div>
 
 <section class="panel prose"><h2>A good first kit</h2><ol>
 <li><b>One kolinsky or good synthetic-blend round, size 1 or 2,</b> for layering, highlights and detail. Look after it.</li>
@@ -2429,8 +2442,43 @@ export async function pageNotFound(request, env, url) {
 }
 
 // ph: paint key -> its community photos (worker/photos.js), listed as image entries on that paint's page.
-function sitemap(D, ph = new Map()) {
-  const u = ['/', '/about', '/paints', '/guides', ...GUIDES.map(g => '/guides/' + g.slug), ...(PALS.length ? ['/guides/palettes', ...PALS.map(x => '/guides/palettes/' + x.s)] : []), ...D.brands.map(b => '/paints/' + b.slug), ...D.brands.flatMap(b => b.paints.map(paintUrl)),
+/* ---------- gear (worker/gear.js) ---------- */
+// The gear painters can review: the curated list plus suggestions an admin approved (table gear, migration 0034).
+async function gearItems(env) {
+  let extra = [];
+  try { extra = (await env.DB.prepare("SELECT id, name AS n, brand AS b, cat AS c FROM gear WHERE status = 'ok'").all()).results; } catch { /* before migration 0034 */ }
+  return [...GEAR, ...extra];
+}
+const gearName = g => (g.b ? g.b + ' ' : '') + g.n;
+// /gear: every item by kind, with its stars when it has reviews. Items with reviews come first in each kind.
+function gearIndexPage(items, stats) {
+  const title = 'Miniature painting brushes, airbrushes and tools: painter reviews';
+  const desc = 'Star ratings and reviews from miniature painters of brushes, drybrushes, airbrushes, compressors, wet palettes, painting handles, clippers and hobby knives.';
+  const li = g => { const st = stats.get(g.id); return `<li><a href="/gear/${g.id}"><b>${esc(g.n)}</b></a><em>${esc(g.b)}${st ? ` · ${starTxt(st.avg)} ${st.avg.toFixed(1)} from ${st.n}` : ''}</em></li>` };
+  const cat = ([k, t, i]) => { const list = items.filter(g => g.c === k).sort((a, b) => (stats.get(b.id)?.n || 0) - (stats.get(a.id)?.n || 0) || gearName(a).localeCompare(gearName(b)));
+    return list.length ? `<section class="panel"><h2>${i} ${esc(t)}</h2><ul class="m">${list.map(li).join('')}</ul></section>` : '' };
+  const body = `<h1>Brushes and gear</h1><p>What miniature painters think of the brushes and tools they use. Tap an item to read its reviews or write your own. Not listed? Suggest it when you write a review, and it's added once checked.</p>
+<p class="pbtns"><a class="btn" href="/#/new/review?type=gear" rel="nofollow">＋ Review your gear</a> <a class="btn" href="/#/recipes/review?type=gear">All gear reviews</a> <a class="btn" href="/guides/best-brushes-for-miniature-painting">Best brushes guide</a></p>
+<div class="grid">${GEAR_CATS.map(cat).join('')}</div>`;
+  return page({ title, desc, path: '/gear', body, crumbs: [['Gear', '/gear']], ld: [webPage('/gear', title, desc, 'CollectionPage')] });
+}
+// /gear/<id>: one item and its reviews. Search engines only get it once someone has reviewed it.
+function gearPage(g, rv) {
+  const C = GEAR_CAT.get(g.c) || GEAR_CAT.get('other'), name = gearName(g), path = '/gear/' + g.id;
+  const title = `${name} review: ratings from miniature painters`;
+  const desc = rv && rv.n ? `${name} is rated ${rv.avg.toFixed(1)} out of 5 by ${rv.n} miniature painter${rv.n === 1 ? '' : 's'} on The Painters Desk. Read what they say about it.`
+    : `Reviews of the ${name} from miniature painters on The Painters Desk.`;
+  const what = { brush: 'how it holds a point, how long it lasted and what you used it for', drybrush: 'how soft it is and how it lasts', airbrush: 'spray, cleaning and clogging', compressor: 'noise, pressure and reliability', cutter: 'how clean it cuts and how long it stays sharp' }[g.c] || 'how well it works and whether it lasted';
+  const body = `<h1>${esc(name)}</h1><div class="panel hero"><div class="big gearic" aria-hidden="true">${C.i}</div><dl><dt>Brand</dt><dd>${esc(g.b || 'Not given')}</dd><dt>Kind</dt><dd><a href="/gear">${esc(C.t)}</a></dd></dl></div>
+${reviewsBlock(name, rv, `gear=${encodeURIComponent(g.id)}`, what)}
+<p><a href="/gear">← All brushes and gear</a></p>`;
+  const html = page({ title, desc, path, body, crumbs: [['Gear', '/gear'], [name, path]], ld: [webPage(path, title, desc)] });
+  return rv && rv.n ? html : html.replace('<meta name="description"', '<meta name="robots" content="noindex, follow"><meta name="description"');
+}
+
+// gear: ids of gear with reviews (their pages are noindex until then).
+function sitemap(D, ph = new Map(), gear = []) {
+  const u = ['/', '/about', '/paints', '/guides', '/gear', ...gear.filter(id => GEAR_ID.test(id)).map(id => '/gear/' + id), ...GUIDES.map(g => '/guides/' + g.slug), ...(PALS.length ? ['/guides/palettes', ...PALS.map(x => '/guides/palettes/' + x.s)] : []), ...D.brands.map(b => '/paints/' + b.slug), ...D.brands.flatMap(b => b.paints.map(paintUrl)),
     '/paints/colour-standards', ...standards(D).map(x => '/paints/colour-standards/' + x.slug), ...keptVsUrls(D)];
   const imgs = new Map();
   for (const b of D.brands) for (const q of b.paints) { const a = ph.get(q.g + '|' + q.c + '|' + q.n); if (a) imgs.set(paintUrl(q), a); }
