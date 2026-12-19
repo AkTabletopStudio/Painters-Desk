@@ -54,7 +54,9 @@ const scanEanOk=s=>{if(!/^\d{13}$/.test(s))return false;let t=0;for(let i=0;i<12
 // CSV import's matcher, so a barcode for a paint we don't list says so instead of guessing.
 let SCAN_BCP=null;const scanBcLoad=()=>SCAN_BCP||(SCAN_BCP=scanLoad('scan/barcodes.js').catch(()=>{SCAN_BCP=null}));
 function scanCode(raw){const s=String(raw||'').replace(/\D/g,''),e=s.length===12?'0'+s:s,B=window.SCAN_BC&&SCAN_BC[e];
- if(B){const r=csvMatch(B[0],B[2],B[1],B[3]);return Object.assign(r,{lbl:B[0]+' '+B[2]})}
+ if(B){const r=csvMatch(B[0],B[2],B[1],B[3]),one=r.s==='pick'&&B[3]?r.l.filter(p=>GL[p.g]===B[3]):[];
+  // A barcode is one product, so when a name repeats across ranges (Army Painter Matt Black) its range settles it.
+  if(one.length===1)Object.assign(r,{s:'ok',l:one});return Object.assign(r,{lbl:B[0]+' '+B[2]})}
  const v=/^8429551(\d{5})\d$/.exec(s);
  if(v&&scanEanOk(s)){const c=v[1],X=csvIndex(),bi=3,l=[...new Set([...(X.cd.get(c)||[]),...P.filter(p=>!p.mix&&BR_OF[p.g]===bi&&csvCode(p.c).startsWith(c)&&csvCode(p.c).length>c.length)])].filter(p=>BR_OF[p.g]===bi);
   return l.length?{s:l.length===1?'ok':'pick',l,bi,code:c.slice(0,2)+'.'+c.slice(2)}:{s:'none',l:[],bi,code:c.slice(0,2)+'.'+c.slice(2)}}
