@@ -208,6 +208,8 @@ async function route(request, env, url) {
     if (m === 'PUT') return saveBacklog(request, env, r[1]);
     if (m === 'DELETE') return deleteBacklog(request, env, r[1]);
   }
+  if (p === '/api/me/gear' && m === 'GET') return getMyGear(request, env);
+  if ((r = p.match(/^\/api\/me\/gear\/([\w-]+)$/)) && (m === 'PUT' || m === 'DELETE')) return setMyGear(request, env, r[1], m === 'PUT');
   if (p === '/api/custom' && m === 'GET') return getCustom(request, env);
   if (p === '/api/custom' && m === 'POST') return saveCustom(request, env, null);
   if ((r = p.match(/^\/api\/custom\/([\w-]+)$/))) {
@@ -999,6 +1001,7 @@ async function deleteAccount(request, env) {
     env.DB.prepare('DELETE FROM collection WHERE user_id = ?').bind(u.id),
     ...(await hasSchema(env, 'collection_backups') ? [env.DB.prepare('DELETE FROM collection_backups WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'backlog') ? [env.DB.prepare('DELETE FROM backlog WHERE user_id = ?').bind(u.id)] : []),
+    ...(await hasSchema(env, 'my_gear') ? [env.DB.prepare('DELETE FROM my_gear WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'custom_paints') ? [env.DB.prepare('DELETE FROM custom_paints WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'paint_swatches') ? [env.DB.prepare('DELETE FROM paint_swatches WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasCommissions(env) ? [
@@ -1482,8 +1485,10 @@ async function putWheel(request, env) {
 
 /* ---------- recipes & tutorials ---------- */
 
-// A paint review's badge: the reviewer has that paint ticked in My collection. Worked out when read, so it can't go stale.
-const OWNED = "(r.kind = 'review' AND EXISTS (SELECT 1 FROM collection oc WHERE oc.user_id = r.user_id AND oc.paint_key = json_extract(r.paints, '$[0]'))) AS owned";
+// A review's badge: the reviewer has that paint ticked in My collection, or that gear ticked in My gear (once migration 0035
+// is applied). Worked out when read, so it can't go stale.
+const owned = async env => `(r.kind = 'review' AND (EXISTS (SELECT 1 FROM collection oc WHERE oc.user_id = r.user_id AND oc.paint_key = json_extract(r.paints, '$[0]'))${
+  await hasSchema(env, 'my_gear') ? " OR EXISTS (SELECT 1 FROM my_gear og WHERE og.user_id = r.user_id AND og.gear_id = json_extract(r.meta, '$.gear.id'))" : ''})) AS owned`;
 const recipeOut = r => ({
   id: r.id, kind: r.kind, title: r.title, summary: r.summary, body: r.body, link: r.link,
   paints: JSON.parse(r.paints || '[]'), steps: JSON.parse(r.steps || '[]'), cover: r.cover || '', meta: JSON.parse(r.meta || '{}'), visibility: r.visibility, created_at: r.created_at, updated_at: r.updated_at,
@@ -1563,11 +1568,31 @@ async function adminGearAct(request, env, id) {
   } else if (b.action === 'merge') {
     const into = await findGear(env, b.into, { admin: true });
     if (!into || into.pending || into.id === id) throw new HttpError(400, 'Pick a listed item to merge into');
-    await env.DB.batch([setCopy(id, into), env.DB.prepare("UPDATE gear SET status = 'no', merged_into = ? WHERE id = ?").bind(into.id, id)]);
+    await env.DB.batch([setCopy(id, into), env.DB.prepare("UPDATE gear SET status = 'no', merged_into = ? WHERE id = ?").bind(into.id, id),
+      ...(await hasSchema(env, 'my_gear') ? [env.DB.prepare('UPDATE OR IGNORE my_gear SET gear_id = ? WHERE gear_id = ?').bind(into.id, id), env.DB.prepare('DELETE FROM my_gear WHERE gear_id = ?').bind(id)] : [])]);
   } else if (b.action === 'no') {
     await env.DB.prepare("UPDATE gear SET status = 'no' WHERE id = ?").bind(id).run();
   } else throw new HttpError(400, 'Unknown action');
   return json({ ok: true });
+}
+
+/* ---------- my gear (migration 0035) ---------- */
+// The gear a painter owns: ids from the gear list. Until the migration is applied, GET says unavailable and the page explains it.
+async function getMyGear(request, env) {
+  const u = await requireUser(request, env);
+  if (!await hasSchema(env, 'my_gear')) return json({ ids: [], unavailable: true });
+  return json({ ids: (await env.DB.prepare('SELECT gear_id FROM my_gear WHERE user_id = ? ORDER BY added_at').bind(u.id).all()).results.map(x => x.gear_id) });
+}
+// Tick (on) or untick one item. Both are idempotent, so a retried or repeated request ends in the same state.
+async function setMyGear(request, env, id, on) {
+  const u = await requireUser(request, env);
+  if (!await hasSchema(env, 'my_gear')) throw new HttpError(503, 'My gear isn\'t switched on yet');
+  if (!GEAR_ID.test(id)) throw new HttpError(400, 'That gear isn\'t on the list');
+  if (on) {
+    if (!(await gearList(env, u.id)).items.some(x => x.id === id)) throw new HttpError(400, 'That gear isn\'t on the list');
+    await env.DB.prepare('INSERT OR IGNORE INTO my_gear (user_id, gear_id, added_at) VALUES (?, ?, ?)').bind(u.id, id, now()).run();
+  } else await env.DB.prepare('DELETE FROM my_gear WHERE user_id = ? AND gear_id = ?').bind(u.id, id).run();
+  return json({ ok: true, id, on });
 }
 
 async function listRecipes(request, env, url) {
@@ -1616,7 +1641,7 @@ async function listRecipes(request, env, url) {
   const rows = (await env.DB.prepare(
     `SELECT r.*, u.name AS author_name, ${AVATAR} AS author_avatar,
        (SELECT COUNT(*) FROM comments c WHERE c.recipe_id = r.id) AS comment_count,
-       (SELECT COUNT(*) FROM votes v WHERE v.recipe_id = r.id) AS vote_count, ${OWNED}
+       (SELECT COUNT(*) FROM votes v WHERE v.recipe_id = r.id) AS vote_count, ${await owned(env)}
      FROM ${from} JOIN users u ON u.id = r.user_id WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${limit + 1} OFFSET ${offset}`
   ).bind(...args).all()).results;
   return json({ recipes: rows.slice(0, limit).map(r => ({ ...listItem(r), saved: scope === 'saved' })), more: rows.length > limit });
@@ -1653,7 +1678,7 @@ async function loadRecipe(env, id, viewer = null) {
     `SELECT r.*, u.name AS author_name, ${AVATAR} AS author_avatar,
        (SELECT COUNT(*) FROM votes v WHERE v.recipe_id = r.id) AS vote_count,
        EXISTS (SELECT 1 FROM votes v WHERE v.recipe_id = r.id AND v.user_id = ?1) AS voted,
-       EXISTS (SELECT 1 FROM saves s WHERE s.recipe_id = r.id AND s.user_id = ?1) AS saved, ${OWNED}
+       EXISTS (SELECT 1 FROM saves s WHERE s.recipe_id = r.id AND s.user_id = ?1) AS saved, ${await owned(env)}
      FROM recipes r JOIN users u ON u.id = r.user_id WHERE r.id = ?2`
   ).bind(viewer || '', id).first();
 }

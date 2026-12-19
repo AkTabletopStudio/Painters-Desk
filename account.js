@@ -20,7 +20,7 @@ const ownSet=ks=>new Set(ks.map(k=>RENAMED[k]||k).filter(k=>BYKEY.has(k)));
 // Water is a tutorial-only mix item (for thinning, washes and glazes). It isn't a paint, so it never goes on the wheel or in collections.
 const WATER={k:'water',n:'Water',h:'linear-gradient(#f2fbff,#a9d6ee)'};
 const mixP=k=>k===WATER.k?WATER:BYKEY.get(k);
-const VIEWS=['welcome','changelog','palettes','wheel','paints','recipes','recipe','edit','account','profile','reset','admin','painters','inbox','people','forum','testing','backlog','notes'];
+const VIEWS=['welcome','changelog','palettes','wheel','paints','recipes','recipe','edit','account','profile','reset','admin','painters','inbox','people','forum','testing','backlog','mygear','notes'];
 let ME=null,INFO=null,API=false;
 // Saved mixes (My mix paints): loaded with the collection, handed to the wheel (app.js pdSetMixes). MIXOK is false until migration 0020 is live.
 let MIXES=[],MIXOK=false;window.pdMixOK=()=>MIXOK;
@@ -316,7 +316,7 @@ function route(){
  VIEWS.forEach(n=>$('v-'+n).hidden=n!==view);delete document.documentElement.dataset.boot;
  countHit(view==='recipe'&&id?'#/recipe/'+id:'#/'+view);
  const full=view==='wheel'||view==='paints';$('footFull').hidden=!full;$('footShort').hidden=full;
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||(a.dataset.v==='list'&&(view==='paints'||view==='backlog'))||(a.dataset.v==='recipes'&&(view==='recipe'||view==='edit'||view==='painters'||view==='people'||view==='palettes'))));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||(a.dataset.v==='list'&&(view==='paints'||view==='backlog'||view==='mygear'))||(a.dataset.v==='recipes'&&(view==='recipe'||view==='edit'||view==='painters'||view==='people'||view==='palettes'))));
  if(view==='welcome')renderWelcome();
  else if(view==='palettes')window.pdPalettes&&pdPalettes(id);
  else if(view==='paints')renderPaints();
@@ -333,6 +333,7 @@ function route(){
  else if(view==='forum')renderForum(id,sub);
  else if(view==='testing')renderTesting();
  else if(view==='backlog')renderBacklog();
+ else if(view==='mygear')renderMyGear();
  else if(view==='notes')renderNotes();
  if(view!=='wheel')scrollTo(0,0)}
 addEventListener('hashchange',route);
@@ -929,13 +930,13 @@ function stStep2(){const el=$('pst2');if(!el)return;const on=stGet()==='go'&&OWN
  $('st2X').onclick=()=>{stSet('done');el.hidden=true}}
 
 // Paints sub-tabs, the same strip worker/seo.js puts on /paints and /guides/conversion-chart.
-// My collection holds two sides, Paints (#/paints) and Models (the backlog, #/backlog), switched by a small toggle.
+// My collection holds three sides, Paints (#/paints), Models (the backlog, #/backlog) and Gear (#/mygear), switched by a small toggle.
 // #/collection opens the side used last (pd-col), so the tab and the Paints nav button go back to where you were.
 const PTABS='<nav class="ctabs ptabs" aria-label="Paints"><a href="/paints">All paints</a><a href="#/collection" class="on" aria-current="page">My collection</a><a href="/guides/conversion-chart">Conversion chart</a></nav>';
 function colTabs(side){try{localStorage.setItem('pd-col',side)}catch(e){}
  const b=(s,h,l)=>`<a class="btn${s===side?' pri" aria-current="page':''}" href="${h}">${l}</a>`;
- return PTABS+`<div class="colh"><h1>My collection</h1><span class="seg coltg" role="group" aria-label="Show in my collection">${b('paints','#/paints','Paints')}${b('models','#/backlog','Models')}</span></div>`}
-const colSide=()=>{try{return localStorage.getItem('pd-col')==='models'?'#/backlog':'#/paints'}catch(e){return '#/paints'}};
+ return PTABS+`<div class="colh"><h1>My collection</h1><span class="seg coltg" role="group" aria-label="Show in my collection">${b('paints','#/paints','Paints')}${b('models','#/backlog','Models')}${b('gear','#/mygear','Gear')}</span></div>`}
+const colSide=()=>{try{return{models:'#/backlog',gear:'#/mygear'}[localStorage.getItem('pd-col')]||'#/paints'}catch(e){return '#/paints'}};
 // Suggested paints for the last collection seen, so going back to the Paints tab doesn't work them out again.
 let SUGC=null,SUGT=0;
 let OWC=new Set();try{OWC=new Set(JSON.parse(localStorage.getItem('pd-owc')||'[]'))}catch(e){}
@@ -1240,6 +1241,36 @@ function renderBacklog(){
  $('blQ').oninput=draw;$('blGs').onchange=()=>{try{localStorage.setItem('pd-blg',$('blGs').value)}catch(e){}draw()};$('blH').onchange=()=>{try{localStorage.setItem('pd-blh',$('blH').checked?'1':'0')}catch(e){}draw()};
  draw()}
 const blTabs=()=>colTabs('models');
+
+/* ---------- my gear (#/mygear, migration 0035) ---------- */
+// The Gear side of My collection: tick the brushes, airbrushes and tools you own (ids from the gear list). Owned gear gives
+// your reviews of it the ✓ In their collection badge. MYGW holds the state last asked for per id; one request per id is in
+// flight at a time and the next goes once it answers, so a slow answer can't undo a later tick.
+let MYG=null,MYGU='',MYGL=null,MYGOFF=false;const MYGW=new Map(),MYGB=new Set();
+const mgBy=xs=>Object.keys(GEAR_C).map(k=>[k,xs.filter(x=>(GEAR_C[x.c]?x.c:'other')===k).sort((a,b)=>(a.b+a.n).localeCompare(b.b+b.n))]).filter(([,v])=>v.length);
+function renderMyGear(){
+ const el=$('v-mygear'),T=colTabs('gear');
+ if(!ME){el.innerHTML=T+'<p>Tick the brushes, airbrushes and tools you own. Your reviews of them then show that you own them.</p>'+signInLink('Your gear is saved to your account.');return}
+ if(!MYG||MYGU!==ME.id){const u=ME.id;el.innerHTML=T+'<p class="s">Loading…</p>';Promise.all([gearList(),api('/me/gear')]).then(([L,r])=>{if(ME?.id!==u)return;MYGU=u;MYGL=L;MYG=new Set(r.ids);MYGOFF=!!r.unavailable;if(!$('v-mygear').hidden)renderMyGear()}).catch(e=>{el.innerHTML=T+`<p class="err">${esc(e.message)}</p>`});return}
+ if(MYGOFF){el.innerHTML=T+'<p class="s">My gear is almost ready and will switch on shortly. Please check back soon.</p>';return}
+ el.innerHTML=T+`<div class="panel mgown" id="mgOwn"></div>
+ <div class="panel"><h2>Add gear</h2><div class="blfil"><input id="mgQ" type="search" class="inp" placeholder="Search brushes, airbrushes and tools" autocomplete="off"></div><p class="err" id="mgErr" role="alert"></p>
+ <div id="mgL">${mgBy(MYGL.items).map(([k,xs])=>`<section class="mgk"><h3>${GEAR_C[k][1]} ${esc(GEAR_C[k][0])}</h3><div class="mgrs">${xs.map(x=>`<button type="button" class="mgr" data-mg="${esc(x.id)}" data-q="${esc((x.b+' '+x.n).toLowerCase())}" aria-pressed="false"><i class="mgc"></i><span>${esc(x.n)} <em>${esc(x.b)}${x.pending?' · waiting for approval':''}</em></span></button>`).join('')}</div></section>`).join('')}</div>
+ <p class="s" id="mgNone" hidden>Nothing matches.</p>${MYGL.suggest?'<p class="s">Not listed? <a href="#/new/review?type=gear">Suggest it</a> when you write a review.</p>':''}</div>`;
+ const rows=[...el.querySelectorAll('[data-mg]')],secs=[...el.querySelectorAll('.mgk')];
+ rows.forEach(mgRow);mgOwn();
+ $('mgQ').oninput=()=>{const w=$('mgQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);rows.forEach(r=>r.hidden=!w.every(t=>r.dataset.q.includes(t)));
+  let any=false;secs.forEach(x=>{const v=x.querySelector('.mgr:not([hidden])');x.hidden=!v;any=any||!!v});$('mgNone').hidden=any};
+ $('mgL').onclick=e=>{const b=e.target.closest('[data-mg]');if(!b)return;const id=b.dataset.mg,on=!MYG.has(id);$('mgErr').textContent='';
+  on?MYG.add(id):MYG.delete(id);mgRow(b);mgOwn();MYGW.set(id,on);mgSync(id)}}
+function mgRow(b){const on=MYG.has(b.dataset.mg);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+function mgOwn(){const box=$('mgOwn');if(!box)return;const own=MYGL.items.filter(x=>MYG.has(x.id));
+ box.innerHTML=`<h2>Your gear${own.length?` <span class="s">${plural(own.length,'item')}</span>`:''}</h2>`+(own.length?mgBy(own).map(([k,xs])=>`<h3 class="mgh">${GEAR_C[k][1]} ${esc(GEAR_C[k][0])}</h3>${xs.map(x=>`<div class="mgo"><span>${x.pending?`<b>${esc(x.n)}</b>`:`<a href="/gear/${esc(x.id)}"><b>${esc(x.n)}</b></a>`} <span class="s">${esc(x.b)}</span></span><a class="btn sm" href="#/new/review?gear=${esc(x.id)}">Review</a></div>`).join('')}`).join('')
+  :'<p class="s">Nothing here yet. Tick the brushes, airbrushes and tools you own below. Your reviews of them then show ✓ In their collection.</p>')}
+function mgSync(id){if(MYGB.has(id))return;const on=MYGW.get(id);MYGB.add(id);
+ api('/me/gear/'+encodeURIComponent(id),{method:on?'PUT':'DELETE'}).then(()=>{MYGB.delete(id);if(MYGW.get(id)!==on)mgSync(id)}).catch(e=>{MYGB.delete(id);if(MYGW.get(id)!==on)return mgSync(id);
+  MYGW.set(id,!on);!on?MYG.add(id):MYG.delete(id);const b=document.querySelector(`#mgL [data-mg="${CSS.escape(id)}"]`);if(b)mgRow(b);mgOwn();
+  const x=MYGL.items.find(y=>y.id===id),E=$('mgErr');if(E)E.textContent=`Couldn't save ${x?x.n:'that'}: ${e.message}`})}
 function blRowHTML(x){const fin=x.stages.based>=x.qty,nx=BL_ST.findIndex(([k])=>x.stages[k]>0);
  return `<div class="bli${fin?' fin':''}${x.photo?' hasph':''}">${x.photo?`<a class="blpa" href="${imgURL(x.photo)}" data-big="${esc(x.photo)}" target="_blank" rel="noopener" title="Show the photo"><img class="blph" src="${imgURL(x.photo)}" alt="${esc(x.name)}" loading="lazy"></a>`:''}<div class="blt"><b>${esc(x.name)}</b>${x.qty>1?` <span class="tag">×${x.qty}</span>`:''}${x.recipe?` <a class="tag" href="#/recipe/${esc(x.recipe)}">Tutorial / recipe →</a>`:''}</div>
  ${blBar(x.stages,x.qty)}<div class="s blsx">${esc(blStTxt(x.stages))}</div>
@@ -1797,7 +1828,7 @@ async function renderEdit(id,kind){
   function drawProd(){el.querySelectorAll('[data-ty]').forEach(b=>{b.setAttribute('aria-checked',b.dataset.ty===type);b.classList.toggle('on',b.dataset.ty===type)});
    const box=$('rvP'),pr=prod();$('rvUsedF').hidden=type==='gear';
    if(pr){const P=prodP(pr);
-    box.innerHTML=`<div class="rvpick">${P.gear?`<span class="rvbig gic">${P.ic}</span>`:`<span class="rvbig" style="background:${P.h}"></span>`}<span><b>${esc(P.n)}</b><span class="s">${esc(P.sub)}</span></span>${pr.k&&OWN.has(pr.k)?'<span class="rvown">✓ In your collection</span>':''}<button class="btn sm" type="button" id="rvChg">Change</button></div>${pr.gear&&pr.gear.pending?'<p class="s">You suggested this. Until it\'s checked and added to the list, your review shows only to you.</p>':''}`;
+    box.innerHTML=`<div class="rvpick">${P.gear?`<span class="rvbig gic">${P.ic}</span>`:`<span class="rvbig" style="background:${P.h}"></span>`}<span><b>${esc(P.n)}</b><span class="s">${esc(P.sub)}</span></span>${pr.k&&OWN.has(pr.k)||pr.gear&&MYG&&MYG.has(pr.gear.id)?'<span class="rvown">✓ In your collection</span>':''}<button class="btn sm" type="button" id="rvChg">Change</button></div>${pr.gear&&pr.gear.pending?'<p class="s">You suggested this. Until it\'s checked and added to the list, your review shows only to you.</p>':''}`;
     $('rvChg').onclick=()=>{if(type==='set')m.set=null;else if(type==='gear')m.gear=null;else r.paints=[];drawProd();drawAsp()};return}
    if(type==='gear'){drawGear(box);return}
    if(type==='paint'){paintSearch(box,()=>[],k=>{r.paints=[k];drawProd();checkDupe()});box.querySelector('input[type=search]').placeholder=`Search ${P.length.toLocaleString()} paints by name or code`;return}

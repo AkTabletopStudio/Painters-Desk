@@ -477,6 +477,11 @@ dialog.pqd{background:linear-gradient(var(--card),var(--card)),var(--bg);max-wid
 .ctl{margin:0 0 6px}
 /* Top nav: the same buttons on every page. seo.js copies this and the themes below onto the paint and guide pages.
    On phones the sections become a tab bar fixed to the bottom of the screen, as in most phone apps. */
+/* My gear (#/mygear) */
+.mgh,.mgk h3{font-size:15px;margin:14px 0 6px}.mgown h2{margin:0 0 4px}.mgown h2 .s{font-size:15px;margin-left:6px}.mgo{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--fg) 15%,transparent)}.mgo>span{flex:1;min-width:0}.mgo .btn{flex:none}
+.mgrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}.mgr{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;text-align:left;font:inherit;font-size:14px;color:var(--fg);background:var(--card);border:2px solid var(--ink);border-radius:12px;cursor:pointer}.mgr[hidden],.mgk[hidden]{display:none}
+.mgr em{color:var(--mut);font-style:normal;font-size:12px}.mgc{flex:none;display:grid;place-items:center;width:22px;height:22px;box-sizing:border-box;border:2px solid var(--ink);border-radius:6px;font-style:normal;font-weight:700;line-height:1}
+.mgr.on{background:color-mix(in srgb,#2f7a5d 14%,var(--card))}.mgr.on .mgc{background:#2f7a5d;color:#fff}.mgr.on .mgc::after{content:"✓"}
 /* Backlog (#/backlog) */
 .blbar{display:flex;height:12px;border:2px solid var(--ink);border-radius:8px;overflow:hidden;margin:6px 0 4px;background:var(--bg)}.blbar i{display:block;min-width:4px}
 .blbar i+i{border-left:2px solid var(--ink)}.blsum .blbar{height:18px}.blleg .chip{cursor:default}
@@ -1145,6 +1150,7 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <h1>What's new</h1>
 <p class="s">The main changes to The Painters Desk, newest first. Found a bug or have an idea? Use the Feedback button on any page.</p>
 <div class="panel cl"><h2>19 December 2026</h2><ul>
+<li data-a="mypaints"><span class="tg nw">New</span><b>Your gear in My collection.</b> My collection has a third side next to Paints and Models: <b>Gear</b>. Tick the brushes, airbrushes and tools you own from the same list as gear reviews, find them fast with the search box, and jump from each one to its page or to writing a review. Your reviews of gear you own now show <b>✓ In their collection</b>, the same as paint reviews.</li>
 <li data-a="paints"><span class="tg pt">Paints</span><b>Citadel spray primers.</b> 18 Citadel sprays, from Chaos Black and Wraithbone to Macragge Blue and Leadbelcher, are now a Colour: Spray range you can add to your collection. Games Workshop colour-matches each spray to the Citadel paint of the same name, so each one uses that paint's swatch (Chaos Black uses Abaddon Black).</li>
 <li data-a="community"><span class="tg nw">New</span><b>Brush and gear reviews.</b> Review brushes, drybrushes, airbrushes, compressors, palettes, painting handles, clippers, knives and hobby tools like tweezers, pin vices and saws too: pick "A brush or tool" when you write a review. Every item has its own page with its star rating at paintersdesk.com/gear. Not on the list? Suggest it from the review form. It's added once checked. The list now has 181 items, including brushes, airbrushes and tools from Citadel, The Army Painter, Monument, Redgrass, AK Interactive, Vallejo, AMMO, Kimera, Iwata, Harder & Steenbeck, Tamiya and more.</li>
 <li data-a="community"><span class="tg nw">New</span><b>Paint reviews.</b> Rate the paints and paint sets you use in Community › Reviews: give it 1 to 5 stars, optionally rate coverage, flow, finish, the pot and value, add up to 6 photos, quick tags and how you used it. Every paint page now has a Reviews section with the average, the spread of stars, what painters mention most, and the two reviews painters found most helpful. Reviews show a ✓ when the reviewer has that paint in their collection.</li>
@@ -1541,6 +1547,7 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 </section>
 <section id="v-paints" hidden></section>
 <section id="v-backlog" hidden></section>
+<section id="v-mygear" hidden></section>
 <section id="v-recipes" hidden></section>
 <section id="v-recipe" hidden></section>
 <section id="v-edit" hidden></section>
