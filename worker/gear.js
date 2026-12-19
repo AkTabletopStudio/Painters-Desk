@@ -178,6 +178,28 @@ const LIST = [
   ['hs-squidmar-ultra', 'Squidmar Miniature Masters ULTRA', 'Harder & Steenbeck', 'airbrush'],
   ['sparmax-hobby-compressor', 'Hobby Compressor', 'Sparmax', 'compressor'],
   ['sparmax-pro-compressor', 'Pro Compressor', 'Sparmax', 'compressor'],
+  // Games Workshop's own trade files (trade.games-workshop.com/resources: Codes and Barcodes sheets, product packaging list).
+  // Checked 2026-12-19.
+  ['citadel-warhammer-colour-brushes', 'Warhammer Colour brushes', 'Citadel', 'brush'],
+  ['citadel-warhammer-pro-brushes', 'Warhammer Pro brushes', 'Citadel', 'brush'],
+  ['citadel-artificer-brushes', 'Artificer Layer brushes', 'Citadel', 'brush'],
+  ['citadel-warhammer-colour-dry-brushes', 'Warhammer Colour Dry Brushes', 'Citadel', 'drybrush'],
+  ['citadel-pro-drybrushes', 'Warhammer Pro Drybrushes', 'Citadel', 'drybrush'],
+  ['citadel-pro-tone-drybrushes', 'Warhammer Pro Tone Drybrushes', 'Citadel', 'drybrush'],
+  ['citadel-servo-skull-palette', 'Servo-Skull Palette', 'Citadel', 'palette'],
+  ['citadel-pro-painting-handle', 'Warhammer Pro Painting Handle', 'Citadel', 'handle'],
+  ['citadel-painting-handle-xl', 'Painting Handle XL', 'Citadel', 'handle'],
+  ['citadel-sub-assembly-holder', 'Sub-Assembly Holder', 'Citadel', 'handle'],
+  ['citadel-spray-stick', 'Spray Stick', 'Citadel', 'handle'],
+  ['citadel-pro-knife', 'Warhammer Pro Knife', 'Citadel', 'cutter'],
+  ['citadel-super-fine-detail-cutters', 'Super Fine Detail Cutters', 'Citadel', 'cutter'],
+  ['citadel-drill', 'Drill', 'Citadel', 'tool'],
+  ['citadel-pro-drill', 'Warhammer Pro Drill', 'Citadel', 'tool'],
+  ['citadel-pro-mouldline-remover', 'Warhammer Pro Mouldline Remover', 'Citadel', 'tool'],
+  ['citadel-file-set', 'File Set', 'Citadel', 'tool'],
+  ['citadel-pro-file-set', 'Warhammer Pro File Set', 'Citadel', 'tool'],
+  ['citadel-texture-spreader', 'Texture Spreader', 'Citadel', 'tool'],
+  ['citadel-water-pot', 'Water Pot', 'Citadel', 'other'],
 ];
 export const GEAR = LIST.map(([id, n, b, c]) => ({ id, n, b, c }));
 export const GEAR_BY_ID = new Map(GEAR.map(g => [g.id, g]));
