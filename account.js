@@ -1265,7 +1265,7 @@ function renderMyGear(){
   on?MYG.add(id):MYG.delete(id);mgRow(b);mgOwn();MYGW.set(id,on);mgSync(id)}}
 function mgRow(b){const on=MYG.has(b.dataset.mg);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
 function mgOwn(){const box=$('mgOwn');if(!box)return;const own=MYGL.items.filter(x=>MYG.has(x.id));
- box.innerHTML=`<h2>Your gear${own.length?` <span class="s">${plural(own.length,'item')}</span>`:''}</h2>`+(own.length?mgBy(own).map(([k,xs])=>`<h3 class="mgh">${GEAR_C[k][1]} ${esc(GEAR_C[k][0])}</h3>${xs.map(x=>`<div class="mgo">${x.pending?`<b>${esc(x.n)}</b>`:`<a href="/gear/${esc(x.id)}"><b>${esc(x.n)}</b></a>`} <span class="s">${esc(x.b)}</span><a class="btn sm" href="#/new/review?gear=${esc(x.id)}">Review</a></div>`).join('')}`).join('')
+ box.innerHTML=`<h2>Your gear${own.length?` <span class="s">${plural(own.length,'item')}</span>`:''}</h2>`+(own.length?mgBy(own).map(([k,xs])=>`<h3 class="mgh">${GEAR_C[k][1]} ${esc(GEAR_C[k][0])}</h3>${xs.map(x=>`<div class="mgo"><span>${x.pending?`<b>${esc(x.n)}</b>`:`<a href="/gear/${esc(x.id)}"><b>${esc(x.n)}</b></a>`} <span class="s">${esc(x.b)}</span></span><a class="btn sm" href="#/new/review?gear=${esc(x.id)}">Review</a></div>`).join('')}`).join('')
   :'<p class="s">Nothing here yet. Tick the brushes, airbrushes and tools you own below. Your reviews of them then show ✓ In their collection.</p>')}
 function mgSync(id){if(MYGB.has(id))return;const on=MYGW.get(id);MYGB.add(id);
  api('/me/gear/'+encodeURIComponent(id),{method:on?'PUT':'DELETE'}).then(()=>{MYGB.delete(id);if(MYGW.get(id)!==on)mgSync(id)}).catch(e=>{MYGB.delete(id);if(MYGW.get(id)!==on)return mgSync(id);
