@@ -360,7 +360,7 @@ $('footMore').onclick=()=>setTimeout(()=>$('foot').scrollIntoView({block:'end'})
 /* ---------- account ---------- */
 const LOGIN_NAMES={email:'Email and password',google:'Google',discord:'Discord',github:'GitHub',apple:'Apple',dev:'Dev sign-in'};
 // Apple's sign-in button rules: black, with the Apple logo.
-const APPLE_LOGO='<svg viewBox="0 0 17 20" width="14" height="16" aria-hidden="true" style="vertical-align:-2px;margin-right:6px"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
+const APPLE_LOGO='<svg viewBox="0 0 17 20" width="14" height="16" aria-hidden="true" style="display:inline-block;width:14px;height:16px;vertical-align:-2px;margin-right:6px"><path fill="currentColor" d="M14.1 10.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9C3.6 4.8 2 5.8 1.1 7.4c-1.8 3.2-.5 7.9 1.3 10.5.9 1.3 1.9 2.7 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.6 1-1.5 1.4-2.9 1.4-3-.1 0-2.7-1-2.7-4.3zM11.6 3c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>';
 const provBtn=(p,ret,label)=>p.id==='apple'?`<a class="btn" style="background:#000;color:#fff;border-color:#000" href="/api/auth/login/apple?return=${ret}">${APPLE_LOGO}${esc(label)}</a>`:`<a class="btn" href="/api/auth/login/${p.id}?return=${ret}">${esc(label)}</a>`;
 let authMode='in';
 function renderAccount(){
@@ -2833,6 +2833,8 @@ window.pdHaptic=()=>{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNati
  // bridge's own nativePromise/addListener, which the app injects into every page.
  const KEY='pd-app-verifier',enc=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  const call=(p,m,o)=>C.nativePromise(p,m,o||{});
+ // Full screen, not 'popover': on iPad a popover stays a small centred box and the sign-in page in it comes up blank
+ // (iPhone already turned the popover into a full-screen sheet, so nothing changes there).
  let busy=false;
  document.addEventListener('click',async e=>{
   const a=e.target.closest&&e.target.closest('a[href^="/api/auth/login/"]');if(!a||!C.nativePromise)return;
@@ -2841,7 +2843,7 @@ window.pdHaptic=()=>{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNati
   const v=enc(crypto.getRandomValues(new Uint8Array(32))),ch=enc(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
   try{localStorage.setItem(KEY,v)}catch(_){}
   let link='';try{const t=await window.pdLinkToken();if(t)link='&link='+encodeURIComponent(t)}catch(_){}
-  call('Browser','open',{url:location.origin+a.getAttribute('href')+'&app='+ch+link,presentationStyle:'popover'}).catch(err=>{busy=false;console.warn('Could not open sign-in',err)});
+  call('Browser','open',{url:location.origin+a.getAttribute('href')+'&app='+ch+link,presentationStyle:'fullscreen'}).catch(err=>{busy=false;console.warn('Could not open sign-in',err)});
  },true);
  C.addListener&&C.addListener('App','appUrlOpen',d=>{
   let u;try{u=new URL(d&&d.url)}catch(_){return}
