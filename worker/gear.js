@@ -294,6 +294,21 @@ const LIST = [
   ['revell-precision-scraper', 'Precision Scraper', 'Revell', 'tool'],
   ['revell-hobby-knife', 'Hobby Knife', 'Revell', 'cutter'],
   ['expo-mini-needle-files', 'Mini Needle File Set', 'Expo Tools', 'tool'],
+  // From Spraygunner's brand catalogues (spraygunner.com: Badger, GREX, GSI Creos, RichPen, NO-NAME compressors). Checked 2026-12-19.
+  ['badger-sotar-2020', 'Sotar 20/20', 'Badger', 'airbrush'],
+  ['grex-tritium', 'Tritium.TG / TS', 'GREX', 'airbrush'],
+  ['grex-genesis', 'Genesis.XGi / XSi / XBi', 'GREX', 'airbrush'],
+  ['mr-hobby-airbrush-custom', 'Mr. Airbrush Custom PS-770 / PS-771', 'Mr. Hobby', 'airbrush'],
+  ['mr-hobby-linear-compressor', 'Mr. Linear Compressor L7 / L10', 'Mr. Hobby', 'compressor'],
+  ['richpen-apollo', 'Apollo', 'RichPen', 'airbrush'],
+  ['richpen-phoenix', 'Phoenix', 'RichPen', 'airbrush'],
+  ['richpen-spectra', 'Spectra', 'RichPen', 'airbrush'],
+  ['richpen-sirius', 'Sirius', 'RichPen', 'airbrush'],
+  ['noname-cool-tooty', 'Cool Tooty Airbrush Compressor', 'NO-NAME (Spraygunner)', 'compressor'],
+  ['noname-super-cool-tooty', 'Super Cool Tooty OS Air Compressor', 'NO-NAME (Spraygunner)', 'compressor'],
+  ['noname-master-blaster', 'Master Blaster Airbrush Compressor', 'NO-NAME (Spraygunner)', 'compressor'],
+  ['noname-compact-master-blaster', 'Compact Master Blaster Airbrush Compressor', 'NO-NAME (Spraygunner)', 'compressor'],
+  ['hs-service-kit', 'Airbrush Service Kit', 'Harder & Steenbeck', 'other'],
 ];
 export const GEAR = LIST.map(([id, n, b, c]) => ({ id, n, b, c }));
 export const GEAR_BY_ID = new Map(GEAR.map(g => [g.id, g]));
