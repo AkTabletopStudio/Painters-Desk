@@ -10,6 +10,7 @@ import { CRAFT, CRAFT_DATE } from './craft-guides.js';
 import { ARMY, ARMY_FAC, ARMY_SCHEMES } from './army-guides.js';
 import { cardPNG, cardResponse } from './card.js';
 import { paintPhotos, allPaintPhotos, paintSwatches } from './photos.js';
+import { paintReviews } from './reviews.js';
 
 const SITE = 'https://paintersdesk.com';
 // The all-brands conversion chart (allChartPage): its address, the colour-match cut-off, the 'closer by colour' gap and the default columns.
@@ -110,8 +111,8 @@ export async function seo(request, env, url) {
     if (br && !s) r = send(brandPage(D, br));
     else if (paint && !vs && url.searchParams.has('look')) return send(JSON.stringify(paintLook(D, paint)), 'application/json; charset=utf-8');
     else if (paint && !vs) {
-      const k = paint.g + '|' + paint.c + '|' + paint.n, [rs, ph, sw] = await Promise.all([usedIn(env, paint), paintPhotos(env, k, 12), paintSwatches(env, k, 24)]);
-      r = send(paintPage(D, paint, rs, ph, sw));
+      const k = paint.g + '|' + paint.c + '|' + paint.n, [rs, ph, sw, rv] = await Promise.all([usedIn(env, paint), paintPhotos(env, k, 12), paintSwatches(env, k, 24), paintReviews(env, k)]);
+      r = send(paintPage(D, paint, rs, ph, sw, rv));
     }
     else if (paint && other && !extra && paint !== other) {
       // One address per pair: the other order redirects, so search engines see a single page.
@@ -531,6 +532,14 @@ dialog#swDlg input[type=file]{display:block;margin-top:6px;font:inherit;font-siz
 .swcv{position:relative;margin:0 0 12px;line-height:0}.swcv canvas{width:100%;height:auto;border:3px solid var(--ink);border-radius:12px;cursor:crosshair;touch-action:manipulation}
 #swDot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #1b1b1b;pointer-events:none}
 .swcmp{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin:0 0 12px;font-size:14px}.swcmp span{display:flex;align-items:center;gap:6px}.swcmp i.sw{margin:0}.swcmp em{font-style:normal;color:var(--mut);width:100%}
+/* Reviews on paint pages (reviewsHTML). */
+.rvs{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:14px 22px;align-items:start;margin:0 0 12px}.rvsc{text-align:center}.rvsc b{display:block;font:700 46px/1 var(--hf,inherit)}.rvsc em{display:block;font-style:normal;font-size:13px;color:var(--mut)}
+.stars{color:#b98a35;letter-spacing:1px;white-space:nowrap}.stars span{color:color-mix(in srgb,var(--ink) 22%,transparent)}
+.rvm{display:grid;grid-template-columns:auto minmax(40px,1fr) 2.4em;gap:4px 8px;align-items:center;font-size:13px;margin:0}.rvm i{display:block;height:7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.rvm i b{display:block;height:100%;background:var(--ink)}.rvm em{font-style:normal;font-weight:700;text-align:right}
+.rvt{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0;list-style:none}.rvt li{font-size:13px;padding:2px 9px;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);border-radius:999px}.rvt .pro::before{content:"+ ";color:#3f6e64;font-weight:700}.rvt .con::before{content:"− ";color:#c0332a;font-weight:700}
+.rvph{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:0 0 4px;list-style:none}.rvph a{display:block;width:88px;height:88px;flex:none;border:2px solid var(--ink);border-radius:8px;overflow:hidden}.rvph img{width:100%;height:100%;object-fit:cover;display:block}
+.rvl{list-style:none;margin:0 0 10px;padding:0}.rvl li{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}.rvl b a{color:inherit}.rvl p{margin:2px 0 0;font-size:14px;color:var(--mut)}.rvl .own{font-size:12px;font-weight:700;color:#3f6e64;border:1px solid #3f6e64;border-radius:999px;padding:0 7px;margin-left:6px;white-space:nowrap}
+@media (max-width:640px){.rvs{grid-template-columns:1fr}.rvsc{display:flex;gap:12px;align-items:center;text-align:left}}
 /* Community photos on paint pages: one row that scrolls sideways, so the matches stay near the top. */
 .ppstrip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;margin:0;list-style:none}
 .ppstrip li{flex:0 0 150px;scroll-snap-align:start;margin:0}
@@ -660,6 +669,25 @@ const PHOTO_KIND = { tutorial: 'Tutorial', desk: 'Showcase', challenge: 'Challen
 const photoAlt = (p, x) => `${p.n} on ${x.title}${x.step ? ', ' + x.step : ''}, painted by ${x.author}`;
 
 // A sideways row of photos from public posts that use the paint (worker/photos.js), each linking to its post.
+// Reviews of the paint (worker/reviews.js paintReviews): the average and spread of stars, the detail averages, the quick
+// tags painters picked most, review photos and the two most helpful reviews, with Write a review and See all. rv is null
+// when the database can't be read (the section is left out).
+const starTxt = v => { const f = Math.round(v); return `<span class="stars" aria-label="${v.toFixed(1)} out of 5">${'★'.repeat(f)}<span>${'★'.repeat(5 - f)}</span></span>` };
+function reviewsHTML(p, rv) {
+  if (!rv) return '';
+  const k = encodeURIComponent(p.g + '|' + p.c + '|' + p.n), bar = (l, w, v) => `<span>${l}</span><i><b style="width:${Math.round(w)}%"></b></i><em>${v}</em>`;
+  const btns = `<p class="pbtns"><a class="btn" href="/#/new/review?paint=${k}" rel="nofollow">＋ Write a review</a>${rv.n > 2 ? ` <a class="btn" href="/#/recipes/review?paint=${k}">See all ${rv.n} reviews</a>` : ''}</p>`;
+  if (!rv.n) return `<section class="panel" id="reviews"><h2>Reviews of ${esc(p.n)}</h2><p class="s">No reviews of ${esc(p.n)} yet. If you've used it, tell other painters how it went: coverage, flow, finish and the pot.</p>${btns}</section>`;
+  const top = x => `<li>${starTxt(x.rating)} <b><a href="/#/recipe/${encodeURIComponent(x.id)}">${esc(x.title)}</a></b>${x.owned ? '<span class="own">✓ Owns it</span>' : ''}${x.summary ? `<p>${esc(x.summary)}</p>` : ''}<p>by <a href="/#/u/${encodeURIComponent(x.author_id)}">${esc(x.author)}</a> · ${x.votes} found it helpful</p></li>`;
+  return `<section class="panel" id="reviews"><h2>Reviews of ${esc(p.n)}</h2>
+<div class="rvs"><div class="rvsc"><b>${rv.avg.toFixed(1)}</b><div>${starTxt(rv.avg)}<em>from ${rv.n} painter${rv.n === 1 ? '' : 's'}</em></div></div>
+<div class="rvm">${[5, 4, 3, 2, 1].map(s => bar(s + '★', rv.hist[s - 1] / rv.n * 100, rv.hist[s - 1])).join('')}</div>
+${rv.aspects.length ? `<div class="rvm">${rv.aspects.map(a => bar(esc(a.label), a.avg * 20, a.avg.toFixed(1))).join('')}</div>` : '<div></div>'}</div>
+${rv.tags.length ? `<ul class="rvt" aria-label="What painters mention">${rv.tags.slice(0, 8).map(t => `<li class="${t.pro ? 'pro' : 'con'}">${esc(t.label)} · ${t.n}</li>`).join('')}</ul>` : ''}
+${rv.photos.length ? `<ul class="rvph">${rv.photos.map(x => `<li><a href="/#/recipe/${encodeURIComponent(x.post)}"><img src="/photos/${x.img}/s" alt="${esc(`${p.n}, from the review "${x.title}" by ${x.author}`)}" loading="lazy" decoding="async"></a></li>`).join('')}</ul>` : ''}
+<ul class="rvl">${rv.top.map(top).join('')}</ul>${btns}</section>`;
+}
+
 function photosHTML(p, ph) {
   if (!ph || !ph.length) return '';
   const li = x => `<li><figure><a class="ppimg" href="/#/recipe/${encodeURIComponent(x.post)}"><img src="/photos/${x.img}/s" alt="${esc(photoAlt(p, x))}" width="480" height="600" loading="lazy" decoding="async"></a>
@@ -667,7 +695,7 @@ function photosHTML(p, ph) {
   return `<section class="panel"><h2>Painted with ${esc(p.n)}</h2><p class="s">Photos from painters on The Painters Desk: tutorial steps, Showcase models and challenge entries that use ${esc(p.n)}. Tap one to see how it was painted.</p><ul class="ppstrip">${ph.map(li).join('')}</ul></section>`;
 }
 
-function paintPage(D, p, rs, ph, sw) {
+function paintPage(D, p, rs, ph, sw, rv) {
   const br = D.brands[p.b], range = D.GL[p.g] || '', md = matches(D, p), mdAll = matches(D, p, true);
   const best = md.map(o => ({ br: o.br, m: bestOf(p, [...o.ch, ...o.near]) })).filter(o => o.m);
   const mt = isMetT(p), grid = (a, b, md0 = md) => { const g = md0.filter(o => o[a].length || o[b].length); return g.length ? `<div class="grid">${g.map(o => `<section class="panel br"><h2>${esc(o.br.name)}</h2><ul class="m">${o[a].map(m => item(m, 1)).join('')}${o[b].map(m => item(m, 0)).join('')}</ul></section>`).join('')}</div>` : '' };
@@ -704,6 +732,7 @@ ${xgrid ? `<h2 class="sec">${mt ? 'Non-metallic colours' : 'Metallic matches'}</
     ? `The nearest non-metallic paint in each brand to ${esc(p.n)}'s swatch, for non-metallic metal (NMM) or a matt alternative. A different finish, so not a straight swap.`
     : `The nearest metallic paint in each brand to ${esc(p.n)}'s colour. A different finish, so not a straight swap.`}</p>${xgrid}` : ''}
 ${allHTML}
+${reviewsHTML(p, rv)}
 ${compareLinksHTML(D, p)}
 ${usedInHTML(p, rs)}`;
   return page({

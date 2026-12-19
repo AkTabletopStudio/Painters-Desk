@@ -3,6 +3,7 @@
 import { isSeoPath, seo, pageNotFound, closestOwned, fitOwned, paintByKey, paintByUrl } from './seo.js';
 import { isSharePath, share } from './share.js';
 import { isPhotoPath, servePhoto, paintPhotos, paintSwatches, SWATCH_BASES } from './photos.js';
+import { REVIEW, REVIEW_PHOTOS, reviewMeta, sameProduct } from './reviews.js';
 
 const SESSION_COOKIE = 'pd_session';
 const OAUTH_COOKIE = 'pd_oauth';
@@ -294,6 +295,7 @@ async function route(request, env, url) {
   if (p === '/api/images' && m === 'POST') return uploadImage(request, env);
   if ((r = p.match(/^\/api\/images\/([\w-]+)$/)) && m === 'GET') return getImage(request, env, r[1]);
   if (p === '/api/paint-photos' && m === 'GET') return json({ photos: (await paintPhotos(env, url.searchParams.get('paint') || '', 24)) || [] });
+  if (p === '/api/reviews/spec' && m === 'GET') return json({ spec: REVIEW, photos: REVIEW_PHOTOS });
   if (p === '/api/swatches' && m === 'GET') return getSwatches(request, env, url);
   if (p === '/api/swatches' && m === 'POST') return addSwatch(request, env, url);
   if ((r = p.match(/^\/api\/swatches\/([\w-]+)$/)) && m === 'DELETE') return deleteSwatch(request, env, r[1]);
@@ -1475,11 +1477,13 @@ async function putWheel(request, env) {
 
 /* ---------- recipes & tutorials ---------- */
 
+// A paint review's badge: the reviewer has that paint ticked in My collection. Worked out when read, so it can't go stale.
+const OWNED = "(r.kind = 'review' AND EXISTS (SELECT 1 FROM collection oc WHERE oc.user_id = r.user_id AND oc.paint_key = json_extract(r.paints, '$[0]'))) AS owned";
 const recipeOut = r => ({
   id: r.id, kind: r.kind, title: r.title, summary: r.summary, body: r.body, link: r.link,
   paints: JSON.parse(r.paints || '[]'), steps: JSON.parse(r.steps || '[]'), cover: r.cover || '', meta: JSON.parse(r.meta || '{}'), visibility: r.visibility, created_at: r.created_at, updated_at: r.updated_at,
   author: { id: r.user_id, name: r.author_name, avatar: r.author_avatar }, comments: r.comment_count ?? undefined,
-  views: r.views || 0, votes: r.vote_count || 0, voted: !!r.voted, saved: !!r.saved,
+  views: r.views || 0, votes: r.vote_count || 0, voted: !!r.voted, saved: !!r.saved, ...(r.kind === 'review' ? { owned: !!r.owned } : {}),
 });
 
 async function listRecipes(request, env, url) {
@@ -1512,10 +1516,13 @@ async function listRecipes(request, env, url) {
   const offset = Math.min(100000, Math.max(0, parseInt(url.searchParams.get('offset')) || 0));
   // sort=new: the Community feed, newest posts first (an edit doesn't bring one back to the top).
   if ((kind === 'desk' || url.searchParams.get('sort') === 'new') && scope !== 'saved') order = 'r.created_at DESC';
+  // Reviews also sort by most helpful (upvotes) and by their star rating.
+  const sort = { top: 'vote_count DESC, r.created_at DESC', high: "json_extract(r.meta, '$.rating') DESC, vote_count DESC", low: "json_extract(r.meta, '$.rating') ASC, vote_count DESC" }[url.searchParams.get('sort')];
+  if (sort && scope !== 'saved') order = sort;
   const rows = (await env.DB.prepare(
     `SELECT r.*, u.name AS author_name, ${AVATAR} AS author_avatar,
        (SELECT COUNT(*) FROM comments c WHERE c.recipe_id = r.id) AS comment_count,
-       (SELECT COUNT(*) FROM votes v WHERE v.recipe_id = r.id) AS vote_count
+       (SELECT COUNT(*) FROM votes v WHERE v.recipe_id = r.id) AS vote_count, ${OWNED}
      FROM ${from} JOIN users u ON u.id = r.user_id WHERE ${where.join(' AND ')} ORDER BY ${order} LIMIT ${limit + 1} OFFSET ${offset}`
   ).bind(...args).all()).results;
   return json({ recipes: rows.slice(0, limit).map(r => ({ ...listItem(r), saved: scope === 'saved' })), more: rows.length > limit });
@@ -1525,9 +1532,10 @@ async function listRecipes(request, env, url) {
 // Recipe and palette cards show their layers (a palette's colours) as a colour strip instead, so they keep each one's mix.
 function listItem(r) {
   const o = recipeOut(r);
+  if (o.kind === 'review') o.photos = (o.cover ? 1 : 0) + o.steps.length;
   o.cover = o.cover || [...o.steps].reverse().find(s => s.image)?.image || '';
   if (o.kind === 'desk') o.photos = 1 + o.steps.length;
-  else if (o.kind !== 'tutorial') o.layers = o.steps.map(s => s.mix);
+  else if (o.kind !== 'tutorial' && o.kind !== 'review') o.layers = o.steps.map(s => s.mix);
   o.steps = o.steps.length; o.saved = false; delete o.body;
   return o;
 }
@@ -1551,7 +1559,7 @@ async function loadRecipe(env, id, viewer = null) {
     `SELECT r.*, u.name AS author_name, ${AVATAR} AS author_avatar,
        (SELECT COUNT(*) FROM votes v WHERE v.recipe_id = r.id) AS vote_count,
        EXISTS (SELECT 1 FROM votes v WHERE v.recipe_id = r.id AND v.user_id = ?1) AS voted,
-       EXISTS (SELECT 1 FROM saves s WHERE s.recipe_id = r.id AND s.user_id = ?1) AS saved
+       EXISTS (SELECT 1 FROM saves s WHERE s.recipe_id = r.id AND s.user_id = ?1) AS saved, ${OWNED}
      FROM recipes r JOIN users u ON u.id = r.user_id WHERE r.id = ?2`
   ).bind(viewer || '', id).first();
 }
@@ -1572,7 +1580,7 @@ async function getRecipe(request, env, id) {
   const usedIn = out.kind === 'recipe' ? (await env.DB.prepare(
     `SELECT id, title FROM recipes WHERE kind = 'tutorial' AND visibility = 'public' AND steps LIKE ? ORDER BY updated_at DESC LIMIT 20`
   ).bind(`%"recipe":"${id}"%`).all()).results : [];
-  return json({ recipe: out, comments, linked, usedIn });
+  return json({ recipe: out, comments, linked, usedIn, ...(out.kind === 'review' ? { spec: REVIEW } : {}) });
 }
 
 const IMAGE_ID = /^[0-9a-f-]{36}$/, RECIPE_ID = /^[\w-]{1,64}$/;
@@ -1581,7 +1589,8 @@ const LEVELS = ['beginner', 'intermediate', 'advanced'];
 // 'challenge': a random palette challenge entry: the palette the painter was given (one step per paint) and a photo of the finished model.
 // 'desk': Showcase, a model a painter wants to show: 1 to DESK_PHOTOS photos (the first is the cover, the rest are
 // photo-only steps), with optional title, model, description and tagged paints (the paints list).
-const KINDS = ['recipe', 'tutorial', 'palette', 'challenge', 'desk'];
+// 'review': a painter's rating of one paint or paint set (worker/reviews.js), with optional photos like a Showcase post.
+const KINDS = ['recipe', 'tutorial', 'palette', 'challenge', 'desk', 'review'];
 const DESK_PHOTOS = 6, DESK_PAINTS = 40;
 const CHAL_SCHEMES = ['comp', 'split', 'ana', 'triad', 'rect', 'square'];
 
@@ -1632,7 +1641,18 @@ async function saveRecipe(request, env, id) {
     level: LEVELS.includes(m.level) ? m.level : '', time: str(m.time, 40, 'Time'), model: str(m.model, 120, 'Model'),
   } : kind === 'challenge' ? { scheme: CHAL_SCHEMES.includes(m.scheme) ? m.scheme : '', model: str(m.model, 120, 'Model') }
     : kind === 'desk' ? { model: str(m.model, 120, 'Model') } : {};
+  let review = null;
+  if (kind === 'review') {
+    review = reviewMeta(m, paintKeys(Array.isArray(b.paints) ? b.paints : [], 1), msg => { throw new HttpError(400, msg); });
+    Object.assign(meta, review.meta);
+  }
   const cover = typeof b.cover === 'string' && IMAGE_ID.test(b.cover) ? b.cover : '';
+  if (kind === 'review') {
+    // Photos are optional; any after the first are photo-only steps.
+    const extra = steps.filter(s => s.image && s.image !== cover).map(s => ({ title: '', text: '', image: s.image, mix: [], recipe: '' }));
+    if (extra.length + (cover ? 1 : 0) > REVIEW_PHOTOS) throw new HttpError(400, `Up to ${REVIEW_PHOTOS} photos per review`);
+    steps.splice(0, steps.length, ...extra);
+  }
   if (kind === 'desk') {
     if (!cover) throw new HttpError(400, 'Add a photo of your model');
     // Extra photos only: no step names, text or paints.
@@ -1649,7 +1669,13 @@ async function saveRecipe(request, env, id) {
   }
   // "paints" is every paint in the steps plus any extras listed separately; it drives list swatches and the wheel button.
   // Water can be part of a step's mix (to show a thinning ratio) but isn't a paint, so it's left out here.
-  const paints = paintKeys([...steps.flatMap(s => s.mix.map(m => m.k)), ...(Array.isArray(b.paints) ? b.paints : [])].filter(k => k !== 'water'), kind === 'desk' ? DESK_PAINTS : 60);
+  const paints = review ? review.paints : paintKeys([...steps.flatMap(s => s.mix.map(m => m.k)), ...(Array.isArray(b.paints) ? b.paints : [])].filter(k => k !== 'water'), kind === 'desk' ? DESK_PAINTS : 60);
+  // One review per painter per paint or set: a second one is refused, so they edit the first.
+  if (review) {
+    const [w, args] = sameProduct(review.meta, paints);
+    const dup = await env.DB.prepare(`SELECT id FROM recipes WHERE user_id = ? AND kind = 'review' AND id != ? AND ${w}`).bind(u.id, id || '', ...args).first();
+    if (dup) throw new HttpError(409, "You've already reviewed this. Open your review from your profile to edit it.");
+  }
   for (const k of linkedPaints) if (paints.length < 60 && !paints.includes(k)) paints.push(k);
   const rec = {
     kind,
@@ -3451,7 +3477,7 @@ async function noteprefs(request, env) {
 }
 
 // One line per notification for the weekly email and its plain-text copy.
-const NOTE_POST = { tutorial: 'tutorial', recipe: 'recipe', palette: 'palette', challenge: 'challenge', desk: 'Showcase post' };
+const NOTE_POST = { tutorial: 'tutorial', recipe: 'recipe', palette: 'palette', challenge: 'challenge', desk: 'Showcase post', review: 'review' };
 function noteLine(n) {
   const w = n.who, who = w.length > 2 ? `${w[0].name} and ${w.length - 1} others` : w.map(x => x.name).join(' and ');
   const what = `your ${NOTE_POST[n.rkind] || 'post'} "${n.title}"`;

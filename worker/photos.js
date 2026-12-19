@@ -47,7 +47,8 @@ async function shown(env, ids) {
 export async function paintPhotos(env, key, limit = 12) {
   try {
     if (!env.DB || typeof key !== 'string' || !key || key.length > 120) return [];
-    const rows = (await env.DB.prepare(`${POSTS} AND r.paints LIKE ? ESCAPE '\\' ORDER BY votes DESC, r.created_at DESC LIMIT 60`)
+    // Review photos show in the paint page's Reviews section instead, so they aren't shown twice.
+    const rows = (await env.DB.prepare(`${POSTS} AND r.kind != 'review' AND r.paints LIKE ? ESCAPE '\\' ORDER BY votes DESC, r.created_at DESC LIMIT 60`)
       .bind(`%${esc(JSON.stringify(key))}%`).all()).results;
     const all = rows.flatMap(r => pick(r, key).map(x => ({ ...x, r })));
     const ok = await shown(env, all.map(x => x.img));
