@@ -91,7 +91,7 @@ const clip = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return
 function sharePage(D, r) {
   const K = KIND[r.kind] || 'Recipe', c = coloursOf(D, r), path = '/r/' + r.id, app = '/#/recipe/' + encodeURIComponent(r.id);
   const list = paintList(D, c.paints);
-  const what = { recipe: 'A miniature painting recipe', tutorial: 'A miniature painting tutorial', palette: 'A miniature colour palette', challenge: 'A random palette challenge model', desk: 'A painted miniature', review: 'A miniature paint review' }[r.kind] || 'A miniature painting recipe';
+  const what = { recipe: 'A miniature painting recipe', tutorial: 'A miniature painting tutorial', palette: 'A miniature colour palette', challenge: 'A random palette challenge model', desk: 'A painted miniature', review: 'A miniature painting review' }[r.kind] || 'A miniature painting recipe';
   const desc = clip(r.summary, 200) || `${what} by ${r.author} on The Painters Desk${list ? `, using ${list}` : ''}.`;
   const title = `${clip(r.title, 90)}: ${K.toLowerCase()} by ${clip(r.author, 40)}`;
   // A tutorial or challenge with a photo of the finished model shows the photo; everything else shows its swatch card.
