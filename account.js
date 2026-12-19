@@ -109,7 +109,7 @@ let REV_SPEC=null;const revSpec=async()=>REV_SPEC||(REV_SPEC=(await api('/review
 // Gear (brushes, airbrushes, tools: worker/gear.js) comes from GET /api/gear: the curated list, approved suggestions and
 // your own suggestions still waiting for approval. A gear review keeps {id,n,b,c} in meta.gear. The kinds' names and icons
 // are repeated here so tiles can show them before the list loads: keep them in step with GEAR_CATS.
-const GEAR_C={brush:['Brushes','🖌️'],drybrush:['Drybrushes','🧹'],airbrush:['Airbrushes','💨'],compressor:['Compressors','⚙️'],palette:['Palettes','🎨'],handle:['Painting handles','🛠️'],cutter:['Clippers & knives','✂️'],light:['Lights & magnifiers','💡'],other:['Other gear','🧰']};
+const GEAR_C={brush:['Brushes','🖌️'],drybrush:['Drybrushes','🧹'],airbrush:['Airbrushes','💨'],compressor:['Compressors','⚙️'],palette:['Palettes','🎨'],handle:['Painting handles','🛠️'],cutter:['Clippers & knives','✂️'],tool:['Hobby tools','🔧'],light:['Lights & magnifiers','💡'],other:['Other gear','🧰']};
 let GEAR_L=null;const gearList=async()=>GEAR_L||(GEAR_L=await api('/gear'));
 const rvSet=m=>m&&m.set?SG_SETS.find(s=>s.n===m.set.n&&s.b===m.set.b)||null:null;
 // What a review is about: name, brand and range line, swatch colour, and the paint keys whose colours stand in for a photo.
