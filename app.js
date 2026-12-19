@@ -2317,7 +2317,8 @@ function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).
 // #/palettes/<slug>: one palette, shown under the Tutorials & Community tabs. #/palettes alone goes to the Palettes tab (account.js).
 window.pdPalettes=id=>{const el=$('v-palettes');if(!el)return;const x=id&&(PL.find(p=>p.s===id)||MD.find(p=>p.s===id));if(x)detail(el,x);else location.replace('#/recipes/palette')}}
 // Links from the paint pages (/paints/...) open the wheel at #/?paint=<paint key>: show that paint and select it.
-function paintLink(){const m=location.hash.match(/[?&]paint=([^&]*)/);if(!m)return;let k='';try{k=decodeURIComponent(m[1])}catch(e){}
+// Only wheel addresses (#/?paint= or #?paint=): other views such as #/new/review?paint= use the key themselves.
+function paintLink(){const m=location.hash.match(/^#\/?\?(?:[^#]*&)?paint=([^&]*)/);if(!m)return;let k='';try{k=decodeURIComponent(m[1])}catch(e){}
  // &own=1 (the paint pages' Add to My paints button) also adds it to the collection once signed in (account.js pdOwnNow).
  if(/[?&]own=1/.test(location.hash)){window.pdOwnAsk=k;window.pdOwnNow&&pdOwnNow()}
  // &want=1 (Add to shopping list on the paint pages and their pop-up) puts it on the shopping list (account.js pdWantNow).

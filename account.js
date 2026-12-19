@@ -89,17 +89,43 @@ async function api(path,{method='GET',body,keepalive=false}={}){
 const fmtDate=t=>new Date(t).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});
 // Recipe and palette cards lead with the colour strip (one band per layer or colour); tutorial cards lead with the model photo.
 // A palette is a set of paints matched to a photo's colours; it is stored and shown like a recipe whose layers are its colours.
-const KIND={recipe:{c:'trec',t:'Recipe',u:'layer'},tutorial:{c:'ttut',t:'Tutorial',u:'step'},palette:{c:'tpal',t:'Palette',u:'colour'},challenge:{c:'tchal',t:'Challenge',u:'colour'},desk:{c:'tdesk',t:'Showcase',u:'photo'}},kindOf=r=>KIND[r.kind]||KIND.recipe;
+const KIND={recipe:{c:'trec',t:'Recipe',u:'layer'},tutorial:{c:'ttut',t:'Tutorial',u:'step'},palette:{c:'tpal',t:'Palette',u:'colour'},challenge:{c:'tchal',t:'Challenge',u:'colour'},desk:{c:'tdesk',t:'Showcase',u:'photo'},review:{c:'trev',t:'Review',u:'photo'}},kindOf=r=>KIND[r.kind]||KIND.recipe;
 // Feed cards: all the same size, so the grid reads like the Showcase wall. The picture area is the cover photo
 // (tutorials, Showcase, challenges) or the colour bands (recipes and palettes: one band per layer or colour), with the
 // kind tag and the step/layer/photo count on top. Then a one-line title, a short summary, paint dots and who posted it.
 const cardMedia=r=>{const ph=r.cover&&r.kind!=='recipe'&&r.kind!=='palette';let c=(r.layers||[]).map(layerHex).filter(Boolean);
- if(!c.length&&!ph)c=(r.paints||[]).map(k=>BYKEY.get(k)?.h).filter(Boolean).slice(0,8);
+ if(!c.length&&!ph)c=(r.kind==='review'?rvProd(r).hexes:r.paints||[]).map(k=>BYKEY.get(k)?.h).filter(Boolean).slice(0,8);
  const bands=cls=>c.length?`<div class="cbands${cls}">${c.map(h=>`<i style="background:${h}"></i>`).join('')}</div>`:'';
  return ph?`<img src="${imgURL(r.cover)}" alt="" loading="lazy">${r.kind==='challenge'?bands(' mini'):''}`:bands('')};
-const cardHTML=r=>{const K=kindOf(r),dk=r.kind==='desk',n=dk?r.photos||1:r.kind==='tutorial'?r.steps:(r.layers||[]).length,ps=r.kind==='challenge'?[]:r.paints||[],pub=r.visibility==='public';
+const cardHTML=r=>{if(r.kind==='review')return rvTile(r);const K=kindOf(r),dk=r.kind==='desk',n=dk?r.photos||1:r.kind==='tutorial'?r.steps:(r.layers||[]).length,ps=r.kind==='challenge'?[]:r.paints||[],pub=r.visibility==='public';
  return `<a class="dtile ctile k-${esc(r.kind)}" href="#/recipe/${esc(r.id)}" title="${esc(r.title)}"><div class="cmed">${cardMedia(r)}</div><span class="tag ${K.c} ckind">${K.t}</span>${r.visibility==='private'?'<span class="dn dp cpriv">Private</span>':''}${n?`<span class="dn">${n} ${K.u}${n===1?'':'s'}</span>`:''}
 <span class="cban"><b class="ctitle">${esc(r.title)}</b>${r.summary?`<span class="csum">${esc(r.summary)}</span>`:''}${ps.length?`<span class="cdots">${ps.slice(0,8).map(k=>swatch(BYKEY.get(k))).join('')}${ps.length>8?`<em>+${ps.length-8}</em>`:''}</span>`:''}<span class="cby">${avHTML(r.author)}<em>${esc(r.author.name)}</em>${pub?`<span class="cst">${bottle(1)} ${r.votes.toLocaleString()}</span>`:''}</span></span></a>`};
+/* ---------- reviews ----------
+   A review rates one paint or one boxed set (worker/reviews.js). It is a post of kind 'review': the paint is its only key in
+   paints, a set is meta.set {n,b,c}. meta also holds rating (1-5), aspects, tags, used and had, whose labels come from
+   GET /api/reviews/spec (REV_SPEC). Upvotes read as "Helpful" on reviews. */
+let REV_SPEC=null;const revSpec=async()=>REV_SPEC||(REV_SPEC=(await api('/reviews/spec')).spec);
+const rvSet=m=>m&&m.set?SG_SETS.find(s=>s.n===m.set.n&&s.b===m.set.b)||null:null;
+// What a review is about: name, brand and range line, swatch colour, and the paint keys whose colours stand in for a photo.
+function rvProd(r){const m=r.meta||{};
+ if(m.set){const s=rvSet(m),ks=s?sgSetPaints(s).map(p=>p.k):[];return{set:1,n:m.set.n,sub:'Paint set · '+m.set.b+(m.set.c?' · '+m.set.c:''),hexes:ks,h:ks.length?BYKEY.get(ks[0])?.h:'#999',p:null}}
+ const p=BYKEY.get((r.paints||[])[0]);return p?{n:p.n,sub:(p.g in BR_OF?BRANDS[BR_OF[p.g]][0].split(' / ')[0]+' · ':'')+GL[p.g]+(p.c?' · '+p.c:''),hexes:[p.k],h:p.h,p}:{n:'A paint no longer on the site',sub:'',hexes:[],h:'#999',p:null}}
+const starsHTML=(v,cls='')=>{const f=Math.round(v);return `<span class="rvstars${cls?' '+cls:''}" role="img" aria-label="${v} out of 5 stars">${'★'.repeat(f)}<span>${'★'.repeat(5-f)}</span></span>`};
+const rvTile=r=>{const P=rvProd(r),pub=r.visibility==='public',rt=(r.meta||{}).rating||0;
+ return `<a class="dtile ctile k-review" href="#/recipe/${esc(r.id)}" title="${esc(r.title)}"><div class="cmed">${cardMedia(r)}</div><span class="tag trev ckind">Review</span>${r.visibility==='private'?'<span class="dn dp cpriv">Private</span>':''}<span class="rvb" aria-label="${rt} out of 5 stars">★ ${rt}</span>
+<span class="cban"><b class="ctitle rvpt"><i style="background:${P.h}"></i>${esc(P.n)}</b><span class="rvhl">${esc(r.title)}</span>${r.summary?`<span class="csum">${esc(r.summary)}</span>`:''}<span class="cby">${avHTML(r.author)}<em>${esc(r.author.name)}</em>${pub?`<span class="cst" title="Found it helpful">👍 ${r.votes.toLocaleString()}</span>`:''}</span></span></a>`};
+// The top of one review: what it's about, the stars, detail ratings, how they used it, quick tags and the photos.
+function rvTop(r,spec){const P=rvProd(r),m=r.meta||{},S=spec[P.set?'set':'paint'],lab=(a,k)=>(a.find(x=>x[0]===k)||[])[1]||k;
+ const asp=S.aspects.filter(([k])=>m.aspects&&m.aspects[k]);
+ const facts=[(m.used||[]).length&&['Used for',m.used.map(k=>lab(spec.used,k)).join(', ')],m.had&&['Had it for',lab(spec.had,m.had).toLowerCase()]].filter(Boolean);
+ const ph=[r.cover,...r.steps.map(s=>s.image)].filter(Boolean);
+ return `<div class="rvtop"><div class="rvgal">${ph.length?`<a href="${imgURL(ph[0])}" target="_blank" data-big="${esc(ph[0])}"><img class="ph cover" src="${imgURL(ph[0])}" alt="${esc(r.title)}"></a>${ph.length>1?`<div class="dgal">${ph.slice(1).map((id,i)=>`<a href="${imgURL(id)}" target="_blank" data-big="${esc(id)}"><img class="ph" src="${imgURL(id)}" alt="${esc(r.title)}, photo ${i+2}" loading="lazy"></a>`).join('')}</div>`:''}`:`<div class="rvnoph">${P.hexes.slice(0,12).map(k=>`<i style="background:${BYKEY.get(k)?.h||'#999'}"></i>`).join('')}</div>`}</div>
+ <div class="panel rvcard"><button class="rvprod" type="button" ${P.p?`data-k="${esc(P.p.k)}"`:'disabled'} title="${P.p?'More about this paint':''}"><span class="rvbig" style="background:${P.h}"></span><span><span class="s">${esc(P.sub)}</span><b>${esc(P.n)}</b><span class="s">${P.set?(rvSet(m)?sgSetPaints(rvSet(m)).length+' paints':''):'Swatch colour is an estimate'}</span></span></button>
+ <p class="rvline">${starsHTML(m.rating,'big')}<b>${m.rating} · ${esc(spec.stars[m.rating]||'')}</b>${r.owned?'<span class="rvown">✓ In their collection</span>':''}</p>
+ ${asp.length?`<div class="rvmeters">${asp.map(([k,l])=>`<span>${esc(l)}</span><i><b style="width:${m.aspects[k]*20}%"></b></i><em>${m.aspects[k]}</em>`).join('')}</div>`:''}
+ ${facts.length?`<dl class="rvfacts">${facts.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
+ ${(m.tags||[]).length?`<div class="rvtags">${S.tags.filter(([k])=>m.tags.includes(k)).map(([k,l,pro])=>`<span class="${pro?'pro':'con'}">${esc(l)}</span>`).join('')}</div>`:''}</div></div>`}
+
 // Showcase: one tile per post, just the photo with who posted it along the bottom (and a count when there are more photos).
 // The tiles sit in columns that keep each photo's own shape, so the wall of pictures runs on without gaps.
 const deskTile=(r,me)=>`<a class="dtile" href="#/recipe/${esc(r.id)}" title="${esc(r.title)}"><img src="${imgURL(r.cover)}" alt="${esc(r.title)} by ${esc(r.author.name)}" loading="lazy">${r.photos>1?`<span class="dn" aria-label="${r.photos} photos">▣ ${r.photos}</span>`:''}${r.visibility==='private'?'<span class="dn dp">Private</span>':''}${me?'':`<span class="dwho">${avHTML(r.author)}<b>${esc(r.author.name)}</b></span>`}</a>`;
@@ -289,7 +315,7 @@ function route(){
  else if(view==='paints')renderPaints();
  else if(view==='recipes')renderRecipes(id);
  else if(view==='recipe')renderRecipe(id);
- else if(view==='edit')renderEdit(v==='new'?null:id,v==='new'&&(id==='recipe'||id==='palette'||id==='challenge'||id==='desk')?id:'tutorial');
+ else if(view==='edit')renderEdit(v==='new'?null:id,v==='new'&&(id==='recipe'||id==='palette'||id==='challenge'||id==='desk'||id==='review')?id:'tutorial');
  else if(view==='account')renderAccount();
  else if(view==='profile')renderProfile(id);
  else if(view==='reset')renderReset(id);
@@ -1266,13 +1292,13 @@ $('wClr').onclick=clearWheel;
 $('onlyMine').onchange=e=>{ONLY_MINE=e.target.checked;if(sel||NB)draw()};
 
 /* ---------- recipes list ---------- */
-let rScope='public',rKind='all',rPaint='';
+let rScope='public',rKind='all',rPaint='',rSort='top';
 // Tutorials & Community: one page. It opens on All, every kind of post mixed together newest first, each card with its type badge.
 // The chips filter it to one kind (#/recipes/<kind>); Painters is the painter list (#/people), with Takes commissions (#/painters)
 // inside it. One + Create menu holds everything you can make, and Everyone / Mine / Saved / Following is a drop-down by the search.
 // Chip order: Showcase first (owner's pick), then by total views on the live site (2026-12-01): Palettes, Recipes, Tutorials.
-const COMM_TABS=[['all','All','#/recipes'],['desk','Showcase','#/recipes/desk'],['palette','Palettes','#/recipes/palette'],['recipe','Recipes','#/recipes/recipe'],['tutorial','Tutorials','#/recipes/tutorial'],['challenge','Challenges','#/recipes/challenge'],['people','Painters','#/people']];
-const COMM_NEW=[['📖','Tutorial','A whole model, step by step','#/new',1],['📷','Showcase post','Photos of a model you painted','#/new/desk',1],['🎨','Recipe','One colour, layer by layer','#/new/recipe',1],['🟪','Palette','A set of paints that go together','#/new/palette',1],['🖼','Palette from a photo','Pick paints out of a picture','photo',0],['🎲','Palette challenge','A random palette to paint a model with','#/recipes/challenge',0]];
+const COMM_TABS=[['all','All','#/recipes'],['desk','Showcase','#/recipes/desk'],['review','Reviews','#/recipes/review'],['palette','Palettes','#/recipes/palette'],['recipe','Recipes','#/recipes/recipe'],['tutorial','Tutorials','#/recipes/tutorial'],['challenge','Challenges','#/recipes/challenge'],['people','Painters','#/people']];
+const COMM_NEW=[['📖','Tutorial','A whole model, step by step','#/new',1],['📷','Showcase post','Photos of a model you painted','#/new/desk',1],['⭐','Review','Rate a paint or paint set','#/new/review',1],['🎨','Recipe','One colour, layer by layer','#/new/recipe',1],['🟪','Palette','A set of paints that go together','#/new/palette',1],['🖼','Palette from a photo','Pick paints out of a picture','photo',0],['🎲','Palette challenge','A random palette to paint a model with','#/recipes/challenge',0]];
 window.pdCommHead=tab=>commHead(tab);
 const createMenu=()=>`<details class="cmk"><summary class="btn pri" title="Make a tutorial, post, recipe or palette">+ Create</summary><div class="cmkl" role="menu">${COMM_NEW.filter(x=>ME||!x[4]).map(([i,t,d,u])=>u==='photo'?(window.pdPhotoPalette?`<button type="button" role="menuitem" data-cphoto><span aria-hidden="true">${i}</span><b>${t}</b><small>${d}</small></button>`:''):`<a role="menuitem" href="${u}"><span aria-hidden="true">${i}</span><b>${t}</b><small>${d}</small></a>`).join('')}${ME?'':'<a role="menuitem" href="#/account"><span aria-hidden="true">👤</span><b>Sign in to post</b><small>Tutorials, models, recipes and palettes</small></a>'}</div></details>`;
 // The Commissions button sits beside the heading on every tab, so hiring a painter is always one tap away.
@@ -1335,7 +1361,9 @@ function chalBox(box){
 // "Take this challenge" on someone's post: their palette becomes yours.
 function chalTake(r){CHAL={s:r.meta?.scheme||'',b:r.steps[0]?.mix[0]?.k,items:r.steps.filter(x=>x.mix[0]).map(x=>({r:x.title||'Colour',t:'',k:x.mix[0].k})),all:true,at:Date.now(),acc:Date.now(),from:r.id};chalSave();rKind='challenge';location.hash='#/recipes/challenge'}
 async function renderRecipes(k){
- rKind=['tutorial','recipe','palette','challenge','desk'].includes(k)?k:'all';
+ rKind=['tutorial','recipe','palette','challenge','desk','review'].includes(k)?k:'all';
+ // A paint page's See all reviews link: #/recipes/review?paint=<key>
+ const hq=location.hash.match(/[?&]paint=([^&]+)/);if(hq){try{rPaint=decodeURIComponent(hq[1])}catch(e){}history.replaceState(null,'','#/recipes/'+rKind)}
  if(!ME)rScope='public';
  // Accounts unreachable (e.g. a preview build with no database): keep the chips and the Inspiration palettes, ask to sign in for the rest.
  if(!API){const el=$('v-recipes');el.innerHTML=commHead(rKind)+signInLink('Tutorials, recipes and shared palettes load from painters\' accounts.')+(rKind==='palette'&&window.pdPalGallery?'<section id="rInsp" class="plv"></section>':'');if(rKind==='challenge'){el.insertAdjacentHTML('beforeend','<section id="chalBox" class="panel chal"></section>');chalBox($('chalBox'))}if($('rInsp'))pdPalGallery($('rInsp'));return}
@@ -1345,18 +1373,20 @@ async function renderRecipes(k){
   recipe:['recipes','One colour, layer by layer from base to highlight: bone, purple robes, rusty metal and so on.'],
   palette:['palettes','Palette cards painters have shared, then our themed Inspiration palettes matched to your paints.'],
   desk:['models','Models from painters\' desks: finished, half done or still in grey.'],
+  review:['reviews','Painters rate the paints and paint sets they use: coverage, flow, finish, the pot, and photos of how it went on.'],
   challenge:['challenge models','Get a random palette from your own paints, paint a model with only those paints, then post a photo of it.']}[rKind];
  const SC=[['public','Everyone'],['mine','Mine'],['saved','☆ Saved'],['following','Following']].filter(([v])=>v==='public'||(ME&&(v!=='following'||INFO.follows)));
  if(!SC.some(x=>x[0]===rScope))rScope='public';
  el.innerHTML=`${commHead(rKind)}${T[1]?`<p class="s ctl">${T[1]}</p>`:''}
  ${rKind==='challenge'?'<section id="chalBox" class="panel chal"></section><h2 class="rsh">Finished challenges</h2>':''}${rKind==='palette'?'<h2 class="rsh">Shared by painters</h2>':''}
- ${pp?`<div class="row"><span class="chip" id="rPaintC"><i style="background:${pp.h}"></i>Using ${esc(pp.n)} <span class="x" title="Show all">×</span></span></div>`:''}
- <div class="bar cbar"><input id="rq" type="search" placeholder="Search ${T[0]}" aria-label="Search ${T[0]}">${SC.length>1?`<select id="rScope" class="inp" aria-label="Whose posts">${SC.map(([v,t])=>`<option value="${v}"${v===rScope?' selected':''}>${t}</option>`).join('')}</select>`:''}</div>
+ ${pp?`<div class="row"><span class="chip" id="rPaintC"><i style="background:${pp.h}"></i>${rKind==='review'?'Reviews of':'Using'} ${esc(pp.n)} <span class="x" title="Show all">×</span></span></div>`:''}
+ <div class="bar cbar"><input id="rq" type="search" placeholder="Search ${T[0]}" aria-label="Search ${T[0]}">${SC.length>1?`<select id="rScope" class="inp" aria-label="Whose posts">${SC.map(([v,t])=>`<option value="${v}"${v===rScope?' selected':''}>${t}</option>`).join('')}</select>`:''}${rKind==='review'?`<select id="rSort" class="inp" aria-label="Order">${[['top','Most helpful'],['new','Newest'],['high','Highest rated'],['low','Lowest rated']].map(([v,t])=>`<option value="${v}"${v===rSort?' selected':''}>${t}</option>`).join('')}</select>`:''}</div>
  <div id="rlist" class="${rKind==='desk'?'dwall':'dwall cwall'}"><p class="s">Loading…</p></div><div id="rmore" class="dmore"></div>
  ${rKind==='palette'&&window.pdPalGallery?'<section id="rInsp" class="plv"></section>':''}`;
  if($('rInsp'))pdPalGallery($('rInsp'));
  if($('chalBox'))chalBox($('chalBox'));
  if($('rScope'))$('rScope').onchange=e=>{rScope=e.target.value;renderRecipes(rKind)};
+ if($('rSort'))$('rSort').onchange=e=>{rSort=e.target.value;loadPage($('rlist'))};
  if($('rPaintC'))$('rPaintC').onclick=()=>{rPaint='';renderRecipes(rKind)};
  let t=0;$('rq').oninput=()=>{clearTimeout(t);t=setTimeout(()=>loadPage($('rlist')),250)};
  const what=T[0],desk=rKind==='desk';
@@ -1367,7 +1397,7 @@ async function renderRecipes(k){
  // A page of posts at a time, newest first; the next page loads as you scroll near the end (or with Show more).
  let off=0,busy=false,more=false,gen=0,obs=null;
  async function loadPage(L,next){const g=next?gen:++gen,M=$('rmore');if(!next){off=0;more=false}else if(busy)return;busy=true;
-  try{const d=await api(`/recipes?scope=${rScope}${rKind==='all'?'':'&kind='+rKind}&sort=new&limit=30&offset=${off}&paint=${encodeURIComponent(rPaint)}&q=${encodeURIComponent($('rq').value)}`);
+  try{const d=await api(`/recipes?scope=${rScope}${rKind==='all'?'':'&kind='+rKind}&sort=${rKind==='review'?rSort:'new'}&limit=30&offset=${off}&paint=${encodeURIComponent(rPaint)}&q=${encodeURIComponent($('rq').value)}`);
    if(g!==gen||!L.isConnected)return;
    const html=d.recipes.map(x=>desk?deskTile(x):cardHTML(x)).join('');
    if(!next)L.innerHTML=html||`<p class="s">${empty()}</p>`;
@@ -1444,12 +1474,14 @@ function countView(r){
  if(r.visibility!=='public'||(ME&&ME.id===r.author.id))return;
  const k='pd_seen_'+r.id;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}
  api(`/recipes/${encodeURIComponent(r.id)}/view`,{method:'POST'}).catch(()=>{})}
+// Reviews say Helpful in place of Upvote.
+const voteWords=r=>r.kind==='review'?['Helpful','Marked helpful']:['Upvote','Upvoted'];
 function voteHTML(r,mine){
  if(r.visibility!=='public')return'';
- const n=r.votes.toLocaleString();
+ const n=r.votes.toLocaleString(),[W0,W1]=voteWords(r);
  const btn=mine?`<span class="btn vote" title="Upvotes from other painters" aria-disabled="true">${bottle(1)} ${n}</span>`
-  :ME?`<button class="btn vote${r.voted?' on':''}" id="rVote" type="button" aria-pressed="${r.voted}">${bottle()}<span id="rVoteT">${r.voted?'Upvoted':'Upvote'} · ${n}</span></button>`
-  :`<a class="btn vote" href="#/account" title="Sign in to upvote">${bottle()}Upvote · ${n}</a>`;
+  :ME?`<button class="btn vote${r.voted?' on':''}" id="rVote" type="button" aria-pressed="${r.voted}">${bottle()}<span id="rVoteT">${r.voted?W1:W0} · ${n}</span></button>`
+  :`<a class="btn vote" href="#/account" title="Sign in to ${W0.toLowerCase()}">${bottle()}${W0} · ${n}</a>`;
  const save=ME?`<button class="btn save${r.saved?' on':''}" id="rSave" type="button" aria-pressed="${r.saved}">${r.saved?'★ Saved':'☆ Save'}</button>`
   :`<a class="btn save" href="#/account" title="Sign in to save">☆ Save</a>`;
  return `<div class="row">${btn}${save}<button class="btn" id="rShare" type="button">Share</button><span class="n">${plural(r.views,'view')}</span><span class="s" id="rShM"></span></div>`}
@@ -1460,34 +1492,37 @@ async function renderRecipe(id){
  let d;try{d=await api('/recipes/'+encodeURIComponent(id))}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p><a href="#/recipes">Back to recipes</a>`;return}
  const r=d.recipe;r.paints=r.paints.filter(k=>k!==WATER.k);const mine=ME&&ME.id===r.author.id,canMod=c=>ME&&(ME.id===c.author.id||mine||ME.admin);
  // A Showcase post reads as photos: the main one, any others under it, then what they wrote and the paints they tagged.
- const dsk=r.kind==='desk',rec=r.kind!=='tutorial'&&!dsk,pal=r.kind==='palette'||r.kind==='challenge',chl=r.kind==='challenge',K=kindOf(r),L=d.linked||{};
+ const rvw=r.kind==='review',dsk=r.kind==='desk',rec=r.kind!=='tutorial'&&!dsk&&!rvw,pal=r.kind==='palette'||r.kind==='challenge',chl=r.kind==='challenge',K=kindOf(r),L=d.linked||{};
  // A recipe reads as one colour: a strip of its layers, then each layer's paints. A tutorial reads as a model, step by step.
  const layersHTML=(ls,cls='',W='Layer')=>`<ol class="layers ${cls}">${ls.map((s,i)=>{const h=layerHex(s.mix);return `<li><span class="lc"${h?` style="background:${h}"`:''}></span><div><b>${esc(s.title||W+' '+(i+1))}</b>${mixHTML(s.mix)}${s.text?`<div class="steps s">${linkify(s.text)}</div>`:''}${s.image?`<a href="${imgURL(s.image)}" target="_blank" data-big="${esc(s.image)}"><img class="ph" src="${imgURL(s.image)}" alt="${esc(s.title||'Layer '+(i+1))}" loading="lazy"></a>`:''}</div></li>`}).join('')}</ol>`;
  const linkHTML=id=>{const l=L[id];return l?`<div class="lrec"><a href="#/recipe/${esc(l.id)}">${stripHTML(l.layers.map(x=>x.mix))}<b>Recipe: ${esc(l.title)}</b> <span class="s">by ${esc(l.author.name)}</span></a>${layersHTML(l.layers,'sm')}</div>`:'<p class="s">This step used a recipe that is no longer shared.</p>'};
- el.innerHTML=`<p>${dsk?'<a href="#/recipes/desk">← Showcase</a>':'<a href="#/recipes">← Community</a>'}</p><h1>${esc(r.title)}</h1>
- <p class="s"><span class="tag ${K.c}">${K.t}</span><span class="tag">${r.visibility==='public'?'Public':'Private'}</span>${chl?chalTags(r.meta):rec?'':metaTags(r.meta)}by ${who(r.author)} · updated ${fmtDate(r.updated_at)}</p>
+ const spec=rvw?d.spec||await revSpec().catch(()=>null):null;
+ el.innerHTML=`<p>${dsk?'<a href="#/recipes/desk">← Showcase</a>':rvw?'<a href="#/recipes/review">← Reviews</a>':'<a href="#/recipes">← Community</a>'}</p><h1>${esc(r.title)}</h1>
+ <p class="s"><span class="tag ${K.c}">${K.t}</span><span class="tag">${r.visibility==='public'?'Public':'Private'}</span>${chl?chalTags(r.meta):rec||rvw?'':metaTags(r.meta)}by ${who(r.author)} · ${rvw?'':'updated '}${fmtDate(rvw?r.created_at:r.updated_at)}</p>
+ ${rvw&&spec?rvTop(r,spec):''}
+ ${rvw&&r.body?`<div class="panel"><div class="steps">${linkify(r.body)}</div></div>`:''}
  ${voteHTML(r,mine)}
  ${rec&&r.steps.length?stripHTML(r.steps.map(s=>s.mix),'tall'):''}
- ${r.cover?`<a href="${imgURL(r.cover)}" target="_blank" data-big="${esc(r.cover)}"><img class="ph cover${rec&&!chl?' rcov':''}" src="${imgURL(r.cover)}" alt="${esc(r.title)}"></a>`:''}
+ ${r.cover&&!rvw?`<a href="${imgURL(r.cover)}" target="_blank" data-big="${esc(r.cover)}"><img class="ph cover${rec&&!chl?' rcov':''}" src="${imgURL(r.cover)}" alt="${esc(r.title)}"></a>`:''}
  ${dsk&&r.steps.length?`<div class="dgal">${r.steps.filter(s=>s.image).map((s,i)=>`<a href="${imgURL(s.image)}" target="_blank" data-big="${esc(s.image)}"><img class="ph" src="${imgURL(s.image)}" alt="${esc(r.title)}, photo ${i+2}" loading="lazy"></a>`).join('')}</div>`:''}
- ${r.summary&&!dsk?`<p>${linkify(r.summary)}</p>`:''}
+ ${r.summary&&!dsk&&!rvw?`<p>${linkify(r.summary)}</p>`:''}
  ${dsk&&r.body?`<div class="panel"><div class="steps">${linkify(r.body)}</div></div>`:''}
  ${r.link?videoEmbed(r.link):''}
  ${rec&&r.steps.length?`<div class="panel"><h2>${chl?'The palette they were given':pal?'Colours':'Layers'}</h2>${layersHTML(r.steps,'',pal?'Colour':'Layer')}</div>`:''}
  ${rec&&r.steps.length&&r.paints.every(k=>r.steps.some(s=>s.mix.some(m=>m.k===k)))?(r.paints.length?'<div class="row"><button class="btn" id="rWheel" type="button">Show these paints on the wheel</button>'+(ME?`<a class="btn" href="#/paints?plan=rec:${esc(r.id)}">Plan it with my paints</a>`:'')+(chl&&!mine?'<button class="btn pri" id="rTake" type="button">🎲 Take this challenge</button>':'')+'</div>':'')
-  :dsk&&!r.paints.length?'':`<div class="panel"><h2>${rec&&r.steps.length?'Other paints':'Paints used'}</h2><div class="chips" id="rp">${r.paints.map(k=>pchip(k)).join('')||'<span class="s">No paints listed.</span>'}</div>
+  :rvw||(dsk&&!r.paints.length)?'':`<div class="panel"><h2>${rec&&r.steps.length?'Other paints':'Paints used'}</h2><div class="chips" id="rp">${r.paints.map(k=>pchip(k)).join('')||'<span class="s">No paints listed.</span>'}</div>
  ${r.paints.length?'<button class="btn" id="rWheel" type="button">Show these paints on the wheel</button>':''}</div>`}
- ${rec||dsk?'':r.steps.map((s,i)=>`<div class="panel step"><h2>Step ${i+1}${s.title?' · '+esc(s.title):''}</h2>
+ ${rec||dsk||rvw?'':r.steps.map((s,i)=>`<div class="panel step"><h2>Step ${i+1}${s.title?' · '+esc(s.title):''}</h2>
   ${s.image?`<a href="${imgURL(s.image)}" target="_blank" data-big="${esc(s.image)}"><img class="ph" src="${imgURL(s.image)}" alt="Step ${i+1}" loading="lazy"></a>`:''}
   ${s.recipe?linkHTML(s.recipe):''}${mixHTML(s.mix)}${s.text?`<div class="steps">${linkify(s.text)}</div>`:''}</div>`).join('')}
- ${r.body&&!dsk?`<div class="panel"><h2>${r.steps.length?'Notes':rec?'How to paint it':'Steps'}</h2><div class="steps">${linkify(r.body)}</div></div>`:''}
+ ${r.body&&!dsk&&!rvw?`<div class="panel"><h2>${r.steps.length?'Notes':rec?'How to paint it':'Steps'}</h2><div class="steps">${linkify(r.body)}</div></div>`:''}
  ${rec&&d.usedIn?.length?`<div class="panel"><h2>Used in tutorials</h2><ul class="used">${d.usedIn.map(t=>`<li><a href="#/recipe/${esc(t.id)}">${esc(t.title)}</a></li>`).join('')}</ul></div>`:''}
  ${mine||ME?.admin?`<div class="row">${mine?`<a class="btn" href="#/recipe/${esc(r.id)}/edit">Edit</a>`:''}<button class="btn dan" id="rDel" type="button">Delete</button></div>`:''}
  ${r.visibility==='public'&&!mine?`<p><button class="lnk rpb" type="button" id="rRep">⚑ Report this ${dsk?'post':K.t.toLowerCase()}</button></p>`:''}
  ${r.visibility==='public'?`<div class="panel"><h2>Discussion</h2><div id="cms">${d.comments.map(c=>cmHTML(c,canMod(c))).join('')||'<p class="s" id="nocm">No comments yet.</p>'}</div>
   ${ME?`<label class="f"><span>Add a comment</span><textarea id="cBody" maxlength="2000" style="min-height:70px" class="inp"></textarea></label>${CM_ON()?'<div class="pgal ed mpics" id="cImgs"></div>':''}<div class="row"><button class="btn pri" id="cGo" type="button">Post comment</button>${CM_ON()?`<label class="btn" title="Add photos (up to ${CM_PICS}), or paste one into the comment">📷 Add photo<input type="file" accept="image/*" multiple hidden id="cFile"></label>`:''}<span class="err" id="cErr" role="alert"></span></div>`:signInLink('Registered painters can join the discussion.')}</div>`
   :(mine?'<p class="s">This is private, so only you can see it. Make it public to share it and open the discussion.</p>':'')}`;
- el.querySelectorAll('#rp .chip,.mix .chip[data-k]').forEach(c=>c.onclick=()=>{const p=BYKEY.get(c.dataset.k);if(p)paintLook(p)});
+ el.querySelectorAll('#rp .chip,.mix .chip[data-k],.rvprod[data-k]').forEach(c=>c.onclick=()=>{const p=BYKEY.get(c.dataset.k);if(p)paintLook(p)});
  // Show on wheel opens the view the post came from: a recipe's layers as a blend, a challenge on its scheme with the main colour
  // picked, a palette or tutorial with its first colour picked.
  if($('rWheel'))$('rWheel').onclick=()=>{const ks=r.steps.map(s=>(s.mix.find(m=>m.k!=='water')||{}).k).filter(Boolean),
@@ -1501,7 +1536,7 @@ async function renderRecipe(id){
   try{const v=await api(`/recipes/${r.id}/save`,{method:'PUT',body:{on:!r.saved}});r.saved=v.saved;r.voted=v.voted;r.votes=v.votes;
    b.classList.toggle('on',r.saved);b.setAttribute('aria-pressed',r.saved);b.textContent=r.saved?'★ Saved':'☆ Save';showVote()}
   catch(e){b.title=e.message}b.disabled=false};
- function showVote(){const b=$('rVote');if(b){b.classList.toggle('on',r.voted);b.setAttribute('aria-pressed',r.voted);$('rVoteT').textContent=`${r.voted?'Upvoted':'Upvote'} · ${r.votes.toLocaleString()}`}}
+ function showVote(){const b=$('rVote');if(b){b.classList.toggle('on',r.voted);b.setAttribute('aria-pressed',r.voted);$('rVoteT').textContent=`${voteWords(r)[r.voted?1:0]} · ${r.votes.toLocaleString()}`}}
  if($('rVote'))$('rVote').onclick=async()=>{const b=$('rVote');b.disabled=true;
   try{const v=await api(`/recipes/${r.id}/vote`,{method:'PUT',body:{on:!r.voted}});r.voted=v.voted;r.votes=v.votes;showVote()}
   catch(e){b.title=e.message}b.disabled=false};
@@ -1681,7 +1716,7 @@ async function renderEdit(id,kind){
   catch(e){$('eErr').textContent=e.message;$('eSave').disabled=false}}
 
  // Showcase: only a photo is needed. Up to 6 photos (the first leads), and an optional title, model, description and paint tags.
- const DESK_MAX=6;let dph=r.kind==='desk'?[r.cover,...r.steps.map(s=>s.image)].filter(Boolean):[];
+ const DESK_MAX=6;let dph=r.kind==='desk'||r.kind==='review'?[r.cover,...r.steps.map(s=>s.image)].filter(Boolean):[];
  function drawDesk(){const bk=id?back:'#/recipes/desk';
   el.innerHTML=`<p><a href="${bk}">← Back</a></p><h1>${id?'Edit your post':'Post a model'}</h1><p class="s">Show something from your desk: a finished model, one still in progress, a whole army. Only the photo is needed; everything else is up to you.</p><div class="panel">
   <div class="f"><span>Photos (the first one leads, up to ${DESK_MAX})</span><div id="dPh"></div></div>
@@ -1714,12 +1749,77 @@ async function renderEdit(id,kind){
    busy++;let err='';inp.disabled=true;
    for(const[n,f]of fs.entries()){st.className='s';st.textContent=`Uploading ${fs.length>1?(n+1)+' of '+fs.length:''}…`;try{dph.push(await uploadPhoto(f))}catch(x){err=x.message}}
    busy--;drawPh();if(err){const s2=$('dPh').querySelector('[data-st]');s2.className='err';s2.textContent=err}}}
- if(r.kind==='challenge')drawChal();else if(r.kind==='desk')drawDesk();else draw()}
+ // Review: 1 what (a paint, or a boxed set), 2 stars and optional detail ratings, 3 photos, 4 headline, details, quick tags.
+ // A paint page's Write a review link opens it with the paint picked (#/new/review?paint=<key>).
+ async function drawReview(){let spec;try{spec=await revSpec()}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
+  const m=r.meta;m.aspects={...(m.aspects||{})};m.tags=[...(m.tags||[])];m.used=[...(m.used||[])];m.had=m.had||'';
+  if(!id){const hq=location.hash.match(/[?&]paint=([^&]+)/);let k='';try{k=hq?decodeURIComponent(hq[1]):''}catch(e){}if(BYKEY.get(k))r.paints=[k];r.visibility='public'}
+  let type=m.set?'set':'paint',dupe=null;const bk=id?back:'#/recipes/review';
+  el.innerHTML=`<p><a href="${bk}">← Back</a></p><h1>${id?'Edit your review':'Write a review'}</h1><div class="panel rvform">
+  <section class="rvst1"><h2><span class="rvn">1</span>What are you reviewing?</h2><div class="rvseg" role="radiogroup" aria-label="Product type">${[['paint','A paint'],['set','A paint set']].map(([v,t])=>`<button type="button" role="radio" data-ty="${v}">${t}</button>`).join('')}</div><div id="rvP"></div><p class="s" id="rvDupe" hidden></p></section>
+  <section><h2><span class="rvn">2</span>Your rating</h2><div class="rvsp" id="rvStars" role="radiogroup" aria-label="Stars"></div><p class="s" id="rvStarL"></p>
+   <details class="rvdet" open><summary>Rate the details (optional)</summary><div id="rvAsp"></div></details></section>
+  <section><h2><span class="rvn">3</span>Photos <span class="s">optional, up to ${DESK_MAX}: the pot, a swatch, a model</span></h2><div id="dPh"></div></section>
+  <section><h2><span class="rvn">4</span>Tell other painters about it</h2>
+   <label class="f"><span>Headline</span><input type="text" id="eTitle" maxlength="120" placeholder="e.g. Covers grey in two thin coats"></label>
+   <label class="f"><span>Details (optional)</span><textarea id="eBody" maxlength="20000" style="min-height:110px" placeholder="What you painted, what it went over, how you thinned it, anything you'd warn someone about"></textarea></label>
+   <div class="f"><span>Quick tags (optional)</span><div class="rvchips" id="rvTags"></div></div>
+   <div class="f"><span>I used it for (optional)</span><div class="rvchips" id="rvUsed"></div></div>
+   <label class="f"><span>I've had it for</span><select id="rvHad" class="inp"><option value="">Not saying</option>${spec.had.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join('')}</select></label>
+   <div class="f"><span>Who can see it</span><label><input type="radio" name="eVis" value="public"> Public, in Community › Reviews, on the paint's page and on your profile</label><br><label><input type="radio" name="eVis" value="private"> Private, only me</label></div></section>
+  <div class="row"><button class="btn pri" id="eSave" type="button">${id?'Save':'Post review'}</button><a class="btn" href="${bk}">Cancel</a><span class="err" id="eErr" role="alert"></span></div></div>`;
+  const prod=()=>type==='set'?(m.set&&m.set.n?{set:m.set}:null):(r.paints[0]&&BYKEY.get(r.paints[0])?{k:r.paints[0]}:null);
+  // Already reviewed this paint? Point to that review instead of letting them write a second one.
+  async function checkDupe(){const D=$('rvDupe');dupe=null;D.hidden=true;const pr=prod();if(!pr||!pr.k)return;
+   try{const x=(await api(`/recipes?scope=mine&kind=review&paint=${encodeURIComponent(pr.k)}&limit=5`)).recipes.find(y=>y.id!==id&&!(y.meta||{}).set);
+    if(x&&prod()?.k===pr.k){dupe=x;D.hidden=false;D.innerHTML=`You've already reviewed this paint. <a href="#/recipe/${esc(x.id)}/edit">Edit that review</a> instead.`}}catch(e){}}
+  function drawProd(){el.querySelectorAll('[data-ty]').forEach(b=>{b.setAttribute('aria-checked',b.dataset.ty===type);b.classList.toggle('on',b.dataset.ty===type)});
+   const box=$('rvP'),pr=prod();
+   if(pr){const P=rvProd({paints:pr.k?[pr.k]:[],meta:pr.set?{set:pr.set}:{}});
+    box.innerHTML=`<div class="rvpick"><span class="rvbig" style="background:${P.h}"></span><span><b>${esc(P.n)}</b><span class="s">${esc(P.sub)}</span></span>${pr.k&&OWN.has(pr.k)?'<span class="rvown">✓ In your collection</span>':''}<button class="btn sm" type="button" id="rvChg">Change</button></div>`;
+    $('rvChg').onclick=()=>{if(type==='set')m.set=null;else r.paints=[];drawProd();drawAsp()};return}
+   if(type==='paint'){paintSearch(box,()=>[],k=>{r.paints=[k];drawProd();checkDupe()});box.querySelector('input[type=search]').placeholder=`Search ${P.length.toLocaleString()} paints by name or code`;return}
+   box.innerHTML=`<input class="inp" type="search" id="rvSQ" placeholder="Search ${SG_SETS.length} boxed sets by name, code or brand"><div class="res" id="rvSR" hidden></div>`;
+   const q=$('rvSQ'),R=$('rvSR');q.oninput=()=>{const w=sq(q.value.trim()).split(/\s+/).filter(Boolean);if(!w.length){R.hidden=true;return}
+    const hits=SG_SETS.filter(x=>{const h=sq([x.n,x.c||'',x.b].join(' '));return w.every(t=>h.includes(t))}).slice(0,30);R.hidden=false;
+    R.innerHTML=hits.map(x=>`<div class="pi" data-si="${SG_SETS.indexOf(x)}"><i style="background:${BYKEY.get(sgSetPaints(x)[0]?.k)?.h||'#999'}"></i><span>${esc(x.n)} <em>${esc(x.b.split(' / ')[0])}${x.c?' · '+esc(x.c):''} · ${sgSetPaints(x).length} paints</em></span></div>`).join('')||'<div class="s" style="padding:6px">No sets match.</div>';
+    R.querySelectorAll('[data-si]').forEach(d=>d.onclick=()=>{const x=SG_SETS[+d.dataset.si];m.set={n:x.n,b:x.b,c:x.c||''};drawProd()})};q.focus()}
+  // The star buttons are made once; hovering only recolours them, so a tap always lands on the button it started on.
+  $('rvStars').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" role="radio" aria-label="${i} star${i>1?'s':''}" data-st="${i}">★</button>`).join('');
+  function drawStars(n){$('rvStars').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i<n);b.setAttribute('aria-checked',i+1===m.rating)});$('rvStarL').textContent=n?`${n} · ${spec.stars[n]}`:'Tap a star'}
+  function drawAsp(){const S=spec[type];Object.keys(m.aspects).forEach(k=>{if(!S.aspects.some(a=>a[0]===k))delete m.aspects[k]});m.tags=m.tags.filter(k=>S.tags.some(t=>t[0]===k));
+   $('rvAsp').innerHTML=S.aspects.map(([k,l,h])=>`<div class="rvasp"><span><b>${esc(l)}</b>${h?`<em>${esc(h)}</em>`:''}</span><span class="rvdots" data-a="${k}">${[1,2,3,4,5].map(i=>`<button type="button" data-v="${i}" class="${m.aspects[k]===i?'on':''}" aria-label="${esc(l)} ${i} of 5" aria-pressed="${m.aspects[k]===i}">${i}</button>`).join('')}</span></div>`).join('');
+   $('rvTags').innerHTML=S.tags.map(([k,l,pro])=>`<button type="button" class="${pro?'pro':'con'}${m.tags.includes(k)?' on':''}" data-tg="${k}" aria-pressed="${m.tags.includes(k)}">${pro?'+':'−'} ${esc(l)}</button>`).join('')}
+  $('rvUsed').innerHTML=spec.used.map(([k,l])=>`<button type="button" class="${m.used.includes(k)?'on':''}" data-us="${k}" aria-pressed="${m.used.includes(k)}">${esc(l)}</button>`).join('');
+  el.querySelectorAll('[data-ty]').forEach(b=>b.onclick=()=>{if(type===b.dataset.ty)return;type=b.dataset.ty;drawProd();drawAsp();checkDupe()});
+  $('rvStars').onclick=e=>{const b=e.target.closest('[data-st]');if(b){m.rating=+b.dataset.st;drawStars(m.rating)}};
+  $('rvStars').onmouseover=e=>{const b=e.target.closest('[data-st]');if(b)drawStars(+b.dataset.st)};$('rvStars').onmouseleave=()=>drawStars(m.rating||0);
+  $('rvAsp').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=b.parentNode.dataset.a,v=+b.dataset.v;if(m.aspects[k]===v)delete m.aspects[k];else m.aspects[k]=v;
+   b.parentNode.querySelectorAll('button').forEach(x=>{const on=+x.dataset.v===m.aspects[k];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
+  const tog=(a,k)=>{const i=a.indexOf(k);if(i<0)a.push(k);else a.splice(i,1)};
+  $('rvTags').onclick=e=>{const b=e.target.closest('[data-tg]');if(b){tog(m.tags,b.dataset.tg);b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))}};
+  $('rvUsed').onclick=e=>{const b=e.target.closest('[data-us]');if(b){tog(m.used,b.dataset.us);b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'))}};
+  const bind=(eid,get,set)=>{const e=$(eid);e.value=get();e.oninput=e.onchange=()=>set(e.value)};
+  bind('eTitle',()=>r.title,v=>r.title=v);bind('eBody',()=>r.body,v=>r.body=v);bind('rvHad',()=>m.had,v=>m.had=v);
+  el.querySelector(`input[name=eVis][value=${r.visibility}]`).checked=true;el.querySelectorAll('input[name=eVis]').forEach(x=>x.onchange=()=>r.visibility=x.value);
+  drawProd();drawStars(m.rating||0);drawAsp();drawPh();checkDupe();
+  $('eSave').onclick=async()=>{const er=$('eErr'),pr=prod();
+   if(!pr){er.textContent=type==='set'?'Pick the paint set you are reviewing.':'Pick the paint you are reviewing.';return}
+   if(dupe){er.textContent="You've already reviewed this paint. Edit that review instead.";return}
+   if(!m.rating){er.textContent='Give it a rating from 1 to 5 stars.';$('rvStars').querySelector('button').focus();return}
+   if(busy){er.textContent='Please wait for the photos to finish uploading.';return}
+   $('eSave').disabled=true;er.textContent='';
+   const t=r.body.trim().replace(/\s+/g,' '),sum=t.length>300?t.slice(0,297).replace(/\s+\S*$/,'')+'…':t,P=rvProd({paints:pr.k?[pr.k]:[],meta:pr.set?{set:pr.set}:{}});
+   const b={kind:'review',title:r.title.trim()||P.n,summary:sum,body:r.body,link:'',cover:dph[0]||'',steps:dph.slice(1).map(image=>({title:'',text:'',image,mix:[]})),
+    paints:pr.k?[pr.k]:[],meta:{rating:m.rating,aspects:m.aspects,tags:m.tags,used:m.used,had:m.had,...(pr.set?{set:pr.set}:{})},visibility:r.visibility};
+   try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});location.hash='#/recipe/'+d.recipe.id}
+   catch(e){er.textContent=e.message;$('eSave').disabled=false}}}
+ if(r.kind==='challenge')drawChal();else if(r.kind==='desk')drawDesk();else if(r.kind==='review')drawReview();else draw()}
 
 /* ---------- community photos of a paint ---------- */
 // Tutorial step photos (steps that mix the paint), Showcase models, challenge entries and other public posts that use
 // the paint, from /api/paint-photos (worker/photos.js). Small copies load from /photos/<id>/s, only when scrolled to.
-const PFOR=new Map(),PH_KIND={tutorial:'Tutorial',desk:'Showcase',challenge:'Challenge',palette:'Palette',recipe:'Recipe'};
+const PFOR=new Map(),PH_KIND={review:'Review',tutorial:'Tutorial',desk:'Showcase',challenge:'Challenge',palette:'Palette',recipe:'Recipe'};
 function paintPhotosInto(el,k,name,o={}){
  if(!API||!el)return;const box=document.createElement('div');box.className='mt pphs';box.hidden=true;
  if(o.before)el.insertBefore(box,o.before);else el.appendChild(box);
