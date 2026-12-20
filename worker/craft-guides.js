@@ -1420,7 +1420,7 @@ export const CRAFT = [
           ['Wing Gundam Zero Custom', 'White with large white wings, blue, red and yellow details', '[[mr-hobby/white-nga01]], [[mr-hobby/blue-nga02]], [[mr-hobby/red-nga04]], [[mr-hobby/yellow-nga03]]'],
           ['Gundam Barbatos Lupus Rex', 'White armour, dark blue and red accents, grey frame and mace', '[[mr-hobby/white-nga01]], [[mr-hobby/deep-blue]], [[mr-hobby/red-nga04]], [[mr-hobby/gray-nga14]]'],
           ['Gundam Epyon', 'Deep red armour, dark frame', '[[mr-hobby/wine-red-nga24]], [[mr-hobby/red-nga04]], [[mr-hobby/black-nga05]]'],
-          ['Gundam Vidar', 'Follow the box art: the colour tables above cover its armour and frame', 'See the tables above'],
+          ['Gundam Vidar (ASW-G-XX)', 'Blue armour, dark grey to black frame, wings and weapons, red sensors', '[[mr-hobby/blue-nga02]], [[mr-hobby/gray-nga14]], [[mr-hobby/black-nga05]], [[mr-hobby/fluorescent-red-nga33]]'],
         ]] },
         "Want your own colours instead? A Gundam scheme is easy to change: pick a main armour colour, a contrast colour for the chest and shield, and keep the white or grey and the frame. <a href=\"/guides/choosing-a-colour-scheme\">Choosing a colour scheme</a> and the <a href=\"/#/\">colour wheel</a> help you choose colours that work together.",
       ] },
