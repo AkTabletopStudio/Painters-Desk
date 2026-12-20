@@ -11,7 +11,7 @@ export const GEAR_CATS = [
 ];
 export const GEAR_CAT = new Map(GEAR_CATS.map(([k, t, i]) => [k, { k, t, i }]));
 
-// [id, name, brand, category]
+// [id, name, brand, category]. Sizes and models sold under one entry are in SIZES below.
 const LIST = [
   ['ap-hobby-brushes', 'Hobby brushes', 'The Army Painter', 'brush'],
   ['ap-kolinsky-masterclass', 'Wargamer Kolinsky Masterclass', 'The Army Painter', 'brush'],
@@ -310,7 +310,74 @@ const LIST = [
   ['noname-compact-master-blaster', 'Compact Master Blaster Airbrush Compressor', 'NO-NAME (Spraygunner)', 'compressor'],
   ['hs-service-kit', 'Airbrush Service Kit', 'Harder & Steenbeck', 'other'],
 ];
-export const GEAR = LIST.map(([id, n, b, c]) => ({ id, n, b, c }));
+// The sizes or models each product line comes in, in the maker's own order and spelling, so painters can tick exactly which
+// ones they own (My collection > Gear). Only lines whose maker or a stockist lists the sizes are here; the rest stay one entry.
+const SIZES = {
+  // The Army Painter (thearmypainter.com products)
+  'ap-hobby-brushes': ['Super Detail', 'Precise Detail', 'Highlighting', 'Basecoating', 'Drybrush'],
+  'ap-kolinsky-masterclass': ['0', '1', '2'],
+  'ap-vehicle-scenery': ['Vehicle & Scenery', 'Large Vehicle & Scenery'],
+  'ap-wargamer-drybrush': ['Small', 'Large'],
+  // Citadel (brush names as sold by Element Games)
+  'citadel-stc': ['Small Base', 'X-Large Base', 'Small Layer', 'Medium Layer', 'Medium Shade', 'Large Shade'],
+  'citadel-dry-brushes': ['Small', 'Medium', 'Large'],
+  'citadel-artificer-brushes': ['X-Small Layer', 'S', 'M'],
+  'citadel-warhammer-colour-brushes': ['Layer Small', 'Base Medium', 'Base Large'],
+  'citadel-pro-tone-drybrushes': ['X-Small', 'Small', 'Medium', 'Large'],
+  // Monument Hobbies (monumenthobbies.com singles)
+  'monument-pro-synthetic': ['00', '1', '2', '4', '6', 'X10'],
+  'monument-pro-sable': ['0', '1', '2', '3', '4'],
+  'monument-dauntless-synthetic': ['00', '1', '3', '5', 'BAB'],
+  'monument-pro-synthetic-drybrush': ['DA1', 'DA2', 'DD1', 'DD2', 'DD3'],
+  // Artists' brushes (Winsor & Newton and Rosemary & Co shops; Artis Opus per our brush guide sources and Fenris Workshop)
+  'wn-series-7-miniature': ['000', '00', '0', '1', '2', '3', '4', '5', '6'],
+  'rosemary-series-33': ['10/0', '3/0', '2/0', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '12', '14', '16', '18', '20'],
+  'artis-opus-s': ['000', '00', '0', '1', '2', '3', '4', '5', '6'],
+  'artis-opus-m': ['000', '00', '0', '1', '2'],
+  'artis-opus-d': ['XS', 'XS+', 'S', 'S+', 'M', 'M+', 'L', 'L+', 'XL', 'XXL'],
+  // AK Interactive (ak-interactive.com shop, AKB/ABT codes)
+  'ak-standard-round': ['4/0', '3/0', '2/0', '0', '1', '2'],
+  'ak-tabletop-brushes': ['0', '1', '2'],
+  'ak-effects-details': ['Flat 1', 'Flat 2', 'Flat 4', 'Angular', 'Comb', 'Dagger L', 'Dagger XL', 'Filbert 2', 'Filbert 4', 'Filbert 6', 'Fan', 'Liner 17 mm', 'Hammer', 'Chipping Round', 'Chipping Angular'],
+  'ak-marta-kolinsky-top-line': ['2/0', '0', '1', '2'],
+  'ak-dry-brushes': ['S', 'M', 'L', 'XL'],
+  // Vallejo (2026 catalogue, B0 codes)
+  'vallejo-pro-modeler': ['10/0', '5/0', '4/0', '3/0', '2/0', '0', '1', '2', '3', '4'],
+  'vallejo-detail': ['10/0', '5/0', '4/0', '3/0', '2/0', '0', '1', '2', '3', '4'],
+  'vallejo-precision': ['3/0', '2/0', '0', '1', '2', '3'],
+  'vallejo-effects': ['2', '4', '6', '8', '10'],
+  'vallejo-shader': ['2', '4', '6', '8'],
+  'vallejo-blender': ['S', 'M', 'L'],
+  'vallejo-weathering': ['Round S', 'Round M', 'Round L', 'Flat S', 'Flat M', 'Flat L'],
+  'vallejo-dry-brush': ['S', 'M', 'L', 'XL'],
+  // AMMO (2024 catalogue, A.MIG codes)
+  'ammo-premium-kolinsky': ['5/0', '2/0', '1', '2'],
+  'ammo-synthetic': ['Round 2', 'Round 4', 'Round 6', 'Round 10', 'Flat 1', 'Flat 10', 'Filbert 4', 'Filbert 6'],
+  'ammo-drybrush-technical': ['2', '4', '6', '8'],
+  // Green Stuff World (greenstuffworld.com brushes)
+  'gsw-tabletop-synthetic': ['0', '1', '2'],
+  'gsw-green-series': ['00', '0', '1', '2'],
+  'gsw-flat-synthetic': ['1', '3', '6'],
+  'gsw-dual-action-airbrush': ['0.2', '0.3', '0.5'],
+  // Retailer and painter lines (Element Games, Warlord Games store, redgrasscreative.com)
+  'element-masterclass-kolinsky': ['Stubby Detail', 'Character', 'Regiment'],
+  'paint-tamer-brushes': ['Fine Detail', 'High Detail', 'Luna Detail', 'Standard', 'ExStandard', 'Goliath', 'Fil-L Claymore'],
+  'paint-tamer-fine-drybrush': ['S / Sylph', 'M / Undine', 'L / Gnome'],
+  'warlord-hobby-brushes': ['Super Detail', 'Precise Detail', 'Highlighting', 'Basecoating', 'Drybrush', 'Small Drybrush', 'Large Drybrush', 'Monster'],
+  'redgrass-brushes': ['2/0', '2'],
+  // Airbrush and compressor models sold under one name (Iwata, Sparmax, GREX and GSI Creos listings at AK and Spraygunner)
+  'iwata-mini-revolution': ['HP-M1', 'HP-M2'],
+  'iwata-hi-line': ['HP-BH', 'HP-CH'],
+  'iwata-custom-micron': ['CM-B2', 'CM-C2 Plus'],
+  'sparmax-sx': ['SX0.3D', 'SX0.5D'],
+  'grex-tritium': ['TG', 'TS'],
+  'grex-genesis': ['XGi', 'XSi', 'XBi'],
+  'mr-hobby-procon-boy': ['PS-266', 'PS-267', 'PS-268A', 'PS-270', 'PS-274', 'PS-275', 'PS-289', 'PS-290'],
+  'mr-hobby-airbrush-custom': ['PS-770', 'PS-771'],
+  'mr-hobby-linear-compressor': ['L7', 'L10'],
+};
+
+export const GEAR = LIST.map(([id, n, b, c]) => ({ id, n, b, c, ...(SIZES[id] ? { s: SIZES[id] } : {}) }));
 export const GEAR_BY_ID = new Map(GEAR.map(g => [g.id, g]));
 
 export const GEAR_ID = /^[a-z0-9][a-z0-9-]{0,79}$/;

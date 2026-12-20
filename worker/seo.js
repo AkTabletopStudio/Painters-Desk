@@ -2469,7 +2469,7 @@ function gearPage(g, rv) {
   const desc = rv && rv.n ? `${name} is rated ${rv.avg.toFixed(1)} out of 5 by ${rv.n} miniature painter${rv.n === 1 ? '' : 's'} on The Painters Desk. Read what they say about it.`
     : `Reviews of the ${name} from miniature painters on The Painters Desk.`;
   const what = { brush: 'how it holds a point, how long it lasted and what you used it for', drybrush: 'how soft it is and how it lasts', airbrush: 'spray, cleaning and clogging', compressor: 'noise, pressure and reliability', cutter: 'how clean it cuts and how long it stays sharp' }[g.c] || 'how well it works and whether it lasted';
-  const body = `<h1>${esc(name)}</h1><div class="panel hero"><div class="big gearic" aria-hidden="true">${C.i}</div><dl><dt>Brand</dt><dd>${esc(g.b || 'Not given')}</dd><dt>Kind</dt><dd><a href="/gear">${esc(C.t)}</a></dd></dl></div>
+  const body = `<h1>${esc(name)}</h1><div class="panel hero"><div class="big gearic" aria-hidden="true">${C.i}</div><dl><dt>Brand</dt><dd>${esc(g.b || 'Not given')}</dd><dt>Kind</dt><dd><a href="/gear">${esc(C.t)}</a></dd>${g.s ? `<dt>Sizes</dt><dd>${g.s.map(esc).join(', ')}</dd>` : ''}</dl></div>
 ${reviewsBlock(name, rv, `gear=${encodeURIComponent(g.id)}`, what)}
 <p><a href="/gear">← All brushes and gear</a></p>`;
   const html = page({ title, desc, path, body, crumbs: [['Gear', '/gear'], [name, path]], ld: [webPage(path, title, desc)] });
