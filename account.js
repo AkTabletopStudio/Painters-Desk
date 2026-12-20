@@ -345,6 +345,7 @@ function renderWelcome(){
  const b=BRANDS.map(x=>x[0].split(' / ')[0]);$('wBrands').textContent=b.length+' brands';$('wBrands').title=b.slice(0,-1).join(', ')+' and '+b[b.length-1];
  $('wLooks').textContent=document.querySelectorAll('#thDlg .tho').length;
  if(typeof PALETTES!=='undefined')$('wPals').textContent=PALETTES.length;
+ if(typeof MOODS!=='undefined')$('wMoods').textContent=MOODS.length;
  welcomeDesk()}
 // The newest Showcase models on the welcome page, so first-time visitors see real painted minis. Fetched once per visit.
 let wDeskGot=null;
