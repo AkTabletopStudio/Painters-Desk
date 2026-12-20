@@ -1352,4 +1352,95 @@ export const CRAFT = [
       ['Should I lighten colours for scale models?', 'Many modellers lighten base colours by 10 to 30% for smaller scales, to make up for the scale effect, so the model looks right at arm\'s length.'],
     ],
   },
+  {
+    slug: 'how-to-paint-gundam-assemble', more: 7, label: 'Painting Gundam Assemble mecha', date: '2026-12-20',
+    title: 'How to paint Gundam Assemble miniatures: mecha armour, panel lines and the Gundam Assemble Color paints',
+    blurb: 'Cleaning and priming the 5cm mobile suits, clean white armour, panel lining, sensors and the Gundam Assemble Color range.',
+    desc: 'How to paint Gundam Assemble tabletop miniatures: removing mould lines, priming, painting white armour that stays clean, Federation, Zeon and frame colours with the Gundam Assemble Color paints and the closest paints in every other brand, panel lining with shades, glowing sensors, metal parts, varnish and hex bases.',
+    intro: [
+      "Gundam Assemble is Bandai's tabletop skirmish game, played with mobile suits that stand about 5cm (2 inches) tall. They come unpainted in hard plastic and mostly snap together. That is a bit bigger than a 28mm infantry miniature but far smaller than a Gunpla kit, so the big flat armour panels and crisp panel lines take paint well and reward a clean, simple finish.",
+      "Mr. Hobby makes Gundam Assemble Color for the game: 45 matt base colours (NGA01 to NGA45, including four metals and six fluorescents) and four shades (NGA201 to NGA204), in 10ml pots. This guide paints the mobile suits step by step with those paints, and the tables find the closest paint in every other brand, so you can use what you already own. Swatch colours are estimates, so check against the real pots. This is an unofficial fan guide: Gundam and Gundam Assemble are trademarks of Sotsu, Sunrise and Bandai, and The Painters Desk is not linked to or endorsed by them.",
+    ],
+    sections: [
+      { h: 'Before you paint: clean up and prime', body: [{ ol: [
+        "<b>Cut the parts off cleanly.</b> Use sharp side cutters and leave a little nub, then trim it flush with a hobby knife. Pale plastic stresses white around a nub cut too close.",
+        "<b>Remove mould lines.</b> Mould lines run along the legs and arms, and on flat armour they show through paint. Sanding sticks or a fine file work better than scraping with a knife on these flat panels.",
+        "<b>Decide what to paint off the model.</b> The parts are few and some, like the Zaku's arms, are fixed in place. Paint a separate part on its own when it is a different colour and hard to reach once fitted (weapons, shields, backpacks), and glue it at the end. A dab of plastic glue on each joint stops a snug fit from loosening with play.",
+        "<b>Prime.</b> White or light grey under white, yellow and pink armour, because light colours cover badly over black. Grey or black for dark, metal-heavy or Zeon green suits. Two thin coats beat one thick one, which fills the panel lines. See <a href=\"/guides/priming-and-varnishing-miniatures\">priming and varnishing</a>.",
+        "<b>Base coat the biggest colour first,</b> then the smaller armour colours, then the frame and details. Thin the paint so two coats give a smooth, even colour: brush marks show on flat panels far more than on cloth or fur. See <a href=\"/guides/thinning-paints-and-wet-palettes\">thinning paints</a>.",
+      ] }] },
+      { h: 'White armour that stays clean', body: [
+        "Most Gundams are mainly white, and white is the colour people find hardest. Never shade white with grey-brown or black, which looks dirty. Shade it with a cool blue-grey, the way the anime does, and keep the brightest white for the upper edges.",
+        { ol: [
+          "Over a white or light grey prime, paint [[mr-hobby/white-nga01]] in two or three thin coats. It is a slightly cool white, so it stays crisp next to the shading.",
+          "Shade the recesses and the undersides of panels with a thin blue-grey, or a thinned [[mr-hobby/shade-blue]] carefully placed in the panel lines only.",
+          "Tidy up with White again on the flat faces, leaving the shading only where panels meet and on the undersides.",
+          "Edge highlight the top edges with [[mr-hobby/pure-white]]. Keep it thin: on a white model the highlight is felt more than seen. See <a href=\"/guides/edge-highlighting\">edge highlighting</a>.",
+        ] },
+        "The nearest paint in each brand for each step of a clean white:",
+        { picks: { pool: 'op', steps: [['Shadow', '#8e9aab'], ['Mid', 'mr-hobby/light-gray-nga10'], ['Base', 'mr-hobby/white-nga01'], ['Highlight', 'mr-hobby/pure-white']] } },
+        "<a href=\"/guides/how-to-paint-black-and-white\">Painting black and white</a> covers white in more depth.",
+      ] },
+      { h: 'Federation colours: blue, red and yellow', body: [
+        "The classic Gundam scheme is a white body with a blue chest and shins, red on the shield, chin and feet, and yellow vents and V-fin. It is the colour theory of a primary triad (red, yellow and blue) held together by lots of white, so each colour stays small and pure. Keep the colours bright and flat, and let the panel lines do the shading. On the red and yellow, see <a href=\"/guides/how-to-paint-red-and-yellow\">painting red and yellow</a>: both need a light undercoat.",
+        { picks: { pool: 'op', steps: [['Blue', 'mr-hobby/blue-nga02'], ['Deep blue', 'mr-hobby/deep-blue'], ['Red', 'mr-hobby/red-nga04'], ['Yellow', 'mr-hobby/yellow-nga03']] } },
+      ] },
+      { h: 'Zeon colours: Zaku green and Char\u2019s red', body: [
+        "Zeon suits use darker, more muted armour. The mass-produced Zaku is two greens, a light one on the armour and a darker one on the legs, shoulders and helmet trim. Char Aznable's custom Zaku swaps them for pink armour with darker wine-red parts. Both are an analogous scheme (two shades of one colour), so the light and dark parts need a clear gap in value to read on the table.",
+        { picks: { pool: 'op', steps: [['Zaku light green', 'mr-hobby/light-green-nga08'], ['Zaku green', 'mr-hobby/green-nga09'], ['Char\u2019s pink', 'mr-hobby/chars-pink'], ['Char\u2019s red', 'mr-hobby/chars-red']] } },
+      ] },
+      { h: 'The frame, joints and weapons', body: [
+        "The inner frame, joints, hands and most weapons are grey to near-black. A cool grey frame pushes the coloured armour forward, so don't paint it pure black: a dark grey gives the panel lines and highlights somewhere to show.",
+        { picks: { pool: 'op', steps: [['Dark frame', 'mr-hobby/black-nga05'], ['Frame', 'mr-hobby/gray-nga14'], ['Blue-grey', 'mr-hobby/grayish-blue'], ['Light grey', 'mr-hobby/light-gray-nga10']] } },
+        "Thrusters, beam saber hilts and exposed machinery can take metal. The nearest metallic in each brand:",
+        { picks: { pool: 'met', steps: [['Silver', 'mr-hobby/silver-nga12'], ['Gold', 'mr-hobby/gold-nga13'], ['Burnt iron', 'mr-hobby/burnt-iron-nga42'], ['Steel', 'mr-hobby/steel-nga43']] } },
+        "Inside a thruster bell, paint the metal and then a little [[mr-hobby/shade-brown]] or an orange-blue glaze for heat staining. See <a href=\"/guides/painting-metallic-metal\">true metallic metal</a>.",
+      ] },
+      { h: 'Panel lines', body: [
+        "Panel lining is what makes a mobile suit look like a machine. Run a thin, dark shade into each line and let it flow along by itself, rather than washing the whole model.",
+        { ol: [
+          "Varnish the armour with a gloss or satin varnish first. The shade then flows along the lines and wipes off the flat panels cleanly.",
+          "Touch a fine brush loaded with shade to the line and let it run. Use [[mr-hobby/shade-black]] on dark colours and frames, [[mr-hobby/shade-blue]] or a grey on white, [[mr-hobby/shade-brown]] on yellow, red and green, and [[mr-hobby/shade-purple]] on pink, purple and deep red.",
+          "Wipe away any spill with a damp brush or a cotton bud before it dries.",
+          "Finish with a matt varnish to bring back the even finish of the paint.",
+        ] },
+        "Enamel panel liners from Gunpla building work well too, as their thinner wipes off over acrylic and gloss varnish. Use them sparingly on joints and pegs: enamel thinner can make stressed plastic crack.",
+        "The nearest shade or wash in each brand:",
+        { picks: { pool: 'wash', steps: [['Black', 'mr-hobby/shade-black'], ['Brown', 'mr-hobby/shade-brown'], ['Blue', 'mr-hobby/shade-blue'], ['Purple', 'mr-hobby/shade-purple']] } },
+      ] },
+      { h: 'Eyes, sensors and beam sabers', body: [
+        "Eyes, mono-eyes and sensors are tiny, so make them bright. Paint the lens white first, then the colour over it: a fluorescent such as [[mr-hobby/fluorescent-green-nga32]] for Gundam eyes, [[mr-hobby/fluorescent-pink-nga31]] or [[mr-hobby/fluorescent-red-nga33]] for a Zeon mono-eye. Add a dot of white in the upper corner as a reflection.",
+        "For a glowing beam saber or thruster flame, the <a href=\"/guides/best-paints-for-osl\">object source lighting guide</a> shows how to cast that light onto nearby armour.",
+      ] },
+      { h: 'The Starter Set 01 mobile suits', body: [
+        "The first starter set has six mobile suits. Follow your box art for the exact layout; this is where the colours above fit, with the Gundam Assemble Color paints for each. Each paint name opens its page, with the closest paints in other brands.",
+        { table: [['Mobile suit', 'Armour colours', 'Gundam Assemble Color'], [
+          ['RX-78-2 Gundam', 'White, blue chest, red and yellow details, grey frame', '[[mr-hobby/white-nga01]], [[mr-hobby/blue-nga02]], [[mr-hobby/red-nga04]], [[mr-hobby/yellow-nga03]]'],
+          ["Char's Zaku II (MS-06S)", 'Pink armour, wine-red legs, shoulders and trim, dark frame', '[[mr-hobby/chars-pink]], [[mr-hobby/chars-red]], [[mr-hobby/black-nga05]]'],
+          ['Wing Gundam Zero Custom', 'White with large white wings, blue, red and yellow details', '[[mr-hobby/white-nga01]], [[mr-hobby/blue-nga02]], [[mr-hobby/red-nga04]], [[mr-hobby/yellow-nga03]]'],
+          ['Gundam Barbatos Lupus Rex', 'White armour, dark blue and red accents, grey frame and mace', '[[mr-hobby/white-nga01]], [[mr-hobby/deep-blue]], [[mr-hobby/red-nga04]], [[mr-hobby/gray-nga14]]'],
+          ['Gundam Epyon', 'Deep red armour, dark frame', '[[mr-hobby/wine-red-nga24]], [[mr-hobby/red-nga04]], [[mr-hobby/black-nga05]]'],
+          ['Gundam Vidar', 'Follow the box art: the colour tables above cover its armour and frame', 'See the tables above'],
+        ]] },
+        "Want your own colours instead? A Gundam scheme is easy to change: pick a main armour colour, a contrast colour for the chest and shield, and keep the white or grey and the frame. <a href=\"/guides/choosing-a-colour-scheme\">Choosing a colour scheme</a> and the <a href=\"/#/\">colour wheel</a> help you choose colours that work together.",
+      ] },
+      { h: 'Varnish and bases', body: [
+        "Gaming pieces get handled a lot, and the sharp edges of armour rub first. Finish with a matt varnish once the panel lines and details are done, or a satin one for a slightly glossy, toy-like finish. Seal any decals between two coats.",
+        "The hex bases can stay plain (a solid colour that suits your team works well), or take rubble, cork or a little texture paste for a battlefield. Prime and paint the base with the model, and a coat of <a href=\"/guides/drybrushing\">drybrushing</a> finishes texture fast. See <a href=\"/guides/basing-miniatures\">basing miniatures</a>.",
+      ] },
+      { h: 'Common mistakes', body: [{ ul: [
+        "<b>Thick paint on flat armour.</b> Brush marks and filled panel lines show at once. Thin coats, and more of them.",
+        "<b>Grey or brown shading on white.</b> It looks dirty. Use a cool blue-grey, and keep it in the recesses.",
+        "<b>Washing the whole model.</b> A wash all over muddies the bright armour colours. Line the panels instead.",
+        "<b>Red or yellow straight over black.</b> They take many coats and go dull. Prime light, or undercoat them in white.",
+        "<b>Skipping the mould lines.</b> They are easy to miss in bare plastic and obvious once painted.",
+      ] }] },
+    ],
+    faq: [
+      ['What paint do you use for Gundam Assemble?', 'Any acrylic miniature paint works. Mr. Hobby makes Gundam Assemble Color for the game, 45 matt colours and 4 shades in 10ml pots, and The Painters Desk lists the closest paint to each of them in every other brand.'],
+      ['Do you have to paint Gundam Assemble miniatures?', 'No, you can play with them unpainted. They come unpainted in plain plastic, so painting is what gives each mobile suit its colours.'],
+      ['How big are Gundam Assemble miniatures?', 'About 5cm (2 inches) tall, a little bigger than a 28mm wargaming miniature and much smaller than a 1/144 Gunpla kit.'],
+      ['How do you panel line a Gundam Assemble miniature?', 'Gloss varnish the armour, run a thin dark shade into each panel line with a fine brush, wipe off any spill, then matt varnish. Use black on dark colours and a blue or grey on white.'],
+    ],
+  },
 ];

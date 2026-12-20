@@ -2225,12 +2225,13 @@ const CRAFT_POOL = { op: [p => p.ramp, 40], con: [p => p.t === 'con', 10], met: 
 const mineAttrs = (pool, hexes, names, w) => ` data-pool="${pool}" data-t="${hexes.join(',')}" data-r="${esc(names.join('|'))}"${w && w.some(Boolean) ? ` data-w="${w.map(x => x || '').join(',')}"` : ''}`;
 function picksTable(D, { steps, pool = 'op' }) {
   const [ok, min] = CRAFT_POOL[pool], grade = closeness;
-  const hexOf = h => { if (h[0] === '#') return h; const p = bySlugPath(D, h); if (!p) throw new Error('Unknown paint in guide picks: ' + h); return p.h };
-  const T = steps.map(([r, h0, rx]) => { const h = hexOf(h0); return { r, t: hexLab(h), h, rx } });
-  // A step with a name pattern (a black base should be a paint called black) takes the nearest such paint when one is
-  // within ΔE 11, before the other steps are fitted.
+  const paintOf = h => { if (h[0] === '#') return null; const p = bySlugPath(D, h); if (!p) throw new Error('Unknown paint in guide picks: ' + h); return p };
+  const T = steps.map(([r, h0, rx]) => { const own = paintOf(h0), h = own ? own.h : h0; return { r, t: hexLab(h), h, rx, own } });
+  // A step whose target is a paint takes that paint in its own brand's row (so the row shows the recipe's paint, not a
+  // same-colour twin from another range). A step with a name pattern (a black base should be a paint called black) takes
+  // the nearest such paint when one is within ΔE 11. Both happen before the other steps are fitted.
   const fitNamed = pool => {
-    const pre = T.map(x => x.rx ? pool.filter(q => x.rx.test(q.n)).map(q => ({ ...x, p: q, d: dE({ lab: x.t }, q) })).sort((a, b) => a.d - b.d)[0] : null).map(m => m && m.d < 11 ? m : null);
+    const pre = T.map(x => x.own && pool.includes(x.own) ? { ...x, p: x.own, d: 0 } : x.rx ? pool.filter(q => x.rx.test(q.n)).map(q => ({ ...x, p: q, d: dE({ lab: x.t }, q) })).sort((a, b) => a.d - b.d)[0] : null).map(m => m && m.d < 11 ? m : null);
     const rest = fit(T.filter((x, i) => !pre[i]), pool.filter(q => !pre.some(m => m && m.p === q)));
     return T.map((x, i) => pre[i] || rest.shift());
   };
@@ -2334,7 +2335,7 @@ function guideLinks(cur) {
 function guidesPage(D) {
   const n = paintCount(D).toLocaleString('en'), faq = faqOf(D, { slug: 'guides', faq: HUB_FAQ });
   const title = 'Miniature painting guides and paint conversion charts';
-  const desc = 'Colour theory for miniature painters, how to thin paints, prime, varnish, layer, airbrush, use contrast paints, paint black and white, red and yellow, base and weather models, brush types and the best brushes for miniatures, step-by-step guides to drybrushing, edge highlighting, zenithal highlights, glazing, skin, gems, OSL and NMM with the best paints for each, wet blending, metallics, bone, leather, wood and cloth, choosing a colour scheme, first paints to buy, replacing a discontinued paint, mixing colours, military colours, colour schemes for Space Marine chapters, Orks, xenos and Chaos legions, and conversion charts between Citadel, Vallejo, Army Painter, Pro Acryl, AK, Two Thin Coats, Scale75 and Tamiya, plus a Tone Pro chart, built from ' + n + ' paints. Swatch colours are estimates.';
+  const desc = 'Colour theory for miniature painters, how to thin paints, prime, varnish, layer, airbrush, use contrast paints, paint black and white, red and yellow, base and weather models, brush types and the best brushes for miniatures, step-by-step guides to drybrushing, edge highlighting, zenithal highlights, glazing, skin, gems, OSL and NMM with the best paints for each, wet blending, metallics, bone, leather, wood and cloth, Gundam Assemble mecha, choosing a colour scheme, first paints to buy, replacing a discontinued paint, mixing colours, military colours, colour schemes for Space Marine chapters, Orks, xenos and Chaos legions, and conversion charts between Citadel, Vallejo, Army Painter, Pro Acryl, AK, Two Thin Coats, Scale75 and Tamiya, plus a Tone Pro chart, built from ' + n + ' paints. Swatch colours are estimates.';
   const card = g => `<li><a href="/guides/${g.slug}"><b>${esc(g.label)}</b></a>${g.q ? `<span class="chip">${RAMPS[g.q](guideBase(D, g).lab).map(x => `<i style="background:${labHex(x.t)}"></i>`).join('')}</span>` : ''}<em>${esc(g.blurb)}</em></li>`;
   const charts = (k, h) => `<div><h3>${h}</h3><ul class="m">${GUIDES.filter(g => g.conv && g.conv[k] === 'citadel').map(g => `<li><a href="/guides/${g.slug}">${esc(g.label)}</a></li>`).join('')}</ul></div>`;
   const body = `<h1>Paint guides</h1>
@@ -2343,7 +2344,7 @@ function guidesPage(D) {
 <section class="panel"><h2>Painting basics</h2><p class="s">The groundwork every model needs: what each paint type is, thinning, priming and varnishing, layering, airbrushing, contrast paints, black and white, red and yellow, bases and weathering.</p><ul class="m gl">${guideOrder().filter(g => g.basic).map(card).join('')}</ul></section>
 <section class="panel"><h2>Brushes</h2><p class="s">What to paint with: brush types, and the brushes worth buying for each job.</p><ul class="m gl">${guideOrder().filter(g => g.brush).map(card).join('')}</ul></section>
 <section class="panel"><h2>Painting techniques</h2><p class="s">Easiest first. Each guide goes step by step, explains the colour behind the ramp and lists the best paints in every brand.</p><ul class="m gl">${guideOrder().filter(g => g.q).map(card).join('')}</ul></section>
-<section class="panel"><h2>More techniques and materials</h2><p class="s">Wet blending, metallic paints, and how to paint bone, leather, wood and cloth, with the closest paints in every brand.</p><ul class="m gl">${guideOrder().filter(g => g.more).map(card).join('')}</ul></section>
+<section class="panel"><h2>More techniques and materials</h2><p class="s">Wet blending, metallic paints, how to paint bone, leather, wood and cloth, and Gundam Assemble mecha, with the closest paints in every brand.</p><ul class="m gl">${guideOrder().filter(g => g.more).map(card).join('')}</ul></section>
 <section class="panel"><h2>Colours, schemes and your collection</h2><p class="s">Choosing a colour scheme, the first paints to buy, replacing a paint you can't get, mixing your own colours, and military colour standards.</p><ul class="m gl">${guideOrder().filter(g => g.col).map(card).join('')}</ul></section>
 <section class="panel"><h2>Army colour schemes</h2><p class="s">The colour theory behind well-known armies, with the box (studio) scheme step by step and the closest paints in every brand. Unofficial fan guides.</p>${ARMY_FAC.map(([f, h]) => `<h3>${esc(h)}</h3><ul class="m gl">${guideOrder().filter(g => g.army && g.fac === f).map(card).join('')}</ul>`).join('')}</section>
 <section class="panel"><h2>Conversion charts</h2><p class="s">Every paint in one brand with its closest match in another.</p><p><a class="btn" href="/guides/${ALL_SLUG}">One chart for every brand</a> Pick any brand and see its closest match in all the others, or download it as a spreadsheet.</p><div class="grid">${charts(0, 'From Citadel')}${charts(1, 'To Citadel')}<div><h3>Other charts</h3><ul class="m">${GUIDES.filter(g => g.conv && !g.conv.slice(0, 2).includes('citadel')).map(g => `<li><a href="/guides/${g.slug}">${esc(g.label)}</a></li>`).join('')}</ul></div></div></section>
