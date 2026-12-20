@@ -1242,34 +1242,43 @@ function renderBacklog(){
  draw()}
 const blTabs=()=>colTabs('models');
 
-/* ---------- my gear (#/mygear, migration 0035) ---------- */
-// The Gear side of My collection: tick the brushes, airbrushes and tools you own (ids from the gear list). Owned gear gives
-// your reviews of it the ✓ In their collection badge. MYGW holds the state last asked for per id; one request per id is in
-// flight at a time and the next goes once it answers, so a slow answer can't undo a later tick.
-let MYG=null,MYGU='',MYGL=null,MYGOFF=false;const MYGW=new Map(),MYGB=new Set();
+/* ---------- my gear (#/mygear, migrations 0035, 0036) ---------- */
+// The Gear side of My collection: tick the brushes, airbrushes and tools you own (ids from the gear list), then which of an
+// item's sizes or models you have. Owned gear gives your reviews of it the ✓ In their collection badge. Each id's whole state
+// is one value: null (not owned) or the array of owned sizes. MYGW holds the value last asked for and MYGK the value the
+// server last confirmed; one request per id is in flight at a time and the next goes once it answers, so a slow answer
+// can't undo a later tap, and a failed one falls back to what the server holds.
+let MYG=null,MYGU='',MYGL=null,MYGOFF=false,MYGSZ=false;const MYGW=new Map(),MYGK=new Map(),MYGB=new Set();
 const mgBy=xs=>Object.keys(GEAR_C).map(k=>[k,xs.filter(x=>(GEAR_C[x.c]?x.c:'other')===k).sort((a,b)=>(a.b+a.n).localeCompare(b.b+b.n))]).filter(([,v])=>v.length);
+const mgUnit=x=>x.c==='airbrush'||x.c==='compressor'?'model':'size',mgVal=id=>MYG.has(id)?MYG.get(id):null,mgSame=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function renderMyGear(){
  const el=$('v-mygear'),T=colTabs('gear');
- if(!ME){el.innerHTML=T+'<p>Tick the brushes, airbrushes and tools you own. Your reviews of them then show that you own them.</p>'+signInLink('Your gear is saved to your account.');return}
- if(!MYG||MYGU!==ME.id){const u=ME.id;el.innerHTML=T+'<p class="s">Loading…</p>';Promise.all([gearList(),api('/me/gear')]).then(([L,r])=>{if(ME?.id!==u)return;MYGU=u;MYGL=L;MYG=new Set(r.ids);MYGOFF=!!r.unavailable;if(!$('v-mygear').hidden)renderMyGear()}).catch(e=>{el.innerHTML=T+`<p class="err">${esc(e.message)}</p>`});return}
+ if(!ME){el.innerHTML=T+'<p>Tick the brushes, airbrushes and tools you own, down to the sizes you have. Your reviews of them then show that you own them.</p>'+signInLink('Your gear is saved to your account.');return}
+ if(!MYG||MYGU!==ME.id){const u=ME.id;el.innerHTML=T+'<p class="s">Loading…</p>';Promise.all([gearList(),api('/me/gear')]).then(([L,r])=>{if(ME?.id!==u)return;MYGU=u;MYGL=L;MYG=new Map(r.ids.map(id=>[id,r.sizes?.[id]||[]]));MYGK.clear();MYG.forEach((v,id)=>MYGK.set(id,v));MYGOFF=!!r.unavailable;MYGSZ=!!r.sized;if(!$('v-mygear').hidden)renderMyGear()}).catch(e=>{el.innerHTML=T+`<p class="err">${esc(e.message)}</p>`});return}
  if(MYGOFF){el.innerHTML=T+'<p class="s">My gear is almost ready and will switch on shortly. Please check back soon.</p>';return}
+ const sz=x=>MYGSZ&&x.s?` · ${plural(x.s.length,mgUnit(x))}`:'';
  el.innerHTML=T+`<div class="panel mgown" id="mgOwn"></div>
  <div class="panel"><h2>Add gear</h2><div class="blfil"><input id="mgQ" type="search" class="inp" placeholder="Search brushes, airbrushes and tools" autocomplete="off"></div><p class="err" id="mgErr" role="alert"></p>
- <div id="mgL">${mgBy(MYGL.items).map(([k,xs])=>`<section class="mgk"><h3>${GEAR_C[k][1]} ${esc(GEAR_C[k][0])}</h3><div class="mgrs">${xs.map(x=>`<button type="button" class="mgr" data-mg="${esc(x.id)}" data-q="${esc((x.b+' '+x.n).toLowerCase())}" aria-pressed="false"><i class="mgc"></i><span>${esc(x.n)} <em>${esc(x.b)}${x.pending?' · waiting for approval':''}</em></span></button>`).join('')}</div></section>`).join('')}</div>
+ <div id="mgL">${mgBy(MYGL.items).map(([k,xs])=>`<section class="mgk"><h3>${GEAR_C[k][1]} ${esc(GEAR_C[k][0])}</h3><div class="mgrs">${xs.map(x=>`<button type="button" class="mgr" data-mg="${esc(x.id)}" data-q="${esc((x.b+' '+x.n+' '+(x.s||[]).join(' ')).toLowerCase())}" aria-pressed="false"><i class="mgc"></i><span>${esc(x.n)} <em>${esc(x.b)}${sz(x)}${x.pending?' · waiting for approval':''}</em></span></button>`).join('')}</div></section>`).join('')}</div>
  <p class="s" id="mgNone" hidden>Nothing matches.</p>${MYGL.suggest?'<p class="s">Not listed? <a href="#/new/review?type=gear">Suggest it</a> when you write a review.</p>':''}</div>`;
  const rows=[...el.querySelectorAll('[data-mg]')],secs=[...el.querySelectorAll('.mgk')];
  rows.forEach(mgRow);mgOwn();
  $('mgQ').oninput=()=>{const w=$('mgQ').value.trim().toLowerCase().split(/\s+/).filter(Boolean);rows.forEach(r=>r.hidden=!w.every(t=>r.dataset.q.includes(t)));
   let any=false;secs.forEach(x=>{const v=x.querySelector('.mgr:not([hidden])');x.hidden=!v;any=any||!!v});$('mgNone').hidden=any};
- $('mgL').onclick=e=>{const b=e.target.closest('[data-mg]');if(!b)return;const id=b.dataset.mg,on=!MYG.has(id);$('mgErr').textContent='';
-  on?MYG.add(id):MYG.delete(id);mgRow(b);mgOwn();MYGW.set(id,on);mgSync(id)}}
+ $('mgL').onclick=e=>{const b=e.target.closest('[data-mg]');if(b)mgSet(b.dataset.mg,MYG.has(b.dataset.mg)?null:[])};
+ $('mgOwn').onclick=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const id=b.closest('[data-mgs]').dataset.mgs,x=MYGL.items.find(y=>y.id===id),cur=mgVal(id)||[],z=b.dataset.sz;
+  mgSet(id,x.s.filter(s=>s===z?!cur.includes(s):cur.includes(s)))}}
+function mgSet(id,v){const E=$('mgErr');if(E)E.textContent='';v===null?MYG.delete(id):MYG.set(id,v);mgShow(id);MYGW.set(id,v);mgSync(id)}
+function mgShow(id){const b=document.querySelector(`#mgL [data-mg="${CSS.escape(id)}"]`);if(b)mgRow(b);mgOwn()}
 function mgRow(b){const on=MYG.has(b.dataset.mg);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
 function mgOwn(){const box=$('mgOwn');if(!box)return;const own=MYGL.items.filter(x=>MYG.has(x.id));
- box.innerHTML=`<h2>Your gear${own.length?` <span class="s">${plural(own.length,'item')}</span>`:''}</h2>`+(own.length?mgBy(own).map(([k,xs])=>`<h3 class="mgh">${GEAR_C[k][1]} ${esc(GEAR_C[k][0])}</h3>${xs.map(x=>`<div class="mgo"><span>${x.pending?`<b>${esc(x.n)}</b>`:`<a href="/gear/${esc(x.id)}"><b>${esc(x.n)}</b></a>`} <span class="s">${esc(x.b)}</span></span><a class="btn sm" href="#/new/review?gear=${esc(x.id)}">Review</a></div>`).join('')}`).join('')
+ const sizes=x=>{if(!MYGSZ||!x.s)return '';const have=MYG.get(x.id);
+  return `<div class="mgsz" data-mgs="${esc(x.id)}" role="group" aria-label="${esc(x.n)}: ${mgUnit(x)}s you own">${have.length?'':'<span class="s">Which do you have?</span>'}${x.s.map(z=>`<button type="button" class="mgsb" data-sz="${esc(z)}" aria-pressed="${have.includes(z)}">${esc(z)}</button>`).join('')}</div>`};
+ box.innerHTML=`<h2>Your gear${own.length?` <span class="s">${plural(own.length,'item')}</span>`:''}</h2>`+(own.length?mgBy(own).map(([k,xs])=>`<h3 class="mgh">${GEAR_C[k][1]} ${esc(GEAR_C[k][0])}</h3>${xs.map(x=>`<div class="mgo"><div class="mgot"><span>${x.pending?`<b>${esc(x.n)}</b>`:`<a href="/gear/${esc(x.id)}"><b>${esc(x.n)}</b></a>`} <span class="s">${esc(x.b)}</span></span><a class="btn sm" href="#/new/review?gear=${esc(x.id)}">Review</a></div>${sizes(x)}</div>`).join('')}`).join('')
   :'<p class="s">Nothing here yet. Tick the brushes, airbrushes and tools you own below. Your reviews of them then show ✓ In their collection.</p>')}
-function mgSync(id){if(MYGB.has(id))return;const on=MYGW.get(id);MYGB.add(id);
- api('/me/gear/'+encodeURIComponent(id),{method:on?'PUT':'DELETE'}).then(()=>{MYGB.delete(id);if(MYGW.get(id)!==on)mgSync(id)}).catch(e=>{MYGB.delete(id);if(MYGW.get(id)!==on)return mgSync(id);
-  MYGW.set(id,!on);!on?MYG.add(id):MYG.delete(id);const b=document.querySelector(`#mgL [data-mg="${CSS.escape(id)}"]`);if(b)mgRow(b);mgOwn();
+function mgSync(id){if(MYGB.has(id))return;const v=MYGW.get(id);MYGB.add(id);
+ api('/me/gear/'+encodeURIComponent(id),v===null?{method:'DELETE'}:{method:'PUT',body:MYGSZ?{sizes:v}:undefined}).then(()=>{MYGB.delete(id);v===null?MYGK.delete(id):MYGK.set(id,v);if(!mgSame(MYGW.get(id),v))mgSync(id)}).catch(e=>{MYGB.delete(id);if(!mgSame(MYGW.get(id),v))return mgSync(id);
+  const k=MYGK.has(id)?MYGK.get(id):null;MYGW.set(id,k);k===null?MYG.delete(id):MYG.set(id,k);mgShow(id);
   const x=MYGL.items.find(y=>y.id===id),E=$('mgErr');if(E)E.textContent=`Couldn't save ${x?x.n:'that'}: ${e.message}`})}
 function blRowHTML(x){const fin=x.stages.based>=x.qty,nx=BL_ST.findIndex(([k])=>x.stages[k]>0);
  return `<div class="bli${fin?' fin':''}${x.photo?' hasph':''}">${x.photo?`<a class="blpa" href="${imgURL(x.photo)}" data-big="${esc(x.photo)}" target="_blank" rel="noopener" title="Show the photo"><img class="blph" src="${imgURL(x.photo)}" alt="${esc(x.name)}" loading="lazy"></a>`:''}<div class="blt"><b>${esc(x.name)}</b>${x.qty>1?` <span class="tag">×${x.qty}</span>`:''}${x.recipe?` <a class="tag" href="#/recipe/${esc(x.recipe)}">Tutorial / recipe →</a>`:''}</div>

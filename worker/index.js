@@ -1090,10 +1090,8 @@ let schemaP = null, schemaAt = 0;
 const loadSchema = env => {
   schemaAt = Date.now();
   return schemaP = env.DB.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'
-    UNION ALL SELECT 'users.' || name FROM pragma_table_info('users')
-    UNION ALL SELECT 'collection.' || name FROM pragma_table_info('collection')
-    UNION ALL SELECT 'messages.' || name FROM pragma_table_info('messages')
-    UNION ALL SELECT 'comments.' || name FROM pragma_table_info('comments')`).all()
+    UNION ALL SELECT t.name || '.' || c.name FROM sqlite_master t, pragma_table_info(t.name) c
+      WHERE t.type = 'table' AND t.name IN ('users', 'collection', 'messages', 'comments', 'my_gear')`).all()
     .then(r => new Set(r.results.map(x => x.name)), e => { schemaP = null; throw e; });
 };
 async function hasSchema(env, key) {
@@ -1576,22 +1574,41 @@ async function adminGearAct(request, env, id) {
   return json({ ok: true });
 }
 
-/* ---------- my gear (migration 0035) ---------- */
-// The gear a painter owns: ids from the gear list. Until the migration is applied, GET says unavailable and the page explains it.
+/* ---------- my gear (migrations 0035, 0036) ---------- */
+// The gear a painter owns: ids from the gear list, plus which of an item's sizes or models they own (0036). Until 0035 is
+// applied, GET says unavailable and the page explains it; until 0036, sized is false and sizes aren't offered.
 async function getMyGear(request, env) {
   const u = await requireUser(request, env);
   if (!await hasSchema(env, 'my_gear')) return json({ ids: [], unavailable: true });
-  return json({ ids: (await env.DB.prepare('SELECT gear_id FROM my_gear WHERE user_id = ? ORDER BY added_at').bind(u.id).all()).results.map(x => x.gear_id) });
+  const sized = await hasSchema(env, 'my_gear.sizes');
+  const rows = (await env.DB.prepare(`SELECT gear_id${sized ? ', sizes' : ''} FROM my_gear WHERE user_id = ? ORDER BY added_at`).bind(u.id).all()).results;
+  const sizes = {};
+  if (sized) for (const x of rows) { const v = JSON.parse(x.sizes || '[]'); if (v.length) sizes[x.gear_id] = v; }
+  return json({ ids: rows.map(x => x.gear_id), sizes, sized });
 }
-// Tick (on) or untick one item. Both are idempotent, so a retried or repeated request ends in the same state.
+// Own (PUT) or drop (DELETE) one item. A PUT body of { sizes: [...] } sets exactly which of its sizes are owned; a PUT with
+// no body keeps any sizes already saved. Both converge, so a retried or repeated request ends in the same state.
 async function setMyGear(request, env, id, on) {
   const u = await requireUser(request, env);
   if (!await hasSchema(env, 'my_gear')) throw new HttpError(503, 'My gear isn\'t switched on yet');
   if (!GEAR_ID.test(id)) throw new HttpError(400, 'That gear isn\'t on the list');
-  if (on) {
-    if (!(await gearList(env, u.id)).items.some(x => x.id === id)) throw new HttpError(400, 'That gear isn\'t on the list');
-    await env.DB.prepare('INSERT OR IGNORE INTO my_gear (user_id, gear_id, added_at) VALUES (?, ?, ?)').bind(u.id, id, now()).run();
-  } else await env.DB.prepare('DELETE FROM my_gear WHERE user_id = ? AND gear_id = ?').bind(u.id, id).run();
+  if (!on) {
+    await env.DB.prepare('DELETE FROM my_gear WHERE user_id = ? AND gear_id = ?').bind(u.id, id).run();
+    return json({ ok: true, id, on });
+  }
+  const g = (await gearList(env, u.id)).items.find(x => x.id === id);
+  if (!g) throw new HttpError(400, 'That gear isn\'t on the list');
+  const t = await request.text();
+  let b = {};
+  try { if (t) b = JSON.parse(t); } catch { throw new HttpError(400, 'Expected JSON'); }
+  if (b.sizes !== undefined && await hasSchema(env, 'my_gear.sizes')) {
+    if (!Array.isArray(b.sizes) || b.sizes.some(x => !(g.s || []).includes(x))) throw new HttpError(400, `Pick sizes from the ${g.n} list`);
+    const sizes = JSON.stringify((g.s || []).filter(x => b.sizes.includes(x)));
+    await env.DB.prepare('INSERT INTO my_gear (user_id, gear_id, added_at, sizes) VALUES (?, ?, ?, ?) ON CONFLICT (user_id, gear_id) DO UPDATE SET sizes = excluded.sizes')
+      .bind(u.id, id, now(), sizes).run();
+    return json({ ok: true, id, on, sizes: JSON.parse(sizes) });
+  }
+  await env.DB.prepare('INSERT OR IGNORE INTO my_gear (user_id, gear_id, added_at) VALUES (?, ?, ?)').bind(u.id, id, now()).run();
   return json({ ok: true, id, on });
 }
 

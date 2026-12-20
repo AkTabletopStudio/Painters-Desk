@@ -1,6 +1,6 @@
 // End-to-end check of My collection > Gear against a local site (npm run dev with DEV_LOGIN=1, DEV_SCAN=ok and
-// ADMIN_EMAILS=admin@example.test in .dev.vars, migrations 0001-0035 applied). A painter ticks and unticks gear, taps one
-// item fast on a slow connection, reviews gear they own (the review shows the owned badge), and an admin merges a
+// ADMIN_EMAILS=admin@example.test in .dev.vars, migrations 0001-0036 applied). A painter ticks and unticks gear, picks which
+// sizes of a brush they own, taps fast on a slow connection, reviews gear they own (the review shows the owned badge), and an admin merges a
 // suggestion they own. With --off (run against a local database without table my_gear, after restarting npm run dev)
 // it checks the page says the feature is switching on. Screenshots go to the folder given.
 // node tools/my-gear-check.mjs [base url] [screenshot folder] [--off]
@@ -74,6 +74,38 @@ if (OFF) {
   await A.click(row(T2));
   ok(await until(async () => { const o = await owned(A); return o.length === 1 && o[0] === T1; }), 'unticking removes it on the server');
   ok(!(await A.textContent('#mgOwn')).includes('RGG'), 'and from Your gear');
+
+  // 2b. Sizes: an owned brush with a size list asks which ones; picks save in the list's order and survive a reload.
+  const sz = async id => (await api(A, 'me/gear')).d.sizes?.[id] || [];
+  const chip = z => `#mgOwn [data-mgs="${T1}"] [data-sz="${z}"]`;
+  const G1 = L.find(x => x.id === T1);
+  ok((await api(A, 'me/gear')).d.sized === true && G1.s?.length > 3, `the gear list gives ${T1} ${G1.s?.length} sizes and sizes are on`);
+  ok(await A.locator(`#mgOwn [data-mgs="${T1}"] .mgsb`).count() === G1.s.length && (await A.textContent(`#mgOwn [data-mgs="${T1}"]`)).includes('Which do you have?'), 'Your gear shows a button per size and asks which');
+  ok(await A.locator(`#mgOwn [data-mgs="${T2}"]`).count() === 0, 'an item with no size list shows no size buttons');
+  await A.click(chip('1')); await A.click(chip('0'));
+  ok(await until(async () => JSON.stringify(await sz(T1)) === '["0","1"]'), 'tapping 1 then 0 saves ["0","1"], in the list\'s order');
+  await A.reload(); await A.waitForSelector('#mgL [data-mg]');
+  ok(await A.getAttribute(chip('0'), 'aria-pressed') === 'true' && await A.getAttribute(chip('1'), 'aria-pressed') === 'true' && await A.getAttribute(chip('2'), 'aria-pressed') === 'false', 'after a reload 0 and 1 show picked, 2 doesn\'t');
+  ok(!(await A.textContent(`#mgOwn [data-mgs="${T1}"]`)).includes('Which do you have?'), 'and it stops asking which');
+  await A.click(chip('1'));
+  ok(await until(async () => JSON.stringify(await sz(T1)) === '["0"]'), 'tapping 1 again drops it');
+  ok((await api(A, 'me/gear/' + T1, 'PUT', {sizes: ['7/0']})).status === 400 && JSON.stringify(await sz(T1)) === '["0"]', 'a size not on the list is refused (400) and nothing changes');
+  ok((await api(A, 'me/gear/' + T1, 'PUT')).status === 200 && JSON.stringify(await sz(T1)) === '["0"]', 'a PUT with no body keeps the sizes');
+  ok((await api(A, 'me/gear/' + T2, 'PUT', {sizes: ['0']})).status === 400, 'sizes on an item with no size list are refused (400)');
+  let m = 0, open = 0, peak = 0;
+  await A.route('**/api/me/gear/**', async r => { const d = [700, 20, 300][m++ % 3]; open++; peak = Math.max(peak, open); await new Promise(x => setTimeout(x, d)); await r.continue(); open--; });
+  for (const z of ['2', '3', '2', '000', '3']) await A.click(chip(z));
+  ok(await until(async () => open === 0 && JSON.stringify(await sz(T1)) === '["000","0"]', 20000), 'fast size taps on a slow connection end as ["000","0"]');
+  ok(peak === 1, 'one size save per item is in flight at a time');
+  await A.unroute('**/api/me/gear/**');
+  await A.fill('#mgQ', 'ps-289');
+  ok(await A.isVisible(row('mr-hobby-procon-boy')) && await A.locator('#mgL .mgr:not([hidden])').count() < 5, 'search finds an item by one of its models (PS-289)');
+  await A.fill('#mgQ', '');
+  await A.screenshot({path: OUT + '/my-gear-sizes-desktop.png'});
+  await A.click(row(T1));
+  ok(await until(async () => !(await owned(A)).includes(T1)), 'unticking the brush removes it');
+  await A.click(row(T1));
+  ok(await until(async () => (await owned(A)).includes(T1)) && (await sz(T1)).length === 0, 'ticking it again starts with no sizes');
 
   // 3. Search hides rows without rebuilding them.
   const first = await A.$(row(T1));
