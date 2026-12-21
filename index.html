@@ -221,9 +221,6 @@ details.br{margin:6px 0}details.br>summary{padding:5px 0;font-weight:700;font-si
 .mpair>button.cmpx{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-left-width:1px;border-radius:0 999px 999px 0;background:var(--card);color:var(--fg);font:700 15px/1 Rubik,sans-serif;padding:0 10px 0 8px;margin:0;cursor:pointer;min-width:34px;box-shadow:none;transform:none}
 .mpair>button.cmpx:hover,.mpair>button.cmpx:focus-visible{background:var(--yel);color:#1b1b1b}#pqDlg .mt .mpair>button.cmpx{display:inline-flex}
 .mt h3.mx{font-size:15px;margin:14px 0 2px}.mt details.mxd summary{cursor:pointer;margin-top:12px}.mt details.mxd summary h3.mx{display:inline;margin:0}.mt .chip{cursor:pointer}.mt .chip em{font-style:normal;font-size:11px;color:var(--mut);font-weight:400}
-.mt .ck{background:#d9f7f3}.mt .ck b{color:#0f7a6e;font-size:12px}
-:root[data-theme="dark"] .mt .ck{background:#17403b}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mt .ck{background:#17403b}:root:not([data-theme="light"]) .mt .ck b{color:#7fe7dc}}
 .mt button{font-size:13.5px;padding:6px 12px;border-radius:999px;margin:6px 8px 0 0}
 b.own{color:#c98a00;font-size:13px}
 .av{width:24px;height:24px;border-radius:50%;vertical-align:middle;margin-right:4px;border:2px solid var(--ink);box-sizing:border-box}
@@ -613,8 +610,6 @@ nav.top .ni,nav.top .ls{display:none}
 :root[data-look] nav.top a{background:var(--navbg);color:var(--navfg)}
 :root[data-look] nav.top a.on,:root[data-look] nav.top a:hover{background:var(--yel);color:#1b1b1b}
 :root[data-look] .bar button,:root[data-look] .btn.dan{color:#fff}
-:root[data-look="cyber"] .mt .ck,:root[data-look="grim"] .mt .ck,:root[data-look="dwarf"] .mt .ck{background:#17403b}
-:root[data-look="cyber"] .mt .ck b,:root[data-look="grim"] .mt .ck b,:root[data-look="dwarf"] .mt .ck b{color:#7fe7dc}
 :root[data-look="cyber"] .err,:root[data-look="grim"] .err,:root[data-look="dwarf"] .err{color:#ff8a8f}
 :root[data-look="cyber"] .ok,:root[data-look="grim"] .ok,:root[data-look="dwarf"] .ok{color:#7fe7dc}
 :root[data-look] dialog.pd::backdrop{background:rgba(0,0,0,.6)}
@@ -707,8 +702,6 @@ nav.top .ni,nav.top .ls{display:none}
 :root[data-look=frost] #w{background:#0c2238}:root[data-look=frost] #sel{background-color:rgba(12,34,56,.97)}
 :root[data-look=infernal] #w{background:#120806}:root[data-look=infernal] #sel{background-color:rgba(20,9,7,.97)}
 /* dark looks share the light-on-dark helpers */
-:root:is([data-look=abyss],[data-look=frost],[data-look=infernal]) .mt .ck{background:#17403b}
-:root:is([data-look=abyss],[data-look=frost],[data-look=infernal]) .mt .ck b{color:#7fe7dc}
 :root:is([data-look=abyss],[data-look=frost],[data-look=infernal]) .err{color:#ff8a8f}
 :root:is([data-look=abyss],[data-look=frost],[data-look=infernal]) .ok{color:#7fe7dc}
 :root:is([data-look=abyss],[data-look=frost],[data-look=infernal]) :is(p,.hero p.lead,label,.n){text-shadow:0 1px 3px #000}
@@ -821,7 +814,6 @@ nav.top .ni,nav.top .ls{display:none}
 :root[data-look=desert] #w{background:#221a15;box-shadow:5px 5px 0 #2a160c}:root[data-look=desert] #sel{background-color:rgba(34,26,21,.97)}
 :root[data-look=desert] :is(#v-wheel>p.s,.hero p.lead,.nmode label,#foot p.s){background:rgba(34,26,21,.88);padding:6px 10px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 :root[data-look=desert] :is(p,label,.n){text-shadow:0 1px 2px #000}
-:root[data-look=desert] .mt .ck{background:#17403b}:root[data-look=desert] .mt .ck b{color:#7fe7dc}
 :root[data-look=desert] nav.top a{text-transform:uppercase;letter-spacing:1px;font-size:13px}
 :root[data-look=desert] nav.top a.home{font-family:'Black Ops One',sans-serif;font-size:16px;text-transform:none}
 :root[data-look=desert] :is(.btn.pri,nav.top a.on){box-shadow:4px 4px 0 #2a160c}
@@ -947,8 +939,6 @@ dialog.pd.phd{width:640px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 
 :root[data-look=steam] body::before{height:14px;background:radial-gradient(circle at 12px 7px,#f3d98c 0 2px,#5a3c14 2.5px 4px,transparent 4.5px) 0 0/48px 14px repeat-x,linear-gradient(#8a5f22,#f0cf80 30%,#b9853a 55%,#4a3010)}
 :root[data-look=egypt] body::before{height:14px;background:repeating-linear-gradient(90deg,#1f3f8a 0 26px,#e8c14e 26px 32px,#c0392b 32px 58px,#e8c14e 58px 64px,#2f8f8a 64px 90px,#e8c14e 90px 96px);border-bottom:2px solid #e8c14e}
 :root[data-look=void] body::before{height:3px;background:linear-gradient(90deg,transparent,#5ad1ff 30%,#9d7bff 70%,transparent)}
-:root:is([data-look=steam],[data-look=egypt],[data-look=void]) .mt .ck{background:#17403b}
-:root:is([data-look=steam],[data-look=egypt],[data-look=void]) .mt .ck b{color:#7fe7dc}
 :root:is([data-look=steam],[data-look=egypt],[data-look=void]) .err{color:#ff8a8f}
 :root:is([data-look=steam],[data-look=egypt],[data-look=void]) .ok{color:#7fe7dc}
 :root:is([data-look=steam],[data-look=egypt],[data-look=void]) :is(p,.hero p.lead,label,.n){text-shadow:0 1px 3px #000}
@@ -1006,10 +996,6 @@ dialog.pd.phd{width:640px;max-width:calc(100vw - 32px);max-height:calc(100dvh - 
 :root[data-look^=classic] :is(.btn.pri,.btn.on,nav.top a.on,.bar button.on,.fbb){background:var(--acc);color:var(--acct);border-color:var(--acc);box-shadow:none}
 :root[data-look^=classic] :is(.cmsg.flash,.kpick label.on,.bsw:hover,.ctabs a:focus-visible,.phr .chip.on,.tho[aria-checked="true"]){outline-color:var(--acc)}
 :root[data-look^=classic] .tho[aria-checked="true"]{outline-width:3px}
-:root[data-look=classicd] .mt .ck{background:#17403b}
-@media (prefers-color-scheme:dark){:root[data-look=classic] .mt .ck{background:#17403b}}
-:root[data-look=classicd] .mt .ck b{color:#7fe7dc}
-@media (prefers-color-scheme:dark){:root[data-look=classic] .mt .ck b{color:#7fe7dc}}
 :root[data-look=classicd] .err{color:#ff8a8f}
 @media (prefers-color-scheme:dark){:root[data-look=classic] .err{color:#ff8a8f}}
 :root[data-look=classicd] .ok{color:#7fe7dc}
@@ -1150,6 +1136,9 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <section id="v-changelog" hidden>
 <h1>What's new</h1>
 <p class="s">The main changes to The Painters Desk, newest first. Found a bug or have an idea? Use the Feedback button on any page.</p>
+<div class="panel cl"><h2>21 December 2026</h2><ul>
+<li data-a="wheel"><span class="tg up">Better</span><b>Matches go by colour only.</b> The green ✓ chart matches are gone from the wheel, paint pages and conversion charts. The nearest swatch was the closer colour in most rows where a chart pick showed, so each brand now shows just its nearest paint of the same type (≈). Old Warpaints, Historical and Gamemaster names still link to the Fanatic paint in the same bottle.</li>
+</ul></div>
 <div class="panel cl"><h2>20 December 2026</h2><ul>
 <li data-a="mypaints"><span class="tg up">Better</span><b>Track the exact brush sizes you own.</b> In My collection › Gear, brushes now show their sizes once you tick them: pick the 000 and the 1 of your Series 7, the S and M of your drybrushes, or which Procon Boy or Iwata model you have. 52 brush and airbrush lines have their sizes or models listed, taken from the makers' own shops and catalogues, and each gear page lists them too. Search finds a line by one of its sizes or models.</li>
 </ul></div>

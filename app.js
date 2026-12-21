@@ -665,14 +665,14 @@ const dE=(a,b)=>de00(a.lab,b.lab);
 // Match closeness scale (ΔE between two swatch estimates), shared by every tag on the site; worker/seo.js closeness() uses the same cut-offs.
 const MQS=[[1.5,'perfect','Perfect'],[4,'vclose','Very close'],[7,'close','Close'],[11,'fair','Fair'],[15,'loose','Loose'],[22,'vloose','Very loose'],[1/0,'poor','Poor']],
  mq=d=>{const r=MQS.find(x=>d<x[0]);return[r[1],r[2]]},MQ_TXT='ΔE2000: Perfect = under 1.5, Very close under 4, Close under 7, Fair under 11, Loose under 15, Very loose under 22, Poor 22 or more';
-const MSRC={t:'Two Thin Coats comparison chart',m:'AMMO ATOM user guide chart',f:'Army Painter Fanatic conversion chart',h:'Herrick Games paint comparison chart',k:'AK 3rd Generation equivalence chart',w:'Army Painter Historical to Fanatic chart',L:'Army Painter Warpaints Fanatic conversion chart',r:'AK Real Colors conversion chart',v:'Vallejo Mecha Color chart',G:'Army Painter Gamemaster to Fanatic chart'};
+const MSRC={w:'Army Painter Historical to Fanatic chart',L:'Army Painter Warpaints Fanatic conversion chart',G:'Army Painter Gamemaster to Fanatic chart'};
 // Metallic and pearl paints only match each other, and other paints only match other paints: a gold is never a yellow's match.
-// The other finish is listed apart (Metallic matches / Non-metallic colours), one nearest per brand plus any chart pairs.
+// The other finish is listed apart (Metallic matches / Non-metallic colours), one nearest per brand.
 const isMetT=p=>{const t=paintType(p);return t==='met'||t==='pearl'};
-// Matches in other ranges (ΔE2000). Short list (default): per brand, chart ✓ matches within ΔE 18 of our swatch, plus the 1 nearest paint of the
-// same type within ΔE 9 when it is closer than every chart match (a far-off chart pair never hides a closer colour); same-named paints in one brand shown once. MATCH_ALL (Show all button) brings back the full list: every chart
-// match plus the 2-3 nearest per brand, no limit. Same split by finish either way (xch/xnear = metallic vs non-metallic section).
-let MATCH_ALL=false;const M_TICK=18,M_NEAR=9,tyG=t=>t==='ink'?'wash':t;
+// Matches in other ranges (ΔE2000), by swatch colour only. Short list (default): per brand, the nearest paint of the same type within ΔE 9,
+// same hue first for a tinted paint. MATCH_ALL (Show all button) brings back the 3 nearest per brand, no limit. Same split by finish
+// either way (xnear = the metallic vs non-metallic section).
+let MATCH_ALL=false;const M_NEAR=9,tyG=t=>t==='ink'?'wash':t;
 // Varnishes, mediums and thinners only match each other (mirrored in worker/seo.js clearOf).
 const CLEAR=/\b(varnish|thinner|retarder|flow improver|(matt|matte|gloss|satin|glaze|glazing|airbrush|lahmian|contrast|wash|blending|texture|pouring|speedpaint|metallic|shading|chipping) medium)\b/i,clearOf=q=>CLEAR.test(q.n);
 // Hue check (mirrored in worker/seo.js hueOff): a paint with a clear tint (Lab chroma 8+, the wheel's own rule) gets a same-hue paint
@@ -680,17 +680,14 @@ const CLEAR=/\b(varnish|thinner|retarder|flow improver|(matt|matte|gloss|satin|g
 const chrOf=p=>Math.hypot(p.lab[1],p.lab[2]),hueAt=p=>(Math.atan2(p.lab[2],p.lab[1])*180/Math.PI+360)%360,
  hueOff=(p,q)=>{if(chrOf(p)<8)return false;if(chrOf(q)<4)return true;const d=Math.abs(hueAt(p)-hueAt(q));return Math.min(d,360-d)>30},
  hueFirst=(p,a)=>a.find(m=>!hueOff(p,m.p))||a[0];
-const dedupe=a=>{const s=new Set();return a.filter(m=>{const k=m.p.n.trim().toLowerCase();if(s.has(k))return false;s.add(k);return true})};
-function matchData(p,all=MATCH_ALL){const i=p.i,mt=isMetT(p),ty=tyG(paintType(p)),mine=q=>!ONLY_MINE||own(q),doc=(MT[i]||[]).map(([j,s])=>({p:P[j],s,d:dE(p,P[j])})).filter(m=>mine(m.p)),out=[];
-BRANDS.forEach(([bn,gs],bi)=>{if(BR_OF[p.g]===bi)return;let b=doc.filter(m=>BR_OF[m.p.g]===bi).sort((a,b)=>a.d-b.d);const have=new Set(b.map(m=>m.p));if(!all)b=b.filter(m=>m.d<=M_TICK);
-let ch=b.filter(m=>isMetT(m.p)===mt),xch=b.filter(m=>isMetT(m.p)!==mt);
-const pool=P.filter(q=>BR_OF[q.g]===bi&&q.g!=='B'&&!have.has(q)&&mine(q)&&clearOf(q)===clearOf(p)).map(q=>({p:q,d:dE(p,q)})).sort((a,b)=>a.d-b.d);
-let near,xnear;if(all){near=pool.filter(m=>isMetT(m.p)===mt).slice(0,ch.length?2:3);xnear=pool.filter(m=>isMetT(m.p)!==mt).slice(0,xch.length?0:1)}
-else{ch=dedupe(ch);xch=dedupe(xch);const ok=m=>m.d<=M_NEAR&&!ch.concat(xch).some(c=>c.p.n.trim().toLowerCase()===m.p.n.trim().toLowerCase());
- const show=(m,c)=>m&&(!c.length||m.d<c[0].d||!hueOff(p,m.p)&&hueOff(p,c[0].p))?[m]:[];
- near=show(hueFirst(p,pool.filter(m=>isMetT(m.p)===mt&&(mt||tyG(paintType(m.p))===ty)&&ok(m))),ch);xnear=show(hueFirst(p,pool.filter(m=>isMetT(m.p)!==mt&&ok(m))),xch)}
-out.push({bn,ch,near,xch,xnear})});return out}
-const mCount=md=>md.reduce((a,o)=>a+o.ch.length+o.near.length+o.xch.length+o.xnear.length,0);
+function matchData(p,all=MATCH_ALL){const mt=isMetT(p),ty=tyG(paintType(p)),mine=q=>!ONLY_MINE||own(q),out=[];
+BRANDS.forEach(([bn],bi)=>{if(BR_OF[p.g]===bi)return;
+const pool=P.filter(q=>BR_OF[q.g]===bi&&q.g!=='B'&&mine(q)&&clearOf(q)===clearOf(p)).map(q=>({p:q,d:dE(p,q)})).sort((a,b)=>a.d-b.d);
+let near,xnear;if(all){near=pool.filter(m=>isMetT(m.p)===mt).slice(0,3);xnear=pool.filter(m=>isMetT(m.p)!==mt).slice(0,1)}
+else{const pick=a=>{const m=hueFirst(p,a.filter(m=>m.d<=M_NEAR));return m?[m]:[]};
+ near=pick(pool.filter(m=>isMetT(m.p)===mt&&(mt||tyG(paintType(m.p))===ty)));xnear=pick(pool.filter(m=>isMetT(m.p)!==mt))}
+out.push({bn,near,xnear})});return out}
+const mCount=md=>md.reduce((a,o)=>a+o.near.length+o.xnear.length,0);
 // Links from a selected paint to its own paint page (the Worker's /paints/find looks up the page by paint key) and to a conversion chart for its brand.
 const CONV_G={'Citadel / Warhammer':['guides','Conversion charts'],'Army Painter':['guides/army-painter-to-citadel','Army Painter to Citadel chart'],'Vallejo':['guides/vallejo-to-citadel','Vallejo to Citadel chart'],
  'Pro Acryl':['guides/pro-acryl-to-citadel','Pro Acryl to Citadel chart'],'AK Interactive':['guides/citadel-to-ak-interactive','Citadel to AK chart'],'Scale75':['guides/citadel-to-scale75','Citadel to Scale75 chart']};
@@ -717,16 +714,16 @@ const cmpOK=p=>p&&!p.mix&&p.g!=='B',cmpBtn=(a,b)=>!cmpOK(a)||!cmpOK(b)?'':`<butt
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cmp]');if(!b||!window.pdCompare)return;e.preventDefault();e.stopPropagation();
  const [a,c]=b.dataset.cmp.split(',').map(Number),d=b.closest('dialog');if(d&&d.id!=='cmpDlg')d.close();pdCompare(P[a],P[c])});
 function matchHTML(p){return guideLinks(p)+mixHTML(p)+triadHTML(p)+mtHTML(p)}
-function mtHTML(p){const md=matchData(p);let h='<div class="mt"><h2>Matches in other ranges</h2><p class="s"><b style="color:#2a9d5c">✓</b> = listed as an equivalent in a manufacturer / community conversion chart. ≈ = closest swatch colour, with its ΔE (colour difference: '+MQ_TXT+'). For a tinted paint the ≈ pick keeps its hue where it can; one marked <i>different hue</i> is only closest in lightness and strength. Swatches are estimates, so even a Perfect match is worth checking in person. Tap a chip to add it to the wheel, or ⇄ to compare the two paints side by side.</p>'+(MATCH_ALL?'<p class="s">Showing every match, including loose ones.</p>':'<p class="s">Showing the best match from each range: the nearest paint of the same type within ΔE '+M_NEAR+', plus chart ✓ matches within ΔE '+M_TICK+'.</p>');
-const c=(m,k)=>cmpPair(`<span class="chip${k?' ck':''}" data-mi="${m.p.i}" title="${k?MSRC[m.s]+' · ':''}${GL[m.p.g]} · ΔE ${m.d.toFixed(1)} · ${mq(m.d)[1]} match${hueOff(p,m.p)?' · different hue: the nearest by lightness and strength, not by tint':''}"><i style="background:${m.p.h}"></i>${k?'<b>✓</b> ':'≈ '}${star(m.p)}${m.p.n} <em>${GL[m.p.g]} · ΔE ${m.d.toFixed(0)}${hueOff(p,m.p)?' · different hue':''}</em></span>`,p,m.p);
-const rows=(a,b)=>md.map(o=>!o[a].length&&!o[b].length?'':`<div class="br2"><div class="bl">${o.bn}</div><div class="chips">${o[a].map(m=>c(m,1)).join('')}${o[b].map(m=>c(m,0)).join('')}</div></div>`).join('');
+function mtHTML(p){const md=matchData(p);let h='<div class="mt"><h2>Matches in other ranges</h2><p class="s">≈ = closest swatch colour, with its ΔE (colour difference: '+MQ_TXT+'). For a tinted paint the ≈ pick keeps its hue where it can; one marked <i>different hue</i> is only closest in lightness and strength. Swatches are estimates, so even a Perfect match is worth checking in person. Tap a chip to add it to the wheel, or ⇄ to compare the two paints side by side.</p>'+(MATCH_ALL?'<p class="s">Showing every match, including loose ones.</p>':'<p class="s">Showing the best match from each range: the nearest paint of the same type within ΔE '+M_NEAR+'.</p>');
+const c=(m,k)=>cmpPair(`<span class="chip" data-mi="${m.p.i}" title="${k?MSRC[m.s]+' · ':''}${GL[m.p.g]} · ΔE ${m.d.toFixed(1)} · ${mq(m.d)[1]} match${hueOff(p,m.p)?' · different hue: the nearest by lightness and strength, not by tint':''}"><i style="background:${m.p.h}"></i>${k?'':'≈ '}${star(m.p)}${m.p.n} <em>${GL[m.p.g]} · ΔE ${m.d.toFixed(0)}${hueOff(p,m.p)?' · different hue':''}</em></span>`,p,m.p);
+const rows=a=>md.map(o=>!o[a].length?'':`<div class="br2"><div class="bl">${o.bn}</div><div class="chips">${o[a].map(m=>c(m,0)).join('')}</div></div>`).join('');
 // Warpaints Historical paints that the Historical to Fanatic chart says are the same paint under another name (MT source 'w').
 const same=(MT[p.i]||[]).filter(([j,s])=>s==='w').map(([j,s])=>({p:P[j],s,d:dE(p,P[j])}));if(same.length)h+=`<div class="br2"><div class="bl">Same paint as</div><div class="chips">${same.map(m=>c(m,1)).join('')}</div></div>`;
 // Old Warpaints names and the Warpaints Fanatic paint that replaced them, from Army Painter's Fanatic conversion chart (MT source 'L').
 const leg=(MT[p.i]||[]).filter(([j,s])=>s==='L').map(([j,s])=>({p:P[j],s,d:dE(p,P[j])}));if(leg.length)h+=`<div class="br2"><div class="bl">${p.g==='Ŵ'?'Replaced by':'Old Warpaints name'}</div><div class="chips">${leg.map(m=>c(m,1)).join('')}</div></div>`;
-const mt=isMetT(p),x=rows('xch','xnear');h+=(mt?'<p class="s"><b>Metallic matches</b> (metallic and pearl paints only)</p>':'')+rows('ch','near');
+const mt=isMetT(p),x=rows('xnear');h+=(mt?'<p class="s"><b>Metallic matches</b> (metallic and pearl paints only)</p>':'')+rows('near');
 if(x)h+=`<details class="mxd"${MATCH_ALL?' open':''}><summary><h3 class="mx">${mt?'Non-metallic colours':'Metallic matches'}</h3></summary><p class="s">${mt?'The nearest non-metallic paint in each brand, for non-metallic metal (NMM) or a matt alternative. A different finish, so not a straight swap.':'The nearest metallic paint in each brand. A different finish, so not a straight swap.'}</p>`+x+'</details>';
-if(!mCount(md))h+=ONLY_MINE?'<p class="s">None of your paints from other ranges match this one closely.</p>':'<p class="s">No close matches in other ranges.</p>';const full=MATCH_ALL?0:mCount(matchData(p,true));return h+'<button type="button" id="mAddDoc">Add all ✓ chart matches to wheel</button><button type="button" id="mAddAll">Add all matches shown</button>'+(MATCH_ALL?'<button type="button" id="mMore">Show best matches only</button>':full>mCount(md)?`<button type="button" id="mMore">Show all ${full} matches</button>`:'')+'</div>'}
+if(!mCount(md))h+=ONLY_MINE?'<p class="s">None of your paints from other ranges match this one closely.</p>':'<p class="s">No close matches in other ranges.</p>';const full=MATCH_ALL?0:mCount(matchData(p,true));return h+'<button type="button" id="mAddAll">Add all matches shown</button>'+(MATCH_ALL?'<button type="button" id="mMore">Show best matches only</button>':full>mCount(md)?`<button type="button" id="mMore">Show all ${full} matches</button>`:'')+'</div>'}
 // Mix it from your paints: when the selected paint isn't in the painter's collection, look for 2- and 3-paint mixes of opaque paints
 // they own that come close. Mixing is pigment-style (one-constant Kubelka-Munk per RGB channel, so blue + yellow heads toward green,
 // not grey) on the swatch estimates, so every mix is a starting point. Metallics, pearls, washes, inks, contrast, glazes, fluo and
@@ -835,8 +832,8 @@ function wireMatch(p){wireMix(p);wireMt(p)}
 function wireMt(p){const el=document.getElementById('sel');
 el.querySelectorAll('.mt .chip').forEach(e=>e.onclick=()=>{const q=P[+e.dataset.mi];addOn([q],q)});
 el.querySelectorAll('[data-ftr]').forEach(e=>e.onclick=()=>{const t=triadOf(p);if(t)addOn(e.dataset.ftr.split(',').map(j=>t.ps[+j]),p)});
-const md=matchData(p),a=document.getElementById('mAddDoc'),b=document.getElementById('mAddAll');
-if(a)a.onclick=()=>addOn(md.flatMap(o=>[...o.ch,...o.xch].map(m=>m.p)),p);if(b)b.onclick=()=>addOn(md.flatMap(o=>[...o.ch,...o.near,...o.xch,...o.xnear].map(m=>m.p)),p);
+const md=matchData(p),b=document.getElementById('mAddAll');
+if(b)b.onclick=()=>addOn(md.flatMap(o=>[...o.near,...o.xnear].map(m=>m.p)),p);
 const mo=document.getElementById('mMore');if(mo)mo.onclick=()=>{MATCH_ALL=!MATCH_ALL;const t=el.querySelector('.mt:not(.ftri)');if(t){t.outerHTML=mtHTML(p);wireMt(p)}}}
 function neutralShow(p){if(MODE==='mix'&&blendFill(p))return;if(MODE==='nmm'||MODE==='mix'){sel=null;NB=p;nmmSkip=[];draw();return}document.getElementById('sel').innerHTML=`<b>Selected:</b> <div class="chips"><span class="chip"><i style="background:${p.h}"></i>${p.n} <span style="color:var(--mut)">${p.c}</span></span></div><p class="s">Neutral paint: it sits outside the hue wheel. Use it to dull a neighboring color or set value in an underpainting; warm greys pair with oranges and flesh, cool greys with blues.</p>`+matchHTML(p);wireMatch(p);window.pdRecipesFor&&pdRecipesFor(p)}
 // Last wheel selection: {t,g:[fully ticked ranges],k:[other ticked paint keys]}, kept in this browser and (via account.js) on the account.
