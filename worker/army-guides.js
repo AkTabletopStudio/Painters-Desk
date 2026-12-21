@@ -112,7 +112,7 @@ const RAW = [
   {
     slug: 'how-to-paint-blood-angels', fac: 'sm', ord: 2, name: 'Blood Angels', harmonyShort: 'warm red with black, gold and a green spot colour',
     blurb: 'Bright red armour with black and gold, and green lenses as the complement: the box scheme in every brand.',
-    intro: ["The Blood Angels are Sanguinius's sons, noble and beautiful but cursed with the Red Thirst and the Black Rage. Their colours tell that story: bright, heroic red armour, black for death and mourning, and gold for the angelic Sanguinary Guard."],
+    intro: ["The Blood Angels are Sanguinius's sons, noble and beautiful but cursed with the Red Thirst and the Black Rage. The scheme follows the lore: bright red armour, black for death and mourning, and gold for the Sanguinary Guard."],
     theory: [
       "Red is the warmest, most aggressive colour on the wheel, and it advances, so red models look closer and bigger than they are. Gold and the warm browns of leather keep the scheme <b>analogous</b> and warm, while black is a neutral that frames it.",
       "The spot colour is the <b>complement</b>. Green eye lenses sit opposite red on the wheel, so a tiny dot of green draws the eye to the face.",
@@ -262,7 +262,7 @@ const RAW = [
   {
     slug: 'how-to-paint-raven-guard', fac: 'sm', ord: 7, name: 'Raven Guard', harmonyShort: 'black monochrome with white and red',
     blurb: 'Black armour with cold edge highlights, white icons and red lenses: how to make black read clearly.',
-    intro: ["The Raven Guard are Corvus Corax's sons: stealthy, silent, striking from the shadows. Their armour is black with a white raven icon, and their lenses glow red. Black is easy to paint and hard to paint well; this guide shows how to make it read clearly."],
+    intro: ["The Raven Guard are Corvus Corax's sons, stealth fighters who strike from the shadows. Their armour is black with a white raven icon, and their lenses glow red. Flat black hides the shape of the armour, so most of this guide is about the cold grey edge highlights that show it."],
     theory: [
       "Raven Guard are almost <b>monochrome</b>: black, greys and white, with one warm spot colour. The red lenses are the only saturated colour on many models, so they pull the eye straight to the face.",
       "Black armour needs highlights to show its shape. Cool blue-grey highlights make it read as black, not grey.",
@@ -291,7 +291,7 @@ const RAW = [
   {
     slug: 'how-to-paint-white-scars', fac: 'sm', ord: 8, name: 'White Scars', harmonyShort: 'white with red and black',
     blurb: 'Clean white armour with red and black trim: how to paint white that is not chalky, step by step in every brand.',
-    intro: ["The White Scars are Jaghatai Khan's sons, lightning-fast riders from the steppes of Chogoris. Their armour is white, marked with a red lightning bolt and red and black trim. White is notoriously hard to paint cleanly; this guide builds it from grey."],
+    intro: ["The White Scars are Jaghatai Khan's sons, lightning-fast riders from the steppes of Chogoris. Their armour is white, marked with a red lightning bolt and red and black trim. White goes chalky or patchy when painted straight over a dark primer, so this guide builds it up from grey."],
     theory: [
       "White is a neutral, so the only colour on a White Scar is the red trim. That makes red a strong <b>spot colour</b>, and black gives the darkest value.",
       "Shading white with a cool grey keeps it clean and crisp; a warm brown makes it look like bone.",
@@ -381,7 +381,7 @@ const RAW = [
   {
     slug: 'how-to-paint-aeldari', fac: 'xen', ord: 3, name: 'Aeldari craftworlds', harmonyShort: 'one strong armour colour with a contrasting helmet or trim',
     blurb: 'Alaitoc, Biel-Tan, Iyanden, Saim-Hann and Ulthwé: the colour theory behind each craftworld and the closest paints.',
-    intro: ["The Aeldari craftworlds each wear a bold, clean colour: Alaitoc blue with yellow, Biel-Tan green with white, Iyanden yellow with blue, Saim-Hann red with white and Ulthwé black with bone. The models are smooth and elegant, so the paint should be too."],
+    intro: ["The Aeldari craftworlds each wear a bold, clean colour: Alaitoc blue with yellow, Biel-Tan green with white, Iyanden yellow with blue, Saim-Hann red with white and Ulthwé black with bone. The models have smooth, curved armour, so clean blends suit them better than heavy weathering."],
     theory: [
       "Every craftworld uses one strong armour colour and a second, contrasting colour on the helmet or trim. Alaitoc (blue and yellow) and Iyanden (yellow and blue) are <b>complementary</b>; Biel-Tan, Saim-Hann and Ulthwé pair a colour with a neutral.",
       "Spirit stones and gems are the spot colours. Make them the complement of the armour: a red gem on blue or green armour, a green gem on red.",
@@ -471,7 +471,7 @@ const RAW = [
   {
     slug: 'how-to-paint-black-legion', fac: 'chaos', ord: 1, name: 'Black Legion', harmonyShort: 'black with gold trim and red',
     blurb: 'Black armour, gold trim and red details: a regal, sinister scheme and how to make black read.',
-    intro: ["The Black Legion follow Abaddon the Despoiler. Once the Sons of Horus, they painted their armour black in shame and fury. The scheme is black armour, ornate gold trim and red details: regal and menacing."],
+    intro: ["The Black Legion follow Abaddon the Despoiler. Once the Sons of Horus, they painted their armour black in shame and fury. The scheme is black armour with ornate gold trim and red details."],
     theory: [
       "Black and gold is a classic <b>neutral plus metal</b> scheme. Black is the darkest value and gold the brightest. Red is the warm spot colour on eyes, the Eye of Horus icon and cloth.",
       "With so little colour, every bit of red and gold counts. Use them to lead the eye to faces and icons.",
@@ -627,7 +627,7 @@ const RAW = [
   {
     slug: 'how-to-paint-iron-warriors', fac: 'chaos', ord: 7, name: 'Iron Warriors', harmonyShort: 'gunmetal with yellow and black hazard stripes',
     blurb: 'Bare steel, yellow and black hazard stripes and brass: the industrial siege scheme in every brand.',
-    intro: ["The Iron Warriors are Perturabo's siege masters: grim, industrial, bitter. Their armour is bare steel, with yellow and black hazard stripes and brass trim."],
+    intro: ["The Iron Warriors are Perturabo's siege masters, the legion that builds and breaks fortresses. Their armour is bare steel, with yellow and black hazard stripes and brass trim."],
     theory: [
       "Steel is a neutral, so the yellow hazard stripes are the main colour accent. Yellow and black is the strongest <b>value contrast</b> pair there is, which is why it is used on warning signs.",
       "Brass adds a warm metal against the cold steel.",

@@ -706,7 +706,7 @@ function paintPage(D, p, rs, ph, sw, rv) {
     pick.map(o => `${short(o.br)} ${o.m.p.n}`).join(', ') +
     (best.length > pick.length ? `, plus matches in ${best.length - pick.length} more brands` : '') + '. Swatch colours are estimates.';
   const triHTML = q => { const t = q.tri, step = x => `<li><i class="sw" style="background:${x.h}"></i><span>${x === t.f ? '<b>' : ''}<a href="${paintUrl(x)}">${esc(x.n)}</a>${x === t.f ? '</b>' : ''}<em>Step ${t.ps.indexOf(x) + 1} of 6</em></span></li>`;
-    return `<h2 class="sec">Flexible Triad: ${esc(t.n)}</h2><p>Army Painter sorts Warpaints Fanatic into 27 Flexible Triads of six paints from the same root colour, dark to light. ${t.f === q ? `${esc(q.n)} is step ${t.s} of 6` : `Army Painter's conversion chart matches ${esc(q.n)} to Warpaints Fanatic ${esc(t.f.n)}, step ${t.s} of 6`} in the ${esc(t.n)} triad. Army Painter's guide paints with three at a time: the dark three (steps 1-3), the light three (steps 4-6), or steps 1, 3 and 6 for high contrast.</p><section class="panel br"><ul class="m">${t.ps.map(step).join('')}</ul></section>` };
+    return `<h2 class="sec">Flexible Triad: ${esc(t.n)}</h2><p>Army Painter sorts Warpaints Fanatic into 27 Flexible Triads of six paints from the same root colour, dark to light. ${t.f === q ? `${esc(q.n)} is step ${t.s} of 6` : `Army Painter names Warpaints Fanatic ${esc(t.f.n)} as the Fanatic version of ${esc(q.n)}. It is step ${t.s} of 6`} in the ${esc(t.n)} triad. Army Painter's guide paints with three at a time: the dark three (steps 1-3), the light three (steps 4-6), or steps 1, 3 and 6 for high contrast.</p><section class="panel br"><ul class="m">${t.ps.map(step).join('')}</ul></section>` };
   const item = m => `<li><i class="sw" style="background:${m.p.h}"></i><span>≈ <a href="${paintUrl(m.p)}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${hueOff(p, m.p) ? ', different hue' : ''}</em></span></li>`;
   const xgrid = grid('xnear');
   const nAll = mCount(mdAll), allHTML = nAll > mCount(md) ? `<details class="allm"><summary>Show all ${nAll} matches, including loose ones</summary><p class="s">The 3 nearest swatches to ${esc(p.n)}'s in every brand, however far.</p>${grid('near', mdAll)}${grid('xnear', mdAll) ? `<h3>${mt ? 'Non-metallic colours' : 'Metallic matches'}</h3>${grid('xnear', mdAll)}` : ''}</details>` : '';
@@ -1106,7 +1106,7 @@ function comparePage(D, a, b) {
   const title = same ? `${a.n} vs ${b.n} (${short(A)}): compared side by side` : `${a.n} vs ${b.n}: ${short(A)} vs ${short(B)} compared`;
   const verdict = d < 1.5 ? 'perfect: as near the same colour as our swatches can tell' : d < 4 ? 'very close: most people won’t see a difference side by side' : d < 7 ? 'close: similar, with a visible difference side by side' : d < 11 ? 'fair: the same colour family, but not a straight swap' : d < 15 ? 'loose: different enough that you should pick on purpose' : d < 22 ? 'very loose: only the same broad colour, expect an obvious difference' : 'poor: a clearly different colour, so not a substitute';
   const typeNote = a.t !== b.t ? ` They are different kinds of paint: ${esc(who(a))} is ${TYPE_ONE[a.t]} and ${esc(who(b))} is ${TYPE_ONE[b.t]}, so they won’t behave the same on the model even where the colour is close.` : '';
-  const desc = `${who(a)} vs ${who(b)}: ΔE ${d.toFixed(0)} (${closeness(d)})${words.length ? `; ${b.n} is ${words.join(', ')}` : ''}${chart ? '; listed as equivalents in a conversion chart' : ''}. Swatches side by side, plus closer alternatives. Swatch colours are estimates.`;
+  const desc = `${who(a)} vs ${who(b)}: ΔE ${d.toFixed(0)} (${closeness(d)})${words.length ? `; ${b.n} is ${words.join(', ')}` : ''}${chart ? '; the same paint under another name' : ''}. Swatches side by side, plus closer alternatives. Swatch colours are estimates.`;
   const ans = `${closeness(d)[0].toUpperCase() + closeness(d).slice(1)} match (ΔE ${d.toFixed(0)}).` + (words.length ? ` ${b.n} is ${words.join(', ')} than ${a.n}.` : ` The swatches are almost the same.`) + (a.t !== b.t ? ' They are different kinds of paint.' : '');
   const side = p => `<div class="panel"><div class="big" style="background:${p.h};width:100%;height:140px;border-radius:12px" role="img" aria-label="Estimated swatch colour ${p.h}"></div>
 <h2><a href="${p.url}">${esc(p.n)}</a></h2><dl><dt>Brand</dt><dd><a href="/paints/${D.brands[p.b].slug}">${esc(D.brands[p.b].name)}</a></dd><dt>Range</dt><dd>${esc(D.GL[p.g])}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd><dt>Swatch</dt><dd>${p.h} (estimate)</dd><dt><abbr title="Lightness, chroma (how vivid) and hue angle">OKLCH</abbr></dt><dd>${okTxt(p.h)}</dd></dl></div>`;
@@ -1611,7 +1611,7 @@ const GUIDES = [
   conv('mr-hobby', 'tamiya', 'Mr. Hobby', 'Tamiya', NEW_CONV),
   // Every paint against every other brand, one page with a brand picker (allChartPage).
   { slug: ALL_SLUG, page: allChartPage, all: 1, title: 'Miniature paint conversion chart for every brand', label: 'Every brand, every paint',
-    blurb: 'Pick any brand and see the closest match for each paint in all the other brands, with chart equivalents marked.' },
+    blurb: 'Pick any brand and see the closest match for each paint in all the other brands, by swatch colour.' },
   // One Citadel range against several brands at once: conv has only the source brand, ag picks its ranges, to lists the targets.
   { slug: 'tone-pro-conversion-chart', conv: ['citadel'], ag: ['p'], to: ['army-painter', 'vallejo', 'ak-interactive', 'pro-acryl', 'two-thin-coats'],
     title: 'Citadel Tone Pro conversion chart', label: 'Tone Pro → other brands',
@@ -2332,7 +2332,7 @@ function guidesPage(D) {
   const card = g => `<li><a href="/guides/${g.slug}"><b>${esc(g.label)}</b></a>${g.q ? `<span class="chip">${RAMPS[g.q](guideBase(D, g).lab).map(x => `<i style="background:${labHex(x.t)}"></i>`).join('')}</span>` : ''}<em>${esc(g.blurb)}</em></li>`;
   const charts = (k, h) => `<div><h3>${h}</h3><ul class="m">${GUIDES.filter(g => g.conv && g.conv[k] === 'citadel').map(g => `<li><a href="/guides/${g.slug}">${esc(g.label)}</a></li>`).join('')}</ul></div>`;
   const body = `<h1>Paint guides</h1>
-<p class="prose">Guides to colour, painting basics, brushes, techniques and materials, colour schemes and your collection, army colour schemes, and conversion charts between brands, built from the ${n} paints on The Painters Desk. Everything here comes from the same swatch estimates and conversion charts as the colour wheel, so treat matches as close, never exact.</p>
+<p class="prose">Guides to colour, painting basics, brushes, techniques and materials, colour schemes and your collection, army colour schemes, and conversion charts between brands, built from the ${n} paints on The Painters Desk. Every match here uses the same swatch estimates as the colour wheel, so treat matches as close, never exact.</p>
 <section class="panel"><h2>Start here</h2><ul class="m gl">${GUIDES.filter(g => g.learn).map(card).join('')}</ul></section>
 <section class="panel"><h2>Painting basics</h2><p class="s">The groundwork every model needs: what each paint type is, thinning, priming and varnishing, layering, airbrushing, contrast paints, black and white, red and yellow, bases and weathering.</p><ul class="m gl">${guideOrder().filter(g => g.basic).map(card).join('')}</ul></section>
 <section class="panel"><h2>Brushes</h2><p class="s">What to paint with: brush types, and the brushes worth buying for each job.</p><ul class="m gl">${guideOrder().filter(g => g.brush).map(card).join('')}</ul></section>
@@ -2349,7 +2349,7 @@ ${faqHTML(faq)}`;
 // Questions on the /guides page itself.
 const HUB_FAQ = [
   ["Are the guides free?", "Yes. Every guide and conversion chart is free to read, with no account needed."],
-  ["Where do the paint picks in the guides come from?", "From the {paints} paints across {brands} brands on The Painters Desk, using published conversion charts where they exist and our swatch estimates everywhere else. Swatch colours are estimates, so test before you commit."],
+  ["Where do the paint picks in the guides come from?", "From the {paints} paints across {brands} brands on The Painters Desk, picked by swatch colour. Swatch colours are estimates, so test before you commit."],
   ["Which guide should I read first?", "Colour theory and paint types explained, then thinning paints. After that, pick a technique: drybrushing and edge highlighting are the easiest."],
   ["Can I check a guide's colours against the paints I own?", "Yes. Each army colour scheme guide links to Plan for a project, which shows the paint you own, a close one, a mix or what to buy for every colour, and What can I paint? on My collection lists the army schemes and palettes your paints already cover."],
 ];
@@ -2401,7 +2401,7 @@ function aboutPage(D) {
 </ul>
 <p>A colour is never replaced from a source that can't be checked. If you think a swatch is wrong, tell us with the Feedback button on any page of the site.</p>
 <h2>How matches are found</h2>
-<p>Each paint page lists its closest paints in every other brand. Matches that a published chart lists come first: the Two Thin Coats Paint Comparison Chart 2024, the Army Painter Warpaints Fanatic conversion chart, the AK 3rd Generation Acrylics equivalence table (2021) and the Herrick Games hobby paint comparison chart. The rest are found by colour difference (CIEDE2000, the standard measure of how different two colours look), comparing only paints of the same kind, so a metallic is matched with metallics and a wash with washes. Matches are close, never exact.</p>
+<p>Each paint page lists its closest paints in every other brand. We used to put the pairs from published conversion charts first, but when we checked them against our swatches the nearest colour was usually closer, so every match is now found by colour difference (CIEDE2000, the standard measure of how different two colours look), comparing only paints of the same kind, so a metallic is matched with metallics and a wash with washes. Matches are close, never exact. Army Painter's own charts are still used for one job: linking old Warpaints, Historical and Gamemaster names to the Warpaints Fanatic paint that replaced them.</p>
 <p>The <a href="/guides/colour-theory">colour theory guide</a> explains how the wheel places paints and picks complementary and neighbouring colours.</p>
 <h2>Contact</h2>
 <p>Use the Feedback button on any page of the site to report a wrong colour, ask for a brand, or say hello; every message is read. You can also find us on <a href="${FB_PAGE}" rel="noopener">Facebook</a>.</p>
