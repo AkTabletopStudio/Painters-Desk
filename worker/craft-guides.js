@@ -215,7 +215,7 @@ export const CRAFT = [
     blurb: 'Black, grey, white or zenithal priming, gloss versus matt varnish, and how to fix a frosted model.',
     desc: 'How to prime miniatures with spray, brush-on or airbrush primer, choosing black, grey or white, zenithal priming, how to varnish miniatures with gloss, satin and matt varnish, and what causes frosting and how to fix it.',
     intro: [
-      'Primer is the first coat on a model and varnish is the last. Neither is exciting, and both decide whether everything in between works. Primer gives paint something to grip, so it doesn\'t rub off plastic or metal, and it sets the starting colour of the whole model. Varnish protects the paint from handling and evens out the sheen.',
+      'Primer is the first coat on a model and varnish is the last. Primer gives paint something to grip, so it doesn\'t rub off plastic or metal, and it sets the starting colour of the whole model. Varnish protects the paint from handling and evens out the sheen.',
       'Most of the problems people meet with them come from the weather and from spraying too much at once. This guide covers both, including zenithal priming (also known as <i>éclairage zénithal</i> in French) and the dreaded frosting.',
     ],
     sections: [
@@ -1183,10 +1183,10 @@ export const CRAFT = [
     slug: 'replacing-a-discontinued-paint', mod: '2026-12-14', col: 3, label: 'Replacing a paint', date: '2026-12-05',
     title: 'How to replace a discontinued or hard-to-find miniature paint',
     blurb: 'Find the closest paint in another brand, read how close a match is, and keep an army looking the same.',
-    desc: 'How to find a replacement for a discontinued, renamed or hard-to-find miniature paint: finding equivalents across brands, how close each match is, chart equivalents versus colour matches, matching the paint type, old Army Painter Warpaints and Vallejo names, mixing a replacement and checking before you buy.',
+    desc: 'How to find a replacement for a discontinued, renamed or hard-to-find miniature paint: finding equivalents across brands, how close each match is, matching the paint type, old Army Painter Warpaints and Vallejo names, mixing a replacement and checking before you buy.',
     intro: [
-      "Sooner or later every painter runs out of a paint they can't buy again: the range was discontinued, the colour was renamed, the shop doesn't stock it, or it is a pot from a brand that isn't sold where you live. If it is the main colour of a half-painted army, that matters.",
-      "This guide shows how to find the closest replacement on The Painters Desk, how to tell how close a match is, and what to do when nothing is close enough. As with everything on the site, the swatch colours are estimates from charts and photos, so a match is a strong starting point, not a guarantee.",
+      "You run out of a paint and can't buy it again. The range was discontinued, the colour was renamed, the shop doesn't stock it, or the brand isn't sold where you live. It hurts most when it is the main colour of a half-painted army.",
+      "This guide shows how to find the closest replacement on The Painters Desk, how to tell how close a match is, and what to do when nothing is close enough. The swatch colours are estimates from charts and photos, so treat a match as a starting point and check the pot.",
     ],
     sections: [
       { h: 'Find the paint', body: [
