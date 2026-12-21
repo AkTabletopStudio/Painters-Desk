@@ -21,15 +21,16 @@ async function get(path) {
   return r.text();
 }
 
-const swVersion = src => src.match(/VERSION='([^']+)'/)?.[1];
+const swVersion = src => +src.match(/VERSION='painters-desk-v(\d+)'/)?.[1] || 0;
 
 async function waitForLiveVersion(want) {
   const until = Date.now() + cfg.waitMin * 60e3;
   for (;;) {
     const live = swVersion(await get('/sw.js').catch(() => ''));
-    if (live === want) return;
-    if (Date.now() > until) throw new Error(`Live site still on ${live || 'unknown'}, expected ${want}: deploy not finished, nothing sent`);
-    console.log(`Live site on ${live || 'unknown'}, waiting for ${want}...`);
+    // A later push can deploy first, so a newer live version also means this commit's pages are out.
+    if (live >= want) return;
+    if (Date.now() > until) throw new Error(`Live site still on v${live || 'unknown'}, expected v${want} or newer: deploy not finished, nothing sent`);
+    console.log(`Live site on v${live || 'unknown'}, waiting for v${want}...`);
     await sleep(30e3);
   }
 }
