@@ -1,0 +1,74 @@
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+
+const env = process.env;
+const cfg = {
+  site: env.SITE || 'https://paintersdesk.com',
+  endpoint: env.ENDPOINT || 'https://api.indexnow.org/indexnow',
+  prev: env.PREV,
+  out: env.OUT,
+  all: env.ALL === '1',
+  dry: env.DRY === '1',
+  waitMin: +env.WAIT_MIN || 20,
+};
+// IndexNow fetches keyLocation and checks it holds KEY; do not delete /<KEY>.txt. https://www.indexnow.org/documentation
+const KEY = '8abfb52d9694848e51838673ef203536';
+const INDEXNOW_MAX_URLS_PER_POST = 10000;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function get(path) {
+  const r = await fetch(`${cfg.site}${path}?indexnow=${Date.now()}`, { headers: { 'user-agent': 'PaintersDesk-IndexNow/1.0' } });
+  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
+  return r.text();
+}
+
+const swVersion = src => src.match(/VERSION='([^']+)'/)?.[1];
+
+async function waitForLiveVersion(want) {
+  const until = Date.now() + cfg.waitMin * 60e3;
+  for (;;) {
+    const live = swVersion(await get('/sw.js').catch(() => ''));
+    if (live === want) return;
+    if (Date.now() > until) throw new Error(`Live site still on ${live || 'unknown'}, expected ${want}: deploy not finished, nothing sent`);
+    console.log(`Live site on ${live || 'unknown'}, waiting for ${want}...`);
+    await sleep(30e3);
+  }
+}
+
+async function readSitemapUrls() {
+  const locs = [...(await get('/sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/&amp;/g, '&'));
+  const urls = [...new Set(locs.filter(u => u.startsWith(cfg.site + '/')))];
+  if (urls.length < 100) throw new Error(`Sitemap has only ${urls.length} addresses, nothing sent`);
+  return urls;
+}
+
+function readPrev() {
+  if (!cfg.prev || !existsSync(cfg.prev)) return null;
+  return new Set(readFileSync(cfg.prev, 'utf8').split('\n').filter(Boolean));
+}
+
+function pickUrlsToSend(urls, prev) {
+  if (cfg.all) return urls;
+  if (!prev) return []; // seed run: save the list so the next deploy has something to compare with
+  return urls.filter(u => !prev.has(u));
+}
+
+async function submit(urls) {
+  for (let i = 0; i < urls.length; i += INDEXNOW_MAX_URLS_PER_POST) {
+    const body = { host: new URL(cfg.site).host, key: KEY, keyLocation: `${cfg.site}/${KEY}.txt`, urlList: urls.slice(i, i + INDEXNOW_MAX_URLS_PER_POST) };
+    if (cfg.dry) { console.log(`Dry run: would send ${body.urlList.length}`); continue; }
+    const r = await fetch(cfg.endpoint, { method: 'POST', headers: { 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(body) });
+    if (r.status !== 200 && r.status !== 202) throw new Error(`IndexNow refused the batch: HTTP ${r.status} ${await r.text()}`);
+    console.log(`IndexNow: ${body.urlList.length} sent, HTTP ${r.status}`);
+  }
+}
+
+await waitForLiveVersion(swVersion(readFileSync(new URL('../sw.js', import.meta.url), 'utf8')));
+if ((await get(`/${KEY}.txt`)).trim() !== KEY) throw new Error('Key file does not hold the key');
+const urls = await readSitemapUrls();
+const prev = readPrev();
+const send = pickUrlsToSend(urls, prev);
+console.log(`${urls.length} addresses in the sitemap; ${prev ? prev.size + ' last run' : 'no saved list'}; sending ${send.length}.`);
+send.slice(0, 20).forEach(u => console.log('  ' + u));
+if (send.length > 20) console.log(`  ...and ${send.length - 20} more`);
+await submit(send);
+if (cfg.out) writeFileSync(cfg.out, urls.join('\n') + '\n');
