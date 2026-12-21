@@ -1202,7 +1202,7 @@ export const CRAFT = [
           ['Fair', 'under 11', 'The same family of colour. Good for highlights or a refresh.'],
           ['Loose and beyond', '11 and up', 'A different colour. Look at mixing instead.'],
         ]] },
-        "Two more labels help. A <b>✓</b> means the paint makers' own conversion charts list the two as equivalents. And a <b>different hue</b> tag warns when the nearest swatch leans a different way (greener, redder), even if it is close in lightness.",
+        "One more label helps. A <b>different hue</b> tag warns when the nearest swatch leans a different way (greener, redder), even if it is close in lightness.",
       ] },
       { h: 'Match the type, not just the colour', body: [
         "A replacement should be the same kind of paint. A wash should be replaced with a wash, a contrast paint with another one-coat paint, and a metallic with a metallic; the site's matches already keep metallics apart from normal paints and say when two paints are different types. An opaque paint of the same colour as a wash will cover the model instead of shading it.",
@@ -1237,7 +1237,7 @@ export const CRAFT = [
     faq: [
       ['How do I find a replacement for a discontinued paint?', 'Search for the old paint on The Painters Desk, open its page and look at the closest match in each brand, checking how close it is and that it is the same type of paint. Test one pot before buying more.'],
       ['What does ΔE mean on a paint match?', 'ΔE (delta E) measures how different two colours look. Under 4 is very close, under 7 close and under 11 fair; above that it is a different colour.'],
-      ['Are paint conversion charts accurate?', 'They are close, never exact. Paint makers\' charts list official equivalents, and colour matches are measured on swatch estimates, so always check a pot before repainting an army.'],
+      ['Are paint conversion charts accurate?', 'They are close, never exact. Paint makers\' own charts often pair paints that look quite different, so The Painters Desk matches by swatch colour instead. Swatches are estimates too, so always check a pot before repainting an army.'],
     ],
   },
 

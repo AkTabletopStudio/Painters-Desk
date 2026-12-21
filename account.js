@@ -154,7 +154,7 @@ function paintLook(p,o={}){const d=$('pqDlg'),ql=x=>mq(x.d)[0],
   mine=OWN?P.filter(q=>!q.mix&&q.g!=='B'&&q.k!==p.k&&OWN.has(q.k)).map(q=>({q,d:d76(q.lab,p.lab)})).sort((a,b)=>a.d-b.d).slice(0,3):null;
  $('pqH').innerHTML=`<div class="pqh"><span class="pqs" style="background:${p.h}"></span><div><h2 id="pqT">${esc(p.n)}</h2><p class="s">${esc(BRANDS[BR_OF[p.g]][0])} · ${esc(GL[p.g])}${p.c?' · '+esc(p.c):''}</p><p class="s okl" title="OKLCH: lightness, chroma (how vivid) and hue angle, worked out from the swatch estimate">${okTxt(p.h)}</p></div></div>`;
  $('pqB').innerHTML=`${o.top||''}${mine?`<h3>Closest paints you own</h3>${mine.length?`<div class="pqm">${mine.map(x=>cmpPair(`<span class="chip"><i style="background:${x.q.h}"></i>${esc(x.q.n)} <span style="color:var(--mut)">${esc(GL[x.q.g])}</span> <span class="nq ${ql(x)}" title="${mq(x.d)[1]} match">ΔE ${x.d.toFixed(0)}</span></span>`,p,x.q)).join('')}</div>`:'<p class="s">Nothing yet.</p>'}`:''}
-  ${mtHTML(p).replace('Matches in other ranges</h2>','Matches in other ranges</h2><p class="s pqn">✓ = listed in a conversion chart, ≈ = closest swatch colour.</p>')}<p class="s">Swatch colours are estimates, so check the paint in person.</p>`;
+  ${mtHTML(p).replace('Matches in other ranges</h2>','Matches in other ranges</h2><p class="s pqn">≈ = closest swatch colour.</p>')}<p class="s">Swatch colours are estimates, so check the paint in person.</p>`;
  const ad=$('pqAdd'),can=!!OWN&&!p.mix&&p.g!=='B',own=can&&OWN.has(p.k);ad.hidden=!can;ad.disabled=own;ad.textContent=own?'In your collection':'Add to my paints';
  ad.onclick=()=>{setOwned([p.k],true);if(o.onAdd)o.onAdd();d.close()};
  const cb=$('pqC');cb.hidden=!!p.mix||p.g==='B';cb.onclick=()=>{d.close();pdCompare(p)};
@@ -187,7 +187,7 @@ function pdCompare(a,b){const d=$('cmpDlg');if(!d||!a)return;let slot=b?null:'b'
   const e=dE(a,b),[cl,lb]=mq(e),ws=cmpWords(a,b),ck=(MT[a.i]||[]).find(m=>m[0]===b.i)||(MT[b.i]||[]).find(m=>m[0]===a.i),ta=paintType(a),tb=paintType(b);
   $('cmpV').innerHTML=`<p class="cmpd"><span class="nq ${cl}">${lb} match</span> <b>ΔE ${e.toFixed(1)}</b></p>
 <p>${ws.length?`${esc(b.n)} is ${ws.join(', ')} than ${esc(a.n)}.`:'Our swatches for the two are almost the same.'}${ta!==tb?' They are different kinds of paint, so they won’t behave the same on the model even where the colour is close.':''}</p>
-${ck?`<p><b style="color:#2a9d5c">✓</b> ${esc(MSRC[ck[1]]||'A conversion chart')} lists these two as equivalents.</p>`:''}
+${ck?`<p>The ${esc(MSRC[ck[1]])} says these are the same paint under two names.</p>`:''}
 <p class="s">ΔE is the colour difference between our two swatch estimates (${MQ_TXT}). Swatch colours are estimates, so check the real paints side by side before you commit.</p>
 <div class="row pqa"><a class="btn pri" href="paints/find?k=${encodeURIComponent(a.k)}&amp;vs=${encodeURIComponent(b.k)}">Full comparison page</a><a class="btn" href="#/" id="cmpW">Show both on wheel</a></div>`;
   $('cmpW').onclick=ev=>{ev.preventDefault();d.close();showOnWheel([a.k,b.k],{sel:a.k})}}

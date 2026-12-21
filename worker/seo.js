@@ -15,7 +15,7 @@ import { GEAR, GEAR_CATS, GEAR_CAT, GEAR_ID } from './gear.js';
 
 const SITE = 'https://paintersdesk.com';
 // The all-brands conversion chart (allChartPage): its address, the colour-match cut-off, the 'closer by colour' gap and the default columns.
-const ALL_NEAR = 11, ALL_ALT = 5, ALL_SLUG = 'conversion-chart';
+const ALL_NEAR = 11, ALL_SLUG = 'conversion-chart';
 const ALL_COLS = ['citadel', 'army-painter', 'vallejo', 'pro-acryl', 'ak-interactive', 'scale75'];
 const BRAND_SLUG = { 'Citadel / Warhammer': 'citadel' };
 // Renamed paints, [old 'brand/paint' slug, new one]. Only paths under /paints/ reach this.
@@ -294,41 +294,27 @@ function de00([L1, a1, b1], [L2, a2, b2]) {
 }
 const dE = (a, b) => de00(a.lab, b.lab);
 
-// Same rule as matchData() in app.js. Short list (default): per other brand, chart-listed equivalents within ΔE 18 of the swatch,
-// plus the 1 nearest paint of the same type within ΔE 9 when it is closer than every chart pair; a name shown once per brand. all=true: every chart match plus the 2-3
-// nearest swatches, no limit (shown folded under "Show all matches"). Same finish only in ch/near (metallic and pearl paints match
-// each other); xch/xnear: the other finish, listed apart on the page.
-const isMetT = p => p.t === 'met' || p.t === 'pearl', M_TICK = 18, M_NEAR = 9, tyG = t => t === 'ink' ? 'wash' : t;
+// Same rule as matchData() in app.js: matches by swatch colour only. Short list (default): per other brand, the nearest paint of
+// the same type within ΔE 9, same hue first for a tinted paint. all=true: the 3 nearest swatches per brand, no limit (shown folded
+// under "Show all matches"). Same finish only in near (metallic and pearl paints match each other); xnear: the other finish, listed apart.
+const isMetT = p => p.t === 'met' || p.t === 'pearl', M_NEAR = 9, tyG = t => t === 'ink' ? 'wash' : t;
 // Hue check: a paint with a clear tint (Lab chroma 8+, the wheel's own rule; chromaOf/hueOf are defined further down) only gets a same-hue paint as its ≈ nearest match
 // (hue within 30°, and not a grey). When no same-hue paint is close enough, the nearest is still shown, tagged 'different hue'.
 export const hueOff = (p, q) => { if (chromaOf(p) < 8) return false; if (chromaOf(q) < 4) return true; const d = Math.abs(hueOf(p) - hueOf(q)); return Math.min(d, 360 - d) > 30 };
 // The nearest candidate with p's hue, else the nearest of all; candidates are sorted by ΔE. Best match first: same hue, then ΔE.
 const hueFirst = (p, a) => a.find(m => !hueOff(p, m.p)) || a[0];
 const bestOf = (p, a) => [...a].sort((x, y) => hueOff(p, x.p) - hueOff(p, y.p) || x.d - y.d)[0];
-const nk = p => p.n.trim().toLowerCase(), dedupe = a => { const s = new Set(); return a.filter(m => !s.has(nk(m.p)) && s.add(nk(m.p))) };
 export function matches(D, p, all = false) {
-  const mt = isMetT(p), ty = tyG(p.t), doc = (D.MT[p.i] || []).map(([j, s]) => ({ p: D.P[j], s, d: dE(p, D.P[j]) })).filter(m => m.p.slug);
+  const mt = isMetT(p), ty = tyG(p.t);
   return D.brands.map((br, bi) => {
     if (bi === p.b) return null;
-    let b = doc.filter(m => m.p.b === bi).sort((a, b) => a.d - b.d);
-    const have = new Set(b.map(m => m.p)), pool = br.paints.filter(q => !have.has(q) && clearOf(q) === clearOf(p)).map(q => ({ p: q, d: dE(p, q) })).sort((a, b) => a.d - b.d);
-    if (all) {
-      const ch = b.filter(m => isMetT(m.p) === mt), xch = b.filter(m => isMetT(m.p) !== mt);
-      const near = pool.filter(m => isMetT(m.p) === mt).slice(0, ch.length ? 2 : 3), xnear = pool.filter(m => isMetT(m.p) !== mt).slice(0, xch.length ? 0 : 1);
-      return { br, ch, near, xch, xnear };
-    }
-    b = b.filter(m => m.d <= M_TICK);
-    const ch = dedupe(b.filter(m => isMetT(m.p) === mt)), xch = dedupe(b.filter(m => isMetT(m.p) !== mt)), taken = new Set([...ch, ...xch].map(m => nk(m.p)));
-    const ok = m => m.d <= M_NEAR && !taken.has(nk(m.p));
-    // The nearest swatch shows too whenever it is closer than every chart pair, so a far-off chart pair never hides a closer colour.
-    // A chart pair that is off-hue doesn't hide a same-hue nearest either.
-    const show = (m, c) => m && (!c.length || m.d < c[0].d || !hueOff(p, m.p) && hueOff(p, c[0].p)) ? [m] : [];
-    const near = show(hueFirst(p, pool.filter(m => isMetT(m.p) === mt && (mt || tyG(m.p.t) === ty) && ok(m))), ch);
-    const xnear = show(hueFirst(p, pool.filter(m => isMetT(m.p) !== mt && ok(m))), xch);
-    return { br, ch, near, xch, xnear };
+    const pool = br.paints.filter(q => clearOf(q) === clearOf(p)).map(q => ({ p: q, d: dE(p, q) })).sort((a, b) => a.d - b.d);
+    if (all) return { br, near: pool.filter(m => isMetT(m.p) === mt).slice(0, 3), xnear: pool.filter(m => isMetT(m.p) !== mt).slice(0, 1) };
+    const pick = a => { const m = hueFirst(p, a.filter(m => m.d <= M_NEAR)); return m ? [m] : [] };
+    return { br, near: pick(pool.filter(m => isMetT(m.p) === mt && (mt || tyG(m.p.t) === ty))), xnear: pick(pool.filter(m => isMetT(m.p) !== mt)) };
   }).filter(Boolean);
 }
-const mCount = md => md.reduce((a, o) => a + o.ch.length + o.near.length + o.xch.length + o.xnear.length, 0);
+const mCount = md => md.reduce((a, o) => a + o.near.length + o.xnear.length, 0);
 
 /* ---------- pages ---------- */
 
@@ -380,8 +366,8 @@ const PL_DLG = `<dialog class="pd pl" id="plDlg" aria-labelledby="plT"><button c
 function e(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function show(u,x){B.innerHTML='<div class="plh"><span class="pls" style="background:'+e(x.h)+'"></span><div><h2 id="plT">'+e(x.n)+'</h2><p class="s">'+e(x.b)+' · '+e(x.r)+(x.c?' · '+e(x.c):'')+'</p></div></div>'
  +'<div class="row"><a class="btn pri" href="'+e(x.u)+'">View paint page</a><a class="btn" href="'+e(x.w)+'">Show on wheel</a><a class="btn" href="'+e(x.w)+'&amp;want=1" rel="nofollow">☆ Add to shopping list</a><a class="btn" href="'+e(x.u)+'#compare">⇄ Compare with…</a>'+(x.a?'<a class="btn amz" href="'+e(x.a)+'" target="_blank" rel="sponsored nofollow noopener" title="Paid link: we may earn from qualifying purchases">🛒 Buy on Amazon</a>':'')+'</div>'
- +(x.m.length?'<h3>Closest in other brands</h3><ul class="m">'+x.m.map(function(m){return'<li><i class="sw" style="background:'+e(m.h)+'"></i><span>'+(m.ck?'<span class="ck" title="Listed in a conversion chart">✓</span> ':'≈ ')+'<a href="'+e(m.u)+'">'+e(m.n)+'</a> <a class="cmpx" href="'+e(x.u<m.u?x.u+'/vs/'+m.u.slice(8):m.u+'/vs/'+x.u.slice(8))+'" rel="nofollow" title="Compare side by side" aria-label="Compare '+e(x.n)+' with '+e(m.n)+' side by side">⇄</a><em>'+e(m.b)+' · ΔE '+m.d+', '+e(m.q)+'</em></span></li>'}).join('')+'</ul>':'')
- +'<p class="s">✓ = listed in a conversion chart, ≈ = closest swatch colour. Swatch colours are estimates, so check the paint in person.</p>';
+ +(x.m.length?'<h3>Closest in other brands</h3><ul class="m">'+x.m.map(function(m){return'<li><i class="sw" style="background:'+e(m.h)+'"></i><span>'+'≈ '+'<a href="'+e(m.u)+'">'+e(m.n)+'</a> <a class="cmpx" href="'+e(x.u<m.u?x.u+'/vs/'+m.u.slice(8):m.u+'/vs/'+x.u.slice(8))+'" rel="nofollow" title="Compare side by side" aria-label="Compare '+e(x.n)+' with '+e(m.n)+' side by side">⇄</a><em>'+e(m.b)+' · ΔE '+m.d+', '+e(m.q)+'</em></span></li>'}).join('')+'</ul>':'')
+ +'<p class="s">≈ = closest swatch colour. Swatch colours are estimates, so check the paint in person.</p>';
  window.pdWantMark&&pdWantMark(B);g.scrollTop=0;if(!g.open)g.showModal();g.querySelector('.plx').focus()}
 function open(u){var k=++n;if(C[u])return show(u,C[u]);
  fetch(u+'?look=1').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){C[u]=x;if(k===n)show(u,x)}).catch(function(){location.href=u})}
@@ -612,7 +598,7 @@ ${THEME.css}</style></head>
 ${ptabs(path)}${path.startsWith('/paints') ? searchBox(path === '/paints/search' ? q : '') : ''}<nav class="crumbs">${crumbs.map(([n, u], k) => k === crumbs.length - 1 ? esc(n) : `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>
 ${body}
 <footer><p>© 2026 AK Tabletop Studio. Swatch colours are estimates and will differ from the real paints; cross-brand matches are close, never exact.
-Chart-listed matches come from the Two Thin Coats Paint Comparison Chart 2024, the Army Painter Warpaints Fanatic conversion chart, the AK 3rd Generation Acrylics equivalence table (2021) and the Herrick Games hobby paint comparison chart; the rest are a nearest-colour calculation.
+Matches are a nearest-colour calculation between those estimates.
 The Painters Desk is unofficial and not affiliated with or endorsed by any paint brand. Paint names are trademarks of their owners.${DATA && DATA.amzTag ? `<span class="amz"> ${AMZ_NOTE}</span>` : ''}
 <a href="/paints">All brands</a> · <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Site rules</a></p></footer>
 </div>
@@ -709,8 +695,8 @@ function photosHTML(p, ph) {
 
 function paintPage(D, p, rs, ph, sw, rv) {
   const br = D.brands[p.b], range = D.GL[p.g] || '', md = matches(D, p), mdAll = matches(D, p, true);
-  const best = md.map(o => ({ br: o.br, m: bestOf(p, [...o.ch, ...o.near]) })).filter(o => o.m);
-  const mt = isMetT(p), grid = (a, b, md0 = md) => { const g = md0.filter(o => o[a].length || o[b].length); return g.length ? `<div class="grid">${g.map(o => `<section class="panel br"><h2>${esc(o.br.name)}</h2><ul class="m">${o[a].map(m => item(m, 1)).join('')}${o[b].map(m => item(m, 0)).join('')}</ul></section>`).join('')}</div>` : '' };
+  const best = md.map(o => ({ br: o.br, m: bestOf(p, o.near) })).filter(o => o.m);
+  const mt = isMetT(p), grid = (a, md0 = md) => { const g = md0.filter(o => o[a].length); return g.length ? `<div class="grid">${g.map(o => `<section class="panel br"><h2>${esc(o.br.name)}</h2><ul class="m">${o[a].map(item).join('')}</ul></section>`).join('')}</div>` : '' };
   const brandName = br.name.replace(' / Warhammer', '');
   // Titles use the words people search with ("<paint> equivalent", "<paint> alternative"); the description leads with the
   // closest matches in the most-searched brands first.
@@ -721,15 +707,15 @@ function paintPage(D, p, rs, ph, sw, rv) {
     (best.length > pick.length ? `, plus matches in ${best.length - pick.length} more brands` : '') + '. Swatch colours are estimates.';
   const triHTML = q => { const t = q.tri, step = x => `<li><i class="sw" style="background:${x.h}"></i><span>${x === t.f ? '<b>' : ''}<a href="${paintUrl(x)}">${esc(x.n)}</a>${x === t.f ? '</b>' : ''}<em>Step ${t.ps.indexOf(x) + 1} of 6</em></span></li>`;
     return `<h2 class="sec">Flexible Triad: ${esc(t.n)}</h2><p>Army Painter sorts Warpaints Fanatic into 27 Flexible Triads of six paints from the same root colour, dark to light. ${t.f === q ? `${esc(q.n)} is step ${t.s} of 6` : `Army Painter's conversion chart matches ${esc(q.n)} to Warpaints Fanatic ${esc(t.f.n)}, step ${t.s} of 6`} in the ${esc(t.n)} triad. Army Painter's guide paints with three at a time: the dark three (steps 1-3), the light three (steps 4-6), or steps 1, 3 and 6 for high contrast.</p><section class="panel br"><ul class="m">${t.ps.map(step).join('')}</ul></section>` };
-  const item = (m, k) => `<li><i class="sw" style="background:${m.p.h}"></i><span>${k ? `<span class="ck" title="${esc(D.msrc[m.s] || 'Conversion chart')}">✓</span> ` : '≈ '}<a href="${paintUrl(m.p)}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${hueOff(p, m.p) ? ', different hue' : ''}${k ? ' · listed in ' + esc(D.msrc[m.s] || 'a conversion chart') : ''}</em></span></li>`;
-  const xgrid = grid('xch', 'xnear');
-  const nAll = mCount(mdAll), allHTML = nAll > mCount(md) ? `<details class="allm"><summary>Show all ${nAll} matches, including loose ones</summary><p class="s">Every paint a conversion chart lists, however far its swatch is from ${esc(p.n)}'s, plus the 2 or 3 nearest swatches in every brand.</p>${grid('ch', 'near', mdAll)}${grid('xch', 'xnear', mdAll) ? `<h3>${mt ? 'Non-metallic colours' : 'Metallic matches'}</h3>${grid('xch', 'xnear', mdAll)}` : ''}</details>` : '';
+  const item = m => `<li><i class="sw" style="background:${m.p.h}"></i><span>≈ <a href="${paintUrl(m.p)}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${hueOff(p, m.p) ? ', different hue' : ''}</em></span></li>`;
+  const xgrid = grid('xnear');
+  const nAll = mCount(mdAll), allHTML = nAll > mCount(md) ? `<details class="allm"><summary>Show all ${nAll} matches, including loose ones</summary><p class="s">The 3 nearest swatches to ${esc(p.n)}'s in every brand, however far.</p>${grid('near', mdAll)}${grid('xnear', mdAll) ? `<h3>${mt ? 'Non-metallic colours' : 'Metallic matches'}</h3>${grid('xnear', mdAll)}` : ''}</details>` : '';
   const body = `<h1>${esc(p.n)} equivalent and alternatives</h1>
 <div class="panel hero"><div class="big" style="background:${p.h}" role="img" aria-label="Estimated swatch colour ${p.h}"></div>
 <dl><dt>Brand</dt><dd><a href="/paints/${br.slug}">${esc(br.name)}</a></dd><dt>Range</dt><dd>${esc(range)}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd>${p.tri ? `<dt>Flexible Triad</dt><dd>${esc(p.tri.n)}, step ${p.tri.s} of 6</dd>` : ''}<dt>Swatch</dt><dd>${p.h} (estimate)</dd><dt><abbr title="Lightness, chroma (how vivid) and hue angle">OKLCH</abbr></dt><dd>${okTxt(p.h)}</dd></dl></div>
 <p>Looking for a substitute for ${esc(brandName)} ${esc(p.n)}? These are the closest paints in each other brand on The Painters Desk.
-<span class="ck">✓</span> means a manufacturer or community conversion chart lists it as an equivalent; ≈ means it is the nearest swatch colour; <span class="cmpx">⇄</span> puts the two paints side by side.
-ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Swatches are estimates, so check the real paints before you commit.</p>
+≈ means it is the nearest swatch colour; <span class="cmpx">⇄</span> puts the two paints side by side.
+ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Swatches are estimates, so check the real paints before you commit.</p>
 ${p.tri ? triHTML(p) : ''}
 ${p.now ? `<p>${esc(p.n)} is an old Army Painter Warpaints colour. Army Painter's Warpaints Fanatic conversion chart lists <a href="${paintUrl(p.now)}">${esc(p.now.n)}</a> as its replacement in Warpaints Fanatic, a close match but not always exact. The swatch shown here is ${esc(p.now.n)}'s.</p>` : ''}
 <p class="pbtns"><a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}">See ${esc(p.n)} on the colour wheel</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;own=1" rel="nofollow">＋ Add ${esc(p.n)} to my collection</a> <a class="btn" href="/#/?paint=${encodeURIComponent(p.g + '|' + p.c + '|' + p.n)}&amp;want=1" rel="nofollow">☆ Add to shopping list</a>${amzUrl(D, p) ? ` <a class="btn amz" href="${esc(amzUrl(D, p))}" target="_blank" rel="sponsored nofollow noopener">🛒 Buy ${esc(p.n)} on Amazon</a>` : ''}</p>
@@ -739,7 +725,7 @@ ${mineHTML(p)}
 ${swatchesHTML(p, sw)}
 ${photosHTML(p, ph)}
 ${mt ? `<h2 class="sec">Metallic matches</h2><p class="s">${esc(p.n)} is a metallic${p.t === 'pearl' ? ' (pearl)' : ''} paint, so these are metallic and pearl paints only.</p>` : ''}
-${grid('ch', 'near')}
+${grid('near')}
 ${xgrid ? `<h2 class="sec">${mt ? 'Non-metallic colours' : 'Metallic matches'}</h2><p class="s">${mt
     ? `The nearest non-metallic paint in each brand to ${esc(p.n)}'s swatch, for non-metallic metal (NMM) or a matt alternative. A different finish, so not a straight swap.`
     : `The nearest metallic paint in each brand to ${esc(p.n)}'s colour. A different finish, so not a straight swap.`}</p>${xgrid}` : ''}
@@ -758,7 +744,7 @@ ${usedInHTML(p, rs)}`;
 
 // Share pictures (worker/card.js). A paint: its swatch, wide, then the closest match in up to 5 other brands.
 // best: each brand's best match, as the paint page works it out (passed in so the page doesn't do it twice).
-function paintCard(D, p, best = matches(D, p).map(o => bestOf(p, [...o.ch, ...o.near])).filter(Boolean)) {
+function paintCard(D, p, best = matches(D, p).map(o => bestOf(p, o.near)).filter(Boolean)) {
   const br = D.brands[p.b];
   best = [...best].sort((a, b) => a.d - b.d);
   const hs = [...new Set(best.map(m => m.p.h))].filter(h => h !== p.h).slice(0, 5);
@@ -787,10 +773,10 @@ const AMZ_NOTE = 'As an Amazon Associate, The Painters Desk earns from qualifyin
 // most-searched brands first, the same picks as the paint page.
 function paintLook(D, p) {
   const br = D.brands[p.b];
-  const best = matches(D, p).map(o => { const m = bestOf(p, [...o.ch, ...o.near]); return m && { br: o.br, m, ck: o.ch.includes(m) } }).filter(Boolean)
+  const best = matches(D, p).map(o => { const m = bestOf(p, o.near); return m && { br: o.br, m } }).filter(Boolean)
     .sort((a, b) => popRank(a.br) - popRank(b.br)).slice(0, 8);
   return { n: p.n, c: p.c || '', b: br.name, r: D.GL[p.g] || '', h: p.h, u: paintUrl(p), w: '/#/?paint=' + encodeURIComponent(p.g + '|' + p.c + '|' + p.n), a: amzUrl(D, p),
-    m: best.map(x => ({ b: short(x.br), n: label(x.m.p), h: x.m.p.h, u: paintUrl(x.m.p), d: Math.round(x.m.d), q: closeness(x.m.d), ck: x.ck ? 1 : 0 })) };
+    m: best.map(x => ({ b: short(x.br), n: label(x.m.p), h: x.m.p.h, u: paintUrl(x.m.p), d: Math.round(x.m.d), q: closeness(x.m.d) })) };
 }
 
 /* ---------- "X vs Y" comparison pages: /paints/<brand>/<paint>/vs/<brand>/<paint> ---------- */
@@ -866,7 +852,7 @@ function vsOf(D, p) {
   ['citadel', 'vallejo', 'army-painter'].forEach(sl => {
     const bi = D.brands.findIndex(b => b.slug === sl);
     if (bi < 0 || bi === p.b) return;
-    const m = bestIn(D, p, bi, noTone(D, p, bi)).best;
+    const m = bestIn(D, p, bi, noTone(D, p, bi));
     if (m && m.d < 11 && !mine.includes(m.p)) mine.push(m.p);
   });
   EXTRA_VS.forEach(([x, y]) => {
@@ -1134,7 +1120,7 @@ function comparePage(D, a, b) {
 <section class="panel cmpp"><h2>Compare with a different paint</h2><div class="grid cmpg">${comparePicker(b, `Swap ${a.n} for…`)}${comparePicker(a, `Swap ${b.n} for…`)}</div></section>${CMP_JS}
 <section class="panel prose"><h2>How close are they?</h2>
 <p><b>ΔE ${d.toFixed(1)}, ${verdict}.</b> ${words.length ? `${esc(b.n)} is ${words.join(', ')} than ${esc(a.n)}.` : 'Our swatches for the two are almost the same.'}${typeNote}</p>
-${chart ? `<p><span class="ck">✓</span> ${esc(D.msrc[chart[1]] || 'A conversion chart')} lists these two as equivalents.</p>` : ''}
+${chart ? `<p>The ${esc(D.msrc[chart[1]])} says these are the same paint under two names.</p>` : ''}
 <h3>Can I use ${esc(b.n)} instead of ${esc(a.n)}?</h3><p>${d < 4 ? 'Yes, for most jobs.' : d < 7 ? 'Usually, if you are not matching paint already on the model.' : d < 11 ? 'Only where an exact match doesn’t matter, such as a new unit or a highlight.' : 'Not as a straight swap; see the closer alternatives below.'} ${esc(ans)}</p>
 <h3>Can I use ${esc(a.n)} instead of ${esc(b.n)}?</h3><p>The same difference applies the other way round${wordsB.length ? `: ${esc(a.n)} is ${wordsB.join(', ')}` : ''}.</p>
 <p class="s">ΔE is the colour difference between our two swatch estimates: ${CLOSE_TXT}. Real paints also differ in finish, coverage and how they thin, so test before you commit.</p></section>
@@ -1195,7 +1181,7 @@ function standardPage(D, st) {
   const makers = [...new Set(st.ps.map(p => short(D.brands[p.b])))];
   // Plain opaque ranges only: Tone Pro tones and colour-shift paints aren't what a vehicle or aircraft gets painted with.
   const NOT_STD = ['p', 'D', 'I', 'Q'];
-  const others = D.brands.map((B, bi) => ({ B, m: st.ps.some(p => p.b === bi) ? null : bestIn(D, ref, bi, B.groups.filter(g => !NOT_STD.includes(g))).best })).filter(x => x.m).sort((x, y) => popRank(x.B) - popRank(y.B));
+  const others = D.brands.map((B, bi) => ({ B, m: st.ps.some(p => p.b === bi) ? null : bestIn(D, ref, bi, B.groups.filter(g => !NOT_STD.includes(g))) })).filter(x => x.m).sort((x, y) => popRank(x.B) - popRank(y.B));
   const title = `${nm} paint: model paint matches`;
   const desc = `Paints for ${nm}: ${st.ps.slice(0, 3).map(p => `${short(D.brands[p.b])} ${p.n}${p.c ? ' (' + p.c + ')' : ''}`).join(', ')}, plus the nearest colours in ${others.slice(0, 3).map(x => short(x.B)).join(', ')} and more. Swatch colours are estimates.`;
   const li = (p, extra = '') => `<li><i class="sw" style="background:${p.h}"></i><span><a href="${p.url}">${esc(short(D.brands[p.b]))} ${esc(label(p))}</a><em>${esc(D.GL[p.g])}${extra}</em></span></li>`;
@@ -1362,24 +1348,20 @@ function links(D) {
   return D.links = L;
 }
 
-// Matches for p in brand bi: the closest chart-listed equivalent (if any), and the nearest other paint of the same type
-// (shade for shade, metallic for metallic) when the brand has that type, else the nearest of any type.
+// The match for p in brand bi: the nearest paint of the same type (shade for shade, metallic for metallic) when the brand
+// has that type, else the nearest of any type.
 // Varnishes, mediums and thinners are only ever matched with each other: a clear varnish isn't a stand-in for a crackle or blood effect.
 const CLEAR = /\b(varnish|thinner|retarder|flow improver|(matt|matte|gloss|satin|glaze|glazing|airbrush|lahmian|contrast|wash|blending|texture|pouring|speedpaint|metallic|shading|chipping) medium)\b/i, clearOf = q => CLEAR.test(q.n);
 function bestIn(D, p, bi, gs) {
-  const doc = (links(D).get(p.i) || []).map(([j, s]) => ({ p: D.P[j], s, d: dE(p, D.P[j]) })).filter(m => m.p.slug && m.p.b === bi && (!gs || gs.includes(m.p.g))).sort((a, b) => a.d - b.d);
-  const all = D.brands[bi].paints.filter(q => (!gs || gs.includes(q.g)) && clearOf(q) === clearOf(p)), same = all.filter(q => q.t === p.t), have = new Set(doc.map(m => m.p));
-  const near = (same.length ? same : all).filter(q => !have.has(q)).map(q => ({ p: q, d: dE(p, q) })).sort((a, b) => a.d - b.d);
-  return { doc: doc[0], near: near[0], best: [doc[0], near[0]].filter(Boolean).sort((a, b) => a.d - b.d)[0] };
+  const all = D.brands[bi].paints.filter(q => (!gs || gs.includes(q.g)) && clearOf(q) === clearOf(p)), same = all.filter(q => q.t === p.t);
+  return (same.length ? same : all).map(q => ({ p: q, d: dE(p, q) })).sort((a, b) => a.d - b.d)[0];
 }
 
 function compareHTML(D, br, other) {
-  const bi = D.brands.indexOf(br), oi = D.brands.indexOf(other), L = links(D);
   const ops = br.paints.filter(p => p.t === 'op'), theirs = other.paints.filter(p => p.t === 'op');
   if (!ops.length || !theirs.length) return '';
   const nearest = ops.map(p => { let m = null, md = 1e9; theirs.forEach(q => { const d = dE(p, q); if (d < md) { md = d; m = q } }); return { p, q: m, d: md } });
   const close = nearest.filter(x => x.d < 4).length, fair = nearest.filter(x => x.d < 7).length;
-  const charted = br.paints.filter(p => (L.get(p.i) || []).some(([j]) => D.P[j].b === oi)).length;
   // Examples: the closest pair in each of six hue slices, so the list isn't all greys.
   const ex = [];
   for (let k = 0; k < 6; k++) {
@@ -1389,7 +1371,7 @@ function compareHTML(D, br, other) {
   const conv = GUIDES.find(g => g.conv && g.conv[0] === br.slug && g.conv[1] === other.slug) || GUIDES.find(g => g.conv && g.conv[0] === other.slug && g.conv[1] === br.slug);
   const sw = p => `<i class="sw" style="background:${p.h}"></i>`;
   return `<section class="panel"><h2>How ${esc(short(br))} compares to ${esc(short(other))}</h2>
-<div class="stats"><div><b>${pct(close, ops.length)}</b>of ${ops.length} opaque paints have a ${esc(short(other))} match under ΔE 4</div><div><b>${pct(fair, ops.length)}</b>have one under ΔE 7</div><div><b>${median(nearest.map(x => x.d)).toFixed(1)}</b>median ΔE to the nearest ${esc(short(other))} paint</div><div><b>${charted}</b>paints with a chart-listed ${esc(short(other))} equivalent</div></div>
+<div class="stats"><div><b>${pct(close, ops.length)}</b>of ${ops.length} opaque paints have a ${esc(short(other))} match under ΔE 4</div><div><b>${pct(fair, ops.length)}</b>have one under ΔE 7</div><div><b>${median(nearest.map(x => x.d)).toFixed(1)}</b>median ΔE to the nearest ${esc(short(other))} paint</div></div>
 <p class="s">ΔE is the colour difference between two swatches (ΔE2000): ${CLOSE_TXT}. These figures compare our estimated swatches, so treat them as a guide, not a guarantee.</p>
 ${ex.length ? `<p>Some of the closest pairs:</p><ul class="m">${ex.map(x => `<li>${sw(x.p)}<span><a href="${x.p.url}">${esc(label(x.p))}</a> ≈ <a href="${x.q.url}">${esc(short(other))} ${esc(label(x.q))}</a><em>ΔE ${x.d.toFixed(0)}, ${closeness(x.d)}</em></span></li>`).join('')}</ul>` : ''}
 ${conv ? `<p><a class="btn" href="/guides/${conv.slug}">${esc(conv.title)}</a></p>` : ''}</section>`;
@@ -1459,7 +1441,7 @@ function indexPage(D) {
   const desc = `Closest equivalents for ${n} miniature paints across Citadel, Vallejo, Army Painter, Pro Acryl, AK Interactive, Scale75 and more. Swatch colours are estimates.`;
   const body = `<h1>Miniature paint equivalents</h1>
 <p>Find the closest match for any of ${n} miniature paints across ${D.brands.length} brands: Citadel, Vallejo, Army Painter, Pro Acryl, AK Interactive, Scale75 and more.
-Each paint page lists the conversion-chart equivalents and the nearest swatch colours in every other brand. Swatch colours are estimates.</p>
+Each paint page lists the nearest swatch colours in every other brand. Swatch colours are estimates.</p>
 <p class="cmp2b"><button class="btn" type="button" id="swAdd">＋ Upload a painted swatch</button></p>${swDialog(null)}
 ${CMP2}
 <div class="grid">${D.brands.map(b => `<a class="panel" style="text-decoration:none" href="/paints/${b.slug}"><h2>${esc(b.name)}</h2><p class="s">${b.paints.length} paints</p></a>`).join('')}</div>${CMP2_JS}
@@ -1478,51 +1460,51 @@ const GUIDE_FAQ = {
   'citadel-to-vallejo': [
     ["Which Vallejo range is closest to Citadel?", "No single one. Game Color is Vallejo's fantasy and sci-fi range, but many of the nearest swatches come from Model Color, Xpress Color and Model Air, so this chart searches every Vallejo range and shows the closest paint of the same type. {close} of the {a} Citadel paints ({pct}) have a Vallejo match under ΔE 4."],
     ["Is there a Vallejo match for Citadel Contrast paints?", "Vallejo's one-coat range is Xpress Color, so Contrast paints are matched to it first. One-coat paints are translucent and dry differently over every primer, so expect these matches to be looser than for base and layer paints."],
-    ["Where do the ticked Vallejo pairs come from?", "The {charted} ticked pairs come from {srcs}. Everything else in the chart is the nearest swatch colour, worked out from our swatch estimates, so compare the real pots before you switch a whole army."],
+    ["How are the Vallejo matches picked?", "By swatch colour: each Citadel paint gets the nearest Vallejo paint of the same type, worked out from our swatch estimates. Compare the real pots before you switch a whole army."],
   ],
   'citadel-to-army-painter': [
     ["What is the Army Painter version of Citadel Contrast?", "Speedpaint 2.0. Both are one-coat paints that shade and colour at once over a light primer, so Contrast paints are matched to Speedpaints rather than to opaque Warpaints."],
     ["Which Army Painter range replaces Citadel Base and Layer paints?", "Warpaints Fanatic, Army Painter's main opaque range, gives most of the matches, with Warpaints Air and the Historical range filling gaps. {close} of the {a} Citadel paints ({pct}) have an Army Painter match under ΔE 4."],
-    ["How many of these pairs come from a published chart?", "{charted} Citadel paints have a ticked Army Painter pair, taken from {srcs}. The rest are the nearest swatch colour of the same paint type."],
+    ["Why not use Army Painter's own conversion chart?", "We checked published charts against our swatches and the nearest colour was usually closer than the chart's pick, so every match here is the nearest swatch colour of the same paint type."],
   ],
   'citadel-to-pro-acryl': [
     ["Why do fewer Citadel paints have a close Pro Acryl match?", "Pro Acryl has {b} paints on the site against Citadel's {a}, so there is less to choose from. {close} Citadel paints ({pct}) have a Pro Acryl match under ΔE 4; for the rest, take the nearest and adjust it with a glaze or a small mix."],
     ["What replaces a Citadel Shade in Pro Acryl?", "Pro Acryl's Washes range, with the Transparents for coloured glazes. Shades are matched only to other washes and shades, never to an opaque paint of the same colour."],
-    ["Where do the ticked Pro Acryl pairs come from?", "{charted} pairs come from {srcs}. Unticked cells are by swatch colour only."],
+    ["Are these matches from a published chart?", "No. Every cell is the nearest Pro Acryl swatch of the same paint type, so check a pot in person before a big swap."],
   ],
   'citadel-to-ak-interactive': [
     ["Which AK Interactive range should I use instead of Citadel?", "For brush painting, AK's 3rd Generation acrylics give the most matches, followed by Quick Gen and Real Colors. {close} of the {a} Citadel paints ({pct}) have an AK match under ΔE 4."],
-    ["Why do so few AK matches have a tick?", "Few published charts pair Citadel with AK Interactive: only {charted} Citadel paints have a listed pair, from {srcs}. Every other match is the nearest swatch colour, so it is worth checking against the real paint."],
+    ["How sure are the AK matches?", "Each is the nearest AK swatch of the same paint type, worked out from our estimates. AK's photos and printed charts vary, so it is worth checking against the real paint."],
   ],
   'citadel-to-scale75': [
-    ["Is there a published Citadel to Scale75 chart?", "We have found {charted} chart-listed pairs between the two, so the matches here are the nearest swatch colour of the same paint type, worked out from our estimates. {close} of the {a} Citadel paints ({pct}) have a Scale75 match under ΔE 4."],
+    ["How are the Scale75 matches picked?", "By swatch colour: the nearest Scale75 paint of the same type, worked out from our estimates. {close} of the {a} Citadel paints ({pct}) have a Scale75 match under ΔE 4."],
     ["Which Scale75 range is closest to Citadel?", "Scalecolor and Fantasy & Games are Scale75's main brush ranges, but Drop & Paint and the Scalecolor Artist tubes come up often too. Check the range named under each match before you buy."],
   ],
   'vallejo-to-citadel': [
     ["Does every Vallejo paint have a Citadel equivalent?", "No. Vallejo has {a} paints on the site and Citadel {b}, so {close} Vallejo paints ({pct}) have a Citadel match under ΔE 4. Metal ranges such as True Metallic Metal and the colour-shift Shifters rarely have a close Citadel paint."],
     ["What is the Citadel match for a Vallejo Model Color or Model Air paint?", "Often a Tone Pro tone or a Layer paint, because Model Color and Model Air are full of muted military colours that sit between Citadel's brighter base and layer paints."],
-    ["Where do the ticked Citadel pairs come from?", "{charted} Vallejo paints have a ticked pair, from {srcs}. The rest are by swatch colour."],
+    ["Are these the pairs from Vallejo's own chart?", "No. Each Vallejo paint gets the nearest Citadel swatch of the same type. Printed charts often pair paints that look quite different, so this chart goes by colour."],
   ],
   'army-painter-to-citadel': [
     ["What is the Citadel version of Speedpaint?", "Contrast. Speedpaints are matched to Contrast paints first, because both are one-coat paints that need a light primer underneath."],
     ["Are the old Warpaints names in this chart?", "Yes. The Warpaints Legacy rows list the older Army Painter names, so you can convert a pot you already own. {close} of the {a} Army Painter paints ({pct}) have a Citadel match under ΔE 4."],
-    ["How many pairs come from a published chart?", "{charted} Army Painter paints have a ticked Citadel pair, from {srcs}."],
+    ["Do these pairs come from Army Painter's chart?", "No, they are by swatch colour. Army Painter's charts are used only to link old Warpaints, Historical and Gamemaster names to the Fanatic paint in the same bottle."],
   ],
   'pro-acryl-to-citadel': [
     ["Can I follow a Pro Acryl recipe with Citadel paints?", "For most opaque colours, yes: {close} of the {a} Pro Acryl paints ({pct}) have a Citadel match under ΔE 4. Metallics, primers and the weathering pigments are the hardest to swap, so keep those as they are if you can."],
-    ["How many Pro Acryl paints have a chart-listed Citadel pair?", "{charted} Pro Acryl paints have a pair listed in {srcs}. The others are the nearest Citadel swatch of the same paint type."],
+    ["How is each Citadel pair chosen?", "It is the nearest Citadel swatch of the same paint type to the Pro Acryl swatch. Both are estimates, so line the pots up before you swap."],
   ],
   'citadel-to-two-thin-coats': [
     ["How do Two Thin Coats triads line up with Citadel?", "Two Thin Coats sells most colours as triads of a shadow, a midtone and a highlight. A Citadel Base paint often lands on a shadow and a Layer paint on a midtone or highlight, so one Citadel recipe can map onto two or three steps of the same triad."],
-    ["Where do the ticked pairs come from?", "From {srcs}, which lists {charted} of the {a} Citadel paints. {close} ({pct}) also have a Two Thin Coats swatch under ΔE 4."],
+    ["Why isn't the Two Thin Coats comparison chart used?", "We checked its pairs against our swatches and the nearest colour was usually closer, so every match here is by swatch colour. {close} of the {a} Citadel paints ({pct}) have a Two Thin Coats swatch under ΔE 4."],
   ],
   'two-thin-coats-to-citadel': [
     ["Does Citadel have a paint for every step of a Two Thin Coats triad?", "Not always. {close} of the {a} Two Thin Coats paints ({pct}) have a Citadel match under ΔE 4. Tone Pro tones fill many of the gaps between Citadel's base and layer paints."],
-    ["Should I trust the chart pair or the nearest colour?", "{charted} paints have a pair listed in {srcs}. When the nearest swatch is a different Citadel paint, either the chart pairing is a loose one or our estimate is off, so compare the two in person."],
+    ["Should I trust the nearest colour?", "As a starting point. It is the nearest Citadel swatch to our Two Thin Coats estimate, so compare the two in person before you commit."],
   ],
   'ak-interactive-to-citadel': [
     ["Do AK Real Colors have Citadel equivalents?", "Only by colour. Real Colors are acrylic lacquers made for scale models, so a Citadel paint can match the hue but will brush, dry and wear differently."],
-    ["How many AK paints have a close Citadel match?", "{close} of the {a} AK Interactive paints ({pct}) have one under ΔE 4. Only {charted} have a pair listed in a published chart ({srcs}); the rest are by swatch colour."],
+    ["How many AK paints have a close Citadel match?", "{close} of the {a} AK Interactive paints ({pct}) have one under ΔE 4. All are picked by swatch colour."],
   ],
   'tamiya-to-vallejo': [
     ["Why does this chart only use Vallejo Model Color and Model Air?", "They are the Vallejo ranges scale modellers use alongside Tamiya: Model Color for brushing, Model Air ready-thinned for the airbrush. {close} of the {a} Tamiya paints ({pct}) have a match under ΔE 4."],
@@ -1534,7 +1516,7 @@ const GUIDE_FAQ = {
     ["Will the match look the same on the model?", "Not quite. Tone Pro is translucent and the matches are opaque paints picked by swatch colour, so use them as a starting point and thin them into glazes if you want the same soft effect."],
   ],
   'conversion-chart': [
-    ["How many paints does the conversion chart cover?", "All {paints} paints from {brands} brands on The Painters Desk. {linked} of them have at least one equivalent listed in a published conversion chart; the rest are matched by swatch colour."],
+    ["How many paints does the conversion chart cover?", "All {paints} paints from {brands} brands on The Painters Desk. Each is matched by swatch colour to the nearest paint of the same type in every other brand."],
     ["Can I download the chart?", "Yes. Each brand has a CSV download, and there is one for every brand at once. They open in Excel, Google Sheets or Numbers, with each brand as a column."],
     ["Can I check two paints from the chart side by side?", "Yes. Tap a paint, then Compare with, and type the other paint: both swatches show next to each other with how close they are and whether the second is lighter, darker, warmer or more muted."],
     ["What does ΔE mean in the chart?", "ΔE is how far apart two swatch colours are. Under 1.5 is a perfect match, under 4 very close, under 7 close and under 11 fair. Swatches are estimates, so treat every match as close, never exact."],
@@ -1605,38 +1587,35 @@ function convPage(D, g) {
   if (g.to) return multiConvPage(D, g);
   const A = brandBy(D, g.conv[0]), B = brandBy(D, g.conv[1]), bi = D.brands.indexOf(B);
   const groups = A.groups.map(x => ({ g: x, ps: A.paints.filter(p => p.g === x) })).filter(x => x.ps.length);
-  const rows = A.paints.map(p => ({ p, ...bestIn(D, p, bi, g.bg) }));
-  const by = new Map(rows.map(r => [r.p, r]));
-  const close = rows.filter(r => r.best && r.best.d < 4).length, charted = rows.filter(r => r.doc).length;
-  const srcs = [...new Set(rows.filter(r => r.doc).map(r => 'the ' + (D.msrc[r.doc.s] || 'conversion chart')))];
-  const faq = faqOf(D, g, { a: A.paints.length.toLocaleString('en'), b: B.paints.length.toLocaleString('en'), close: String(close), pct: pct(close, A.paints.length), charted: String(charted),
-    srcs: srcs.length ? srcs.slice(0, -1).join(', ') + (srcs.length > 1 ? ' and ' : '') + srcs.slice(-1) : 'no conversion chart' });
-  const cell = (m, p) => m ? `<i class="sw" style="background:${m.p.h}"></i>${m.s ? `<span class="ck" title="${esc(D.msrc[m.s] || 'Conversion chart')}">✓</span> ` : '≈ '}<a href="${m.p.url}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}</em>` : '–';
+  const by = new Map(A.paints.map(p => [p, bestIn(D, p, bi, g.bg)]));
+  const close = [...by.values()].filter(m => m && m.d < 4).length;
+  const faq = faqOf(D, g, { a: A.paints.length.toLocaleString('en'), b: B.paints.length.toLocaleString('en'), close: String(close), pct: pct(close, A.paints.length) });
+  const cell = (m, p) => m ? `<i class="sw" style="background:${m.p.h}"></i>≈ <a href="${m.p.url}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}</em>` : '–';
   const path = '/guides/' + g.slug;
   const title = g.title;
-  const desc = `${short(A)} to ${short(B)} paint conversion chart: the closest ${short(B)} match for all ${A.paints.length} ${short(A)} paints, with chart-listed equivalents marked. Swatch colours are estimates.`;
+  const desc = `${short(A)} to ${short(B)} paint conversion chart: the closest ${short(B)} match by colour for all ${A.paints.length} ${short(A)} paints. Swatch colours are estimates.`;
   const body = `<h1>${esc(title)}</h1>
-<div class="prose"><p>Every ${esc(short(A))} paint on The Painters Desk and its closest ${esc(short(B))} paints. The first column (<span class="ck">✓</span>) is the equivalent a manufacturer or community conversion chart lists, where there is one; the second (≈) is the nearest swatch colour of the same paint type (shade for shade, metallic for metallic), worked out from our swatch estimates. When the two disagree, either the chart pairing is a loose one or our swatch estimate is off, so compare the real paints.
-ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
-${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>${close} of ${A.paints.length} paints (${pct(close, A.paints.length)}) have a ${esc(short(B))} match under ΔE 4, and ${charted} have a chart-listed equivalent. Tap <span class="cmpx">⇄</span> next to a match to see the two paints side by side. Tap any paint for its matches in every other brand. A pop-up shows its best match in up to eight brands, with <b>⇄ Compare with…</b> to put it next to any other paint and <b>☆ Add to shopping list</b>.</p></div>
-${groups.map(x => `<section class="panel"><h2>${esc(short(A))} ${esc(D.GL[x.g])}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(short(A))}</th><th>Chart-listed ${esc(short(B))}</th><th>Nearest ${esc(short(B))} colour</th></tr></thead><tbody>${x.ps.map(p => { const r = by.get(p); return `<tr><td><i class="sw" style="background:${p.h}"></i><a href="${p.url}">${esc(label(p))}</a></td><td>${cell(r.doc, p)}</td><td>${cell(r.near, p)}</td></tr>` }).join('')}</tbody></table></div></section>`).join('')}
+<div class="prose"><p>Every ${esc(short(A))} paint on The Painters Desk and its closest ${esc(short(B))} paint (≈): the nearest swatch colour of the same paint type (shade for shade, metallic for metallic), worked out from our swatch estimates.
+ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
+${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>${close} of ${A.paints.length} paints (${pct(close, A.paints.length)}) have a ${esc(short(B))} match under ΔE 4. Tap <span class="cmpx">⇄</span> next to a match to see the two paints side by side. Tap any paint for its matches in every other brand. A pop-up shows its best match in up to eight brands, with <b>⇄ Compare with…</b> to put it next to any other paint and <b>☆ Add to shopping list</b>.</p></div>
+${groups.map(x => `<section class="panel"><h2>${esc(short(A))} ${esc(D.GL[x.g])}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(short(A))}</th><th>Nearest ${esc(short(B))} colour</th></tr></thead><tbody>${x.ps.map(p => `<tr><td><i class="sw" style="background:${p.h}"></i><a href="${p.url}">${esc(label(p))}</a></td><td>${cell(by.get(p), p)}</td></tr>`).join('')}</tbody></table></div></section>`).join('')}
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
   return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc), ...faqLD(path, faq)] });
 }
 
-// A chart of one range against several brands: one column per brand, the closest of the chart-listed and nearest-colour matches.
+// A chart of one range against several brands: one column per brand, the nearest colour in each.
 function multiConvPage(D, g) {
   const A = brandBy(D, g.conv[0]), Bs = g.to.map(s => brandBy(D, s)), ps = A.paints.filter(p => g.ag.includes(p.g));
   const rng = g.ag.map(x => D.GL[x]).join(' / ');
-  const rows = ps.map(p => ({ p, m: Bs.map(B => bestIn(D, p, D.brands.indexOf(B)).best) }));
-  const cell = (m, p) => m ? `<i class="sw" style="background:${m.p.h}"></i>${m.s ? `<span class="ck" title="${esc(D.msrc[m.s] || 'Conversion chart')}">✓</span> ` : '≈ '}<a href="${m.p.url}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}</em>` : '–';
+  const rows = ps.map(p => ({ p, m: Bs.map(B => bestIn(D, p, D.brands.indexOf(B))) }));
+  const cell = (m, p) => m ? `<i class="sw" style="background:${m.p.h}"></i>≈ <a href="${m.p.url}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}</em>` : '–';
   const path = '/guides/' + g.slug, title = g.title;
   const faq = faqOf(D, g, { a: String(ps.length), ...Object.fromEntries(Bs.map((B, k) => [B.slug.replace(/-/g, ''), String(rows.filter(r => r.m[k] && r.m[k].d < 4).length)])) });
-  const desc = `${short(A)} ${rng} conversion chart: the closest ${Bs.map(short).join(', ')} match for all ${ps.length} ${rng} paints, with chart-listed equivalents marked. Swatch colours are estimates.`;
+  const desc = `${short(A)} ${rng} conversion chart: the closest ${Bs.map(short).join(', ')} match by colour for all ${ps.length} ${rng} paints. Swatch colours are estimates.`;
   const body = `<h1>${esc(title)}</h1>
-<div class="prose"><p>Every ${esc(short(A))} ${esc(rng)} paint on The Painters Desk and its closest match in ${Bs.map(B => esc(short(B))).join(', ')}. A <span class="ck">✓</span> means a manufacturer or community conversion chart lists that pairing; ≈ means it is the nearest swatch colour of the same paint type, worked out from our swatch estimates.
-ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Each brand shows its best match: the nearest paint of the same type within ΔE 9, plus chart-listed paints within ΔE 18. For a tinted paint the nearest pick keeps its hue where it can; one marked different hue is only closest in lightness and strength. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
+<div class="prose"><p>Every ${esc(short(A))} ${esc(rng)} paint on The Painters Desk and its closest match in ${Bs.map(B => esc(short(B))).join(', ')}. Each match (≈) is the nearest swatch colour of the same paint type, worked out from our swatch estimates.
+ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
 ${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>Tap <span class="cmpx">⇄</span> next to a match to see the two paints side by side. Tap any paint for its matches in every brand. A pop-up shows its best match in up to eight brands, with <b>⇄ Compare with…</b> to put it next to any other paint and <b>☆ Add to shopping list</b>.</p></div>
 <section class="panel"><h2>${esc(short(A))} ${esc(rng)}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(rng)}</th>${Bs.map(B => `<th>${esc(short(B))}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr><td><i class="sw" style="background:${r.p.h}"></i><a href="${r.p.url}">${esc(label(r.p))}</a></td>${r.m.map(m => `<td>${cell(m, r.p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
 ${faqHTML(faq)}
@@ -1646,13 +1625,8 @@ ${guideLinks(g)}`;
 
 /* ---------- one conversion chart for every paint: /guides/conversion-chart (+ .json and .csv) ---------- */
 
-// Every paint gets one answer per other brand. Rules (agreed with the owner, 2026-11-21):
-// - a ✓ only where one conversion chart names that exact pair (no chaining through a third brand);
-// - a chart made by one of the two brands before anyone else's (CHART_MAKER), then the nearer swatch;
-// - when the chart pick is ΔE 5+ further than the nearest same-type swatch, that swatch is shown too ("closer by colour");
-//   when that swatch keeps the hue (so it is Fair or better and the same hue), it goes first and the chart pick second
-//   (owner, 2026-12-01); a "closer in tone, different hue" swatch stays under the chart pick;
-// - without a chart link, the nearest same-type swatch under ΔE 11 (Fair or better), else the cell is left empty.
+// Every paint gets one answer per other brand: the nearest same-type swatch under ΔE 11 (Fair or better), same hue first
+// (see hueOff) when one is within the cut-off, else the nearest of any hue, tagged; otherwise the cell is left empty.
 // Warpaints Legacy (old names) are never an answer, and Citadel Tone Pro only answers for other Tone Pro paints.
 const allTarget = (p, q) => q.slug && q.g !== 'Ŵ' && (q.g !== 'p' || p.g === 'p') && clearOf(q) === clearOf(p);
 function allPools(D) {
@@ -1680,24 +1654,11 @@ function allNearest(p, arr, keep = () => true) {
   }
   return any ? { q: best, d: bd } : null;
 }
-// Who made each chart. A chart made by one of the two brands being compared wins over a third party's (Herrick, or
-// Two Thin Coats' chart between two other brands).
-const CHART_MAKER = { t: 'Two Thin Coats', f: 'Army Painter', L: 'Army Painter', w: 'Army Painter', k: 'AK Interactive', r: 'AK Interactive', m: 'AMMO by Mig' };
-const allOwn = (D, s, p, bi) => { const mk = CHART_MAKER[s]; return mk === D.brands[p.b].name || mk === D.brands[bi].name ? 1 : 0 };
 function allCell(D, p, bi) {
   const pool = allPools(D)[bi];
   const nr = keep => (pool.byT[p.t] && allNearest(p, pool.byT[p.t], keep)) || allNearest(p, pool.all, keep);
-  // Same hue first (see hueOff) when one is within the cut-off, else the nearest of any hue, tagged.
   const nh = nr(q => !hueOff(p, q)), n = nh && nh.d < ALL_NEAR ? nh : nr();
-  const near = n && n.q, nd = n ? n.d : 1e9, off = !!near && hueOff(p, near);
-  const doc = (links(D).get(p.i) || []).map(([j, s]) => ({ p: D.P[j], s, d: dE(p, D.P[j]) }))
-    .filter(m => m.p.b === bi && allTarget(p, m.p)).sort((a, b) => allOwn(D, b.s, p, bi) - allOwn(D, a.s, p, bi) || a.d - b.d)[0];
-  if (doc) {
-    doc.off = hueOff(p, doc.p);
-    const alt = near && near !== doc.p && nd < ALL_NEAR && (doc.d - nd >= ALL_ALT || doc.off && !off) ? { p: near, d: nd, off } : null;
-    return { m: doc, alt, first: !!alt && !off };
-  }
-  return near && nd < ALL_NEAR ? { m: { p: near, d: nd, off } } : null;
+  return n && n.d < ALL_NEAR ? { p: n.q, d: n.d, off: hueOff(p, n.q) } : null;
 }
 // Rows for every paint of one brand: cells[bi] for each other brand (null for its own brand or no match). Cached per Worker.
 function allRows(D, fi) {
@@ -1706,38 +1667,25 @@ function allRows(D, fi) {
   return D.allRows.get(fi);
 }
 const allSw = p => `<i class="sw" style="background:${p.h}"></i>`;
-// A cell is the pick plus, when there is one, the closer swatch: underneath, or first when it keeps the hue (c.first).
-function allCellHTML(D, c, rp) {
-  if (!c) return '<td class="nm">–</td>';
-  const { m, alt } = c;
-  const src = m.s ? esc(D.msrc[m.s] || 'a conversion chart') : '';
-  const main = `${allSw(m.p)}${m.s ? `<span class="ck" role="button" tabindex="0" title="Listed in ${src}">✓</span> ` : '≈ '}<a href="${m.p.url}">${esc(label(m.p))}</a>${cmpA(rp, m.p)}<em><span class="rn">${esc(D.GL[m.p.g])} · </span>ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${m.off ? ', different hue' : ''}${m.s ? '<span class="src"> · ' + src + '</span>' : ''}</em>`;
-  if (!alt) return `<td>${main}</td>`;
-  const near = `${allSw(alt.p)}≈ <a href="${alt.p.url}">${esc(label(alt.p))}</a>${cmpA(rp, alt.p)}<em>${alt.off ? 'closer in tone, different hue' : 'closer by colour'} · ΔE ${alt.d.toFixed(0)}, ${closeness(alt.d)}</em>`;
-  return c.first ? `<td>${near}<span class="alt">${main}</span></td>` : `<td>${main}<span class="alt">${near}</span></td>`;
-}
-function allStats(D) {
-  if (D.allStats) return D.allStats;
-  const L = links(D), linked = D.P.filter(p => p.slug && (L.get(p.i) || []).some(([j]) => D.P[j].b !== p.b)).length;
-  const noChart = D.brands.filter(br => !br.paints.some(p => (L.get(p.i) || []).some(([j]) => D.P[j].b !== br.paints[0].b))).map(short);
-  return D.allStats = { n: paintCount(D), linked, noChart };
+function allCellHTML(D, m, rp) {
+  if (!m) return '<td class="nm">–</td>';
+  return `<td>${allSw(m.p)}≈ <a href="${m.p.url}">${esc(label(m.p))}</a>${cmpA(rp, m.p)}<em><span class="rn">${esc(D.GL[m.p.g])} · </span>ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${m.off ? ', different hue' : ''}</em></td>`;
 }
 function allChartPage(D, g, url) {
-  const faq = faqOf(D, g, { linked: allStats(D).linked.toLocaleString('en') });
+  const faq = faqOf(D, g, {});
   const q = url ? url.searchParams : new URLSearchParams();
   const from = brandBy(D, q.get('from') || 'citadel') || brandBy(D, 'citadel'), fi = D.brands.indexOf(from);
   let cols = (q.get('to') || '').split(',').map(s => brandBy(D, s)).filter(b => b && b !== from);
   if (!cols.length) cols = ALL_COLS.map(s => brandBy(D, s)).filter(b => b && b !== from).slice(0, 5);
-  const ci = cols.map(b => D.brands.indexOf(b)), rows = allRows(D, fi), st = allStats(D);
+  const ci = cols.map(b => D.brands.indexOf(b)), rows = allRows(D, fi), n = paintCount(D);
   const path = '/guides/' + g.slug, title = g.title;
-  const desc = `One paint conversion chart for all ${st.n.toLocaleString('en')} miniature paints on The Painters Desk: pick a brand and see its closest match in every other brand, with conversion-chart equivalents marked. Swatch colours are estimates.`;
+  const desc = `One paint conversion chart for all ${n.toLocaleString('en')} miniature paints on The Painters Desk: pick a brand and see its closest match by colour in every other brand. Swatch colours are estimates.`;
   const groups = from.groups.map(x => ({ g: x, rs: rows.filter(r => r.p.g === x) })).filter(x => x.rs.length);
   const opt = (b, sel) => `<option value="${b.slug}"${sel ? ' selected' : ''}>${esc(b.name)}</option>`;
   const body = `<h1>${esc(title)}</h1>
 ${CMP2}
-<div class="prose"><p>Every paint on The Painters Desk against every other brand, in one chart. Pick the brand you're converting from, then tick the brands you want to see. A <span class="ck">✓</span> means a manufacturer or community conversion chart lists that pairing. ≈ means no chart covers it, so it shows the nearest swatch colour of the same paint type (shade for shade, metallic for metallic).</p>
-<p>When a chart's pick is well away from the nearest swatch (ΔE 5 or more), the nearer paint is shown too, as <b>closer by colour</b>, and it goes first with the chart's pick underneath. For a tinted paint the nearest pick keeps its hue (within 30°) where one is close enough; otherwise it is marked <b>closer in tone, different hue</b>, meaning it is only closest in lightness and strength, and then the chart's pick stays first. Either the chart pairing is a loose one or our swatch estimate is off, so compare them in person. Where two charts disagree, a chart made by one of the two brands wins over another company's chart, then the nearer swatch. A – means no chart link and nothing in that brand within ΔE ${ALL_NEAR}.</p>
-<p>ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Swatch colours are estimates, so treat every match as close, never exact. ${st.linked.toLocaleString('en')} paints have at least one conversion-chart equivalent in another brand. ${esc(st.noChart.slice(0, -1).join(', ') + ' and ' + st.noChart.slice(-1))} have no conversion chart yet, so their matches are all by colour. Tap <span class="cmpx">⇄</span> next to a match to see the two paints side by side, or any paint for a pop-up with its matches, <b>⇄ Compare with…</b> any other paint and <b>☆ Add to shopping list</b>.</p></div>
+<div class="prose"><p>Every paint on The Painters Desk against every other brand, in one chart. Pick the brand you're converting from, then tick the brands you want to see. Each cell (≈) is the nearest swatch colour of the same paint type (shade for shade, metallic for metallic). For a tinted paint the pick keeps its hue (within 30°) where one is close enough; otherwise it is marked <b>different hue</b>, meaning it is only closest in lightness and strength. A – means nothing in that brand within ΔE ${ALL_NEAR}.</p>
+<p>ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Swatch colours are estimates, so treat every match as close, never exact. Tap <span class="cmpx">⇄</span> next to a match to see the two paints side by side, or any paint for a pop-up with its matches, <b>⇄ Compare with…</b> any other paint and <b>☆ Add to shopping list</b>.</p></div>
 ${CMP2_JS}
 <section class="panel" id="acc"><h2>Choose the chart</h2>
 <form class="acf" method="get" action="${path}"><label>Convert from <select name="from" id="acFrom">${D.brands.map(b => opt(b, b === from)).join('')}</select></label>
@@ -1756,20 +1704,18 @@ ${CMP2_JS}
 .acb label{display:flex;gap:5px;align-items:center;font-size:14px;padding:2px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--card);cursor:pointer}
 .tw.ac{max-height:75vh;overflow:auto}.ac table.cv{width:auto;min-width:100%}.ac table.cv td{min-width:170px;max-width:240px}.ac table.cv td:first-child{min-width:160px}
 .ac thead th{position:sticky;top:0;background:var(--card);z-index:2}.ac tr.rg th{background:var(--soft);color:var(--fg);font-size:14px;padding:8px 6px}
-.ac td.nm{color:var(--mut)}.acto{display:none!important}.ac .ck{cursor:pointer}
-/* Phones: one brand at a time from the Compare to picker, two columns that fit the screen, short cells (tap ✓ for the chart's name). */
+.ac td.nm{color:var(--mut)}.acto{display:none!important}
+/* Phones: one brand at a time from the Compare to picker, two columns that fit the screen, short cells. */
 @media (max-width:700px){.acto{display:grid!important;flex:1 1 100%}.acb{display:none}.acf>label{flex:1 1 100%}.acf select,.acf input[type=search]{width:100%}
 .tw.ac{max-height:none;overflow:visible}.ac table.cv{width:100%}.ac table.cv td,.ac table.cv td:first-child,.ac table.cv thead th{min-width:0;max-width:none;width:50%;overflow-wrap:anywhere}
-.ac table.cv td em .rn,.ac table.cv td em .src{display:none}.ac table.cv tr>:nth-child(n+3){display:none}.ac table.cv td.so em .src{display:inline}.ac table.cv td em{font-size:13px}}.ac .alt{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--ink) 35%,transparent)}</style>
+.ac table.cv td em .rn{display:none}.ac table.cv tr>:nth-child(n+3){display:none}.ac table.cv td em{font-size:13px}}</style>
 <script>(function(){var d=document,F=d.getElementById('acFrom'),R=d.getElementById('acRange'),Q=d.getElementById('acQ'),B=d.getElementById('acBody'),H=d.getElementById('acHead'),N=d.getElementById('acN'),T=d.getElementById('acH'),DL=d.getElementById('acDl'),X=null,cache={};
 function e(t){return String(t).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function cl(x){return x<1.5?'perfect':x<4?'very close':x<7?'close':x<11?'fair':x<15?'loose':x<22?'very loose':'poor'}
 function sw(p){return'<i class="sw" style="background:'+p[2]+'"></i>'}
 function lk(p){return'<a href="'+p[3]+'">'+e(p[0]+(p[1]?' ('+p[1]+')':''))+'</a>'}
 function cx(r,p){return r[3]===p[3]?'':' <a class="cmpx" href="'+(r[3]<p[3]?r[3]+'/vs/'+p[3].slice(8):p[3]+'/vs/'+r[3].slice(8))+'" rel="nofollow" title="Compare side by side" aria-label="Compare '+e(r[0])+' with '+e(p[0])+' side by side">⇄</a>'}
-function cell(c,r){if(!c)return'<td class="nm">–</td>';var p=X.p[c[0]],s=c[1]?X.s[c[1]]||'a conversion chart':'',h=sw(p)+(c[1]?'<span class="ck" role="button" tabindex="0" title="Listed in '+e(s)+'">✓</span> ':'≈ ')+lk(p)+cx(r,p)+'<em><span class="rn">'+e(p[4])+' · </span>ΔE '+Math.round(c[2])+', '+cl(c[2])+(c[5]&1?', different hue':'')+(c[1]?'<span class="src"> · '+e(s)+'</span>':'')+'</em>';
- if(c[3]==null)return'<td>'+h+'</td>';var a=X.p[c[3]],n=sw(a)+'≈ '+lk(a)+cx(r,a)+'<em>'+(c[5]&2?'closer in tone, different hue':'closer by colour')+' · ΔE '+Math.round(c[4])+', '+cl(c[4])+'</em>';
- return c[5]&4?'<td>'+n+'<span class="alt">'+h+'</span></td>':'<td>'+h+'<span class="alt">'+n+'</span></td>'}
+function cell(c,r){if(!c)return'<td class="nm">–</td>';var p=X.p[c[0]];return'<td>'+sw(p)+'≈ '+lk(p)+cx(r,p)+'<em><span class="rn">'+e(p[4])+' · </span>ΔE '+Math.round(c[1])+', '+cl(c[1])+(c[2]?', different hue':'')+'</em></td>'}
 var TO=d.getElementById('acTo'),PH=window.matchMedia('(max-width:700px)');
 function cols(){if(PH.matches&&TO.value)return[TO.value];return[].map.call(d.querySelectorAll('.acb input:checked'),function(i){return i.value})}
 function toOpts(x){var k=TO.value,c=d.querySelector('.acb input:checked');TO.innerHTML=x.b.map(function(b,i){return i===x.fi?'':'<option value="'+b+'">'+e(x.bn[i])+'</option>'}).join('');if(x.b.indexOf(k)>=0&&k!==x.b[x.fi])TO.value=k;else if(c)TO.value=c.value}
@@ -1788,39 +1734,30 @@ F.addEventListener('change',function(){var s=F.value,keep=cols();DL.href='${path
 d.querySelector('.acb').addEventListener('change',function(){if(X)draw();else load(F.value)});
 R.addEventListener('change',function(){X?draw():load(F.value)});TO.addEventListener('change',function(){X?draw():load(F.value)});
 function relay(){X?draw():load(F.value)}if(PH.addEventListener)PH.addEventListener('change',relay);
-function tick(ev){var c=ev.target.closest&&ev.target.closest('.ck');if(c&&c.closest('td')){c.closest('td').classList.toggle('so');ev.preventDefault()}}
-B.addEventListener('click',tick);B.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' ')tick(ev)});Q.addEventListener('input',function(){X?draw():load(F.value)});
+Q.addEventListener('input',function(){X?draw():load(F.value)});
 if(PH.matches){var h=H.rows[0].cells;if(h[1])T.textContent=h[0].textContent+' to '+h[1].textContent}load(F.value,true)})();</script>
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
   const html = page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, '2026-11-21'), ...faqLD(path, faq)] });
   return q.toString() ? html.replace('<meta name="description"', '<meta name="robots" content="noindex, follow"><meta name="description"') : html;
 }
-// The same chart as data for the page's brand picker: rows [paint, range, cells by brand], cells [paint, source, ΔE, alt paint, alt ΔE,
-// flags (1 = pick is a different hue, 2 = alt is, 4 = alt goes first)]; alt slots are null when there is no alt but a flag follows.
+// The same chart as data for the page's brand picker: rows [paint, range, cells by brand], cells [paint, ΔE, 1 when it is a different hue].
 function allChartJSON(D, from) {
   const fi = D.brands.indexOf(from), used = new Map(), id = p => { if (!used.has(p)) used.set(p, used.size); return used.get(p) };
-  const rows = allRows(D, fi).map(r => [id(r.p), r.p.g, r.cells.map(c => { if (!c) return 0; const f = (c.m.off ? 1 : 0) | (c.alt && c.alt.off ? 2 : 0) | (c.first ? 4 : 0), a = [id(c.m.p), c.m.s || '', +c.m.d.toFixed(1)]; if (c.alt || f) a.push(c.alt ? id(c.alt.p) : null, c.alt ? +c.alt.d.toFixed(1) : null); if (f) a.push(f); return a })]);
+  const rows = allRows(D, fi).map(r => [id(r.p), r.p.g, r.cells.map(c => c ? [id(c.p), +c.d.toFixed(1), c.off ? 1 : 0] : 0)]);
   const p = [...used.keys()].map(q => [q.n, q.c, q.h, q.url, D.GL[q.g]]);
   const gs = from.groups.filter(g => from.paints.some(q => q.g === g));
-  return JSON.stringify({ fi, name: short(from), b: D.brands.map(b => b.slug), bn: D.brands.map(short), gs, gl: Object.fromEntries(gs.map(g => [g, D.GL[g]])), s: D.msrc, p, rows });
+  return JSON.stringify({ fi, name: short(from), b: D.brands.map(b => b.slug), bn: D.brands.map(short), gs, gl: Object.fromEntries(gs.map(g => [g, D.GL[g]])), p, rows });
 }
 // Spreadsheet download: one row per paint, one column per other brand. from=all puts every brand in one sheet.
 function allChartCSV(D, from) {
   const q = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
-  const txt = c => {
-    if (!c) return '';
-    const { m, alt } = c;
-    const main = (m.s ? '✓ ' : '≈ ') + label(m.p) + ' · ΔE ' + m.d.toFixed(0) + ' ' + closeness(m.d) + (m.off ? ', different hue' : '') + (m.s ? ' · ' + (D.msrc[m.s] || 'conversion chart') : ' · nearest colour');
-    // A same-hue closer swatch leads, as on the page: "≈ closer by colour: X · ΔE n | ✓ chart pick".
-    if (c.first) return '≈ closer by colour: ' + label(alt.p) + ' · ΔE ' + alt.d.toFixed(0) + ' ' + closeness(alt.d) + ' | ' + main;
-    return main + (alt ? (alt.off ? ' | closer in tone, different hue: ' : ' | closer by colour: ') + label(alt.p) + ' · ΔE ' + alt.d.toFixed(0) : '');
-  };
+  const txt = m => m ? '≈ ' + label(m.p) + ' · ΔE ' + m.d.toFixed(0) + ' ' + closeness(m.d) + (m.off ? ', different hue' : '') : '';
   const fis = from ? [D.brands.indexOf(from)] : D.brands.map((_, i) => i);
   const head = ['Brand', 'Range', 'Paint', 'Code', 'Swatch', ...D.brands.map(b => b.name)];
   const lines = [head.map(q).join(',')];
   fis.forEach(fi => allRows(D, fi).forEach(r => lines.push([D.brands[fi].name, D.GL[r.p.g], r.p.n, r.p.c, r.p.h, ...r.cells.map(txt)].map(v => q(String(v))).join(','))));
-  return '﻿' + 'The Painters Desk conversion chart (paintersdesk.com/guides/conversion-chart). ✓ = listed in a conversion chart; ≈ = nearest swatch colour. A closer same-hue swatch comes first, before the chart pick. Swatch colours are estimates.\n' + lines.join('\n') + '\n';
+  return '﻿' + 'The Painters Desk conversion chart (paintersdesk.com/guides/conversion-chart). ≈ = nearest swatch colour of the same paint type. Swatch colours are estimates.\n' + lines.join('\n') + '\n';
 }
 
 // Technique ramps: the same targets as the Ramps mode on the wheel (TQ in app.js, 7 steps, no tint).
@@ -2115,7 +2052,7 @@ ${hueRing(c, 168, 6)}<circle cx="${c}" cy="${c}" r="24" fill="none" stroke="curr
 <p><b>The centre disc.</b> The disc in the middle of the wheel blends from the complements, through your paint, out to its neighbours. Each side runs from dark to light and the two sides meet where their shades match, so you can see how the colours would grade into each other on a model.</p>
 <p><b>Ramps and Blends.</b> Ramps mode turns colour theory into steps: for <a href="/guides/best-paints-for-nmm">non-metallic metal</a>, <a href="/guides/best-paints-for-osl">object source lighting</a>, <a href="/guides/best-paints-for-gems">gems</a>, <a href="/guides/best-paints-for-skin-tones">skin</a>, <a href="/guides/zenithal-highlighting">zenithal</a> and <a href="/guides/edge-highlighting">edge highlights</a>, <a href="/guides/glazing">glazes</a>, <a href="/guides/drybrushing">drybrushing</a> and underpainting it sets a target colour for each step (shifting hue and saturation as well as lightness, as described above), finds the nearest opaque paint for each one and previews the ramp on an object such as a sword, face or gem. Blends mode starts from two paints you tap and fills the steps between them. Each technique has its own step-by-step guide with example ramps.</p>
 <p><b>More colour tools.</b> Next to the Scheme button, the 🎡 <b>Theory wheel</b> is a classic 12-slice wheel with shade, pure and tint rings: pick a scheme, spin the dial, and each mark lists the closest paints from your collection or from every brand. 🎲 <b>Challenge</b> deals a random palette from your paints that still follows a colour harmony, and <b>From a photo</b> picks the main colours out of any picture. When you tap a paint you don't own, <b>Mix it from your paints</b> suggests two- and three-paint mixes from your collection (see <a href="/guides/mixing-miniature-paints">mixing your own colours</a>), and Warpaints Fanatic paints show which of Army Painter's Flexible Triads they belong to, with the step from dark to light.</p>
-<p><b>Matches between brands.</b> When you tap a paint, its matches in other brands come two ways. A <span class="ck">✓</span> means a published conversion chart lists the pair (the Two Thin Coats comparison chart, Army Painter's Fanatic conversion chart, AK's 3rd Generation equivalence table and the Herrick Games chart). A ≈ means the nearest swatch colour, measured as ΔE2000 (CIEDE2000): the colour difference formula built to match how different two colours look to the eye, more evenly than the plain CIELAB distance (ΔE76), which overstates gaps between strong blues, greens and yellows. ${CLOSE_TXT[0].toUpperCase() + CLOSE_TXT.slice(1)}. Unlike complements, matches use lightness and saturation as well as hue. The closest colour always shows, even when a chart lists a different pair, and a match that is only close in lightness and strength is marked <b>different hue</b>. To put any two paints side by side, tap <b>⇄ Compare</b> in a paint's pop-up and type the other one. You get both swatches, how close they are and whether the second is lighter, darker, warmer or more muted.</p>
+<p><b>Matches between brands.</b> When you tap a paint, its matches in other brands (≈) are the nearest swatch colours, measured as ΔE2000 (CIEDE2000): the colour difference formula built to match how different two colours look to the eye, more evenly than the plain CIELAB distance (ΔE76), which overstates gaps between strong blues, greens and yellows. ${CLOSE_TXT[0].toUpperCase() + CLOSE_TXT.slice(1)}. Unlike complements, matches use lightness and saturation as well as hue. A match that is only close in lightness and strength is marked <b>different hue</b>. To put any two paints side by side, tap <b>⇄ Compare</b> in a paint's pop-up and type the other one. You get both swatches, how close they are and whether the second is lighter, darker, warmer or more muted.</p>
 <p><b>Swatches are estimates.</b> Every swatch is an estimate taken from manufacturer charts, swatch photos and comparison charts, and every screen shows colour a little differently. Finish (matt, satin, metallic), coverage and how a paint dries change how it looks too. Use the wheel to narrow down your choices, then check the real paints before you commit to a whole army.</p>
 <p><a class="btn" href="/">Try it on the colour wheel</a></p>
 </div></section>
