@@ -1511,8 +1511,52 @@ const GUIDE_FAQ = {
     ["Can I match Tamiya TS spray colours with Vallejo?", "By colour, yes. TS and AS sprays are lacquer cans, so spray a Model Air match through an airbrush for the closest finish, and expect a slightly different sheen."],
     ["Are RAL and FS numbers used for these matches?", "No, the matches are by swatch colour. If you work to a colour standard, the colour standards pages under Paints list which paints are made to each RAL, RLM or FS number."],
   ],
-  'tone-pro-conversion-chart': [
-    ["Is there another brand with a tone system like Tone Pro?", "No, so each tone is matched on its own. Of the {a} Tone Pro tones, {armypainter} have an Army Painter match under ΔE 4, {vallejo} Vallejo, {akinteractive} AK Interactive, {proacryl} Pro Acryl and {twothincoats} Two Thin Coats."],
+  'liquitex-to-citadel': [
+    ["Can I use Liquitex paints instead of Citadel on miniatures?", "Yes, many painters do, mostly Soft Body, Basics and Acrylic Ink thinned down. Heavy Body and Gouache need more water and a careful brush to keep detail. {close} of the {a} Liquitex paints ({pct}) have a Citadel match under ΔE 4."],
+    ["What is the Citadel match for a Liquitex Acrylic Ink?", "Inks are matched to Citadel's translucent paints first, so expect Contrast paints and Shades rather than opaque Base or Layer paints. Liquitex markers and sprays are matched by colour like the rest."],
+    ["Why are there so many close matches?", "Liquitex has {a} colours across nine ranges, many of them the same pigment in a different body, so most Citadel colours sit near one of them. Every pair is picked by swatch colour, and swatches are estimates."],
+  ],
+  'green-stuff-world-to-citadel': [
+    ["Which Green Stuff World paints have a Citadel equivalent?", "Most of the Acrylic Colors and Airbrush Paints do. {close} of the {a} Green Stuff World paints ({pct}) have a Citadel match under ΔE 4. Colour-shift, chrome, fluorescent and pigment ranges rarely have one, because Citadel makes few paints like them."],
+    ["Is a Green Stuff World Dipping Ink the same as a Citadel Contrast paint?", "They do a similar job: one coat that colours and shades over a light primer. Dipping Inks are matched to Contrast paints first for that reason, but they flow and dry differently, so test one on a spare model."],
+    ["How are the matches chosen?", "Each Green Stuff World paint gets the nearest Citadel swatch of the same paint type, so washes go to Shades and metallics to Citadel metallics."],
+  ],
+  'wargames-foundry-to-citadel': [
+    ["How do Foundry's three-pot palettes line up with Citadel?", "Each Foundry number is a shade (A), mid tone (B) and light (C). The three pots often land on three different Citadel paints, so a Foundry palette can turn into a Citadel base, layer and highlight. {close} of the {a} Foundry paints ({pct}) have a Citadel match under ΔE 4."],
+    ["Does Citadel cover Foundry's historical uniform colours?", "Partly. Citadel has few muted uniform and horse colours, so some Foundry paints land on a Tone Pro tone or a Layer paint, and some have no close match at all. Those rows say how far apart the colours are."],
+  ],
+  'coat-darms-to-citadel': [
+    ["Are Coat d’Arms paints the old Citadel colours?", "Many of them carry on the colours of the early Citadel range, but Citadel has changed its paints since, so the nearest modern Citadel paint is not always the one with the old name. {close} of the {a} Coat d’Arms paints ({pct}) have a Citadel match under ΔE 4."],
+    ["What about the Coat d’Arms WWII and Military colours?", "They are matched by colour like the rest, often to Tone Pro tones or muted Layer paints. Citadel makes few military colours, so expect looser matches in these two ranges."],
+  ],
+  'reaper-to-citadel': [
+    ["Which Reaper range does this chart cover?", "All of them on the site: Master Series Paints, MSP HD, Bones, Pathfinder, the metallics and the Clears and Inks. {close} of the {a} Reaper paints ({pct}) have a Citadel match under ΔE 4."],
+    ["Can I follow a Reaper triad with Citadel paints?", "Mostly. Reaper sells many colours as shadow, midtone and highlight triads, and each pot gets its own Citadel match, so a triad usually maps onto a Citadel base, layer and highlight. Check the ΔE on each row."],
+  ],
+  'humbrol-to-vallejo': [
+    ["Why does this chart use Vallejo Model Color and Model Air?", "They are the Vallejo ranges made for scale models, so they suit Humbrol painters best: Model Color to brush, Model Air to airbrush. {close} of the {a} Humbrol paints ({pct}) have a match under ΔE 4."],
+    ["Can I swap Humbrol enamels for Vallejo acrylics?", "By colour, yes. Humbrol makes both enamels and acrylics under the same numbers, and the Vallejo match is the same either way. Enamels dry slower and shinier, so add a matt varnish if the sheen matters."],
+    ["Are Humbrol numbers matched by their name?", "No. Each Humbrol paint is matched by swatch colour to the nearest Model Color or Model Air paint of the same type."],
+  ],
+  'revell-to-vallejo': [
+    ["Do Revell Aqua Color and Email Color get the same Vallejo match?", "Usually. Revell makes most colours in both, Aqua Color as acrylics and Email Color as enamels, and each row is matched on its own swatch. {close} of the {a} Revell paints ({pct}) have a Model Color or Model Air match under ΔE 4."],
+    ["Which Vallejo range should I buy instead of Revell?", "Model Color for brush painting and Model Air for the airbrush. This chart only looks at those two, because they are the Vallejo ranges made for scale models like Revell's own kits."],
+  ],
+  'mission-models-to-vallejo': [
+    ["What is the Vallejo version of Mission Models paint?", "Model Air is the nearest in use, a ready-thinned acrylic for the airbrush, with Model Color for brushing. {close} of the {a} Mission Models paints ({pct}) have a match in one of the two under ΔE 4."],
+    ["Do Mission Models pearls and colour-change paints have a Vallejo match?", "Rarely a close one. Pearls are matched only to pearl and metallic paints, and colour-change paints shift with the light, so treat those rows as a rough guide."],
+  ],
+  'ammo-by-mig-to-vallejo': [
+    ["Which AMMO range has the most Vallejo matches?", "ATOM and the Acrylic Colors give the most, as both are general acrylics like Vallejo's own. {close} of the {a} AMMO paints ({pct}) have a Vallejo match under ΔE 4."],
+    ["Are AMMO Oilbrushers and Shaders matched to Vallejo paints?", "They are matched to Vallejo inks, washes and other translucent paints first, never to an opaque paint of the same colour. An oil and an acrylic wash still behave differently on the model."],
+    ["Does this chart cover every Vallejo range?", "Yes. Each AMMO paint gets the nearest swatch in any Vallejo range, so a match can come from Model Color, Game Color, Xpress Color or Model Air. The range is named under each match."],
+  ],
+  'mr-hobby-to-tamiya': [
+    ["What is the Tamiya equivalent of Mr. Color?", "Tamiya's LP lacquers are the nearest kind, but this chart matches by colour across every Tamiya range, including XF and X acrylics and TS sprays. {close} of the {a} Mr. Hobby paints ({pct}) have a Tamiya match under ΔE 4."],
+    ["Can I match Mr. Hobby's Gundam colours with Tamiya?", "By colour, yes. Gundam Color, Aqueous Gundam Color and Gundam Assemble Color are all in the chart, and each row names the Tamiya range of its match."],
+    ["Are the Mr. Color numbers cross-referenced?", "No, every pair here is by swatch colour, not by a published number list. Swatches are estimates, so spray a test card before you paint a whole kit."],
+  ],
+  'tone-pro-conversion-chart': [    ["Is there another brand with a tone system like Tone Pro?", "No, so each tone is matched on its own. Of the {a} Tone Pro tones, {armypainter} have an Army Painter match under ΔE 4, {vallejo} Vallejo, {akinteractive} AK Interactive, {proacryl} Pro Acryl and {twothincoats} Two Thin Coats."],
     ["Will the match look the same on the model?", "Not quite. Tone Pro is translucent and the matches are opaque paints picked by swatch colour, so use them as a starting point and thin them into glazes if you want the same soft effect."],
   ],
   'conversion-chart': [
@@ -1540,6 +1584,7 @@ const GUIDE_FAQ = {
 const GUIDE_DATE = '2026-10-25';
 // o.bg limits the target brand to some ranges (e.g. Vallejo Model Color/Air for Tamiya), o.note adds a line to the intro.
 const conv = (a, b, an, bn, o = {}) => ({ slug: `${a}-to-${b}`, conv: [a, b], title: `${an} to ${bn} conversion chart`, label: `${an} → ${bn}`, ...o });
+const NEW_CONV = { published: '2026-12-21' };
 const GUIDES = [
   conv('citadel', 'vallejo', 'Citadel', 'Vallejo'),
   conv('citadel', 'army-painter', 'Citadel', 'Army Painter'),
@@ -1553,6 +1598,17 @@ const GUIDES = [
   conv('two-thin-coats', 'citadel', 'Two Thin Coats', 'Citadel'),
   conv('ak-interactive', 'citadel', 'AK Interactive', 'Citadel'),
   conv('tamiya', 'vallejo', 'Tamiya', 'Vallejo', { bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges scale modellers use alongside Tamiya.' }),
+  // Newer brands (2026-12-21): matches by colour only, like the rest.
+  conv('liquitex', 'citadel', 'Liquitex', 'Citadel', NEW_CONV),
+  conv('green-stuff-world', 'citadel', 'Green Stuff World', 'Citadel', NEW_CONV),
+  conv('wargames-foundry', 'citadel', 'Wargames Foundry', 'Citadel', NEW_CONV),
+  conv('coat-darms', 'citadel', 'Coat d’Arms', 'Citadel', NEW_CONV),
+  conv('reaper', 'citadel', 'Reaper', 'Citadel', NEW_CONV),
+  conv('humbrol', 'vallejo', 'Humbrol', 'Vallejo', { ...NEW_CONV, bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges made for scale models.' }),
+  conv('revell', 'vallejo', 'Revell', 'Vallejo', { ...NEW_CONV, bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges made for scale models.' }),
+  conv('mission-models', 'vallejo', 'Mission Models', 'Vallejo', { ...NEW_CONV, bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Air and Model Color, the Vallejo ranges made for airbrushing and brushing scale models.' }),
+  conv('ammo-by-mig', 'vallejo', 'AMMO by Mig', 'Vallejo', NEW_CONV),
+  conv('mr-hobby', 'tamiya', 'Mr. Hobby', 'Tamiya', NEW_CONV),
   // Every paint against every other brand, one page with a brand picker (allChartPage).
   { slug: ALL_SLUG, page: allChartPage, all: 1, title: 'Miniature paint conversion chart for every brand', label: 'Every brand, every paint',
     blurb: 'Pick any brand and see the closest match for each paint in all the other brands, with chart equivalents marked.' },
@@ -1601,7 +1657,7 @@ ${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>${close} of ${A.paints.length} paints
 ${groups.map(x => `<section class="panel"><h2>${esc(short(A))} ${esc(D.GL[x.g])}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(short(A))}</th><th>Nearest ${esc(short(B))} colour</th></tr></thead><tbody>${x.ps.map(p => `<tr><td><i class="sw" style="background:${p.h}"></i><a href="${p.url}">${esc(label(p))}</a></td><td>${cell(by.get(p), p)}</td></tr>`).join('')}</tbody></table></div></section>`).join('')}
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
-  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc), ...faqLD(path, faq)] });
+  return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, g.published), ...faqLD(path, faq)] });
 }
 
 // A chart of one range against several brands: one column per brand, the nearest colour in each.
