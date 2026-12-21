@@ -1513,7 +1513,7 @@ const GUIDE_FAQ = {
   ],
   'liquitex-to-citadel': [
     ["Can I use Liquitex paints instead of Citadel on miniatures?", "Yes, many painters do, mostly Soft Body, Basics and Acrylic Ink thinned down. Heavy Body and Gouache need more water and a careful brush to keep detail. {close} of the {a} Liquitex paints ({pct}) have a Citadel match under ΔE 4."],
-    ["What is the Citadel match for a Liquitex Acrylic Ink?", "Inks are matched to Citadel's translucent paints first, so expect Contrast paints and Shades rather than opaque Base or Layer paints. Liquitex markers and sprays are matched by colour like the rest."],
+    ["What is the Citadel match for a Liquitex Acrylic Ink?", "Citadel makes no inks, so each Liquitex ink gets the nearest Citadel colour of any type, most often a Tone Pro tone or a Layer paint. That match is opaque where the ink is not, so thin it down or use a Contrast paint of the same colour for the same effect."],
     ["Why are there so many close matches?", "Liquitex has {a} colours across nine ranges, many of them the same pigment in a different body, so most Citadel colours sit near one of them. Every pair is picked by swatch colour, and swatches are estimates."],
   ],
   'green-stuff-world-to-citadel': [
@@ -1544,11 +1544,11 @@ const GUIDE_FAQ = {
   ],
   'mission-models-to-vallejo': [
     ["What is the Vallejo version of Mission Models paint?", "Model Air is the nearest in use, a ready-thinned acrylic for the airbrush, with Model Color for brushing. {close} of the {a} Mission Models paints ({pct}) have a match in one of the two under ΔE 4."],
-    ["Do Mission Models pearls and colour-change paints have a Vallejo match?", "Rarely a close one. Pearls are matched only to pearl and metallic paints, and colour-change paints shift with the light, so treat those rows as a rough guide."],
+    ["Do Mission Models pearls and colour-change paints have a Vallejo match?", "Only by base colour. Model Color and Model Air have no pearls, so a pearl gets the nearest plain colour, and colour-change paints shift with the light. Treat those rows as a rough guide."],
   ],
   'ammo-by-mig-to-vallejo': [
     ["Which AMMO range has the most Vallejo matches?", "ATOM and the Acrylic Colors give the most, as both are general acrylics like Vallejo's own. {close} of the {a} AMMO paints ({pct}) have a Vallejo match under ΔE 4."],
-    ["Are AMMO Oilbrushers and Shaders matched to Vallejo paints?", "They are matched to Vallejo inks, washes and other translucent paints first, never to an opaque paint of the same colour. An oil and an acrylic wash still behave differently on the model."],
+    ["Are AMMO Oilbrushers and Shaders matched to Vallejo paints?", "Yes, by colour. Shaders are matched to Vallejo inks. Oilbrushers are oil paints, so they are matched to opaque Vallejo colours such as Model Color, and an acrylic will not blend on the model the way an oil does."],
     ["Does this chart cover every Vallejo range?", "Yes. Each AMMO paint gets the nearest swatch in any Vallejo range, so a match can come from Model Color, Game Color, Xpress Color or Model Air. The range is named under each match."],
   ],
   'mr-hobby-to-tamiya': [
@@ -1585,6 +1585,7 @@ const GUIDE_DATE = '2026-10-25';
 // o.bg limits the target brand to some ranges (e.g. Vallejo Model Color/Air for Tamiya), o.note adds a line to the intro.
 const conv = (a, b, an, bn, o = {}) => ({ slug: `${a}-to-${b}`, conv: [a, b], title: `${an} to ${bn} conversion chart`, label: `${an} → ${bn}`, ...o });
 const NEW_CONV = { published: '2026-12-21' };
+const SCALE_VALLEJO = { ...NEW_CONV, bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges made for scale models.' };
 const GUIDES = [
   conv('citadel', 'vallejo', 'Citadel', 'Vallejo'),
   conv('citadel', 'army-painter', 'Citadel', 'Army Painter'),
@@ -1598,14 +1599,13 @@ const GUIDES = [
   conv('two-thin-coats', 'citadel', 'Two Thin Coats', 'Citadel'),
   conv('ak-interactive', 'citadel', 'AK Interactive', 'Citadel'),
   conv('tamiya', 'vallejo', 'Tamiya', 'Vallejo', { bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges scale modellers use alongside Tamiya.' }),
-  // Newer brands (2026-12-21): matches by colour only, like the rest.
   conv('liquitex', 'citadel', 'Liquitex', 'Citadel', NEW_CONV),
   conv('green-stuff-world', 'citadel', 'Green Stuff World', 'Citadel', NEW_CONV),
   conv('wargames-foundry', 'citadel', 'Wargames Foundry', 'Citadel', NEW_CONV),
   conv('coat-darms', 'citadel', 'Coat d’Arms', 'Citadel', NEW_CONV),
   conv('reaper', 'citadel', 'Reaper', 'Citadel', NEW_CONV),
-  conv('humbrol', 'vallejo', 'Humbrol', 'Vallejo', { ...NEW_CONV, bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges made for scale models.' }),
-  conv('revell', 'vallejo', 'Revell', 'Vallejo', { ...NEW_CONV, bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges made for scale models.' }),
+  conv('humbrol', 'vallejo', 'Humbrol', 'Vallejo', SCALE_VALLEJO),
+  conv('revell', 'vallejo', 'Revell', 'Vallejo', SCALE_VALLEJO),
   conv('mission-models', 'vallejo', 'Mission Models', 'Vallejo', { ...NEW_CONV, bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Air and Model Color, the Vallejo ranges made for airbrushing and brushing scale models.' }),
   conv('ammo-by-mig', 'vallejo', 'AMMO by Mig', 'Vallejo', NEW_CONV),
   conv('mr-hobby', 'tamiya', 'Mr. Hobby', 'Tamiya', NEW_CONV),
