@@ -1,13 +1,10 @@
-# Tells Bing and the other IndexNow search engines about new pages (new paints, brands, guides) after each deploy.
-# See tools/indexnow.mjs. The list of addresses already sent is kept in the Actions cache between runs.
-# Run it by hand with "all" ticked to send every address in the sitemap (done once when this was set up).
 name: IndexNow
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: '30 6 * * *' # daily, keeps the saved list fresh (the cache drops entries unused for 7 days)
+    - cron: '30 6 * * *' # GitHub evicts Actions caches unused for 7 days; this keeps indexnow-urls-* alive between deploys
   workflow_dispatch:
     inputs:
       all:
