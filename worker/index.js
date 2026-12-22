@@ -3409,12 +3409,15 @@ async function hit(request, env, url) {
 // Reasons a real person could occasionally trigger (window the size of the screen, missing browser hints, odd headers).
 const SOFT_WHY = /^(nav-)?(headless-s|no-hints|platform|beacon-headers|nav-headers)$/;
 const VIEW_SQL = 'INSERT INTO page_views (hour, path, views) VALUES (?, ?, 1) ON CONFLICT (hour, path) DO UPDATE SET views = views + 1';
+const LANG_SQL = 'INSERT INTO page_views (hour, path, views) SELECT ?, ?, 1 WHERE NOT EXISTS (SELECT 1 FROM visitors WHERE id = ?) ON CONFLICT (hour, path) DO UPDATE SET views = views + 1';
+// 'es' from 'es-MX,es;q=0.9,en;q=0.8'; '?' when the header is missing or odd.
+const firstLang = request => (/^\s*([a-z]{2,3})\b/i.exec(request.headers.get('Accept-Language') || '')?.[1] || '?').toLowerCase();
 // served = a paint page or guide as the Worker sends it: counted only as '[served]' (or a bot), never as a person.
 // Other page loads (shared links) still count as people when they pass the 'nav' crawler check.
 // b = a report-back's body (ticket k, headless signs f, how it fired g, window size z).
 // Report-backs turned away are counted as '[crawler]' plus one '[why] <reason>' row, so the daily report can show
 // which check caught them. Comparison-page visits that pass get a '[fp] ...' row (network, country, how it fired,
-// came from, window size; no address) while we make sure the check is tight enough. All '[...]' rows are not people.
+// came from, window size; no address) while we make sure the check is tight enough. Each visitor's first visit of the day also adds one '[lang] xx' row (browser language). All '[...]' rows are not people.
 async function countVisit(request, env, path, referrer, url, served = false, b = null) {
   try {
     const ua = request.headers.get('User-Agent') || '';
@@ -3452,6 +3455,8 @@ async function countVisit(request, env, path, referrer, url, served = false, b =
     const id = await sha256(salt + '|' + (request.headers.get('CF-Connecting-IP') || '') + '|' + ua);
     const q = [
       env.DB.prepare(VIEW_SQL).bind(hour, path),
+      // Once per visitor per day (before the visitors row exists): their browser's first language, as '[lang] xx'.
+      env.DB.prepare(LANG_SQL).bind(hour, '[lang] ' + firstLang(request), id),
       env.DB.prepare('INSERT INTO visitors (id, day, last) VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET last = excluded.last').bind(id, day, t),
     ];
     let host = '';
