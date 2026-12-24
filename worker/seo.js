@@ -831,7 +831,9 @@ const KEEP_VS = new Set([
   '/paints/mr-hobby/chocolate-brown/vs/mr-hobby/mahogany', '/paints/mr-hobby/metal-black/vs/vallejo/gunmetal',
   '/paints/pro-acryl/bright-ivory/vs/pro-acryl/heavy-warm-white', '/paints/pro-acryl/bright-ivory/vs/pro-acryl/ivory',
   '/paints/reaper/ruby-red/vs/vallejo/forged-red-77-125-base', '/paints/tamiya/royal-blue/vs/tamiya/sea-blue',
-  '/paints/vallejo/grey-blue-70-943/vs/vallejo/pastel-blue'
+  '/paints/vallejo/grey-blue-70-943/vs/vallejo/pastel-blue',
+  // Bing Webmaster Tools flagged these as important pages behind noindex (Dec 2026).
+  '/paints/army-painter/thunderous-blue/vs/citadel/thunderhawk-blue', '/paints/citadel/leviathan-purple/vs/citadel/shyish-purple'
 ]);
 const vsKept = (D, a, b) => KEEP_VS.has(vsUrl(a, b)) || EXTRA_VS.some(([x, y]) => { const u = bySlugPath(D, x), v = bySlugPath(D, y); return (u === a && v === b) || (u === b && v === a) });
 // The indexable comparison pages for the sitemap: the EXTRA_VS pairs plus the kept addresses (searched pairs) that still
