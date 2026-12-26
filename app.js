@@ -56,7 +56,7 @@ const PT_G={'Ɏ':'tech','Ɇ':'fx','Ɋ':'tech','ɋ':'tech','Ɍ':'tech','ɂ':'fx',
 // Pearls: pearlescent and iridescent paints (Tamiya Pearl sprays, AK Pearl), their own type so they can be hidden apart from metal.
 const isPearl=p=>p.g==='Ɲ'||p.g==='Ǯ'||/\bpearl\b|iridescent|^interference /i.test(p.n)&&!/skin/i.test(p.n)&&p.g!=='Ï'&&p.g!=='Ş';
 const legacyOf=p=>{const l=p.g==='Ŵ'&&(MT[p.i]||[]).find(m=>m[1]==='L');return l?P[l[0]]:null};
-const paintType=p=>p.pt||(p.pt=legacyOf(p)?paintType(legacyOf(p)):isPearl(p)?'pearl':isMet(p)?'met':p.g==='Ê'&&/^fluorescent /i.test(p.n)?'fx':p.g==='Z'&&/ glaze$|^transparent /i.test(p.n)?'ink':PT_G[p.g]||(/speedpaint|contrast/i.test(p.c)?'con':/\bwash$/i.test(p.c)||/\bwash\b|\bshade$/i.test(p.n)||(p.g==='A'||p.g==='Ħ')&&/ tone$/i.test(p.n)?'wash':/\bink$/i.test(p.n)||/ ink$/i.test(p.c)?'ink':/fluo|^neon|effects$/i.test(p.n+'|'+p.c)?'fx':/^matt .*primer$|varnish$|^(shading|blending|chipping) medium$/i.test(p.n)?'tech':'op'));
+const paintType=p=>p.pt||(p.pt=legacyOf(p)?paintType(legacyOf(p)):isPearl(p)?'pearl':isMet(p)?'met':p.g==='Ê'&&/^fluorescent /i.test(p.n)?'fx':/ glaze$|^transparent /i.test(p.n)?'ink':PT_G[p.g]||(/speedpaint|contrast/i.test(p.c)?'con':/\bwash$/i.test(p.c)||/\bwash\b|\bshade$/i.test(p.n)||(p.g==='A'||p.g==='Ħ')&&/ tone$/i.test(p.n)?'wash':/\bink$/i.test(p.n)||/ ink$/i.test(p.c)?'ink':/fluo|^neon|effects$/i.test(p.n+'|'+p.c)?'fx':/^matt .*primer$|varnish$|^(shading|blending|chipping) medium$/i.test(p.n)?'tech':'op'));
 const CUS_TL={op:'Opaque (base / layer)',met:'Metallic',pearl:'Pearl',con:'Contrast / speedpaint',wash:'Wash / shade',ink:'Ink / glaze',fx:'Fluorescent / effect',tech:'Technical / medium'};
 const mkPoly=(n,x,y,r,rot,r2=r)=>{let d='';for(let i=0;i<n;i++){const a=rot+i*2*Math.PI/n,q=i%2?r2:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return d+'Z'};
 const mkDrop=(x,y,r)=>{r*=.98;return`M${x} ${y-r*1.45}C${x+r*.55} ${y-r*.85} ${x+r} ${y-r*.35} ${x+r} ${y+r*.15}A${r} ${r} 0 0 1 ${x-r} ${y+r*.15}C${x-r} ${y-r*.35} ${x-r*.55} ${y-r*.85} ${x} ${y-r*1.45}Z`};
@@ -131,9 +131,8 @@ skin:[['face','Face'],['hand','Hand'],['arm','Arm'],['forms','Basic forms'],['st
 edge:[['plate','Armour plate'],['pauldron','Pauldron'],['hull','Tank panel'],['steps','Steps']],glaze:[['cloak','Cloak'],['panel','Flat panel'],['steps','Steps']]};
 const pvGet=()=>{const l=PV[NMO.q];return l?(l.some(x=>x[0]===NMO.v[NMO.q])?NMO.v[NMO.q]:l[0][0]):''};
 const nmmSave=()=>{try{localStorage.setItem('pd-nmm',JSON.stringify({m:MODE,n:NMO.n,t:NMO.t,q:NMO.q,v:NMO.v}))}catch(e){}};
-// Ramps are built with opaque layer paints (paintType 'op'); the name check also catches stray wash/glaze/filter/medium names.
-const NMM_RX=/metal|gold|silver|bronze|brass|copper|steel|iron\b|chrome|gunmetal|leadbelcher|retributor|balthasar|warplock|screaming bell|stormhost|liberator|auric|gehenna|sycorax|necron|runefang|ironbreaker|canoptek|fulgurite|hashut|skullcrusher|aluminium|aluminum|titanium|pewter|platinum|nickel|wash|glaze|\bink\b|contrast|speedpaint|filter|fluo|primer|pigment|texture|varnish|medium|transparent/i;
-const nmmOK=p=>paintType(p)==='op'&&!NMM_RX.test(p.n)&&!NMM_RX.test(p.c);
+// Ramps are built with opaque layer paints. paintType alone decides, so a paint's wheel shape and its ramp use always agree.
+const nmmOK=p=>paintType(p)==='op';
 const lch=p=>[p.lab[0],Math.hypot(p.lab[1],p.lab[2]),(Math.atan2(p.lab[2],p.lab[1])*180/Math.PI+360)%360];
 const lab3=(L,C,h)=>[L,C*Math.cos(h*Math.PI/180),C*Math.sin(h*Math.PI/180)];
 const hdS=(a,b)=>(b-a+540)%360-180;

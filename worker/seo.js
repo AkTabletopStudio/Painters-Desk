@@ -203,7 +203,6 @@ export function parse(data, app) {
   if (ms) for (const m of ms[1].matchAll(/(\w+):'([^']*)'/g)) msrc[m[1]] = m[2];
   const type = typeOf(app);
   const sgFix = [...(app.match(/const SG_FIX=(\[[\s\S]*?\]\]);/) || ['', ''])[1].matchAll(/\['(\w+)','([^']+)','(#[0-9a-f]{6})'\]/g)].map(m => ({ q: m[1], n: m[2], h: m[3], lab: hexLab(m[3]) }));
-  const nmmRx = new RegExp(app.match(/const NMM_RX=\/(.*?)\/i;/)[1], 'i');
   // Technique names as the Ramps mode's Technique picker shows them.
   const tqFull = Object.fromEntries([...app.matchAll(/\n(\w+):\{name:'[^']*',full:'([^']*)'/g)].map(m => [m[1], m[2]]));
   const brOf = {};
@@ -217,7 +216,7 @@ export function parse(data, app) {
     const [n, c, h] = l.split('|');
     const p = { n, c, h, g, i: P.length, lab: hexLab(h), b: brOf[g] };
     p.t = type(p);
-    p.ramp = p.t === 'op' && !nmmRx.test(p.n) && !nmmRx.test(p.c);
+    p.ramp = p.t === 'op';
     P.push(p);
   });
   // Warpaints Legacy (old Warpaints names) take the paint type of the Fanatic paint that replaced them (MT source 'L').
@@ -264,7 +263,7 @@ function typeOf(app) {
   const isMet = p => metG.has(p.g) || metK.has(p.g + '|' + p.n) || /anodized|^candy /i.test(p.n) && p.g !== 'Û' && p.g !== 'Ə' || /\bmet(al|allic)?\b/i.test(p.n + ' ' + p.c) ||
     /gunmetal/i.test(p.n) || p.c === '70.877' || metRx.test(p.n) && !/yellow|green|brown|grey|oxide|drab|blue|wolf/i.test(p.n) && p.g !== '8' && p.g !== 'Ë' && p.g !== 'Ê' && p.g !== 'Ü' && p.g !== 'Ï' && p.g !== 'Ý' && p.g !== 'Ű' && p.g !== '{' && p.g !== 'Ŷ' && p.g !== 'Ÿ' && p.g !== 'Ź' && !'ƘƙƟƠơǴǹȤȦȧȨȪȭȲȴȼȽɀɁɄ'.includes(p.g);
   const isPearl = p => p.g === 'Ɲ' || p.g === 'Ǯ' || /\bpearl\b|iridescent|^interference /i.test(p.n) && !/skin/i.test(p.n) && p.g !== 'Ï' && p.g !== 'Ş';
-  return p => isPearl(p) ? 'pearl' : isMet(p) ? 'met' : p.g === 'Ê' && /^fluorescent /i.test(p.n) ? 'fx' : ptG[p.g] || (/speedpaint|contrast/i.test(p.c) ? 'con' : /\bwash$/i.test(p.c) || /\bwash\b|\bshade$/i.test(p.n) || (p.g === 'A' || p.g === 'Ħ') && / tone$/i.test(p.n) ? 'wash' :
+  return p => isPearl(p) ? 'pearl' : isMet(p) ? 'met' : p.g === 'Ê' && /^fluorescent /i.test(p.n) ? 'fx' : / glaze$|^transparent /i.test(p.n) ? 'ink' : ptG[p.g] || (/speedpaint|contrast/i.test(p.c) ? 'con' : /\bwash$/i.test(p.c) || /\bwash\b|\bshade$/i.test(p.n) || (p.g === 'A' || p.g === 'Ħ') && / tone$/i.test(p.n) ? 'wash' :
     /\bink$/i.test(p.n) || / ink$/i.test(p.c) ? 'ink' : /fluo|^neon|effects$/i.test(p.n + '|' + p.c) ? 'fx' :
     /^matt .*primer$|varnish$|^(shading|blending|chipping) medium$/i.test(p.n) ? 'tech' : 'op');
 }
