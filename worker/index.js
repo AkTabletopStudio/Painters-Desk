@@ -214,6 +214,7 @@ async function route(request, env, url) {
   if (p === '/api/wants' && m === 'PUT') return putWants(request, env);
   if (p === '/api/backlog' && m === 'GET') return getBacklog(request, env);
   if (p === '/api/backlog' && m === 'POST') return saveBacklog(request, env, null);
+  if (p === '/api/backlog/bulk' && m === 'POST') return addBacklogBulk(request, env);
   if ((r = p.match(/^\/api\/backlog\/([\w-]+)$/))) {
     if (m === 'PUT') return saveBacklog(request, env, r[1]);
     if (m === 'DELETE') return deleteBacklog(request, env, r[1]);
@@ -1246,7 +1247,7 @@ async function putWants(request, env) {
 /* ---------- backlog ("pile of shame", migration 0028) ---------- */
 // Each item is one kit or unit the painter owns: free-text game/faction/name, how many models, and how many of
 // them sit at each stage. Until the migration is applied, GET says unavailable and the page explains it.
-const BL_STAGES = ['unbuilt', 'built', 'primed', 'painted', 'based'], BL_MAX = 2000;
+const BL_STAGES = ['unbuilt', 'built', 'primed', 'painted', 'based'], BL_MAX = 2000, BL_BULK = 200;
 const blText = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n) || null;
 function blRow(r) {
   let stages = {}, paints = [];
@@ -1274,6 +1275,20 @@ async function getBacklog(request, env) {
   const rows = (await env.DB.prepare('SELECT * FROM backlog WHERE user_id = ? ORDER BY created_at').bind(u.id).all()).results;
   return json({ items: rows.map(blRow) });
 }
+const blInsert = (env, u, id, x, t) => env.DB.prepare('INSERT INTO backlog (id, user_id, game, faction, name, qty, stages, notes, recipe, paints, photo, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+  .bind(id, u.id, x.game, x.faction, x.name, x.qty, x.stages, x.notes, x.recipe, x.paints, x.photo, t, t);
+// Add a box or army list: all the entries go in together or not at all. No photos here.
+async function addBacklogBulk(request, env) {
+  const u = await requireUser(request, env);
+  if (!await hasSchema(env, 'backlog')) throw new HttpError(503, 'The backlog isn\'t switched on yet');
+  const list = (await body(request))?.items;
+  if (!Array.isArray(list) || !list.length || list.length > BL_BULK) throw new HttpError(400, `Add 1 to ${BL_BULK} entries at a time`);
+  const t = now(), items = list.map(b => ({ ...blItem(b || {}), photo: null, id: crypto.randomUUID() }));
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM backlog WHERE user_id = ?').bind(u.id).first();
+  if (n.n + items.length > BL_MAX) throw new HttpError(400, `Your backlog can hold up to ${BL_MAX} entries, and you have ${n.n}`);
+  await env.DB.batch(items.map(x => blInsert(env, u, x.id, x, t)));
+  return json({ items: items.map(x => blRow({ ...x, created_at: t, updated_at: t })) });
+}
 async function saveBacklog(request, env, id) {
   const u = await requireUser(request, env);
   if (!await hasSchema(env, 'backlog')) throw new HttpError(503, 'The backlog isn\'t switched on yet');
@@ -1292,8 +1307,7 @@ async function saveBacklog(request, env, id) {
     const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM backlog WHERE user_id = ?').bind(u.id).first();
     if (n && n.n >= BL_MAX) throw new HttpError(400, `Your backlog can hold up to ${BL_MAX} entries`);
     id = crypto.randomUUID();
-    await env.DB.prepare('INSERT INTO backlog (id, user_id, game, faction, name, qty, stages, notes, recipe, paints, photo, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, u.id, x.game, x.faction, x.name, x.qty, x.stages, x.notes, x.recipe, x.paints, x.photo, t, t).run();
+    await blInsert(env, u, id, x, t).run();
   }
   return json({ item: blRow(await env.DB.prepare('SELECT * FROM backlog WHERE id = ?').bind(id).first()) });
 }

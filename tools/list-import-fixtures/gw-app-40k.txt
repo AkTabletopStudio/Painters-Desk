@@ -1,0 +1,50 @@
+Ultra Boys (1,000 points)
+
+Space Marines
+Ultramarines
+Incursion (1,000 points)
+Gladius Task Force
+
+CHARACTERS
+
+Captain in Terminator Armour (95 points)
+  • Warlord
+  • 1x Relic weapon
+    1x Storm bolter
+  • Enhancement: Artificer Armour
+
+Lieutenant (65 points)
+  • 1x Master-crafted bolt rifle
+    1x Close combat weapon
+
+BATTLELINE
+
+Intercessor Squad (160 points)
+  • 1x Intercessor Sergeant
+    ◦ 1x Bolt pistol
+    ◦ 1x Bolt rifle
+    ◦ 1x Close combat weapon
+  • 9x Intercessor
+    ◦ 9x Bolt pistol
+    ◦ 9x Bolt rifle
+    ◦ 9x Close combat weapon
+    ◦ 1x Astartes grenade launcher
+
+OTHER DATASHEETS
+
+Terminator Squad (170 points)
+  • 1x Terminator Sergeant
+    ◦ 1x Power fist
+    ◦ 1x Storm bolter
+  • 4x Terminator
+    ◦ 1x Cyclone missile launcher
+    ◦ 4x Power fist
+    ◦ 4x Storm bolter
+
+Redemptor Dreadnought (210 points)
+  • 1x Fragstorm grenade launcher
+    1x Heavy onslaught gatling cannon
+    1x Redemptor fist
+    1x Twin storm bolter
+
+Exported with App Version: v1.40.0 (1), Data Version: v812
