@@ -1,0 +1,19 @@
+++ Army Roster (Xenos - Necrons) [500pts] ++
+
++ Configuration +
+Battle Size: 1. Incursion (1000 Point limit)
+Detachment: Awakened Dynasty
+
++ Character +
+Overlord [85pts]: Warlord, Tachyon arrow, Voidscythe
+
++ Battleline +
+Necron Warriors [90pts]: 10x Necron Warrior (Gauss reaper, Close combat weapon)
+
++ Infantry +
+Lychguard [85pts]: 5x Lychguard (Warscythe)
+
+Skorpekh Destroyers [90pts]
+. 3x Skorpekh Destroyer: Hyperphase threshers
+
+++ Total: [350pts] ++
