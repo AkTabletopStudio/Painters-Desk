@@ -1267,7 +1267,7 @@ const blTabs=()=>colTabs('models');
 const blImpHTML=`<dialog class="pd pickdlg" id="blImp" aria-labelledby="biT"><button class="cpx pqx" type="button" aria-label="Close" onclick="this.closest('dialog').close()">×</button><div class="pkh"><h2 id="biT">Add a box or army list</h2></div>
  <div class="seg" role="group" aria-label="Where the models come from"><button class="btn" type="button" data-bi="box">Find a box</button><button class="btn" type="button" data-bi="paste">Paste a list</button></div>
  <div id="biBox"><input id="biQ" type="search" class="inp" placeholder="Box name, army or game" aria-label="Search boxes" autocomplete="off"><div class="birs" id="biL" aria-live="polite"></div><p class="s">Not listed? <button class="lnk" type="button" id="biNo">Paste the box contents from the shop page</button></p></div>
- <div id="biPaste" hidden><label class="f"><span>Army list or box contents</span><textarea class="inp" id="biTxt" placeholder="Paste an army list from the Warhammer app, New Recruit, ListForge or any text, or a box's contents.&#10;&#10;10 Liberators&#10;3x Prosecutors"></textarea></label><div class="row"><button class="btn pri" type="button" id="biRead">Read list</button></div></div>
+ <div id="biPaste" hidden><label class="f"><span>Army list or box contents</span><textarea class="inp" id="biTxt" placeholder="Paste an army list from the Warhammer app, New Recruit or any text, or a box's contents.&#10;&#10;10 Liberators&#10;3x Prosecutors"></textarea></label><div class="row"><button class="btn pri" type="button" id="biRead">Read list</button></div></div>
  <div id="biRev" hidden><p class="s" id="biFrom"></p><div class="blrow"><label class="f"><span>Game</span><input type="text" class="inp" id="biG" maxlength="80" autocomplete="off"></label><label class="f"><span>Faction or army</span><input type="text" class="inp" id="biF" maxlength="80" placeholder="Optional" autocomplete="off"></label></div>
  <div class="bir birh" aria-hidden="true"><i></i><span>Model or unit</span><span>Models</span></div><div id="biRows"></div><details id="biSk"><summary class="s"></summary><ul class="s"></ul></details></div>
  <div class="err" id="biErr" role="alert"></div>
@@ -1283,7 +1283,7 @@ function blImport(){const D=$('blImp');if(D.dataset.on)return D.showModal();D.da
   hits=w.length?all.filter(b=>{const h=sq([b.n,b.f,b.g,b.y,/40,000/.test(b.g)?'40k':'',/Age of Sigmar/.test(b.g)?'aos':''].join(' '));return w.every(x=>h.includes(x))}):[];
   $('biL').innerHTML=!all.length?'<p class="s">The box list isn\'t available right now.</p>':!w.length?`<p class="s">Search ${plural(all.length,'box').replace('boxs','boxes')} by name, army or game. Tap yours to see what's in it.</p>`:!hits.length?'<p class="s">No box matches that yet. Try fewer words.</p>'
    :hits.slice(0,MAX).map((b,i)=>`<button type="button" class="stb" data-i="${i}"><b>${esc(b.n)}</b><span>${esc([b.g,b.f,b.y,plural(size(b),'model')].filter(Boolean).join(' · '))}</span></button>`).join('')+(hits.length>MAX?`<p class="s">${hits.length-MAX} more match. Add another word to narrow it down.</p>`:'')};
- $('biQ').oninput=find;$('biL').onclick=e=>{const c=e.target.closest('[data-i]');if(!c)return;const b=hits[+c.dataset.i];review({game:b.g,faction:b.f,rows:b.u.map(([name,qty])=>({name,qty})),skipped:[]},b.n)};
+ $('biQ').oninput=find;$('biL').onclick=e=>{const c=e.target.closest('[data-i]');if(!c)return;const b=hits[+c.dataset.i];review({game:b.g,faction:b.u.some(x=>x[2])?'':b.f,rows:b.u.map(([name,qty,f])=>({name,qty,f})),skipped:[]},b.n)};
  $('biRead').onclick=async()=>{const b=$('biRead');err();b.disabled=true;await Promise.all([blNames(),blLoad('backlog-import.js','blParseList')]);b.disabled=false;
   if(!window.blParseList)return err('Could not load the list reader. Check your connection and try again.');
   const r=blParseList($('biTxt').value,[...BLX.values()].map(G=>[G.n,[['',[...G.u.keys()]],...G.f]]));
@@ -1291,17 +1291,17 @@ function blImport(){const D=$('blImp');if(D.dataset.on)return D.showModal();D.da
  const key=(g,f,n)=>[g,f,n].map(x=>(x||'').trim().toLowerCase()).join('|');
  const sum=()=>{const on=rows.filter(r=>r.on),have=new Set(BLI.map(x=>key(x.game,x.faction,x.name))),b=$('biAdd');
   b.textContent=on.length?`Add ${blEntries(on.length)} (${plural(on.reduce((a,r)=>a+r.qty,0),'model')})`:'Add';b.disabled=!on.length;
-  $('biRows').querySelectorAll('.bir').forEach((el,i)=>{el.classList.toggle('off',!rows[i].on);el.querySelector('.s').hidden=!have.has(key($('biG').value,$('biF').value,rows[i].name))})};
- const review=(r,what)=>{rows=r.rows.map(x=>({name:x.name,qty:x.qty,on:true}));show('rev');$('biG').value=r.game||'';$('biF').value=r.faction||'';
+  $('biRows').querySelectorAll('.bir').forEach((el,i)=>{el.classList.toggle('off',!rows[i].on);el.querySelector('.bihv').hidden=!have.has(key($('biG').value,rows[i].f||$('biF').value,rows[i].name))})};
+ const review=(r,what)=>{rows=r.rows.map(x=>({name:x.name,qty:x.qty,f:x.f||'',on:true}));show('rev');$('biG').value=r.game||'';$('biF').value=r.faction||'';$('biF').placeholder=rows.some(x=>x.f)?'Two armies: set on each unit below':'Optional';
   $('biFrom').innerHTML=`From <b>${esc(what)}</b>. Check the names and numbers, and untick anything you don't have. They all start as Unbuilt.`;
-  $('biRows').innerHTML=rows.map((x,i)=>`<div class="bir" data-r="${i}"><input type="checkbox" checked aria-label="Add this one"><input type="text" class="inp" maxlength="120" value="${esc(x.name)}" aria-label="Model or unit" autocomplete="off"><input type="number" class="inp" min="1" max="999" value="${x.qty}" aria-label="How many models" inputmode="numeric"><span class="s" hidden>Already in your backlog</span></div>`).join('');
+  $('biRows').innerHTML=rows.map((x,i)=>`<div class="bir" data-r="${i}"><input type="checkbox" checked aria-label="Add this one"><input type="text" class="inp" maxlength="120" value="${esc(x.name)}" aria-label="Model or unit" autocomplete="off"><input type="number" class="inp" min="1" max="999" value="${x.qty}" aria-label="How many models" inputmode="numeric"><span class="s bihv" hidden>Already in your backlog</span>${x.f?`<span class="s bif">${esc(x.f)}</span>`:''}</div>`).join('');
   const n=r.skipped.length;$('biSk').hidden=!n;$('biSk').open=false;$('biSk').firstElementChild.textContent=`${plural(n,'line')} not read: show`;$('biSk').lastElementChild.innerHTML=r.skipped.map(l=>`<li>${esc(l)}</li>`).join('');sum()};
  $('biSk').ontoggle=()=>{const s=$('biSk').firstElementChild;s.textContent=s.textContent.replace(/: \w+$/,$('biSk').open?': hide':': show')};
  $('biRows').oninput=e=>{const i=e.target,x=rows[+i.closest('.bir').dataset.r];if(i.type==='checkbox')x.on=i.checked;else if(i.type==='number')x.qty=Math.max(1,Math.min(999,Math.round(+i.value)||1));else x.name=i.value;sum()};
  $('biRows').onchange=e=>{if(e.target.type==='number')e.target.value=rows[+e.target.closest('.bir').dataset.r].qty};
  $('biG').oninput=$('biF').oninput=sum;blSug($('biG'),'g',sum,$('biG'),$('biF'));blSug($('biF'),'f',sum,$('biG'),$('biF'));
  $('biAdd').onclick=()=>{const b=$('biAdd'),game=$('biG').value,faction=$('biF').value;err();b.disabled=true;
-  api('/backlog/bulk',{method:'POST',body:{items:rows.filter(r=>r.on).map(r=>({game,faction,name:r.name,qty:r.qty}))}}).then(r=>{BLI.push(...r.items);BLX=null;BLNP=null;
+  api('/backlog/bulk',{method:'POST',body:{items:rows.filter(r=>r.on).map(r=>({game,faction:r.f||faction,name:r.name,qty:r.qty}))}}).then(r=>{BLI.push(...r.items);BLX=null;BLNP=null;
    try{const f=localStorage.getItem('pd-blg');if(f&&f!==(r.items[0].game||'-'))localStorage.setItem('pd-blg','')}catch(e){}D.close();renderBacklog()}).catch(e=>{b.disabled=false;err(e.message)})};
  show('box');find();blNames();blLoad('backlog-boxes.js','BL_BOXES').then(find);D.showModal();$('biQ').focus()}
 
