@@ -26,7 +26,7 @@ function scanLens(){if(SCAN_LEN)return SCAN_LEN;const X=csvIndex(),by=new Map();
  return SCAN_LEN=by}
 // One photo or frame of text -> the paints it most likely shows, best first.
 function scanText(text){const X=csvIndex(),N=csvNorm(text),W=N.trim().split(' ').filter(Boolean),sc=new Map();
- let bi=null;for(const[k,v]of scanBrands())if(N.includes(' '+k+' ')){bi=v;break}
+ let bi=null,bk='';for(const[k,v]of scanBrands())if(N.includes(' '+k+' ')){bi=v;bk=' '+k+' ';break}
  const add=(l,v,why)=>(l||[]).forEach(p=>{if(!p||p.mix||p.g==='µ')return;const o=sc.get(p)||sc.set(p,{p,v:0,why:new Set()}).get(p);o.v+=v;o.why.add(why)});
  // Codes: a word, or two or three words run together (OCR often splits "72.001" or "WP 3001").
  for(let i=0;i<W.length;i++)for(let j=1;j<=3&&i+j<=W.length;j++){const c=csvCode(W.slice(i,i+j).join(''));if(!/\d/.test(c)||c.length<(bi==null?4:3))continue;
@@ -39,14 +39,17 @@ function scanText(text){const X=csvIndex(),N=csvNorm(text),W=N.trim().split(' ')
   if(hit.length){if(j===1&&g.length<4)continue;add(hit,j===1?1.5:2+j*1.5,'name');cov=Math.max(cov,i+j);continue}
   if(g.length>=7&&j<=4){const d=g.length>=11?2:1;for(let L=g.length-d;L<=g.length+d;L++)(LEN.get(L)||[]).forEach(t=>{if(csvLev(g,t)<=d)add(X.nm.get(' '+t+' '),1+j,'close')})}}
  // Range words on the label (Base, Layer, Contrast, Air, Wash...) help pick between same-named paints.
- let l=[...sc.values()];if(bi!=null){const inB=l.filter(o=>BR_OF[o.p.g]===bi);if(inB.length)l=inB.map(o=>(o.v+=1,o))}
+ // The label names a brand but none of its paints matched (a paint we don't list yet, like Army Painter's old Warpaints Dungeon Grey):
+ // a same-named paint from another brand is only a guess, never ticked or auto-added.
+ // A brand word that is part of the paint's own name (Golden Armour, Dark Reaper) isn't the label naming a brand.
+ let l=[...sc.values()],nb=null;if(bi!=null){const inB=l.filter(o=>BR_OF[o.p.g]===bi);if(inB.length)l=inB.map(o=>(o.v+=1,o));else if(!l.some(o=>(' '+csvNorm(o.p.n)+' ').includes(bk)))nb=bi}
  l.forEach(o=>{const r=csvNorm(GL[o.p.g]).trim().split(' ').filter(w=>w.length>2&&!SCAN_STOP.has(w));if(r.length&&r.every(w=>N.includes(' '+w+' ')))o.v+=1.5});
  l.sort((a,b)=>b.v-a.v||(X.ord.get(a.p.g)||0)-(X.ord.get(b.p.g)||0));l=l.slice(0,8);
  if(!l.length)return{s:'none',l:[],bi};
- const top=l[0],sure=(top.why.has('code')&&top.why.has('name'))||(top.v>=5&&(!l[1]||top.v-l[1].v>=2));
+ const top=l[0],sure=nb==null&&((top.why.has('code')&&top.why.has('name'))||(top.v>=5&&(!l[1]||top.v-l[1].v>=2)));
  // Same name in two ranges (Base and Air) with the label's range word tipping it: ticked, with the other range one tap away.
- const twin=!sure&&top.v>=5&&l[1]&&csvNorm(l[1].p.n)===csvNorm(top.p.n)&&top.v>l[1].v;
- return{s:sure?'ok':twin?'pick':'close',l:l.map(o=>o.p),bi}}
+ const twin=nb==null&&!sure&&top.v>=5&&l[1]&&csvNorm(l[1].p.n)===csvNorm(top.p.n)&&top.v>l[1].v;
+ return{s:sure?'ok':twin?'pick':'close',l:l.map(o=>o.p),bi,nb}}
 const scanEanOk=s=>{if(!/^\d{13}$/.test(s))return false;let t=0;for(let i=0;i<12;i++)t+=(+s[i])*(i%2?3:1);return(10-t%10)%10===+s[12]};
 // A barcode -> paints. Only Vallejo's (8429551 + code) can be read without a lookup list.
 // Barcode list (scan/barcodes.js, from the Paint Commons catalog, CC0): brand, code, name and range for about 2,300 barcodes that are
@@ -124,9 +127,9 @@ function scanPush(r){r.i=SCAN.n++;
 function scanDraw(){const out=scanEl('scOut');if(!out)return;const R=SCAN.rows;
  const opt=(p,sel)=>`<option value="${esc(p.k)}"${sel?' selected':''}>${esc(p.n.trim())}${p.c?' '+esc(p.c):''} · ${esc(BRANDS[BR_OF[p.g]][0].split(' / ')[0])} ${esc(GL[p.g])}${A.own().has(p.k)?' ★ owned':''}</option>`;
  out.innerHTML=R.length?`<div class="csvt">`+R.map(r=>{const p=r.l[0],own=p&&A.own().has(p.k),i=r.i;
-  const tag=r.s==='bar'?'<span class="csvs kn">Barcode not listed</span>':!p?'<span class="csvs no">Not found</span>':own?'<span class="csvs ow">Already yours</span>':r.s==='ok'?'<span class="csvs ok">Match</span>':r.s==='pick'?'<span class="csvs pk">Check range</span>':'<span class="csvs cl">Best guess</span>';
+  const tag=r.s==='bar'?'<span class="csvs kn">Barcode not listed</span>':!p?'<span class="csvs no">Not found</span>':own?'<span class="csvs ow">Already yours</span>':r.s==='ok'?'<span class="csvs ok">Match</span>':r.s==='pick'?'<span class="csvs pk">Check range</span>':r.nb!=null?'<span class="csvs cl">Other brand</span>':'<span class="csvs cl">Best guess</span>';
   const pick=r.s==='bar'?'<span class="s">This barcode isn\'t in our list yet. Tap Read label with the name facing the camera.</span>':!p?`<span class="s">${r.lbl?esc(r.lbl)+' isn\'t on the site yet.':r.code?'Vallejo '+esc(r.code)+' isn\'t on the site yet.':'No paint matched.'}</span>`:r.l.length>1?`<select data-scp="${i}" aria-label="Which paint">${r.l.map((q,j)=>opt(q,!j)).join('')}</select>`:`<span class="csvp">${esc(p.n.trim())}${p.c?' <span class="s">'+esc(p.c)+'</span>':''} <span class="s">${esc(BRANDS[BR_OF[p.g]][0].split(' / ')[0])} · ${esc(GL[p.g])}</span></span>`;
-  return`<label class="csvr"><input type="checkbox" data-sci="${i}"${p&&!own&&r.s!=='close'?' checked':''}${p?'':' disabled'}><i class="csvsw" style="background:${p?p.h:'transparent'}"></i><span class="csvm"><span class="csvsrc">${esc(r.src)} ${tag}</span>${pick}</span></label>`}).join('')+`</div>`:'<p class="s">Paints you scan show up here. Nothing is added until you tap Add.</p>';
+  return`<label class="csvr"><input type="checkbox" data-sci="${i}"${p&&!own&&r.s!=='close'?' checked':''}${p?'':' disabled'}><i class="csvsw" style="background:${p?p.h:'transparent'}"></i><span class="csvm"><span class="csvsrc">${esc(r.src)} ${tag}</span>${pick}${p&&r.nb!=null?`<span class="s">The label says ${esc(BRANDS[r.nb][0].split(' / ')[0])}, and we don't list a paint of theirs by this name yet.</span>`:''}</span></label>`}).join('')+`</div>`:'<p class="s">Paints you scan show up here. Nothing is added until you tap Add.</p>';
  scanSum()}
 function scanPicked(){const m=new Set(),out=scanEl('scOut');out.querySelectorAll('input[data-sci]:checked').forEach(e=>{const i=+e.dataset.sci,s=out.querySelector(`select[data-scp="${i}"]`),r=SCAN.rows.find(x=>x.i===i),k=s?s.value:r&&r.l[0]&&r.l[0].k;if(k&&!A.own().has(k))m.add(k)});return[...m]}
 function scanSum(){const ks=scanPicked(),b=scanEl('scAdd'),n=SCAN.rows.length;
