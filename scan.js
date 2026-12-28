@@ -26,7 +26,7 @@ function scanLens(){if(SCAN_LEN)return SCAN_LEN;const X=csvIndex(),by=new Map();
  return SCAN_LEN=by}
 // One photo or frame of text -> the paints it most likely shows, best first.
 function scanText(text){const X=csvIndex(),N=csvNorm(text),W=N.trim().split(' ').filter(Boolean),sc=new Map();
- let bi=null;for(const[k,v]of scanBrands())if(N.includes(' '+k+' ')){bi=v;break}
+ let bi=null,bk='';for(const[k,v]of scanBrands())if(N.includes(' '+k+' ')){bi=v;bk=' '+k+' ';break}
  const add=(l,v,why)=>(l||[]).forEach(p=>{if(!p||p.mix||p.g==='µ')return;const o=sc.get(p)||sc.set(p,{p,v:0,why:new Set()}).get(p);o.v+=v;o.why.add(why)});
  // Codes: a word, or two or three words run together (OCR often splits "72.001" or "WP 3001").
  for(let i=0;i<W.length;i++)for(let j=1;j<=3&&i+j<=W.length;j++){const c=csvCode(W.slice(i,i+j).join(''));if(!/\d/.test(c)||c.length<(bi==null?4:3))continue;
@@ -41,7 +41,8 @@ function scanText(text){const X=csvIndex(),N=csvNorm(text),W=N.trim().split(' ')
  // Range words on the label (Base, Layer, Contrast, Air, Wash...) help pick between same-named paints.
  // The label names a brand but none of its paints matched (a paint we don't list yet, like Army Painter's old Warpaints Dungeon Grey):
  // a same-named paint from another brand is only a guess, never ticked or auto-added.
- let l=[...sc.values()],nb=null;if(bi!=null){const inB=l.filter(o=>BR_OF[o.p.g]===bi);if(inB.length)l=inB.map(o=>(o.v+=1,o));else nb=bi}
+ // A brand word that is part of the paint's own name (Golden Armour, Dark Reaper) isn't the label naming a brand.
+ let l=[...sc.values()],nb=null;if(bi!=null){const inB=l.filter(o=>BR_OF[o.p.g]===bi);if(inB.length)l=inB.map(o=>(o.v+=1,o));else if(!l.some(o=>(' '+csvNorm(o.p.n)+' ').includes(bk)))nb=bi}
  l.forEach(o=>{const r=csvNorm(GL[o.p.g]).trim().split(' ').filter(w=>w.length>2&&!SCAN_STOP.has(w));if(r.length&&r.every(w=>N.includes(' '+w+' ')))o.v+=1.5});
  l.sort((a,b)=>b.v-a.v||(X.ord.get(a.p.g)||0)-(X.ord.get(b.p.g)||0));l=l.slice(0,8);
  if(!l.length)return{s:'none',l:[],bi};
