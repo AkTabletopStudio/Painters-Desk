@@ -261,6 +261,7 @@ async function loadMe(){
  let got=false;try{const early=window.pdMe;window.pdMe=null;INFO=await (early?early.catch(()=>api('/me?boot=1')):api('/me?boot=1'));ME=INFO.user;got=true;API=!!(ME||INFO.devLogin||INFO.providers.length||INFO.passwords)
   // PR test sites sign you in as a shared test account (until you sign out in this tab).
   ;if(!ME&&INFO.autoDev){let no=false;try{no=sessionStorage.getItem('pd-noauto')==='1'}catch(e){}if(!no){location.replace('/api/auth/dev?name=Test%20Painter&return='+encodeURIComponent(location.pathname+location.hash));return}}}catch(e){API=false;ME=null}
+ WL=null;// the wishlist link belongs to whoever was signed in before
  BOOT=INFO&&INFO.boot||null;if(INFO)delete INFO.boot;let release=null;
  NOTEN=BOOT&&typeof BOOT.notes==='number'?BOOT.notes:0;// read now: chatStart() clears BOOT
  // Remember who is signed in (name and picture only) so the next page load shows it in the nav straight away (inline script in index.html).
@@ -1210,11 +1211,11 @@ function blSug(inp,k,picked){const box=document.createElement('div');box.classNa
 let WL=null;
 const wishURL=t=>{const C=window.Capacitor,o=C&&C.isNativePlatform&&C.isNativePlatform()||!/^https?:$/.test(location.protocol)?'https://paintersdesk.com':location.origin;return o+'/w/'+t};
 function renderWish(){if(!ME)return;
- if(WL===null){WL=false;api('/me/wishlist').then(r=>{WL=r;renderWish()}).catch(()=>{WL={unavailable:true}});return}
+ if(WL===null){const id=ME.id,mine=()=>ME&&ME.id===id;WL=false;api('/me/wishlist').then(r=>{if(mine()){WL=r;renderWish()}}).catch(()=>{if(mine())WL=null});return}
  if(!WL)return;
  document.querySelectorAll('.wlsh').forEach(el=>{if(WL.unavailable){el.hidden=true;return}el.hidden=false;
   const u=WL.token?wishURL(WL.token):'';
-  el.innerHTML=`<h3>Share my wishlist</h3><p class="s">A private, read-only page with your shopping list and the models in your backlog that still need painting. Handy for family and friends buying gifts. Only people with the link can see it, and it never shows your email or notes.</p>
+  el.innerHTML=`<h3>Share my wishlist</h3><p class="s">A private, read-only page with your shopping list and the models in your backlog that still need painting. Handy for family and friends buying gifts. Only people with the link can see it, and it shows your display name but never your email or notes.</p>
   <label class="wlon"><input type="checkbox" class="wlOn"${WL.on?' checked':''}> Share my wishlist link</label>
   ${WL.on?`<div class="row wlrow"><input class="inp wlUrl" readonly value="${esc(u)}" aria-label="My wishlist link"><button type="button" class="btn pri wlShare">Share link</button><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open</a><button type="button" class="btn wlNew">Make a new link</button></div><p class="s">Make a new link if the old one went to the wrong people: the old link stops working straight away.</p>`:''}<p class="s wlM" role="status"></p>`;
   const msg=t=>el.querySelector('.wlM').textContent=t,set=r=>{WL=r;renderWish()};

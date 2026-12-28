@@ -40,6 +40,9 @@ for (const [vp, tag] of [[{width: 1280, height: 900}, 'desktop'], [{width: 390, 
 
   // A visitor who isn't signed in.
   const v = await (await ctxOf(vp)).newPage();
+  // They have used the site before, so its offline cache (sw.js) is running: it must not keep a copy of the wishlist.
+  await v.goto(B + '/');
+  await v.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 60000});
   let r = await v.goto(url1);
   ok(r.status() === 200, `${tag}: visitor gets 200`);
   const txt = await v.textContent('body');
@@ -76,6 +79,32 @@ for (const [vp, tag] of [[{width: 1280, height: 900}, 'desktop'], [{width: 390, 
   ok(await pg.inputValue('#v-backlog .wlUrl') === url2, `${tag}: backlog shows the same link`);
   await pg.locator('#v-backlog .wlsh').scrollIntoViewIfNeeded();
   await pg.screenshot({path: `${OUT}/${tag}-backlog-box.png`});
+  await ctx.close();
+}
+
+// Signing out and in as someone else without a page load: the second painter must not see the first one's link.
+{
+  const ctx = await ctxOf({width: 1280, height: 900}), pg = await ctx.newPage();
+  pg.on('pageerror', e => errs.push('two accounts: ' + e.message));
+  await pg.addInitScript(() => sessionStorage.setItem('pd-noauto', '1'));
+  const join = async who => {
+    await pg.evaluate(() => { location.hash = '#/account' });
+    await pg.click('#v-account [data-m=up]');
+    await pg.fill('#aName', who); await pg.fill('#aEmail', `${who}-${RUN}@example.com`); await pg.fill('#aPw', 'test-password-1');
+    await pg.click('#aGo');
+    await pg.waitForSelector('#out', {timeout: 20000});
+    await pg.evaluate(() => { location.hash = '#/paints' });
+    await pg.waitForSelector('#shopd .wlsh:not([hidden]) .wlOn', {timeout: 20000});
+  };
+  await pg.goto(B + '/#/account');
+  await join('first');
+  await pg.click('#shopd .wlOn');
+  await pg.waitForSelector('#shopd .wlUrl');
+  await pg.evaluate(() => { location.hash = '#/account' });
+  await pg.click('#out');
+  await pg.waitForFunction(() => document.getElementById('acct').textContent === 'Sign in' && location.hash === '#/');
+  await join('second');
+  ok(!await pg.isChecked('#shopd .wlOn') && !await pg.$('#shopd .wlUrl'), 'a second painter on the same page does not see the first one\'s link');
   await ctx.close();
 }
 ok(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.join(' | ') : ''));

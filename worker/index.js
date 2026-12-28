@@ -143,7 +143,7 @@ async function handle(request, env, ctx) {
   }
   if (isWishPath(url.pathname)) {
     const r = await wishlist(request, env, url, () => hasSchema(env, 'wishlist_links'));
-    // Wishlist visits are counted together under '/w', never with the token.
+    // Counted only as '[served]', like the paint pages, so the token never reaches the visit counts.
     if (r.status === 200 && request.method === 'GET') ctx?.waitUntil(countVisit(request, env, '/w', null, url, true));
     return r;
   }
