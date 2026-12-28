@@ -593,7 +593,7 @@ dialog.pd p.err{color:#c4161f;font-size:14px;font-weight:700;margin:0}dialog.pd 
 html:not(.nofab) .totop{bottom:calc(78px + env(safe-area-inset-bottom,0px))}@media (max-width:700px){.fabs{bottom:calc(84px + env(safe-area-inset-bottom,0px))}html:not(.nofab) .totop{bottom:calc(146px + env(safe-area-inset-bottom,0px))}}
 html.native .amz{display:none!important}.legal h2{margin:20px 0 6px}.legal h2:first-child{margin-top:0}.legal p.s{margin:0 0 12px}
 ${THEME.css}</style></head>
-<body><div class="wrap navw">${path === '/' || path === '/about' || path === '/privacy' || path === '/terms' || path.startsWith('/gear') ? THEME.nav : THEME.nav.replace(`data-v="${path.startsWith('/guides') && path !== '/guides/' + ALL_SLUG ? 'guides' : 'list'}"`, '$& class="on"')}</div><div class="wrap">
+<body><div class="wrap navw">${path === '/' || path === '/about' || path === '/privacy' || path === '/terms' || path.startsWith('/gear') || path.startsWith('/w') ? THEME.nav : THEME.nav.replace(`data-v="${path.startsWith('/guides') && path !== '/guides/' + ALL_SLUG ? 'guides' : 'list'}"`, '$& class="on"')}</div><div class="wrap">
 ${ptabs(path)}${path.startsWith('/paints') ? searchBox(path === '/paints/search' ? q : '') : ''}<nav class="crumbs">${crumbs.map(([n, u], k) => k === crumbs.length - 1 ? esc(n) : `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>
 ${body}
 <footer><p>© 2026 AK Tabletop Studio. Swatch colours are estimates and will differ from the real paints; cross-brand matches are close, never exact.
@@ -761,12 +761,12 @@ const cardVer = c => { let h = 0; for (const ch of JSON.stringify(c)) h = (h * 3
 
 // "Buy on Amazon": a tagged Amazon search for brand + range + name (+ the code where shops list it). Mirrors amzPaint() in app.js.
 const AMZ_CODE = /^(?:\d{2}\.\d{3}|AK\d{3,}|RC\d{3,}|A\.MIG-\d+|ATOM-\d+|XF?-\d+|\d{5})$/;
-function amzUrl(D, p) {
+export function amzUrl(D, p) {
   if (!D.amzTag || p.g === 'B' || p.b === undefined) return '';
   const q = [D.brands[p.b].name.split(' / ')[0], D.GL[p.g] || '', p.n, AMZ_CODE.test(p.c || '') ? p.c : ''].join(' ').replace(/\s+/g, ' ').trim();
   return 'https://www.amazon.com/s?k=' + encodeURIComponent(q) + '&tag=' + encodeURIComponent(D.amzTag);
 }
-const AMZ_NOTE = 'As an Amazon Associate, The Painters Desk earns from qualifying purchases.';
+export const AMZ_NOTE = 'As an Amazon Associate, The Painters Desk earns from qualifying purchases.';
 
 // The paint pop-up on guide pages (/paints/<brand>/<paint>?look=1): the paint and its best match in up to 8 brands, the
 // most-searched brands first, the same picks as the paint page.

@@ -63,6 +63,7 @@ function shopText(){const by={};[...WANT].map(k=>BYKEY.get(k)).filter(Boolean).f
  return'My Painters Desk shopping list\n'+Object.entries(by).map(([b,ps])=>'\n'+b+'\n'+ps.map(p=>'- '+p.n.trim()+' ('+GL[p.g]+(p.c?', '+p.c:'')+')'+(OWN&&OWN.has(p.k)?' - restock':'')).join('\n')).join('\n')+'\n'}
 // #/paints?shop=1 (the "See list" link on paint pages and brand lists, worker/seo.js WANT_JS) opens the shopping list and scrolls to it.
 function renderShop(){const el=$('shopP');if(!el)return;const wr=$('shopd')||el;if(!WANTOK){wr.hidden=true;return}wr.hidden=false;
+ renderWish();
  if(/[?&]shop=1/.test(location.hash)){history.replaceState(null,'','#/paints');if(wr.tagName==='DETAILS')wr.open=true;setTimeout(()=>wr.scrollIntoView({block:'start'}),0)}
  const ps=[...WANT].map(k=>BYKEY.get(k)).filter(Boolean),by={};ps.forEach(p=>{const b=BRANDS[BR_OF[p.g]][0];(by[b]=by[b]||[]).push(p)});
  if($('shopN'))$('shopN').textContent=ps.length?`(${ps.length})`:'';
@@ -260,6 +261,7 @@ async function loadMe(){
  let got=false;try{const early=window.pdMe;window.pdMe=null;INFO=await (early?early.catch(()=>api('/me?boot=1')):api('/me?boot=1'));ME=INFO.user;got=true;API=!!(ME||INFO.devLogin||INFO.providers.length||INFO.passwords)
   // PR test sites sign you in as a shared test account (until you sign out in this tab).
   ;if(!ME&&INFO.autoDev){let no=false;try{no=sessionStorage.getItem('pd-noauto')==='1'}catch(e){}if(!no){location.replace('/api/auth/dev?name=Test%20Painter&return='+encodeURIComponent(location.pathname+location.hash));return}}}catch(e){API=false;ME=null}
+ WL=null;// the wishlist link belongs to whoever was signed in before
  BOOT=INFO&&INFO.boot||null;if(INFO)delete INFO.boot;let release=null;
  NOTEN=BOOT&&typeof BOOT.notes==='number'?BOOT.notes:0;// read now: chatStart() clears BOOT
  // Remember who is signed in (name and picture only) so the next page load shows it in the nav straight away (inline script in index.html).
@@ -955,7 +957,7 @@ function renderPaints(){
  <details class="panel" id="sugd"><summary><b>Suggested paints</b> <span class="s" id="sugN"></span></summary><div id="sug"><p class="s">Working out the gaps in your collection…</p></div></details>
  <details class="panel" id="cand" hidden><summary><b>What can I paint?</b> <span class="s" id="canN"></span></summary><div id="can"></div></details>
  <details class="panel" id="plnd"><summary><b>Plan for a project</b> <span class="s">What you have, can mix or need to buy</span></summary><div id="pln"></div></details>
- <details class="panel" id="shopd" hidden><summary><b>Shopping list</b> <span class="s" id="shopN"></span></summary><div id="shopP"></div></details>
+ <details class="panel" id="shopd" hidden><summary><b>Shopping list</b> <span class="s" id="shopN"></span></summary><div id="shopP"></div><div class="wlsh" hidden></div></details>
  <details class="panel" id="cusd" hidden><summary><b>My custom paints</b> <span class="s" id="cusN"></span></summary><div id="cusP"></div></details>
  <details class="panel" id="mixd" hidden><summary><b>My mixes</b> <span class="s" id="mixN"></span></summary><div id="mixP"></div></details>
  <dialog class="pd pickdlg" id="colDlg" aria-labelledby="colT"><div class="pkh"><h2 id="colT">My collection</h2><span class="s" id="pcnt2"></span></div>
@@ -1204,6 +1206,25 @@ function blSug(inp,k,picked){const box=document.createElement('div');box.classNa
   box.querySelectorAll('.pi').forEach(d=>d.onpointerdown=e=>{e.preventDefault();inp.value=hits[+d.dataset.i][0];box.hidden=true;picked&&picked()});box.hidden=false};
  inp.addEventListener('focus',show);inp.addEventListener('input',show);inp.addEventListener('blur',()=>setTimeout(()=>box.hidden=true,120));
  inp.addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden){e.stopPropagation();e.preventDefault();box.hidden=true}});return show}
+// Share my wishlist (/w/<token>, worker/wishlist.js): one private read-only link showing the shopping list and the
+// backlog models still to paint, for family buying gifts. The same box sits under the shopping list and on the backlog.
+let WL=null;
+const wishURL=t=>{const C=window.Capacitor,o=C&&C.isNativePlatform&&C.isNativePlatform()||!/^https?:$/.test(location.protocol)?'https://paintersdesk.com':location.origin;return o+'/w/'+t};
+function renderWish(){if(!ME)return;
+ if(WL===null){const id=ME.id,mine=()=>ME&&ME.id===id;WL=false;api('/me/wishlist').then(r=>{if(mine()){WL=r;renderWish()}}).catch(()=>{if(mine())WL=null});return}
+ if(!WL)return;
+ document.querySelectorAll('.wlsh').forEach(el=>{if(WL.unavailable){el.hidden=true;return}el.hidden=false;
+  const u=WL.token?wishURL(WL.token):'';
+  el.innerHTML=`<h3>Share my wishlist</h3><p class="s">A private, read-only page with your shopping list and the models in your backlog that still need painting. Handy for family and friends buying gifts. Only people with the link can see it, and it shows your display name but never your email or notes.</p>
+  <label class="wlon"><input type="checkbox" class="wlOn"${WL.on?' checked':''}> Share my wishlist link</label>
+  ${WL.on?`<div class="row wlrow"><input class="inp wlUrl" readonly value="${esc(u)}" aria-label="My wishlist link"><button type="button" class="btn pri wlShare">Share link</button><a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Open</a><button type="button" class="btn wlNew">Make a new link</button></div><p class="s">Make a new link if the old one went to the wrong people: the old link stops working straight away.</p>`:''}<p class="s wlM" role="status"></p>`;
+  const msg=t=>el.querySelector('.wlM').textContent=t,set=r=>{WL=r;renderWish()};
+  el.querySelector('.wlOn').onchange=async e=>{const on=e.target.checked;e.target.disabled=true;try{set(await api('/me/wishlist',{method:'PUT',body:{on}}))}catch(x){e.target.checked=!on;e.target.disabled=false;msg(x.message)}};
+  const sh=el.querySelector('.wlShare');if(sh)sh.onclick=async()=>{const m=await pdShare({title:'My painting wishlist',text:'Paints and models on my painting wishlist',url:u});msg(m==='copied'?'Link copied.':m==='fail'?'Could not share here. Copy the link above.':'')};
+  const ur=el.querySelector('.wlUrl');if(ur)ur.onfocus=()=>ur.select();
+  const nw=el.querySelector('.wlNew');if(nw)nw.onclick=async()=>{if(nw.dataset.sure!=='1'){nw.dataset.sure='1';nw.textContent='Tap again: the old link stops';return}
+   nw.disabled=true;try{set(await api('/me/wishlist/new',{method:'POST'}));document.querySelectorAll('.wlM').forEach(m=>m.textContent='New link made. The old one no longer works.')}catch(x){nw.disabled=false;msg(x.message)}};
+ })}
 function renderBacklog(){
  const el=$('v-backlog');
  if(!ME){el.innerHTML=blTabs()+'<p>Keep track of the pile of models waiting to be built and painted, for any game.</p>'+signInLink('Your backlog is saved to your account.');return}
@@ -1214,7 +1235,7 @@ function renderBacklog(){
  const games=[...new Set(items.map(x=>x.game||''))].sort((a,b)=>(a||'~').localeCompare(b||'~'));if(gsel&&!games.includes(gsel==='-'?'':gsel))gsel='';
  el.innerHTML=blTabs()+`
  <div class="panel blsum">${tot?`<div class="psh"><b>${plural(tot,'model')}</b> <span class="s">${done.toLocaleString()} painted (${Math.round(done*100/tot)}%) · ${plural(items.length,'entry').replace('entrys','entries')}</span></div>${blBar(S,tot)}<div class="chips blleg">${BL_ST.map(([k,l,c])=>`<span class="chip"><i style="background:${c}"></i>${l} ${S[k].toLocaleString()}</span>`).join('')}</div>`:'<p class="s" style="margin:0 0 8px">Your pile of shame starts here. Add the kits and units you own, for any game, and move them along from unbuilt to based as you go.</p>'}
- <div class="row"><button class="btn pri" type="button" id="blAdd">Add models</button></div></div>
+ <div class="row"><button class="btn pri" type="button" id="blAdd">Add models</button></div><div class="wlsh" hidden></div></div>
  ${items.length?`<div class="bar blfil"><input id="blQ" type="search" placeholder="Search your backlog" class="inp"><select id="blGs" class="inp"><option value="">All games</option>${games.map(g=>`<option value="${esc(g||'-')}"${(g||'-')===gsel?' selected':''}>${esc(g||'No game set')}</option>`).join('')}</select><label class="s"><input type="checkbox" id="blH"${hide?' checked':''}> Hide finished</label></div><div id="blL"></div>`:''}
  <dialog class="pd pickdlg" id="blDlg" aria-labelledby="blT"><button class="cpx pqx" type="button" aria-label="Close" onclick="this.closest('dialog').close()">×</button><div class="pkh"><h2 id="blT">Add models</h2></div>
  <form id="blForm"><div class="blrow"><label class="f"><span>Game</span><input type="text" class="inp" id="blG" data-clear maxlength="80" placeholder="e.g. Warhammer 40,000" autocomplete="off"></label>
@@ -1229,7 +1250,7 @@ function renderBacklog(){
  <label class="f"><span>Notes</span><textarea class="inp" id="blNo" rows="3" maxlength="2000" placeholder="Colour scheme, what's left to do, where the box is…"></textarea></label>
  <p class="err" id="blErr"></p>
  <div class="pkft"><button class="btn dan" type="button" id="blDel" hidden style="margin-right:auto">Delete</button><button class="btn" type="button" onclick="this.closest('dialog').close()">Cancel</button><button class="btn pri" type="submit" id="blOk">Save</button></div></form></dialog>`;
- $('blAdd').onclick=()=>blEdit(null);
+ $('blAdd').onclick=()=>blEdit(null);renderWish();
  if(!items.length)return;
  const draw=()=>{q=$('blQ').value.trim().toLowerCase();const gs=$('blGs').value,hd=$('blH').checked;
   const sh=items.filter(x=>(!gs||(gs==='-'?'':gs)===(x.game||''))&&(!hd||x.stages.based<x.qty&&blDone(x)<x.qty)&&(!q||[x.game,x.faction,x.name,x.notes].join(' ').toLowerCase().includes(q)));

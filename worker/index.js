@@ -2,6 +2,7 @@
 // Static files are served from the assets binding; only /api/* and the paint pages and guides (/paints, /guides, /sitemap.xml, see seo.js) run through this Worker.
 import { isSeoPath, seo, pageNotFound, closestOwned, fitOwned, paintByKey, paintByUrl } from './seo.js';
 import { isSharePath, share } from './share.js';
+import { isWishPath, wishlist, wishToken } from './wishlist.js';
 import { isPhotoPath, servePhoto, paintPhotos, paintSwatches, SWATCH_BASES } from './photos.js';
 import { REVIEW, REVIEW_PHOTOS, reviewMeta, sameProduct } from './reviews.js';
 import { GEAR, GEAR_BY_ID, GEAR_CAT, GEAR_CATS, GEAR_ID, SUGGESTED } from './gear.js';
@@ -140,6 +141,12 @@ async function handle(request, env, ctx) {
     if (r.status === 200 && request.method === 'GET' && !url.pathname.endsWith('.png')) ctx?.waitUntil(countVisit(request, env, '/r', request.headers.get('Referer'), url));
     return r;
   }
+  if (isWishPath(url.pathname)) {
+    const r = await wishlist(request, env, url, () => hasSchema(env, 'wishlist_links'));
+    // Counted only as '[served]', like the paint pages, so the token never reaches the visit counts.
+    if (r.status === 200 && request.method === 'GET') ctx?.waitUntil(countVisit(request, env, '/w', null, url, true));
+    return r;
+  }
   if (!url.pathname.startsWith('/api/')) {
     const a = await env.ASSETS.fetch(request);
     // A missing page or file gets the site's own "page not found" page (still a 404) instead of an empty body.
@@ -200,6 +207,9 @@ async function route(request, env, url) {
   if (p === '/api/notes' && m === 'GET') return getNotes(request, env);
   if (p === '/api/notes/seen' && m === 'POST') return seenNotes(request, env);
   if (p === '/api/notes/prefs' && m === 'PUT') return noteprefs(request, env);
+  if (p === '/api/me/wishlist' && m === 'GET') return getWishlist(request, env);
+  if (p === '/api/me/wishlist' && m === 'PUT') return putWishlist(request, env);
+  if (p === '/api/me/wishlist/new' && m === 'POST') return newWishlist(request, env);
   if (p === '/api/wants' && m === 'GET') return getWants(request, env);
   if (p === '/api/wants' && m === 'PUT') return putWants(request, env);
   if (p === '/api/backlog' && m === 'GET') return getBacklog(request, env);
@@ -1001,6 +1011,7 @@ async function deleteAccount(request, env) {
     env.DB.prepare('DELETE FROM collection WHERE user_id = ?').bind(u.id),
     ...(await hasSchema(env, 'collection_backups') ? [env.DB.prepare('DELETE FROM collection_backups WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'backlog') ? [env.DB.prepare('DELETE FROM backlog WHERE user_id = ?').bind(u.id)] : []),
+    ...(await hasSchema(env, 'wishlist_links') ? [env.DB.prepare('DELETE FROM wishlist_links WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'my_gear') ? [env.DB.prepare('DELETE FROM my_gear WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'custom_paints') ? [env.DB.prepare('DELETE FROM custom_paints WHERE user_id = ?').bind(u.id)] : []),
     ...(await hasSchema(env, 'paint_swatches') ? [env.DB.prepare('DELETE FROM paint_swatches WHERE user_id = ?').bind(u.id)] : []),
@@ -1293,6 +1304,32 @@ async function deleteBacklog(request, env, id) {
   await env.DB.prepare('DELETE FROM backlog WHERE id = ? AND user_id = ?').bind(id, u.id).run();
   if (row?.photo) await dropUnusedImages(env, [row.photo]);
   return json({ ok: true });
+}
+
+/* ---------- shareable wishlist link (migration 0037) ---------- */
+// One private read-only link per painter (/w/<token>, worker/wishlist.js) showing their shopping list and models still
+// to paint. Off by default; switching it off keeps the token, so switching back on brings the same link back.
+// A new link replaces the token, so anyone with the old one sees "isn't shared".
+const wlOut = r => ({ on: !!(r && r.enabled), token: r ? r.token : null });
+async function getWishlist(request, env) {
+  const u = await requireUser(request, env);
+  if (!await hasSchema(env, 'wishlist_links')) return json({ unavailable: true });
+  return json(wlOut(await env.DB.prepare('SELECT token, enabled FROM wishlist_links WHERE user_id = ?').bind(u.id).first()));
+}
+async function putWishlist(request, env) {
+  const u = await requireUser(request, env);
+  if (!await hasSchema(env, 'wishlist_links')) throw new HttpError(503, 'Wishlist links aren\'t switched on yet');
+  const on = (await body(request)).on ? 1 : 0;
+  await env.DB.prepare('INSERT INTO wishlist_links (user_id, token, enabled, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(user_id) DO UPDATE SET enabled = excluded.enabled')
+    .bind(u.id, wishToken(), on, now()).run();
+  return getWishlist(request, env);
+}
+async function newWishlist(request, env) {
+  const u = await requireUser(request, env);
+  if (!await hasSchema(env, 'wishlist_links')) throw new HttpError(503, 'Wishlist links aren\'t switched on yet');
+  await env.DB.prepare('INSERT INTO wishlist_links (user_id, token, enabled, created_at) VALUES (?, ?, 1, ?) ON CONFLICT(user_id) DO UPDATE SET token = excluded.token, enabled = 1, created_at = excluded.created_at')
+    .bind(u.id, wishToken(), now()).run();
+  return getWishlist(request, env);
 }
 
 /* ---------- custom paints (migration 0029) ---------- */
