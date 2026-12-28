@@ -1385,7 +1385,7 @@ function addTicked(empty){if(!OWN)return;const ks=P.filter(p=>p.on&&!p.mix&&p.g!
  if(!ks.length){if(empty)location.hash='#/paints';return}if(!nw.length)return addLbl('Already in your collection ✓');
  const d=$('addDlg'),n=nw.length,had=ks.length-n,s=n===1?'':'s';
  $('addDlgM').textContent=empty?`Your collection (My paints) is empty, so there's nothing to show yet. Your picks stay on the wheel. Add the ${n} paint${s} on the wheel to your collection now?`:`This adds ${n} paint${s} to your collection`+(had?` (${had} ticked already in it).`:'.');d.returnValue='';
- d.onclose=()=>{if(d.returnValue!=='ok')return;setOwned(nw,true);addLbl(`Added ${n} paint${s} ✓`);if(empty)wheelNote(`Added ${n} paint${s} to My paints.`);renderNeu();draw()};d.showModal();$('addNo').focus()}
+ d.onclose=()=>{if(d.returnValue!=='ok')return;setOwned(nw,true);addLbl(`Added ${n} paint${s} ✓`);if(empty)wheelNote(`Added ${n} paint${s} to My paints.`);renderNeu();draw();if(paintsRedraw)paintsRedraw()};d.showModal();$('addNo').focus()}
 $('addMine').onclick=()=>addTicked(false);
 // Clear all (wheel bar and Change paints pop-up): asks first when BULK or more paints are on the wheel, or when what's on it isn't
 // the signed-in user's collection (that can't be got back with Show my collection). Undo puts the old picks back either way.
