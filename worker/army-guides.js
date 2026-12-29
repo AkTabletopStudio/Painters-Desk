@@ -64,9 +64,9 @@ function army(a) {
   sections.push({ h: 'Common mistakes', body: [{ ul: a.mistakes }] });
   return {
     slug: a.slug, army: a.ord, fac: a.fac, label: a.name, date: DATE, mod: '2026-12-14',
-    title: `How to paint ${a.name}: colour theory and the box scheme`,
+    title: a.seoTitle || `How to paint ${a.name}: colour theory and the box scheme`,
     blurb: a.blurb,
-    desc: `How to paint ${a.name} for Warhammer 40,000: the colour theory behind the scheme (${a.harmonyShort}), the 60/30/10 split, the box scheme step by step with Citadel paints and the closest paints in every other brand${a.con ? ', a quick contrast-paint version' : ''}${a.under ? ', an underpainting version' : ''}${a.comp ? ', a complementary base coat for depth' : ''}, lore variations and common mistakes.`,
+    desc: a.seoDesc || `How to paint ${a.name} for Warhammer 40,000: the colour theory behind the scheme (${a.harmonyShort}), the 60/30/10 split, the box scheme step by step with Citadel paints and the closest paints in every other brand${a.con ? ', a quick contrast-paint version' : ''}${a.under ? ', an underpainting version' : ''}${a.comp ? ', a complementary base coat for depth' : ''}, lore variations and common mistakes.`,
     intro: [
       ...a.intro,
       `This guide explains why the scheme works, using the ideas in <a href="/guides/colour-theory">colour theory</a> and <a href="/guides/choosing-a-colour-scheme">choosing a colour scheme</a>, then paints the box scheme step by step. The Citadel paints are the usual recipe for the studio look; the tables find the nearest paint in every other brand. Underpainting and complementary base coat versions show other ways to get there, with more depth. Swatch colours are estimates, so check against the real pots. This is an unofficial fan guide: Warhammer 40,000 and its armies are trademarks of Games Workshop, and The Painters Desk is not linked to or endorsed by them.`,
@@ -80,6 +80,8 @@ const RAW = [
   /* ---------- Space Marine chapters ---------- */
   {
     slug: 'how-to-paint-ultramarines', fac: 'sm', ord: 1, name: 'Ultramarines', harmonyShort: 'blue and gold complementary',
+    seoTitle: 'Ultramarines colours: paint guide and scheme',
+    seoDesc: 'The Ultramarines colours and the paints to use: blue armour, gold trim and red details step by step, with Citadel paints and the closest match in every brand.',
     blurb: 'Deep blue armour, gold trim and red spot colours: a classic complementary scheme, step by step in every brand.',
     intro: ["The Ultramarines are Roboute Guilliman's sons and the most by-the-book chapter in the galaxy, so their look is clean, bright and orderly: rich blue armour, gold trim, white markings and small red details. They are the poster chapter for Space Marines, and the scheme most painters try first."],
     theory: [
@@ -548,6 +550,8 @@ const RAW = [
   },
   {
     slug: 'how-to-paint-thousand-sons', fac: 'chaos', ord: 4, name: 'Thousand Sons', harmonyShort: 'turquoise blue with gold',
+    seoTitle: 'Thousand Sons painting guide: colours and paints',
+    seoDesc: 'Thousand Sons painting guide: the standard turquoise blue and gold scheme step by step, with Citadel paints and the closest match in every other brand.',
     blurb: 'Turquoise-blue armour and gold: the complementary Tzeentch scheme, step by step in every brand.',
     intro: ["The Thousand Sons follow Magnus the Red and serve Tzeentch, god of change and sorcery. Their armour is a deep turquoise blue covered in ornate gold, with flashes of Tzeentch's pink and blue fire."],
     theory: [
@@ -574,6 +578,8 @@ const RAW = [
   },
   {
     slug: 'how-to-paint-emperors-children', fac: 'chaos', ord: 5, name: "Emperor's Children", harmonyShort: 'purple and pink with gold',
+    seoTitle: "Emperor's Children colour scheme: pink, purple and black",
+    seoDesc: "The Emperor's Children colour scheme: pink and purple armour with gold and black trim, step by step with Citadel paints and the closest match in every brand.",
     blurb: 'Purple-pink armour, gold and black: the flamboyant Slaanesh scheme in every brand.',
     intro: ["The Emperor's Children serve Slaanesh, chasing perfection and excess. Their armour is a vivid purple to pink, with gold trim, black details and garish accents."],
     theory: [
@@ -626,6 +632,8 @@ const RAW = [
   },
   {
     slug: 'how-to-paint-iron-warriors', fac: 'chaos', ord: 7, name: 'Iron Warriors', harmonyShort: 'gunmetal with yellow and black hazard stripes',
+    seoTitle: 'Iron Warriors colour scheme and painting guide',
+    seoDesc: 'The Iron Warriors colour scheme: steel armour, yellow and black hazard stripes and brass, step by step with Citadel paints and the closest match in every brand.',
     blurb: 'Bare steel, yellow and black hazard stripes and brass: the industrial siege scheme in every brand.',
     intro: ["The Iron Warriors are Perturabo's siege masters, the legion that builds and breaks fortresses. Their armour is bare steel, with yellow and black hazard stripes and brass trim."],
     theory: [

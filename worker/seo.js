@@ -1584,6 +1584,7 @@ const GUIDE_FAQ = {
 };
 const GUIDE_DATE = '2026-10-25';
 // o.bg limits the target brand to some ranges (e.g. Vallejo Model Color/Air for Tamiya), o.note adds a line to the intro.
+// o.quick lists source paint codes for a Quick answers table at the top, one column per o.bg range.
 const conv = (a, b, an, bn, o = {}) => ({ slug: `${a}-to-${b}`, conv: [a, b], title: `${an} to ${bn} conversion chart`, label: `${an} → ${bn}`, ...o });
 const NEW_CONV = { published: '2026-12-21' };
 const SCALE_VALLEJO = { ...NEW_CONV, bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges made for scale models.' };
@@ -1599,7 +1600,7 @@ const GUIDES = [
   conv('citadel', 'two-thin-coats', 'Citadel', 'Two Thin Coats'),
   conv('two-thin-coats', 'citadel', 'Two Thin Coats', 'Citadel'),
   conv('ak-interactive', 'citadel', 'AK Interactive', 'Citadel'),
-  conv('tamiya', 'vallejo', 'Tamiya', 'Vallejo', { bg: ['Z', 'Y'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges scale modellers use alongside Tamiya.' }),
+  conv('tamiya', 'vallejo', 'Tamiya', 'Vallejo', { bg: ['Z', 'Y'], quick: ['XF-1', 'XF-2', 'XF-53', 'XF-60', 'XF-62', 'XF-64', 'XF-85', 'XF-88', 'AS-12', 'AS-19'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges scale modellers use alongside Tamiya.' }),
   conv('liquitex', 'citadel', 'Liquitex', 'Citadel', NEW_CONV),
   conv('green-stuff-world', 'citadel', 'Green Stuff World', 'Citadel', NEW_CONV),
   conv('wargames-foundry', 'citadel', 'Wargames Foundry', 'Citadel', NEW_CONV),
@@ -1650,12 +1651,14 @@ function convPage(D, g) {
   const cell = (m, p) => m ? `<i class="sw" style="background:${m.p.h}"></i>≈ <a href="${m.p.url}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}</em>` : '–';
   const path = '/guides/' + g.slug;
   const title = g.title;
-  const desc = `${short(A)} to ${short(B)} paint conversion chart: the closest ${short(B)} match by colour for all ${A.paints.length} ${short(A)} paints. Swatch colours are estimates.`;
+  const quick = (g.quick || []).map(c => A.paints.find(p => p.c === c) || (() => { throw new Error(`No ${short(A)} paint ${c} for the quick answers in ${g.slug}`) })());
+  const desc = g.quick ? `${short(A)} to ${short(B)} conversion chart: quick answers for ${g.quick.slice(0, 5).join(', ')} and more, and the closest ${short(B)} match by colour for all ${A.paints.length} ${short(A)} paints. Swatch colours are estimates.`
+    : `${short(A)} to ${short(B)} paint conversion chart: the closest ${short(B)} match by colour for all ${A.paints.length} ${short(A)} paints. Swatch colours are estimates.`;
   const body = `<h1>${esc(title)}</h1>
 <div class="prose"><p>Every ${esc(short(A))} paint on The Painters Desk and its closest ${esc(short(B))} paint (≈): the nearest swatch colour of the same paint type (shade for shade, metallic for metallic), worked out from our swatch estimates.
 ΔE is the colour difference between the two swatches: ${CLOSE_TXT}. Real paints differ in finish and coverage as well as colour, so check before you commit to a whole army.</p>
 ${g.note ? `<p>${esc(g.note)}</p>` : ''}<p>${close} of ${A.paints.length} paints (${pct(close, A.paints.length)}) have a ${esc(short(B))} match under ΔE 4. Tap <span class="cmpx">⇄</span> next to a match to see the two paints side by side. Tap any paint for its matches in every other brand. A pop-up shows its best match in up to eight brands, with <b>⇄ Compare with…</b> to put it next to any other paint and <b>☆ Add to shopping list</b>.</p></div>
-${groups.map(x => `<section class="panel"><h2>${esc(short(A))} ${esc(D.GL[x.g])}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(short(A))}</th><th>Nearest ${esc(short(B))} colour</th></tr></thead><tbody>${x.ps.map(p => `<tr><td><i class="sw" style="background:${p.h}"></i><a href="${p.url}">${esc(label(p))}</a></td><td>${cell(by.get(p), p)}</td></tr>`).join('')}</tbody></table></div></section>`).join('')}
+${quick.length ? `<section class="panel" id="quick"><h2>Quick answers: popular ${esc(short(A))} codes</h2><p>These are the ${esc(short(A))} codes people ask about most. The full chart for every ${esc(short(A))} paint is below.</p><div class="tw"><table class="cv"><thead><tr><th>${esc(short(A))}</th>${g.bg.map(x => `<th>Nearest ${esc(short(B))} ${esc(D.GL[x])}</th>`).join('')}</tr></thead><tbody>${quick.map(p => `<tr><td><i class="sw" style="background:${p.h}"></i><a href="${p.url}">${esc(p.c + ' ' + p.n)}</a></td>${g.bg.map(x => `<td>${cell(bestIn(D, p, bi, [x]), p)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>\n` : ''}${groups.map(x => `<section class="panel"><h2>${esc(short(A))} ${esc(D.GL[x.g])}</h2><div class="tw"><table class="cv"><thead><tr><th>${esc(short(A))}</th><th>Nearest ${esc(short(B))} colour</th></tr></thead><tbody>${x.ps.map(p => `<tr><td><i class="sw" style="background:${p.h}"></i><a href="${p.url}">${esc(label(p))}</a></td><td>${cell(by.get(p), p)}</td></tr>`).join('')}</tbody></table></div></section>`).join('')}
 ${faqHTML(faq)}
 ${guideLinks(g)}`;
   return page({ title, desc, path, body, og: 'article', crumbs: [['Guides', '/guides'], [title, path]], ld: [article(path, title, desc, g.published), ...faqLD(path, faq)] });
