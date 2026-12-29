@@ -1600,7 +1600,7 @@ const GUIDES = [
   conv('citadel', 'two-thin-coats', 'Citadel', 'Two Thin Coats'),
   conv('two-thin-coats', 'citadel', 'Two Thin Coats', 'Citadel'),
   conv('ak-interactive', 'citadel', 'AK Interactive', 'Citadel'),
-  conv('tamiya', 'vallejo', 'Tamiya', 'Vallejo', { bg: ['Z', 'Y'], quick: ['XF-1', 'XF-2', 'XF-53', 'XF-60', 'XF-62', 'XF-64', 'XF-85', 'XF-88', 'AS-12', 'AS-19'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges scale modellers use alongside Tamiya.' }),
+  conv('tamiya', 'vallejo', 'Tamiya', 'Vallejo', { bg: ['Z', 'Y'], quick: ['XF-1', 'XF-2', 'XF-53', 'XF-60', 'XF-62', 'XF-64', 'XF-85', 'XF-88', 'AS-19'], note: 'Matches come from Vallejo Model Color and Model Air, the ranges scale modellers use alongside Tamiya.' }),
   conv('liquitex', 'citadel', 'Liquitex', 'Citadel', NEW_CONV),
   conv('green-stuff-world', 'citadel', 'Green Stuff World', 'Citadel', NEW_CONV),
   conv('wargames-foundry', 'citadel', 'Wargames Foundry', 'Citadel', NEW_CONV),
