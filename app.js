@@ -123,14 +123,14 @@ const swK=p=>BR_OF[p.g]+'|'+p.h,uniqSw=(l,b,n)=>{const s=new Set([swK(b)]),o=[];
    Tap a paint and it builds a light ramp for the chosen technique. Each technique sets its own stops in Lab/LCh
    (how dark and light it goes, how chroma and hue drift, and what the optional tint does). Each stop then takes the
    nearest ticked opaque paint by ΔE (lightness weighted, since value contrast is what sells a ramp). Swatches are estimates. */
-let MODE='col',NB=null,nmmSkip=[],NMM_DRAFT=null;const NMO={n:7,t:false,q:'nmm',v:{}};
+let MODE='col',NB=null,nmmSkip=[],NMM_DRAFT=null;const NMO={n:7,t:false,q:'nmm',v:{},l:''};
 // Objects each technique's preview can be shown on (first = default). Keys the object art doesn't draw fall back to the technique's own preview.
 const PV={nmm:[['sword','Sword'],['axe','Axe'],['shield','Shield'],['armour','Armour'],['helmet','Helmet'],['goblet','Goblet']],
 osl:[['glow','Glow'],['lantern','Lantern'],['lens','Eye lenses']],gem:[['round','Round'],['tear','Teardrop'],['square','Square cut']],
 skin:[['face','Face'],['hand','Hand'],['arm','Arm'],['forms','Basic forms'],['steps','Steps']],zen:[['figure','Cloaked figure'],['rock','Rock'],['cube','Cube'],['steps','Steps']],
 edge:[['plate','Armour plate'],['pauldron','Pauldron'],['hull','Tank panel'],['steps','Steps']],glaze:[['cloak','Cloak'],['panel','Flat panel'],['steps','Steps']]};
 const pvGet=()=>{const l=PV[NMO.q];return l?(l.some(x=>x[0]===NMO.v[NMO.q])?NMO.v[NMO.q]:l[0][0]):''};
-const nmmSave=()=>{try{localStorage.setItem('pd-nmm',JSON.stringify({m:MODE,n:NMO.n,t:NMO.t,q:NMO.q,v:NMO.v}))}catch(e){}};
+const nmmSave=()=>{try{localStorage.setItem('pd-nmm',JSON.stringify({m:MODE,n:NMO.n,t:NMO.t,q:NMO.q,v:NMO.v,l:NMO.l}))}catch(e){}};
 // Ramps are built with opaque layer paints. paintType alone decides, so a paint's wheel shape and its ramp use always agree.
 const nmmOK=p=>paintType(p)==='op';
 const lch=p=>[p.lab[0],Math.hypot(p.lab[1],p.lab[2]),(Math.atan2(p.lab[2],p.lab[1])*180/Math.PI+360)%360];
@@ -155,7 +155,7 @@ nmm:{name:'NMM',full:'Non-metallic metal',sum:'Non-metallic metal ramp built on 
   // Tinted shadow: purple under warm metals, warm brown under greys/steel, otherwise the complement.
   return NMO.t?tintAt(out,12,Math.max(14,C0*.45),warm?305:C0<12?60:(h0+180)%360):out},
  tip:{'Deep shadow':'Thin coats into the deepest recesses and the side facing away from the light.','Shadow':'Most of the shaded half. Keep the edge against the base fairly crisp.','Dark mid':'Blend the shadow into the base.','Base':'The colour the metal reads as. Cover the lit half.','Highlight':'Narrower band where light falls, leaving base showing around it.','Bright highlight':'A smaller band inside the highlight.','Glint':'Tiny dots or a sharp line where the light hits hardest.'}},
-osl:{name:'OSL',full:'Object source lighting',sum:'Object source lighting ramp built on the Painters Desk wheel.',prev:'osl',tint:'Cool the unlit surface',
+osl:{name:'OSL',full:'Object source lighting',sum:'Object source lighting ramp built on the Painters Desk wheel.',prev:'osl',nolight:1,tint:'Cool the unlit surface',
  hint:'Tap the colour of the light (the glow) to build an OSL ramp.',
  targets(b){const[L0,C0,h0]=lch(b);
   const out=rampOf(b,{dk:L7()?['Unlit surface','Falloff','Glow edge']:['Unlit surface','Glow edge'],lt:L7()?['Bright glow','Hot core']:['Hot core'],Ld:16,Lt:94,baseName:'Glow',top:'Light source',topL:97,topC:()=>4,
@@ -221,6 +221,14 @@ under:{name:'Underpainting',full:'Underpainting and glazes',sum:'Value underpain
 // Ramp techniques with their own /guides page (worker/seo.js GUIDES).
 const TQ_GUIDE={nmm:'best-paints-for-nmm',osl:'best-paints-for-osl',skin:'best-paints-for-skin-tones',gem:'best-paints-for-gems',zen:'zenithal-highlighting',edge:'edge-highlighting',glaze:'glazing',dry:'drybrushing'};
 const TQK=Object.keys(TQ),TQN=()=>TQ[NMO.q];
+// The light on the model, shared by Ramps and Blends: Lab hues the highlights (lh) and shadows (sh) lean to. A warmer lh (80) turned blue paints' highlights pink.
+const LIGHT={'':{name:'Neutral light'},warm:{name:'Warm sunlight',lh:95,sh:290,note:'highlights lean yellow, shadows lean blue-violet.'},cool:{name:'Cool moonlight',lh:245,sh:320,note:'highlights lean blue, shadows lean purple.'}};
+// OSL ramps skip it (nolight): their light is the glow the painter picked.
+const lightNow=()=>LIGHT[MODE==='nmm'&&TQN().nolight?'':NMO.l];
+// Leans a target colour toward the light, more the further its lightness is from the base's (L0).
+function lightCast(t,L0){const l=lightNow(),d=t[0]-L0;if(!l.note||!d)return t;
+const[,a,b]=d>0?lab3(0,14*Math.min(1,d/Math.max(10,100-L0)),l.lh):lab3(0,10*Math.min(1,-d/Math.max(10,L0)),l.sh);return[t[0],t[1]+a,t[2]+b]}
+const lightNote=()=>{const l=lightNow();return l.note?`<p class="s"><b>${l.name}:</b> ${l.note}</p>`:''},lightSum=()=>{const l=lightNow();return l.note?` Lit by ${l.name.toLowerCase()}.`:''};
 /* ---------- Blend mode ----------
    The painter taps two paints. The first is the base; both are fixed picks, placed dark to light. The steps between
    them, and one step past each end, are filled with the nearest real paints (owned paints first). The painter then swaps, adds, removes and reorders steps by tapping paints on the
@@ -245,7 +253,7 @@ st.forEach((x,i)=>{if(fx(x))return;const lo=A.filter(a=>a<i).pop(),hi=A.find(a=>
  let t;if(lo!=null&&hi!=null){const L=mixLab(st[lo]),H=mixLab(st[hi]),f=(i-lo)/(hi-lo);t=L.map((v,k)=>v+(H[k]-v)*f)}
  else{const a=lo!=null?lo:hi,b2=lo!=null?A.filter(z=>z<a).pop():A.find(z=>z>a),Aa=mixLab(st[a]),Ab=mixLab(st[b2]),k=Math.abs(i-a)/Math.abs(a-b2);
   t=Aa.map((v,j)=>v+(v-Ab[j])*k);t[0]=Math.max(4,Math.min(97,t[0]))}
- todo.push([x,t])});
+ todo.push([x,lightCast(t,BL.b.lab[0])])});
 todo.forEach(([x,t])=>{const q=near(t);if(q){x.p=q;used.add(q);if(!x.sp)x.sp=q}x.t=t});BL.s=st.filter(x=>x.p)}
 const mixLab=x=>{if(x.base||!x.m)return x.p.lab;const[r0,r1]=MXR[x.m],b=BL.b.lab;return x.p.lab.map((v,i)=>(v*r0+b[i]*r1)/(r0+r1))};
 const mixHex=x=>x.base||!x.m?x.p.h:labHex(mixLab(x));
@@ -265,7 +273,7 @@ const w=292/st.length,ch=p=>`<span class="chip"><i style="background:${p.h}"></i
 if(BL.wait){el.innerHTML=`<b>First paint:</b> <div class="chips">${ch(b)}</div><p class="s bwait"><b>Now tap a second paint</b> on the wheel or in the Neutrals. The blend fills in the steps between your two paints and carries on a little past each end.</p>`;return}
 el.innerHTML=`<b>Your blend between:</b> <div class="chips">${ch(b)}${BL.b2&&st.some(x=>x.p===BL.b2)?ch(BL.b2):''}</div>
 <p class="s">The steps between your two paints, and one past each end, are the nearest real paints${ONLY_MINE?' from your collection':', with paints you own first'}. Tap a swatch, then any paint on the wheel or in the neutrals, to swap it in. Steps marked Auto then recalculate to blend smoothly around your picks. 📌 pins or unpins a step, ↑ ↓ reorder, × removes. Tap a paint on the wheel with no step chosen to start a new blend.</p>
-${add(0,'+ Add a step on the shadow side')}<div class="nrows">${rows}</div>${add(st.length,'+ Add a step on the light side')}
+${add(0,'+ Add a step on the shadow side')}<div class="nrows">${rows}</div>${add(st.length,'+ Add a step on the light side')}${lightNote()}
 <svg class="blade" viewBox="0 0 300 96" role="img" aria-label="Blend preview"><defs><linearGradient id="bp" x1="0" x2="1">${st.map((x,i)=>`<stop offset="${(i/Math.max(1,st.length-1)).toFixed(3)}" stop-color="${mixHex(x)}"/>`).join('')}</linearGradient></defs>${st.map((x,i)=>`<rect x="${(4+i*w).toFixed(1)}" y="6" width="${w.toFixed(1)}" height="40" fill="${mixHex(x)}"/>`).join('')}<rect x="4" y="6" width="292" height="40" rx="6" fill="none" stroke="#1b1b1b" stroke-width="3"/><rect x="4" y="54" width="292" height="36" rx="18" fill="url(#bp)" stroke="#1b1b1b" stroke-width="3"/></svg>
 <p class="s">Top: each step as painted. Bottom: how they blend. Mixed colours and swatches are estimates, so test the blend on the model.</p>
 <div class="row"><button class="btn" type="button" id="blTut">Save as recipe</button><button class="btn" type="button" id="blReset" title="Go back to just your two paints with fresh steps between and around them">Reset steps</button><button class="btn" type="button" id="blNew">Pick two new paints</button></div>`;
@@ -279,11 +287,11 @@ document.getElementById('blReset').onclick=()=>{BL.b2?blendTwo(b,BL.b2):blendSee
 document.getElementById('blNew').onclick=()=>{BL=null;sel=null;NB=null;ACT=null;draw()};
 // Recipe order: the base first, then the shadow side working outward from it, then the light side.
 document.getElementById('blTut').onclick=()=>{const sh=st.slice(0,i0).reverse(),li=st.slice(i0+1),mx=x=>x.m?[{k:x.p.k,parts:MXR[x.m][0]},{k:b.k,parts:MXR[x.m][1]}]:[{k:x.p.k,parts:1}];
- NMM_DRAFT={kind:'recipe',title:'Blend: '+b.n.trim(),summary:'Custom blend built on the Painters Desk wheel.',
+ NMM_DRAFT={kind:'recipe',title:'Blend: '+b.n.trim(),summary:'Custom blend built on the Painters Desk wheel.'+lightSum(),
  steps:[{title:'Base',text:'Cover the whole area.',image:'',mix:[{k:b.k,parts:1}]}].concat(sh.map((x,k)=>({title:'Shadow '+(k+1),text:k?'Thinner, into the deepest recesses inside the last.':'Thinned, into the recesses and blended out toward the base.',image:'',mix:mx(x)})),li.map((x,k)=>({title:'Highlight '+(k+1),text:k?'Over a smaller area inside the last, on the highest points.':'On the raised areas, blended back into the base.',image:'',mix:mx(x)})))};location.hash='#/new'}}
 
-try{const o=JSON.parse(localStorage.getItem('pd-nmm'));if(o){MODE=o.m==='nmm'||o.m==='mix'?o.m:'col';NMO.n=o.n===5?5:7;NMO.t=!!o.t;NMO.q=TQ[o.q]?o.q:'nmm';NMO.v=typeof o.v==='string'?{nmm:o.v}:o.v&&typeof o.v==='object'?o.v:{}}}catch(e){}
-const nmmTargets=b=>TQN().targets(b);
+try{const o=JSON.parse(localStorage.getItem('pd-nmm'));if(o){MODE=o.m==='nmm'||o.m==='mix'?o.m:'col';NMO.n=o.n===5?5:7;NMO.t=!!o.t;NMO.q=TQ[o.q]?o.q:'nmm';NMO.l=LIGHT[o.l]?o.l:'';NMO.v=typeof o.v==='string'?{nmm:o.v}:o.v&&typeof o.v==='object'?o.v:{}}}catch(e){}
+const nmmTargets=b=>TQN().targets(b).map(x=>x.base||x.tint||x.u?x:{...x,t:lightCast(x.t,b.lab[0])});
 function nmmRamp(b){const pool=P.filter(p=>p.on&&nmmOK(p)&&(!ONLY_MINE||own(p))),used=new Set(),ok=nmmOK(b)&&(!ONLY_MINE||own(b));
 const w=(a,c)=>Math.hypot(1.6*(a[0]-c[0]),a[1]-c[1],a[2]-c[2]),d76=(a,c)=>Math.hypot(a[0]-c[0],a[1]-c[1],a[2]-c[2]);
 if(ok)used.add(b);
@@ -379,14 +387,15 @@ const [qc,ql]=x.pick?['pick','Your pick']:q(x.d);
 return`<div class="nrow${x.base?' nbase':''}"><div class="nrole">${role}</div><span class="nsw" style="background:${x.p.h}" title="Paint"><i style="background:${labHex(x.t)}" title="Ramp target"></i></span><div class="nnm"><b>${star(x.p)}${esc(x.p.n)}</b><span>${esc(GL[x.p.g])}${x.p.c?' · '+esc(x.p.c):''}</span>${wt(x)}</div><span class="nq ${qc}" title="${x.pick?'':'ΔE '+x.d.toFixed(1)+' from the ramp target'}">${ql}</span>${x.alt?`<button type="button" class="nsk" data-sk="${i}" title="Try the next nearest paint" aria-label="Swap ${esc(x.r)} paint">↻</button>`:'<span></span>'}</div>`}).join('');
 el.innerHTML=`<b>${esc(T.full)} ramp from:</b> <div class="chips"><span class="chip"><i style="background:${b.h}"></i>${star(b)}${esc(b.n)} <span style="color:var(--mut)">${esc(b.c)}</span></span></div>`+
 (metal?'<p class="s">That\'s a metallic or effect paint, so the base uses the nearest opaque paint instead.</p>':'')+
-`<div class="nrows">${rows}</div><div id="nPrev">${rampPrev(R,T)}</div>
+`<div class="nrows">${rows}</div>${lightNote()}<div id="nPrev">${rampPrev(R,T)}</div>
 <p class="s">Small dot = the colour the ramp asks for; big dot = the nearest of your ticked paints (${ONLY_MINE?'from your collection only':'tick more ranges for closer matches'}). ${MQ_TXT}. ↻ swaps a step for the next nearest paint.${T.glaze?' 1:4 💧 = one part paint to four parts water; thinner glazes need more coats.':''} Swatches are estimates, so check the ramp on the model.</p>
 <div class="row"><button class="btn" type="button" id="nmmTut">Save as recipe</button></div>`;
 el.querySelector('#nPrev').onclick=e=>{const k=e.target.closest('[data-nv]');if(!k)return;NMO.v[NMO.q]=k.dataset.nv;nmmSave();e.currentTarget.innerHTML=rampPrev(R,T)};
 el.querySelectorAll('[data-sk]').forEach(e=>e.onclick=()=>{const i=+e.dataset.sk;nmmSkip[i]=(nmmSkip[i]||0)+1;draw()});
-document.getElementById('nmmTut').onclick=()=>{NMM_DRAFT={kind:'recipe',title:T.name+' '+b.n.trim(),summary:T.sum,
+document.getElementById('nmmTut').onclick=()=>{NMM_DRAFT={kind:'recipe',title:T.name+' '+b.n.trim(),summary:T.sum+lightSum(),
  steps:R.filter(x=>x.p).map(x=>({title:x.r,text:T.tip[x.r]||'',image:'',mix:[{k:x.p.k,parts:1}].concat(T.glaze&&x.w?[{k:'water',parts:x.w}]:[])}))};location.hash='#/new'}}
 function nmmUI(){try{schUI()}catch(e){}const n=MODE==='nmm',T=TQN(),ss=T.steps||['5','7'];[['mCol','col'],['mNmm','nmm'],['mMix','mix']].forEach(([id,m])=>{const e=document.getElementById(id);e.classList.toggle('pri',MODE===m);e.setAttribute('aria-pressed',MODE===m)});document.getElementById('nmmOpt').hidden=!n;
+document.getElementById('nLight').value=NMO.l;document.getElementById('nLightL').hidden=MODE==='col'||n&&!!T.nolight;
 document.getElementById('nTech').value=NMO.q;const o=document.getElementById('nSteps').options;o[0].textContent=ss[0];o[1].textContent=ss[1];
 document.getElementById('nSteps').value=String(NMO.n);document.getElementById('nTint').checked=NMO.t;document.getElementById('nTintL').hidden=!T.tint;document.getElementById('nTintT').textContent=T.tint;
 const gl=document.getElementById('nGuide'),gs=TQ_GUIDE[NMO.q];gl.hidden=!gs;if(gs){gl.href='guides/'+gs;gl.textContent=T.name+' guide →'}}
@@ -395,6 +404,8 @@ document.getElementById('nTech').innerHTML=TQK.map(k=>`<option value="${k}">${TQ
 document.getElementById('mCol').onclick=()=>setMode('col');document.getElementById('mNmm').onclick=()=>setMode('nmm');document.getElementById('mMix').onclick=()=>setMode('mix');
 document.getElementById('nTech').onchange=e=>{NMO.q=TQ[e.target.value]?e.target.value:'nmm';nmmSkip=[];nmmSave();nmmUI();draw()};
 document.getElementById('nSteps').onchange=e=>{NMO.n=+e.target.value;nmmSkip=[];nmmSave();draw()};
+document.getElementById('nLight').innerHTML=Object.entries(LIGHT).map(([k,l])=>`<option value="${k}">${l.name}</option>`).join('');
+document.getElementById('nLight').onchange=e=>{NMO.l=e.target.value;nmmSkip=[];nmmSave();draw()};
 document.getElementById('nTint').onchange=e=>{NMO.t=e.target.checked;nmmSkip=[];nmmSave();draw()};
 nmmUI();
 // Centre disc: two shade-matched ramps laid along the complement→selected axis. The complements are one ramp and the selected paint plus its
