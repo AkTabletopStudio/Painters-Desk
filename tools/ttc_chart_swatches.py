@@ -8,7 +8,7 @@ Each chart is a 6 x 10 grid of flat colour circles with a role badge in the midd
 circles found on the white page (columns and rows clustered, so a white circle that is not found still gets a centre),
 and each colour is the most common colour in a ring around the badge. Names were read off the charts by eye.
 Metallics, washes, glazes and varnishes are drawn as shaded spheres, so they are reported but never applied.
-Most site swatches already came from these charts (median dE 1.9), so --apply only changes those more than 5 dE off.
+--apply sets every flat-circle paint from its chart, so the whole range has one source (owner 2026-12-30).
 Swatches are estimates.
 """
 import re, sys
@@ -118,7 +118,7 @@ def main(paths, apply=False):
         name, h, shaded = chart[key(p[0])]
         seen.add(key(p[0]))
         print('|'.join((g, p[0], p[2].lower(), h, str(de(p[2].lower(), h)))) + (' (report only)' if shaded else ''))
-        if apply and not shaded and de(p[2].lower(), h) > 5:
+        if apply and not shaded and p[2].lower() != h:
             p[2] = h
             lines[i] = '|'.join(p)
             n += 1

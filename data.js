@@ -1211,101 +1211,101 @@ Russian Blue|AK17078|#435f6b
 Desert Sand|AK17079|#86633f
 #H
 Demon Red||#d31217
-Centurion Red||#e83234
-Evil Eye Red||#c26051
-Inferno Orange||#d14a31
-Orange Flare||#f17748
+Centurion Red||#e83032
+Evil Eye Red||#c25e4f
+Inferno Orange||#d04933
+Orange Flare||#eb7140
 Yellow Flame||#f8af2c
-Ambush Yellow||#e5cc77
-Twin Suns Yellow||#e6e8ae
-Kobold Grey||#858b75
+Ambush Yellow||#e4cc74
+Twin Suns Yellow||#e5e8af
+Kobold Grey||#868b75
 Green Beret||#abab87
 Pestilence Green||#d5e197
-Troll Snot Green||#9dc577
+Troll Snot Green||#9cc576
 Ethereal Green||#56802e
-Legion Green||#296c67
-Ghoul Green||#53be96
-Mythic Turquoise||#589d9c
-Ray Gun Glow||#47b1c4
-Seafarer Blue||#489cc9
-Leviathan Blue||#3f7bc0
-Celestial Blue||#6592be
+Legion Green||#276c67
+Ghoul Green||#53bd97
+Mythic Turquoise||#589e9c
+Ray Gun Glow||#47b0c3
+Seafarer Blue||#459cc9
+Leviathan Blue||#3b7cc0
+Celestial Blue||#6992c0
 Frost Blue||#79979f
-Gravestone Blue||#768997
-Decadent Purple||#c2bfd7
-Runic Purple||#9689b0
-Spectral Purple||#995a9b
-Glistening Gums||#935c7a
-Neo Pink||#f1bbd6
+Gravestone Blue||#7b8996
+Decadent Purple||#c2bed5
+Runic Purple||#9c8db4
+Spectral Purple||#9b5a9c
+Glistening Gums||#99587a
+Neo Pink||#f3bdd7
 #N
-Sanguine Scarlet||#97191d
-Emperor Red||#a03042
-Asmodeus Red||#8f4849
-Apocalypse Sky||#e74e42
+Sanguine Scarlet||#971714
+Emperor Red||#9f3041
+Asmodeus Red||#8e4848
+Apocalypse Sky||#e54d40
 Fanatic Orange||#da4a2f
 Skulker Yellow||#f59e00
-Flak Gun Yellow||#c7ab5b
+Flak Gun Yellow||#c6ab5c
 Sun Bleach Yellow||#f5e752
 Ranger Cloak||#7d8451
 Gung-Ho Green||#a8a264
-Zombie Rot||#b3b87b
-Goblinoid Green||#8cb86b
-Emerald Green||#385b44
-Traitor Green||#2f5450
-Jade Green||#317867
-Antiquity Green||#337f7c
-Cursed Blue||#449bb4
-Relic Blue||#257fbe
-Witching Hour Blue||#3665b0
-Elysium Blue||#547caa
-Shadow Blue||#50636a
-Wolf Grey||#5f7687
-Enticing Purple||#827b8b
-Sorcerer's Cloak||#765e91
-Enchantress Purple||#5c3765
-Sword Hilt Burgundy||#6e3e4c
-Hot Pink||#e483a8
+Zombie Rot||#b3b77a
+Goblinoid Green||#89b86a
+Emerald Green||#3c5c44
+Traitor Green||#2c534e
+Jade Green||#2f7968
+Antiquity Green||#307f7c
+Cursed Blue||#4299b4
+Relic Blue||#237fbe
+Witching Hour Blue||#326ab4
+Elysium Blue||#5179ac
+Shadow Blue||#50646d
+Wolf Grey||#637687
+Enticing Purple||#827b8d
+Sorcerer's Cloak||#79588d
+Enchantress Purple||#5b3765
+Sword Hilt Burgundy||#773d4b
+Hot Pink||#e284a6
 #O
-Berserker Red||#481112
-Amphora Red||#4a2027
-Dread Red||#704040
-Red Rage||#6a352b
+Berserker Red||#4d1a16
+Amphora Red||#481f25
+Dread Red||#6f3f3f
+Red Rage||#6a342a
 Rust Orange||#ba4d38
 Dark Sun Yellow||#c48639
-Panzer Yellow||#a68e44
-Serpent Eye Yellow||#f5d310
+Panzer Yellow||#a68f43
+Serpent Eye Yellow||#f5d30f
 Field Grey||#6d725e
-Fury Green||#6e6b4f
-Contagion Green||#8d9f80
-Orc Hide||#7b9c6b
-Wyvern Green||#394840
-War Master Green||#384143
-Hydra Green||#364c4e
-Oxidation Green||#34454d
-Sentient Turquoise||#3b82a5
-Eldar Robe||#1e5ba4
-Abyss Blue||#3a4a66
-Marine Blue||#424f71
+Fury Green||#6c6b4c
+Contagion Green||#8e9f7f
+Orc Hide||#7b9b69
+Wyvern Green||#404a42
+War Master Green||#394143
+Hydra Green||#344c4e
+Oxidation Green||#33444c
+Sentient Turquoise||#3a84a1
+Eldar Robe||#1e5aa3
+Abyss Blue||#334b67
+Marine Blue||#44496f
 Faust Blue||#48525c
-Cold Corpse Blue||#4c545b
+Cold Corpse Blue||#51565c
 Incubus Purple||#6b6b6d
-Amethyst Rayne||#50456d
-Von Evile Purple||#23112e
-Royal Cloak||#524149
-Perisher Pink||#ba636a
+Amethyst Rayne||#524269
+Von Evile Purple||#220f2b
+Royal Cloak||#5c4349
+Perisher Pink||#ba6369
 #J
 Hellspawn Red||#be3a2e
 Craven Yellow||#ecec6a
-Gigawatt Blue||#68bbea
+Gigawatt Blue||#57b7e9
 Flaming Forge Orange||#eaa645
-Talisman Green||#7dc044
+Talisman Green||#7ac043
 Amulet Purple||#beacd2
-Cyber Pink||#c64f8b
-Elixir Green||#7ec992
-Solar Flare||#f28222
+Cyber Pink||#c74c8b
+Elixir Green||#7cc78f
+Solar Flare||#f18020
 Ion Blue||#b6d8da
-Septic Green||#aeb437
-Pale Skin||#ccad7d
+Septic Green||#adb339
+Pale Skin||#cbab7c
 #q
 Doom Metal||#68675e
 Dwarven Iron||#646761
@@ -1353,43 +1353,43 @@ Orange Glaze||#fea660
 Green Glaze||#d7ebcd
 Purple Glaze||#e2ccdc
 #O
-Doom Death Black||#373737
+Doom Death Black||#3d3936
 #N
 Death Reaper||#434142
 #H
-Dungeon Stone Grey||#5b5f62
+Dungeon Stone Grey||#5d5e60
 #O
-Wizard Grey||#686c6d
+Wizard Grey||#6d6b6c
 #N
-Carcharodon Grey||#919596
+Carcharodon Grey||#959597
 #H
-White Star||#f4f7f4
+White Star||#f9f9f9
 #O
-Ashen Grey||#58574c
+Ashen Grey||#4f5249
 #N
-Eidolon Grey||#5c5d4d
+Eidolon Grey||#535548
 #H
-Rodent Grey||#7b7b69
+Rodent Grey||#707264
 #O
-Griffon Claw||#998d83
+Griffon Claw||#9e9085
 #N
-Ivory Tusk||#ccc2ba
+Ivory Tusk||#d2c8bf
 #H
-Trooper White||#ebe8dc
+Trooper White||#edebdf
 #O
-Dragon Fang||#998364
+Dragon Fang||#9e8461
 #N
-Skeleton Legion||#ac9770
+Skeleton Legion||#af966d
 #H
-Vampire Fang||#c7b397
+Vampire Fang||#ccb99b
 #O
 Dust Bowl||#7d634a
 #N
-Sandstone||#897b6a
+Sandstone||#927b69
 #H
-Temple Stone||#9f8d7a
+Temple Stone||#a39179
 #O
-Noble Steed Brown||#77553a
+Noble Steed Brown||#765439
 #N
 Dry Rust Brown||#ba7740
 #H
@@ -1399,25 +1399,25 @@ Gyzmo Fur||#d28a50
 #N
 Manticore Ochre||#d69845
 #H
-Cerberus Brown||#e6b455
+Cerberus Brown||#e0ae59
 #O
-Cuirass Leather||#4c3f38
+Cuirass Leather||#51433a
 #N
 Boar Hide||#734538
 #H
 Fur Cloak||#92534e
 #O
-Scorched Earth||#514d4a
+Scorched Earth||#5a4c49
 #N
-Ancient Forest||#695b52
+Ancient Forest||#725b53
 #H
-Wasteland Brown||#7d6a5f
+Wasteland Brown||#866c5d
 #O
 Scabbard Brown||#7c5d48
 #N
-Boot Strap Brown||#8e694f
+Boot Strap Brown||#836044
 #H
-Vambrace Brown||#9e7760
+Vambrace Brown||#9b765c
 #O
 Druid Flesh||#543e33
 #N
@@ -1427,13 +1427,13 @@ Bard Skin||#956f62
 #O
 Barbarian Brawn||#8f5f55
 #N
-Dwarven Skin||#a97a66
+Dwarven Skin||#b07d62
 #H
-Elven Skin||#bf9475
+Elven Skin||#c49875
 #O
 Argonaut Skin||#a78f6d
 #N
-Kronos Flesh||#caa474
+Kronos Flesh||#c09b6f
 #H
 Ares Flesh||#dfc288
 #V
