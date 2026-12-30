@@ -1,116 +1,116 @@
 // Paint data and cross-brand matches for The Painters Desk (generated). Do not edit by hand.
 const RAW=`#M
-Mahogany|009|#4a2f2b
-Dark Burgundy|S15|#5a1f2a
-Dark Crimson|S19|#6b1420
-Black Red|AMP-004|#3e1816
-Burnt Red|008|#7a2418
-Burgundy|069|#6a2332
-Red Oxide|S37|#9a2b22
-Bold Pyrrole Red|003|#c8202a
-Orange Red|S31|#e0392c
-Burnt Sienna|059|#8b3a22
-Orange Oxide|S38|#8b462c
-Burnt Orange|037|#913c2b
-Red Orange|AMP-017|#e0481f
-NOVA Orange|S49|#f2701c
-Orange|007|#ee7a1a
-Orange Yellow|AMP-007|#f0a41c
-Yellow Ochre|038|#d19a2e
-Bright Yellow Ochre|S29|#d8a85a
-Warm Yellow|072|#f2b81c
-Golden Yellow|006|#f4bf1e
-Bismuth Yellow|S36|#f7d21f
-Pale Yellow|060|#f9e7a8
-Bright Pale Yellow|S30|#fbf0b8
-Black Green|057|#2a3a30
-Dark Camo Green|036|#3b4a3a
-Camo Green|020|#5a6a3e
-Dark Yellow Green|S06|#4a5426
-Yellow Green|065|#657132
-Green|004|#1f7a3a
-Bright Green|S33|#2fa04a
-Bright Yellow Green|039|#8fb82e
-Bright Pale Green|058|#b8d9b0
-Faded Green|066|#8fae8e
-Bright Green Blue|AMP-009|#8fc0b0
-Green Oxide|S16|#2f7a6a
-Dark Emerald|S20|#1d4a4a
-Dark Jade|S01|#14504c
-Jade|021|#014a58
-Bright Jade|067|#2f9e8a
-Dark Turquoise|S34|#1b6e84
-Turquoise|054|#1aa0b8
-Dark Sea Ben|S13|#0f2e3a
-Payne’s Grey|S02|#3a4658
-Blue Black|056|#1f2a3a
-Dark Navy Blue|AMP-005|#1c1f3e
-Dark Blue|034|#1f2f7a
-Dark Grey Blue|014|#263754
-Ultramarine|S35|#3a52b0
-Blue|005|#1f5fb0
-Sky Blue|012|#4a90d0
-Faded Ultramarine|013|#7a90c8
-Grey Blue|055|#7a94b0
-White Blue|S04|#b8e0ee
-Dark Purple|035|#2c2552
-Dark Plum|S11|#4a1f3a
-Royal Purple|S03|#5a2f86
-Purple|010|#986999
-Plum|070|#8a4a88
-Faded Plum|063|#b089b0
-Dark Magenta|S10|#d74d5c
-Dark Hot Pink|S32|#c42060
-Magenta|011|#d04a8a
-Pink|071|#ee90b0
-Pale Pink|043|#f4c8cc
-Dark Flesh|068|#6a3a2e
-Burnt Umber|AMP-018|#b4755c
-Shadow Flesh|042|#b0705a
-Advanced Flesh Tone|S17|#d9a08a
-Beige Red|S05|#a8685a
-Bright Shadow Flesh|S41|#e8906a
-Peach Flesh|AMP-008|#f0b08a
-Tan Flesh|024|#b87a5a
-Dark Warm Flesh|S08|#f8b467
-Warm Flesh|073|#f4d0a6
-Olive Flesh|041|#ddc9ac
-Black Brown|040|#2a1e1a
-Petroleum Brown|S14|#9a6932
-Dark Umber|019|#4a3028
-Dark Golden Brown|062|#5e4118
-Warm Brown|S09|#8a5a2e
-Light Umber|018|#5f392c
-Drab Brown|S40|#5e4e3e
-Dark Green Brown|S25|#4a4026
-Dark Orange Brown|S26|#7a4a22
-Green Brown|AMP-020|#6a5a30
-Caramel Brown|S28|#947351
-Orange Brown|S27|#9a5a22
-Golden Brown|017|#dca027
-Khaki|061|#b8a878
-Bone|S23|#c8c0aa
-Dark Ivory|S07|#cecdc0
-Ivory|023|#e6dcc0
-Bright Ivory|022|#f6efd8
-Dark Neutral Grey|044|#3a3a3c
-Dark Warm Grey|016|#4a4543
-Brown Grey|S22|#6a625a
-Slate Grey|AMP-013|#5a6268
-Warm Grey|074|#75726e
-Neutral Grey|075|#4b525a
-Grey Green|AMP-022|#7a8478
-Cool Grey|AMP-002|#9aa4aa
-Red Grey|S12|#8a6a68
-Beige Grey|AMP-006|#b0a698
-Bright Brown Grey|AMP-021|#9a8a80
-Bright Warm Grey|015|#aeaa9c
-Bright Neutral Grey|045|#c0c0bc
-Heavy Warm White|S18|#f6e8d0
-Bold Titanium White|001|#fafafa
+Mahogany|009|#503c3b
+Dark Burgundy|S15|#351d1d
+Dark Crimson|S19|#441615
+Black Red|AMP-004|#632e28
+Burnt Red|008|#813537
+Burgundy|069|#76303b
+Red Oxide|S37|#863532
+Bold Pyrrole Red|003|#d12032
+Orange Red|S31|#e73541
+Burnt Sienna|059|#753325
+Orange Oxide|S38|#804d32
+Burnt Orange|037|#9d463c
+Red Orange|AMP-017|#ee4524
+NOVA Orange|S49|#f4712b
+Orange|007|#f4792b
+Orange Yellow|AMP-007|#f69b28
+Yellow Ochre|038|#d09c49
+Bright Yellow Ochre|S29|#dea65c
+Warm Yellow|072|#fec110
+Golden Yellow|006|#fcd806
+Bismuth Yellow|S36|#f9da66
+Pale Yellow|060|#fdf2b2
+Bright Pale Yellow|S30|#fefacd
+Black Green|057|#38423a
+Dark Camo Green|036|#505348
+Camo Green|020|#51604b
+Dark Yellow Green|S06|#55593e
+Yellow Green|065|#6e7846
+Green|004|#08834a
+Bright Green|S33|#1ba361
+Bright Yellow Green|039|#98bd3e
+Bright Pale Green|058|#bcdece
+Faded Green|066|#99a891
+Bright Green Blue|AMP-009|#95a6a0
+Green Oxide|S16|#0d6d61
+Dark Emerald|S20|#18494e
+Dark Jade|S01|#2c454c
+Jade|021|#0c6263
+Bright Jade|067|#3aa08b
+Dark Turquoise|S34|#0e7e96
+Turquoise|054|#15a2b4
+Dark Sea Ben|S13|#092636
+Payne’s Grey|S02|#343a52
+Blue Black|056|#40474f
+Dark Navy Blue|AMP-005|#24243e
+Dark Blue|034|#131f47
+Dark Grey Blue|014|#153b60
+Ultramarine|S35|#3b5fad
+Blue|005|#165fae
+Sky Blue|012|#2ca0db
+Faded Ultramarine|013|#6389c7
+Grey Blue|055|#7fa2c0
+White Blue|S04|#c5e8ee
+Dark Purple|035|#241c4b
+Dark Plum|S11|#43222d
+Royal Purple|S03|#533662
+Purple|010|#7f4f7f
+Plum|070|#8c508e
+Faded Plum|063|#a18cb7
+Dark Magenta|S10|#821431
+Dark Hot Pink|S32|#c42c5b
+Magenta|011|#bf4a74
+Pink|071|#f2a0ae
+Pale Pink|043|#fad8d6
+Dark Flesh|068|#633d3a
+Burnt Umber|AMP-018|#804b39
+Shadow Flesh|042|#a0615a
+Advanced Flesh Tone|S17|#9b6655
+Beige Red|S05|#b0837d
+Bright Shadow Flesh|S41|#f89a7e
+Peach Flesh|AMP-008|#f6b88f
+Tan Flesh|024|#e0b5a5
+Dark Warm Flesh|S08|#e1af70
+Warm Flesh|073|#ffca84
+Olive Flesh|041|#c6b49e
+Black Brown|040|#494441
+Petroleum Brown|S14|#462917
+Dark Umber|019|#53413d
+Dark Golden Brown|062|#5f481c
+Warm Brown|S09|#894f41
+Light Umber|018|#70554a
+Drab Brown|S40|#4f3f28
+Dark Green Brown|S25|#403020
+Dark Orange Brown|S26|#61462b
+Green Brown|AMP-020|#8f6a4f
+Caramel Brown|S28|#81603f
+Orange Brown|S27|#8e5c27
+Golden Brown|017|#d7ae6e
+Khaki|061|#d3c69c
+Bone|S23|#a39990
+Dark Ivory|S07|#bcbaad
+Ivory|023|#e7dbcb
+Bright Ivory|022|#fbf9e2
+Dark Neutral Grey|044|#42454a
+Dark Warm Grey|016|#4d4e52
+Brown Grey|S22|#53524e
+Slate Grey|AMP-013|#46464e
+Warm Grey|074|#62676a
+Neutral Grey|075|#5a5e67
+Grey Green|AMP-022|#665d54
+Cool Grey|AMP-002|#808485
+Red Grey|S12|#725e60
+Beige Grey|AMP-006|#a1795f
+Bright Brown Grey|AMP-021|#8d796e
+Bright Warm Grey|015|#aeb5a5
+Bright Neutral Grey|045|#dbd9da
+Heavy Warm White|S18|#ffdfae
+Bold Titanium White|001|#ffffff
 Heavy Titanium White|S21|#ffffff
-Satin Black|S39|#1a1a1a
-Coal Black|002|#111111
+Satin Black|S39|#121013
+Coal Black|002|#252525
 #W
 Payne’s Grey Wash|AMP-024|#2e3846
 Petroleum Brown Wash|AMP-012|#3a2a1a
@@ -120,12 +120,12 @@ Brown Wash|201|#4a2e1c
 Flesh Wash|202|#a0603f
 Magenta Wash|AMP-011|#b01860
 #F
-Fluorescent Purple|F05|#a020a0
-Fluorescent Orange|F02|#ff5a1a
-Fluorescent Red|F01|#f02a2a
-Fluorescent Yellow|F03|#f5e51a
-Fluorescent Pink|F06|#ff2a8a
-Fluorescent Green|F04|#2ac040
+Fluorescent Purple|F05|#a42388
+Fluorescent Orange|F02|#ef4d27
+Fluorescent Red|F01|#ee3638
+Fluorescent Yellow|F03|#f1de28
+Fluorescent Pink|F06|#ef307d
+Fluorescent Green|F04|#3eb64a
 #T
 Transparent Blue|046|#2a4fa8
 Transparent Red|047|#b01a24
@@ -150,28 +150,28 @@ Steel|AMP-010|#8a9096
 Dark Bronze|S24|#6a4a2e
 Magnesium|S42|#9a9a98
 #E
-Titanium White|E001|#fbfbfb
-Carbon Black|E002|#141414
-Pyrrole Red|E003|#d42424
-Permanent Green Light|E004|#2a9a3a
-Prussian Blue|E005|#1a2a5a
-Pyrrole Orange|E006|#e8501c
-Burnt Umber|E007|#4a3022
-Dioxazine Violet|E008|#3a1a5a
-Sap Green|E009|#2f5a24
-Burnt Sienna|E010|#8a3a1e
-Nickel Azo Yellow|E011|#c89a2a
-Sepia|E012|#3a2616
-Payne’s Grey|E013|#2e3a4e
-Primary Cyan|E014|#1a6ab0
-Primary Magenta|E015|#b01a5a
-Primary Yellow|E016|#f5d018
-Chrome Oxide Green|E017|#3a6a3a
-Red Oxide Tint|E018|#c88a78
-Phthalo Turquoise Light|E019|#4a8aa0
-Quinacridone Magenta|E020|#9a1a6a
-Arylide Yellow Deep|E021|#f0b818
-Alizarin Crimson Hue|E022|#8a1a2e
+Titanium White|E001|#ffffff
+Carbon Black|E002|#252525
+Pyrrole Red|E003|#ef3a33
+Permanent Green Light|E004|#088448
+Prussian Blue|E005|#262567
+Pyrrole Orange|E006|#f14e23
+Burnt Umber|E007|#4a3228
+Dioxazine Violet|E008|#3b1a51
+Sap Green|E009|#08472c
+Burnt Sienna|E010|#7c3523
+Nickel Azo Yellow|E011|#a66932
+Sepia|E012|#3e2a12
+Payne’s Grey|E013|#232c3b
+Primary Cyan|E014|#323d99
+Primary Magenta|E015|#c1213b
+Primary Yellow|E016|#fdc113
+Chrome Oxide Green|E017|#5b9445
+Red Oxide Tint|E018|#d5a688
+Phthalo Turquoise Light|E019|#5d90a1
+Quinacridone Magenta|E020|#a0296d
+Arylide Yellow Deep|E021|#ffbd11
+Alizarin Crimson Hue|E022|#953738
 #1
 Blue|500|#1f5fc0
 Royal Purple|501|#5a2a8a
@@ -183,7 +183,7 @@ Shadow Flesh|506|#d0806a
 Graphite Green|507|#3a4a44
 Graphite Grey|508|#4a4a4e
 Dark Green Brown|509|#3a3418
-Warm Brown|510|#52362b
+Warm Brown|510|#572911
 Orange|511|#e8601a
 Rust|512|#a8441a
 Scarlet Red|513|#c81e24
@@ -1210,102 +1210,102 @@ Russian Uniform|AK17077|#616460
 Russian Blue|AK17078|#435f6b
 Desert Sand|AK17079|#86633f
 #H
-Demon Red||#db2026
-Centurion Red||#e83234
-Evil Eye Red||#c26051
-Inferno Orange||#d14a31
-Orange Flare||#f17748
-Yellow Flame||#fcaf3c
-Ambush Yellow||#e5cc77
-Twin Suns Yellow||#e6e8ae
-Kobold Grey||#858b75
-Green Beret||#685b33
+Demon Red||#d31217
+Centurion Red||#e83032
+Evil Eye Red||#c25e4f
+Inferno Orange||#d04933
+Orange Flare||#eb7140
+Yellow Flame||#f8af2c
+Ambush Yellow||#e4cc74
+Twin Suns Yellow||#e5e8af
+Kobold Grey||#868b75
+Green Beret||#abab87
 Pestilence Green||#d5e197
-Troll Snot Green||#9dc577
-Ethereal Green||#55803b
-Legion Green||#296c67
-Ghoul Green||#53be96
-Mythic Turquoise||#589d9c
-Ray Gun Glow||#47b1c4
-Seafarer Blue||#489cc9
-Leviathan Blue||#3f7bc0
-Celestial Blue||#6592be
+Troll Snot Green||#9cc576
+Ethereal Green||#56802e
+Legion Green||#276c67
+Ghoul Green||#53bd97
+Mythic Turquoise||#589e9c
+Ray Gun Glow||#47b0c3
+Seafarer Blue||#459cc9
+Leviathan Blue||#3b7cc0
+Celestial Blue||#6992c0
 Frost Blue||#79979f
-Gravestone Blue||#768997
-Decadent Purple||#c2bfd7
-Runic Purple||#9689b0
-Spectral Purple||#995a9b
-Glistening Gums||#935c7a
-Neo Pink||#f1bbd6
+Gravestone Blue||#7b8996
+Decadent Purple||#c2bed5
+Runic Purple||#9c8db4
+Spectral Purple||#9b5a9c
+Glistening Gums||#99587a
+Neo Pink||#f3bdd7
 #N
-Sanguine Scarlet||#97191d
-Emperor Red||#a03042
-Asmodeus Red||#8f4849
-Apocalypse Sky||#e74e42
-Fanatic Orange||#dd543c
-Skulker Yellow||#f9a023
-Flak Gun Yellow||#c7ab5b
-Sun Bleach Yellow||#dfc35e
-Ranger Cloak||#575850
-Gung-Ho Green||#433e20
-Zombie Rot||#b3b87b
-Goblinoid Green||#8cb86b
-Emerald Green||#385b44
-Traitor Green||#2f5450
-Jade Green||#317867
-Antiquity Green||#337f7c
-Cursed Blue||#449bb4
-Relic Blue||#257fbe
-Witching Hour Blue||#3665b0
-Elysium Blue||#547caa
-Shadow Blue||#50636a
-Wolf Grey||#5f7687
-Enticing Purple||#827b8b
-Sorcerer's Cloak||#765e91
-Enchantress Purple||#5c3765
-Sword Hilt Burgundy||#6e3e4c
-Hot Pink||#e483a8
+Sanguine Scarlet||#971714
+Emperor Red||#9f3041
+Asmodeus Red||#8e4848
+Apocalypse Sky||#e54d40
+Fanatic Orange||#da4a2f
+Skulker Yellow||#f59e00
+Flak Gun Yellow||#c6ab5c
+Sun Bleach Yellow||#f5e752
+Ranger Cloak||#7d8451
+Gung-Ho Green||#a8a264
+Zombie Rot||#b3b77a
+Goblinoid Green||#89b86a
+Emerald Green||#3c5c44
+Traitor Green||#2c534e
+Jade Green||#2f7968
+Antiquity Green||#307f7c
+Cursed Blue||#4299b4
+Relic Blue||#237fbe
+Witching Hour Blue||#326ab4
+Elysium Blue||#5179ac
+Shadow Blue||#50646d
+Wolf Grey||#637687
+Enticing Purple||#827b8d
+Sorcerer's Cloak||#79588d
+Enchantress Purple||#5b3765
+Sword Hilt Burgundy||#773d4b
+Hot Pink||#e284a6
 #O
-Berserker Red||#481112
-Amphora Red||#4a2027
-Dread Red||#704040
-Red Rage||#6a352b
-Rust Orange||#b85441
-Dark Sun Yellow||#c08646
-Panzer Yellow||#a68e44
-Serpent Eye Yellow||#f5d310
-Field Grey||#414237
-Fury Green||#6e6b4f
-Contagion Green||#8d9f80
-Orc Hide||#7b9c6b
-Wyvern Green||#394840
-War Master Green||#384143
-Hydra Green||#364c4e
-Oxidation Green||#34454d
-Sentient Turquoise||#3b82a5
-Eldar Robe||#1e5ba4
-Abyss Blue||#3a4a66
-Marine Blue||#424f71
+Berserker Red||#4d1a16
+Amphora Red||#481f25
+Dread Red||#6f3f3f
+Red Rage||#6a342a
+Rust Orange||#ba4d38
+Dark Sun Yellow||#c48639
+Panzer Yellow||#a68f43
+Serpent Eye Yellow||#f5d30f
+Field Grey||#6d725e
+Fury Green||#6c6b4c
+Contagion Green||#8e9f7f
+Orc Hide||#7b9b69
+Wyvern Green||#404a42
+War Master Green||#394143
+Hydra Green||#344c4e
+Oxidation Green||#33444c
+Sentient Turquoise||#3a84a1
+Eldar Robe||#1e5aa3
+Abyss Blue||#334b67
+Marine Blue||#44496f
 Faust Blue||#48525c
-Cold Corpse Blue||#4c545b
+Cold Corpse Blue||#51565c
 Incubus Purple||#6b6b6d
-Amethyst Rayne||#50456d
-Von Evile Purple||#23112e
-Royal Cloak||#524149
-Perisher Pink||#ba636a
+Amethyst Rayne||#524269
+Von Evile Purple||#220f2b
+Royal Cloak||#5c4349
+Perisher Pink||#ba6369
 #J
-Hellspawn Red||#c23525
-Craven Yellow||#f3ef5e
-Gigawatt Blue||#68bbea
-Flaming Forge Orange||#e7832f
-Talisman Green||#7dc044
-Amulet Purple||#77688e
-Cyber Pink||#c64f8b
-Elixir Green||#7ec992
-Solar Flare||#f28222
+Hellspawn Red||#be3a2e
+Craven Yellow||#ecec6a
+Gigawatt Blue||#57b7e9
+Flaming Forge Orange||#eaa645
+Talisman Green||#7ac043
+Amulet Purple||#beacd2
+Cyber Pink||#c74c8b
+Elixir Green||#7cc78f
+Solar Flare||#f18020
 Ion Blue||#b6d8da
-Septic Green||#aeb437
-Pale Skin||#ccad7d
+Septic Green||#adb339
+Pale Skin||#cbab7c
 #q
 Doom Metal||#68675e
 Dwarven Iron||#646761
@@ -1353,89 +1353,89 @@ Orange Glaze||#fea660
 Green Glaze||#d7ebcd
 Purple Glaze||#e2ccdc
 #O
-Doom Death Black||#373737
+Doom Death Black||#3d3936
 #N
-Death Reaper||#505052
+Death Reaper||#434142
 #H
-Dungeon Stone Grey||#5b5f62
+Dungeon Stone Grey||#5d5e60
 #O
-Wizard Grey||#686c6d
+Wizard Grey||#6d6b6c
 #N
-Carcharodon Grey||#919596
+Carcharodon Grey||#959597
 #H
-White Star||#f4f7f4
+White Star||#f9f9f9
 #O
-Ashen Grey||#58574c
+Ashen Grey||#4f5249
 #N
-Eidolon Grey||#5c5d4d
+Eidolon Grey||#535548
 #H
-Rodent Grey||#7b7b69
+Rodent Grey||#707264
 #O
-Griffon Claw||#998d83
+Griffon Claw||#9e9085
 #N
-Ivory Tusk||#ccc2ba
+Ivory Tusk||#d2c8bf
 #H
-Trooper White||#ebe8dc
+Trooper White||#edebdf
 #O
-Dragon Fang||#998364
+Dragon Fang||#9e8461
 #N
-Skeleton Legion||#ac9770
+Skeleton Legion||#af966d
 #H
-Vampire Fang||#c7b397
+Vampire Fang||#ccb99b
 #O
-Dust Bowl||#756151
+Dust Bowl||#7d634a
 #N
-Sandstone||#897b6a
+Sandstone||#927b69
 #H
-Temple Stone||#9f8d7a
+Temple Stone||#a39179
 #O
-Noble Steed Brown||#77553a
+Noble Steed Brown||#765439
 #N
-Dry Rust Brown||#8d4122
+Dry Rust Brown||#ba7740
 #H
-Satyr Brown||#b6643d
+Satyr Brown||#d69658
 #O
-Gyzmo Fur||#8a6644
+Gyzmo Fur||#d28a50
 #N
-Manticore Ochre||#dd9d3e
+Manticore Ochre||#d69845
 #H
-Cerberus Brown||#e6b455
+Cerberus Brown||#e0ae59
 #O
-Cuirass Leather||#4c3f38
+Cuirass Leather||#51433a
 #N
-Boar Hide||#481315
+Boar Hide||#734538
 #H
-Fur Cloak||#8a5452
+Fur Cloak||#92534e
 #O
-Scorched Earth||#514d4a
+Scorched Earth||#5a4c49
 #N
-Ancient Forest||#695b52
+Ancient Forest||#725b53
 #H
-Wasteland Brown||#7d6a5f
+Wasteland Brown||#866c5d
 #O
-Scabbard Brown||#463023
+Scabbard Brown||#7c5d48
 #N
-Boot Strap Brown||#8e694f
+Boot Strap Brown||#836044
 #H
-Vambrace Brown||#9e7760
+Vambrace Brown||#9b765c
 #O
-Druid Flesh||#604535
+Druid Flesh||#543e33
 #N
-Paladin Flesh||#835f4d
+Paladin Flesh||#77574c
 #H
-Bard Skin||#a27866
+Bard Skin||#956f62
 #O
-Barbarian Brawn||#89635b
+Barbarian Brawn||#8f5f55
 #N
-Dwarven Skin||#a97a66
+Dwarven Skin||#b07d62
 #H
-Elven Skin||#bf9475
+Elven Skin||#c49875
 #O
-Argonaut Skin||#7f5e49
+Argonaut Skin||#a78f6d
 #N
-Kronos Flesh||#caa474
+Kronos Flesh||#c09b6f
 #H
-Ares Flesh||#bb8e68
+Ares Flesh||#dfc288
 #V
 Elf Skin Tone|72.004|#bc6e49
 Hot Orange|72.009|#e34020
@@ -2119,28 +2119,28 @@ English Grey|AK11020|#646861
 Basalt Grey|AK11021|#545c58
 Dark Grey|AK11022|#414542
 Lead Grey|AK11023|#3d433f
-Ash Grey|AK11024|#6c6d76
+Ash Grey|AK11024|#424239
 German Grey|AK11025|#30332d
 Tenebrous Grey|AK11026|#28271d
 Rubber Black|AK11027|#202015
 Smoke Black|AK11028|#22261e
 Black|AK11029|#020403
-Beige|AK11030|#f4d492
+Beige|AK11030|#e3b949
 Buff|AK11031|#c9a762
-Pale Sand|AK11032|#fdedcd
+Pale Sand|AK11032|#f0d782
 Dark Sand|AK11033|#e1b85e
 Medium Sand|AK11034|#c3953e
 Sand Yellow|AK11035|#e4b945
-Ice Yellow|AK11036|#fff3bf
-Pale Yellow|AK11038|#ffec9b
+Ice Yellow|AK11036|#fff08e
+Pale Yellow|AK11038|#fedd58
 Purulent Yellow|AK11039|#e7cf4a
-Sahara Yellow|AK11040|#f1b055
+Sahara Yellow|AK11040|#b1940f
 Golden Yellow|AK11041|#fbd14f
-Volcanic Yellow|AK11042|#ffc745
+Volcanic Yellow|AK11042|#f09215
 Dirty Yellow|AK11043|#eca630
 Yellow|AK11044|#f6d10e
-Radiant Yellow|AK11046|#ffe542
-Lemon Yellow|AK11047|#fffd80
+Radiant Yellow|AK11046|#ffd407
+Lemon Yellow|AK11047|#ffe21b
 Laser Yellow|AK11048|#eae84b
 Fluorescent Yellow|AK11049|#e8e73c
 Light Flesh|AK11050|#f5ece4
@@ -2153,8 +2153,8 @@ Dark Flesh|AK11056|#eca344
 Vampiric Flesh|AK11057|#c5b480
 Decomposed Flesh|AK11058|#af9c64
 Sickly Pink|AK11060|#f9ac8d
-Salmon|AK11061|#fec2b7
-Old Rose|AK11062|#d88f94
+Salmon|AK11061|#f5a175
+Old Rose|AK11062|#f3957d
 Brown Rose|AK11063|#d58366
 Beige Red|AK11064|#db915f
 Fluorescent Orange|AK11081|#f2612c
@@ -2177,35 +2177,35 @@ Burnt Red|AK11097|#4b2c22
 Black Red|AK11098|#3a211b
 Ocher Orange|AK11099|#f9a464
 Light Brown|AK11100|#cb8043
-Orange Brown|AK11101|#c37244
+Orange Brown|AK11101|#b1581d
 Tan Earth|AK11121|#735534
 Green Ochre|AK11122|#9c7d3e
-Japanese Brown|AK11123|#de9c4a
-Middle Stone|AK11124|#b39761
+Japanese Brown|AK11123|#966e1b
+Middle Stone|AK11124|#8a7029
 Grey-Brown|AK11125|#65543b
 Green-Brown|AK11126|#9d752c
 British Khaki|AK11127|#5d4820
 Luminous Green|AK11128|#c2d954
 Fluorescent Green|AK11129|#8fc740
-Pistachio|AK11130|#f8e64c
+Pistachio|AK11130|#dcd125
 Green-Grey|AK11132|#d5e0b8
-Dark Green-Grey|AK11133|#68807d
+Dark Green-Grey|AK11133|#3a4d3d
 Green Sky|AK11134|#80b086
 Faded Green|AK11135|#738571
 Frog Green|AK11136|#91bc3e
 Lime Green|AK11137|#7e9f3d
-Interior Yellow Green|AK11138|#f8da6a
+Interior Yellow Green|AK11138|#aca316
 Golden Olive|AK11139|#7ca629
-Mint Green|AK11143|#48cfb3
-Emerald|AK11144|#24b19e
-Lizard Green|AK11145|#53cd98
-Dark Green|AK11146|#38805d
-Olive Green|AK11147|#8b975b
-Medium Olive Green|AK11148|#869a72
+Mint Green|AK11143|#008d61
+Emerald|AK11144|#096242
+Lizard Green|AK11145|#185a32
+Dark Green|AK11146|#24461f
+Olive Green|AK11147|#4b6125
+Medium Olive Green|AK11148|#3f5120
 Intermediate Green|AK11149|#529346
 Gunship Green|AK11150|#3f4f35
-Brownish Green|AK11151|#938455
-Alga Green|AK11152|#7f9c59
+Brownish Green|AK11151|#564715
+Alga Green|AK11152|#565f21
 Extra Dark Green|AK11153|#182d27
 German Field Grey|AK11154|#383923
 Command Green|AK11155|#272a13
@@ -2216,10 +2216,10 @@ Russian Green|AK11159|#1f2411
 Black Green|AK11160|#061a0e
 Pale Blue|AK11161|#aabeb2
 Spectrum Blue|AK11162|#a8b7b6
-Intermediate Blue|AK11163|#9da9b7
+Intermediate Blue|AK11163|#676967
 Dark Blue-Grey|AK11164|#435a51
-Grey-Blue|AK11165|#91adcf
-French Blue|AK11166|#8192a6
+Grey-Blue|AK11165|#5f6772
+French Blue|AK11166|#545754
 Anthracite Grey|AK11167|#0f262b
 Blue-Green|AK11169|#33867a
 Aquatic Turquoise|AK11170|#056659
@@ -2229,9 +2229,9 @@ Ocean Blue|AK11173|#123434
 Snow Blue|AK11174|#bbe0db
 Sky Blue|AK11175|#7ac0c8
 Deep Sky Blue|AK11176|#61b4c3
-Ducat Blue|AK11177|#4fbaef
+Ducat Blue|AK11177|#3a88a0
 Fluorescent Blue|AK11178|#014566
-Ultramarine|AK11179|#2e60eb
+Ultramarine|AK11179|#243776
 Imperial Blue|AK11180|#1c2652
 Dark Blue|AK11181|#112e4d
 Amethyst Blue|AK11183|#2d2948
@@ -2253,7 +2253,7 @@ White|AK11001|#ffffff
 Deep Yellow|AK11045|#ffc425
 Intense Pink|AK11065|#ee778f
 Laser Magenta|AK11066|#640231
-Magenta|AK11067|#b73b6d
+Magenta|AK11067|#b1325e
 Fluorescent Magenta|AK11068|#f0586f
 Light Orange|AK11077|#f57f45
 Medium Orange|AK11078|#f3703e
@@ -2263,7 +2263,7 @@ Deep Brown|AK11102|#a64b27
 Medium Rust|AK11103|#bd4529
 Saddle Brown|AK11104|#61372c
 Light Rust|AK11105|#dd6026
-Mahogany Brown|AK11106|#8e564d
+Mahogany Brown|AK11106|#622b0f
 Dark Rust|AK11107|#4c210c
 Hull Red|AK11108|#2d1107
 Dark Brown|AK11109|#4a3414
@@ -2278,18 +2278,18 @@ Golden Brown|AK11117|#a47425
 Ochre|AK11118|#c0903a
 Cork|AK11119|#98704a
 Mud Brown|AK11120|#654e31
-Grass Green|AK11140|#abce67
+Grass Green|AK11140|#62832c
 Light Green|AK11141|#50ba50
-Deep Green|AK11142|#4dbe76
-Deep Blue|AK11182|#477dde
+Deep Green|AK11142|#1d632d
+Deep Blue|AK11182|#194167
 #j
-Pastel Yellow|AK11037|#fff5b7
+Pastel Yellow|AK11037|#fedb75
 Pastel Pink|AK11059|#fabca2
 Pastel Violet|AK11069|#fce1ed
 Blue Violet|AK11070|#836ea5
-Lilac|AK11071|#99abe2
-Deep Violet|AK11072|#be8dda
-Purple|AK11073|#9d75a6
+Lilac|AK11071|#656073
+Deep Violet|AK11072|#72546d
+Purple|AK11073|#5a4650
 Deep Purple|AK11074|#773e85
 Violet Red|AK11075|#4f2f34
 Pastel Peach|AK11076|#f8995a
@@ -5077,10 +5077,10 @@ Fang Grey|IONIC-0008|#c9c4b0
 Bone|IONIC-0009|#eee8c5
 Desert Sand|IONIC-0010|#d8bb86
 Rotten Yellow|IONIC-0011|#e9df97
-Vanilla|IONIC-0012|#f7f3cd
+Vanilla|IONIC-0012|#f2f0a1
 Ice Yellow|IONIC-0013|#f8e59a
 High Coverage Yellow|IONIC-0014|#fff44f
-Slime Yellow|IONIC-0015|#f6ef97
+Slime Yellow|IONIC-0015|#ece81a
 Poison Yellow|IONIC-0016|#d7c826
 Plasma Green|IONIC-0017|#ac9f3c
 Primary Yellow|IONIC-0018|#f4e400
@@ -5112,7 +5112,7 @@ Zombie Skin|IONIC-0043|#e0b481
 Peach|IONIC-0044|#ffa400
 Flame Orange|IONIC-0045|#e9884d
 Light Orange|IONIC-0046|#ff7f61
-Blazing Orange|IONIC-0047|#ff7044
+Blazing Orange|IONIC-0047|#eb3300
 Orange|IONIC-0048|#e35205
 Shadow Orange|IONIC-0049|#cb7350
 Light Red|IONIC-0050|#ff585d
@@ -5120,8 +5120,8 @@ Devil Red|IONIC-0051|#e04e39
 Blood Red|IONIC-0052|#d3291c
 Superhero Red|IONIC-0053|#e4002b
 Red|IONIC-0054|#b7312c
-Wine Red|IONIC-0055|#c14c44
-Blood Moon Red|IONIC-0056|#df4a4c
+Wine Red|IONIC-0055|#76232f
+Blood Moon Red|IONIC-0056|#9b2743
 Grape Red|IONIC-0057|#782f40
 Dark Red|IONIC-0058|#781f1c
 Cardinal Purple|IONIC-0059|#592720
@@ -5133,7 +5133,7 @@ Laser Pink|IONIC-0064|#ff3eb5
 Gum Pink|IONIC-0065|#f5b6cd
 Tentacle Pink|IONIC-0066|#ec86d0
 Light Magenta|IONIC-0067|#af1685
-Magenta|IONIC-0068|#d44e6a
+Magenta|IONIC-0068|#a20067
 Dark Magenta|IONIC-0069|#910048
 Malicious Violet|IONIC-0070|#7e4966
 Magic Purple|IONIC-0071|#830065
@@ -5146,7 +5146,7 @@ Misty Grey|IONIC-0077|#666677
 Twilight Purple|IONIC-0078|#464e7e
 Purple|IONIC-0079|#512d6d
 Blue Violet|IONIC-0080|#9063cd
-Lavender|IONIC-0081|#ae9fd8
+Lavender|IONIC-0081|#9b7dd4
 Light Lavender|IONIC-0082|#c5b4e3
 Dead Pink|IONIC-0083|#dfc8e7
 Ice Blue|IONIC-0084|#becaea
@@ -5194,7 +5194,7 @@ Forest Green|IONIC-0125|#215732
 Orc Green|IONIC-0126|#008522
 Nymph Green|IONIC-0127|#47a23f
 Goblin Green|IONIC-0128|#7f9f64
-Moss Green|IONIC-0129|#b9c52a
+Moss Green|IONIC-0129|#658d1b
 Laser Green|IONIC-0130|#7acc00
 Olive Green|IONIC-0131|#7a9a01
 Acid Green|IONIC-0132|#e1e000
@@ -5601,16 +5601,16 @@ Tornado Grey||#595673
 Melancholic Grey||#c4cedb
 Bubble White||#cfd7db
 #Ť
-Black Purple|AK11270|#4e484b
-King Purple|AK11271|#5d4e62
-Dragon Blood|AK11272|#542737
-Cold Green|AK11273|#1c8976
-Greenskin Punch|AK11274|#32a257
-Slime Green|AK11275|#8ccf44
-Afro Shadow|AK11276|#3f2f2d
-Russet Shadow|AK11277|#5d3a31
-Beast Brown|AK11278|#723425
-Sun Red|AK11279|#e13f36
+Black Purple|AK11270|#20162b
+King Purple|AK11271|#43255f
+Dragon Blood|AK11272|#8c1f68
+Cold Green|AK11273|#166a52
+Greenskin Punch|AK11274|#155a2b
+Slime Green|AK11275|#8fc02f
+Afro Shadow|AK11276|#0b0d13
+Russet Shadow|AK11277|#ce5525
+Beast Brown|AK11278|#af431b
+Sun Red|AK11279|#e44f3c
 #Ç
 Scarlet|Pure Pigments|#ef3a23
 Permanent Yellow|Pure Pigments|#f9f117
