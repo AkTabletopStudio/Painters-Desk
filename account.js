@@ -1280,7 +1280,7 @@ function blImport(){const D=$('blImp');if(D.dataset.on)return D.showModal();D.da
  seg.forEach(b=>b.onclick=()=>show(b.dataset.bi));$('biBack').onclick=()=>show(from);$('biTxt').oninput=()=>err();$('biNo').onclick=()=>{show('paste');$('biTxt').focus()};
  const boxes=()=>window.BL_BOXES||[],size=b=>b.u.reduce((a,x)=>a+x[1],0);let hits=[];
  const find=()=>{const w=sq($('biQ').value.trim()).split(/\s+/).filter(Boolean),all=boxes(),MAX=20;
-  hits=w.length?all.filter(b=>{const h=sq([b.n,b.f,b.g,b.y,/40,000/.test(b.g)?'40k':'',/Age of Sigmar/.test(b.g)?'aos':''].join(' '));return w.every(x=>h.includes(x))}):[];
+  hits=w.length?all.filter(b=>{const h=sq([b.n,b.f,b.g,b.y,/40,000/.test(b.g)?'40k':'',/Age of Sigmar/.test(b.g)?'aos':'',/Kill Team/.test(b.g)?'kt':'',/Horus Heresy/.test(b.g)?'hh 30k':'',/Old World/.test(b.g)?'tow':''].join(' '));return w.every(x=>h.includes(x))}):[];
   $('biL').innerHTML=!all.length?'<p class="s">The box list isn\'t available right now.</p>':!w.length?`<p class="s">Search ${plural(all.length,'box').replace('boxs','boxes')} by name, army or game. Tap yours to see what's in it.</p>`:!hits.length?'<p class="s">No box matches that yet. Try fewer words.</p>'
    :hits.slice(0,MAX).map((b,i)=>`<button type="button" class="stb" data-i="${i}"><b>${esc(b.n)}</b><span>${esc([b.g,b.f,b.y,plural(size(b),'model')].filter(Boolean).join(' · '))}</span></button>`).join('')+(hits.length>MAX?`<p class="s">${hits.length-MAX} more match. Add another word to narrow it down.</p>`:'')};
  $('biQ').oninput=find;$('biL').onclick=e=>{const c=e.target.closest('[data-i]');if(!c)return;const b=hits[+c.dataset.i];review({game:b.g,faction:b.u.some(x=>x[2])?'':b.f,rows:b.u.map(([name,qty,f])=>({name,qty,f})),skipped:[]},b.n)};
