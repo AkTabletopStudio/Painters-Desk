@@ -5601,16 +5601,16 @@ Tornado Grey||#595673
 Melancholic Grey||#c4cedb
 Bubble White||#cfd7db
 #Ť
-Black Purple|AK11270|#4e484b
-King Purple|AK11271|#5d4e62
-Dragon Blood|AK11272|#542737
-Cold Green|AK11273|#1c8976
-Greenskin Punch|AK11274|#32a257
-Slime Green|AK11275|#8ccf44
-Afro Shadow|AK11276|#3f2f2d
-Russet Shadow|AK11277|#5d3a31
-Beast Brown|AK11278|#723425
-Sun Red|AK11279|#e13f36
+Black Purple|AK11270|#20162b
+King Purple|AK11271|#43255f
+Dragon Blood|AK11272|#8c1f68
+Cold Green|AK11273|#166a52
+Greenskin Punch|AK11274|#155a2b
+Slime Green|AK11275|#8fc02f
+Afro Shadow|AK11276|#0b0d13
+Russet Shadow|AK11277|#ce5525
+Beast Brown|AK11278|#af431b
+Sun Red|AK11279|#e44f3c
 #Ç
 Scarlet|Pure Pigments|#ef3a23
 Permanent Yellow|Pure Pigments|#f9f117
