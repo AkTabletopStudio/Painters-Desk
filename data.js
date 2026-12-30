@@ -10,8 +10,8 @@ Red Oxide|S37|#9a2b22
 Bold Pyrrole Red|003|#c8202a
 Orange Red|S31|#e0392c
 Burnt Sienna|059|#8b3a22
-Orange Oxide|S38|#8b462c
-Burnt Orange|037|#913c2b
+Orange Oxide|S38|#804d32
+Burnt Orange|037|#9d463c
 Red Orange|AMP-017|#e0481f
 NOVA Orange|S49|#f2701c
 Orange|007|#ee7a1a
@@ -27,7 +27,7 @@ Black Green|057|#2a3a30
 Dark Camo Green|036|#3b4a3a
 Camo Green|020|#5a6a3e
 Dark Yellow Green|S06|#4a5426
-Yellow Green|065|#657132
+Yellow Green|065|#6e7846
 Green|004|#1f7a3a
 Bright Green|S33|#2fa04a
 Bright Yellow Green|039|#8fb82e
@@ -56,27 +56,27 @@ White Blue|S04|#b8e0ee
 Dark Purple|035|#2c2552
 Dark Plum|S11|#4a1f3a
 Royal Purple|S03|#5a2f86
-Purple|010|#986999
+Purple|010|#7f4f7f
 Plum|070|#8a4a88
 Faded Plum|063|#b089b0
-Dark Magenta|S10|#d74d5c
+Dark Magenta|S10|#821431
 Dark Hot Pink|S32|#c42060
 Magenta|011|#d04a8a
 Pink|071|#ee90b0
 Pale Pink|043|#f4c8cc
 Dark Flesh|068|#6a3a2e
-Burnt Umber|AMP-018|#b4755c
+Burnt Umber|AMP-018|#804b39
 Shadow Flesh|042|#b0705a
 Advanced Flesh Tone|S17|#d9a08a
 Beige Red|S05|#a8685a
 Bright Shadow Flesh|S41|#e8906a
 Peach Flesh|AMP-008|#f0b08a
 Tan Flesh|024|#b87a5a
-Dark Warm Flesh|S08|#f8b467
-Warm Flesh|073|#f4d0a6
+Dark Warm Flesh|S08|#e1af70
+Warm Flesh|073|#ffca84
 Olive Flesh|041|#ddc9ac
 Black Brown|040|#2a1e1a
-Petroleum Brown|S14|#9a6932
+Petroleum Brown|S14|#462917
 Dark Umber|019|#4a3028
 Dark Golden Brown|062|#5e4118
 Warm Brown|S09|#8a5a2e
@@ -85,12 +85,12 @@ Drab Brown|S40|#5e4e3e
 Dark Green Brown|S25|#4a4026
 Dark Orange Brown|S26|#7a4a22
 Green Brown|AMP-020|#6a5a30
-Caramel Brown|S28|#947351
+Caramel Brown|S28|#81603f
 Orange Brown|S27|#9a5a22
 Golden Brown|017|#dca027
 Khaki|061|#b8a878
 Bone|S23|#c8c0aa
-Dark Ivory|S07|#cecdc0
+Dark Ivory|S07|#bcbaad
 Ivory|023|#e6dcc0
 Bright Ivory|022|#f6efd8
 Dark Neutral Grey|044|#3a3a3c
@@ -98,7 +98,7 @@ Dark Warm Grey|016|#4a4543
 Brown Grey|S22|#6a625a
 Slate Grey|AMP-013|#5a6268
 Warm Grey|074|#75726e
-Neutral Grey|075|#4b525a
+Neutral Grey|075|#5a5e67
 Grey Green|AMP-022|#7a8478
 Cool Grey|AMP-002|#9aa4aa
 Red Grey|S12|#8a6a68
@@ -183,7 +183,7 @@ Shadow Flesh|506|#d0806a
 Graphite Green|507|#3a4a44
 Graphite Grey|508|#4a4a4e
 Dark Green Brown|509|#3a3418
-Warm Brown|510|#52362b
+Warm Brown|510|#572911
 Orange|511|#e8601a
 Rust|512|#a8441a
 Scarlet Red|513|#c81e24
