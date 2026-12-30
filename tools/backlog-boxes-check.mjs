@@ -38,7 +38,7 @@ if (B) {
     await pg.waitForFunction(() => window.BL_BOXES && window.BL_BOXES.length > 150);
     const hits = async q => { await pg.fill('#biQ', q); return pg.$$eval('#biL [data-i] b', e => e.map(x => x.textContent)); };
     for (const [q, want] of [['heresy saturnine', 'The Horus Heresy: Saturnine'], ['hh prospero', 'The Horus Heresy: Burning of Prospero'], ['30k custodes support', 'Legio Custodes: Support Battle Group'],
-      ['kt kasrkin', 'Kill Team: Kasrkin'], ['kill team hivestorm', 'Kill Team: Hivestorm'], ['tow dwarfen', 'Battalion: Dwarfen Mountain Holds'], ['old world core set', 'Warhammer: The Old World Core Set'], ['combat patrol orks', 'Combat Patrol: Orks']])
+      ['kt kasrkin', 'Kill Team: Kasrkin'], ['kill team hivestorm', 'Kill Team: Hivestorm'], ['tow dwarfen', 'Battalion: Dwarfen Mountain Holds'], ['old world core set', 'Warhammer: The Old World Core Set'], ['combat patrol orks', 'Combat Patrol: Orks'], ['starcraft zerg', 'StarCraft: Zerg Starter Set'], ['trench carcass', 'Trench Crusade: Carcass Front']])
       ok((await hits(q)).includes(want), `${tag}: "${q}" finds ${want}`);
     await hits('burning of prospero');
     await pg.click('#biL [data-i="0"]');

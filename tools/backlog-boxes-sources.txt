@@ -170,6 +170,16 @@ Battle March Army: Warriors of Chaos	https://spikeybits.com/old-world-battle-mar
 Battalion: Wood Elf Realms	https://www.frontlinehobbies.com.au/warhammer-the-old-world-wood-elf-realms-battalion https://www.waylandgames.co.uk/wood-elf-realms-battalion-99122704001
 Battle March Army: Wood Elf Realms	https://www.warhammer-community.com/en-gb/articles/5fnlyqhl/new-battle-march-boxes-bring-compact-fantasy-warfare-to-the-old-world/ https://spikeybits.com/old-world-battle-march-boxes-5-new-armies-hitting-shelves/
 Army tags on two-army Kill Team boxes (Hivestorm, Blood and Zeal, Armageddon, Brutal and Cunning) name the faction each kill team belongs to; the pages name the teams, not the factions. Deathwatch goes under Agents of the Imperium, as in Combat Patrol: Deathwatch.
+StarCraft: Two-Player Starter Set (Founders Edition)	https://www.miniaturemarket.com/StarCraft-Two-Player-Starter-Set-Founders-Edition/ASSCMG0002 (year: https://icv2.com/articles/news/view/61833/starcraft-the-miniatures-game-two-player-starter-set-incoming)
+StarCraft: Protoss Starter Set (Founders Edition)	https://www.miniaturemarket.com/StarCraft-Protoss-Starter-Set-Founders-Edition/ASSCMG0003 (year: https://godisageek.com/?p=311715)
+StarCraft: Terran Starter Set	https://www.miniaturemarket.com/StarCraft-Terran-Starter-Set/ASSCMG0006 (year: https://godisageek.com/?p=311715)
+StarCraft: Zerg Starter Set	https://www.miniaturemarket.com/StarCraft-Zerg-Starter-Set/ASSCMG0005 (year: https://godisageek.com/?p=311715)
+Trench Crusade: Carcass Front	https://taleofpainters.com/2026/08/carcass-front-review-leviathan-rises-in-trench-crusades-ambitious-new-campaign-box/ (Naval Raiders are Heretic Legion, the Procession is Trench Pilgrims: https://www.wargamer.com/trench-crusade/carcass-front-box-set)
+Trench Crusade: Heretic Legions Warband	https://www.nobleknight.com/P/2148457476
+Trench Crusade: Trench Pilgrims Warband	https://www.nobleknight.com/P/2148457485/Trench-Pilgrims-Warband
+Trench Crusade: Prussian Stosstruppen Warband	https://www.miniaturemarket.com/Trench-Crusade-Prussian-Stosstruppen-Warband/ACHTCPM2012 (page calls Prussia a New Antioch variant)
+Trench Crusade: Leper Pilgrims	https://www.wargamer.com/trench-crusades/leper-pilgrims-naval-raiders (5 models; Procession of the Sacred Affliction, a Trench Pilgrims warband)
+Trench Crusade: Heretic Raiders	https://www.wargamer.com/trench-crusades/leper-pilgrims-naval-raiders (5 models; Heretic Naval Raiders)
 
 Left out
 Warhammer Age of Sigmar, Spearhead: Slaves to Darkness (Bloodwind Legion)	units read on ageofminiatures.com, but no page read gave its release year
@@ -183,6 +193,7 @@ Kill Team: XV26 Stealth Battlesuits	NK page contradicts itself: eight Stealth Ba
 Kill Team: Deathwatch / Celestian Insidiants / Murderwing (single boxes)	product pages failed to load; no contents read
 Kill Team: Mandrakes	fetched page lists no contents
 Octarius, Chalnath, Nachmund, Moroch, Into the Dark, Shadowvaults, Soulshackle, Gallowfall, Ashes of Faith	previous edition; fetched page names the teams but gives no model counts
+StarCraft: 2 Player Starter Set (Purification Edition)	the page lists the models but not which faction each belongs to
 
 Release year read on a different page from the contents
 All Combat Patrols and Getting Started sets without a year on the page above	https://spikeybits.com/guides/warhammer-40k-combat-patrol-boxes/
