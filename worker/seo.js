@@ -438,7 +438,20 @@ F.onsubmit=function(e){e.preventDefault();$('fbErr').textContent='';$('fbSend').
   $('fbT').after(p);$('fbNo').focus()})
  .catch(function(err){$('fbErr').textContent=err.message;$('fbSend').disabled=false})}})()</script>`;
 
-export function page({ title, desc, path, crumbs, body, ld = [], og = 'website', q = '', img = OG_IMAGE, imgAlt = 'The Painters Desk: a colour wheel of miniature paints', imgSize = [1200, 630] }) {
+// ‹ Back by the crumbs (a.bk), as in account.js: history.state.pdd counts this site's pages behind this one. With one behind,
+// Back goes back to it; else it opens the link's own page. Leaving saves the folds and scroll, and coming back or reloading
+// after the browser dropped the page (no back-forward cache) puts them back.
+const BACK_JS = `<script>(function(){var d=document,H=history,K='pd-pg:'+location.pathname,s=H.state||{},n=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0],v;
+try{if(s.pdd==null)H.replaceState(Object.assign({},s,{pdd:d.referrer.indexOf(location.origin+'/')===0&&H.length>1?1:0}),'')}catch(e){}
+d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.bk');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!(H.state&&H.state.pdd>0))return;e.preventDefault();H.back()});
+addEventListener('pagehide',function(){var o={};[].forEach.call(d.querySelectorAll('details[id]'),function(x){o[x.id]=x.open?1:0});try{sessionStorage.setItem(K,JSON.stringify({o:o,y:Math.round(scrollY)}))}catch(e){}});
+try{v=n&&/^(back_forward|reload)$/.test(n.type)&&JSON.parse(sessionStorage.getItem(K))}catch(e){}if(!v)return;
+for(var i in v.o){var x=d.getElementById(i);if(x&&x.tagName==='DETAILS')x.open=!!v.o[i]}
+var end=Date.now()+2500;['pointerdown','wheel','keydown'].forEach(function(t){addEventListener(t,function(){end=0},{passive:true,once:true})});
+setTimeout(function f(){if(!end)return;if(d.documentElement.scrollHeight-innerHeight>=v.y||Date.now()>end)scrollTo(0,v.y);else requestAnimationFrame(f)},0)})()</script>`;
+
+// back: where ‹ Back goes when there is no page of this site behind this one (default: the crumb above this page).
+export function page({ title, desc, path, crumbs, body, ld = [], og = 'website', q = '', img = OG_IMAGE, imgAlt = 'The Painters Desk: a colour wheel of miniature paints', imgSize = [1200, 630], back = crumbs.length > 1 ? crumbs[crumbs.length - 2][1] : '' }) {
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [{
@@ -480,7 +493,10 @@ body::before{content:"";display:block;height:12px;margin:0 calc(-1 * max(16px,en
 .wrap{max-width:960px;margin:auto}.navw{max-width:1100px}@media (min-width:1000px){.navw{max-width:1440px}}
 a{color:inherit}
 .btn{display:inline-block;font:700 15px Rubik,sans-serif;background:var(--yel);color:#1b1b1b;border:3px solid var(--ink);border-radius:12px;padding:8px 14px;box-shadow:3px 3px 0 var(--sh);text-decoration:none}
-nav.crumbs{font-size:14px;color:var(--mut);margin:14px 0 0}
+nav.crumbs{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);margin:14px 0 0}
+nav.crumbs a.bk{display:inline-flex;align-items:center;flex:none;min-height:30px;padding:0 13px 0 10px;border:3px solid var(--ink);border-radius:999px;background:var(--card);color:var(--fg);font-weight:700;text-decoration:none;box-shadow:2px 2px 0 var(--sh)}
+nav.crumbs a.bk:hover,nav.crumbs a.bk:focus-visible{background:color-mix(in srgb,var(--yel) 35%,var(--card))}@media (pointer:coarse){nav.crumbs a.bk{min-height:40px;padding:0 16px 0 12px}}
+:root[data-look=ink] nav.crumbs a.bk{border-width:1px;border-radius:2px;border-color:rgba(22,22,26,.55);box-shadow:0 2px 0 rgba(22,22,26,.85)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 form.psch{position:relative;display:flex;gap:8px;margin:6px 0 0;max-width:640px}
 form.psch input{flex:1;min-width:0;font:inherit;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:linear-gradient(var(--card),var(--card)),var(--bg);color:var(--fg)}
@@ -577,7 +593,7 @@ dialog.pl .row{justify-content:flex-start;margin:14px 0 4px}dialog.pl h3{margin:
 .rgall{margin-left:auto;font:700 14px Rubik,sans-serif;background:var(--soft);color:var(--fg);border:2px solid var(--ink);border-radius:10px;padding:5px 10px;cursor:pointer}.rgall:hover{background:var(--yel);color:#1b1b1b}
 .rchips{display:flex;flex-wrap:wrap;gap:6px}.rchips a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:14px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:4px 10px 4px 5px;background:var(--soft);color:var(--fg)}
 .rchips a:hover,.rchips a:focus-visible{background:var(--yel);color:#1b1b1b}.rchips i.sw{width:16px;height:16px;border-width:1.5px;margin:0}.rchips .n{font-size:12px;font-weight:400;color:inherit;opacity:.75}
-:root[data-look=grim] :is(.rchips a,.rgall,.totop){border-radius:3px}:root[data-look=dwarf] :is(.rchips a,.rgall,.totop){border-radius:2px}
+:root[data-look=grim] :is(.rchips a,.rgall,.totop,nav.crumbs a.bk){border-radius:3px}:root[data-look=dwarf] :is(.rchips a,.rgall,.totop,nav.crumbs a.bk){border-radius:2px}
 details.rg{scroll-margin-top:calc(12px + env(safe-area-inset-top,0px))}details.rg>summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;list-style:none;border-radius:8px}details.rg>summary::-webkit-details-marker{display:none}
 details.rg>summary::before{content:"";flex:none;align-self:center;width:0;height:0;border:7px solid transparent;border-left:10px solid currentColor;border-right:0;transition:transform .15s;margin-right:2px}details.rg[open]>summary::before{transform:rotate(90deg)}
 details.rg>summary h2{margin:0}details.rg>summary .s{margin:0 0 0 auto;white-space:nowrap}details.rg[open]>summary{margin-bottom:10px}details.rg>summary:focus-visible{outline:3px solid var(--blu);outline-offset:3px}
@@ -594,7 +610,7 @@ html:not(.nofab) .totop{bottom:calc(78px + env(safe-area-inset-bottom,0px))}@med
 html.native .amz{display:none!important}.legal h2{margin:20px 0 6px}.legal h2:first-child{margin-top:0}.legal p.s{margin:0 0 12px}
 ${THEME.css}</style></head>
 <body><div class="wrap navw">${path === '/' || path === '/about' || path === '/privacy' || path === '/terms' || path.startsWith('/gear') || path.startsWith('/w') ? THEME.nav : THEME.nav.replace(`data-v="${path.startsWith('/guides') && path !== '/guides/' + ALL_SLUG ? 'guides' : 'list'}"`, '$& class="on"')}</div><div class="wrap">
-${ptabs(path)}${path.startsWith('/paints') ? searchBox(path === '/paints/search' ? q : '') : ''}<nav class="crumbs">${crumbs.map(([n, u], k) => k === crumbs.length - 1 ? esc(n) : `<a href="${u}">${esc(n)}</a>`).join(' › ')}</nav>
+${ptabs(path)}${path.startsWith('/paints') ? searchBox(path === '/paints/search' ? q : '') : ''}<nav class="crumbs">${back ? `<a class="bk" href="${esc(back)}">‹ Back</a>` : ''}<span>${crumbs.map(([n, u], k) => k === crumbs.length - 1 ? esc(n) : `<a href="${u}">${esc(n)}</a>`).join(' › ')}</span></nav>
 ${body}
 <footer><p>© 2026 AK Tabletop Studio. Swatch colours are estimates and will differ from the real paints; cross-brand matches are close, never exact.
 Matches are a nearest-colour calculation between those estimates.
@@ -602,7 +618,7 @@ The Painters Desk is unofficial and not affiliated with or endorsed by any paint
 <a href="/paints">All brands</a> · <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/privacy">Privacy policy</a> · <a href="/terms">Site rules</a></p></footer>
 </div>
 ${THEME.dlg}
-${THEME.fabs}${THEME.fabs ? FAB_JS : ''}
+${THEME.fabs}${THEME.fabs ? FAB_JS : ''}${BACK_JS}
 ${path.startsWith('/guides') ? PL_DLG + MINE_JS : ''}
 ${path.startsWith('/guides') || path.startsWith('/paints/') ? WANT_JS : ''}
 <script>(function(){var d=document,h=d.documentElement,g=d.getElementById('thDlg'),os=g?g.querySelectorAll('.tho'):[];
@@ -708,7 +724,7 @@ function paintPage(D, p, rs, ph, sw, rv) {
     return `<h2 class="sec">Flexible Triad: ${esc(t.n)}</h2><p>Army Painter sorts Warpaints Fanatic into 27 Flexible Triads of six paints from the same root colour, dark to light. ${t.f === q ? `${esc(q.n)} is step ${t.s} of 6` : `Army Painter names Warpaints Fanatic ${esc(t.f.n)} as the Fanatic version of ${esc(q.n)}. It is step ${t.s} of 6`} in the ${esc(t.n)} triad. Army Painter's guide paints with three at a time: the dark three (steps 1-3), the light three (steps 4-6), or steps 1, 3 and 6 for high contrast.</p><section class="panel br"><ul class="m">${t.ps.map(step).join('')}</ul></section>` };
   const item = m => `<li><i class="sw" style="background:${m.p.h}"></i><span>≈ <a href="${paintUrl(m.p)}">${esc(label(m.p))}</a>${cmpA(p, m.p)}<em>${esc(D.GL[m.p.g])} · ΔE ${m.d.toFixed(0)}, ${closeness(m.d)}${hueOff(p, m.p) ? ', different hue' : ''}</em></span></li>`;
   const xgrid = grid('xnear');
-  const nAll = mCount(mdAll), allHTML = nAll > mCount(md) ? `<details class="allm"><summary>Show all ${nAll} matches, including loose ones</summary><p class="s">The 3 nearest swatches to ${esc(p.n)}'s in every brand, however far.</p>${grid('near', mdAll)}${grid('xnear', mdAll) ? `<h3>${mt ? 'Non-metallic colours' : 'Metallic matches'}</h3>${grid('xnear', mdAll)}` : ''}</details>` : '';
+  const nAll = mCount(mdAll), allHTML = nAll > mCount(md) ? `<details class="allm" id="allm"><summary>Show all ${nAll} matches, including loose ones</summary><p class="s">The 3 nearest swatches to ${esc(p.n)}'s in every brand, however far.</p>${grid('near', mdAll)}${grid('xnear', mdAll) ? `<h3>${mt ? 'Non-metallic colours' : 'Metallic matches'}</h3>${grid('xnear', mdAll)}` : ''}</details>` : '';
   const body = `<h1>${esc(p.n)} equivalent and alternatives</h1>
 <div class="panel hero"><div class="big" style="background:${p.h}" role="img" aria-label="Estimated swatch colour ${p.h}"></div>
 <dl><dt>Brand</dt><dd><a href="/paints/${br.slug}">${esc(br.name)}</a></dd><dt>Range</dt><dd>${esc(range)}</dd>${p.c ? `<dt>Code</dt><dd>${esc(p.c)}</dd>` : ''}<dt>Type</dt><dd><a href="/guides/miniature-paint-types#${TYPE_SEC[p.t]}">${esc(TYPE_ONE[p.t])}</a></dd>${p.tri ? `<dt>Flexible Triad</dt><dd>${esc(p.tri.n)}, step ${p.tri.s} of 6</dd>` : ''}<dt>Swatch</dt><dd>${p.h} (estimate)</dd><dt><abbr title="Lightness, chroma (how vivid) and hue angle">OKLCH</abbr></dt><dd>${okTxt(p.h)}</dd></dl></div>
@@ -734,7 +750,7 @@ ${compareLinksHTML(D, p)}
 ${usedInHTML(p, rs)}`;
   return page({
     title, desc, path: paintUrl(p), body, img: `${SITE}${paintUrl(p)}/card.png?v=${cardVer(paintCard(D, p, best.map(o => o.m)))}`, imgAlt: `${brandName} ${p.n} swatch and its closest matches`,
-    crumbs: [['Paints', '/paints'], [br.name, '/paints/' + br.slug], [p.n, paintUrl(p)]],
+    crumbs: [['Paints', '/paints'], [br.name, '/paints/' + br.slug], [p.n, paintUrl(p)]], back: `/paints/${br.slug}#${rangeIds(D, br).get(p.g)}`,
     ld: [webPage(paintUrl(p), title, desc, 'WebPage', { about: { '@type': 'Thing', name: `${brandName} ${p.n}`, description: `${range} paint${p.c ? ', code ' + p.c : ''}` },
       ...(ph && ph.length ? { image: ph.map(x => ({ '@type': 'ImageObject', contentUrl: `${SITE}/photos/${x.img}`, thumbnailUrl: `${SITE}/photos/${x.img}/s`,
         caption: photoAlt(p, x), creditText: x.author, creator: { '@type': 'Person', name: x.author } })) } : {}) })],
@@ -1397,17 +1413,23 @@ const RANGE_JS = `<button type="button" id="toTop" class="totop" aria-label="Bac
 function lbl(){if(all)all.textContent=rs.some(function(r){return r.open})?'Collapse all':'Expand all'}
 function go(h){var r=h&&h.length>1&&d.getElementById(decodeURIComponent(h.slice(1)));if(r&&r.tagName==='DETAILS'){r.open=true;lbl();return r}}
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('.rjump a[href^="#"]');if(!a)return;var r=go(a.getAttribute('href'));if(!r)return;e.preventDefault();
- r.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});try{history.replaceState(null,'',a.getAttribute('href'))}catch(_){}var s=r.querySelector('summary');if(s)s.focus({preventScroll:true})});
+ r.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});try{history.replaceState(history.state,'',a.getAttribute('href'))}catch(_){}var s=r.querySelector('summary');if(s)s.focus({preventScroll:true})});
 if(all)all.onclick=function(){var o=!rs.some(function(r){return r.open});rs.forEach(function(r){r.open=o});lbl()};
 rs.forEach(function(r){r.addEventListener('toggle',lbl)});addEventListener('hashchange',function(){var r=go(location.hash);if(r)r.scrollIntoView({block:'start'})});
 var r0=go(location.hash);if(r0)setTimeout(function(){r0.scrollIntoView({block:'start'})},0);
 var raf=0;function sc(){raf=0;t.hidden=scrollY<Math.max(600,innerHeight*.9)}addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(sc)},{passive:true});sc();
 t.onclick=function(){scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}})()</script>`;
 
+// Each range's fold id on its brand page (/paints/<brand>#r-<range>): the brand page and its paints' Back links use the same ids.
+function rangeIds(D, br) {
+  const ids = new Map(), used = new Set();
+  br.groups.filter(g => br.paints.some(p => p.g === g)).forEach(g => { let id = 'r-' + (slug(D.GL[g]) || 'range'), k = 2; while (used.has(id)) id = id.replace(/-\d+$/, '') + '-' + k++; used.add(id); ids.set(g, id) });
+  return ids;
+}
+
 function brandPage(D, br) {
-  const ids = new Set();
-  const groups = br.groups.map(g => ({ g, ps: br.paints.filter(p => p.g === g) })).filter(x => x.ps.length)
-    .map(x => { let id = 'r-' + (slug(D.GL[x.g]) || 'range'), k = 2; while (ids.has(id)) id = id.replace(/-\d+$/, '') + '-' + k++; ids.add(id); return { ...x, id } });
+  const ids = rangeIds(D, br);
+  const groups = br.groups.map(g => ({ g, ps: br.paints.filter(p => p.g === g), id: ids.get(g) })).filter(x => x.ps.length);
   const guides = GUIDES.filter(g => g.conv && g.conv.includes(br.slug));
   const title = `${br.name} paint equivalents and conversion chart`;
   const desc = `Find the closest ${D.brands.filter(b => b !== br).slice(0, 4).map(short).join(', ')} and other matches for all ${br.paints.length} ${br.name} paints, and how the range compares. Swatch colours are estimates.`;
@@ -1790,7 +1812,7 @@ F.addEventListener('change',function(){var s=F.value,keep=cols();DL.href='${path
  fetch('${path}.json?from='+encodeURIComponent(s)).then(function(r){return r.json()}).then(function(x){cache[s]=x;X=x;
   R.innerHTML='<option value="">All ranges</option>'+x.gs.map(function(g){return'<option value="'+e(g)+'">'+e(x.gl[g])+'</option>'}).join('');
   var fs=d.querySelector('.acb');fs.innerHTML='<legend>Brands to show</legend>'+x.b.map(function(b,i){if(i===x.fi)return'';var on=keep.indexOf(b)>=0||!keep.length&&i<6;return'<label><input type="checkbox" value="'+b+'"'+(on?' checked':'')+'> '+e(x.bn[i])+'</label>'}).join('');
-  if(!d.querySelector('.acb input:checked')){var f=fs.querySelector('input');if(f)f.checked=true}toOpts(x);draw();try{history.replaceState(null,'','?from='+s)}catch(_){}})});
+  if(!d.querySelector('.acb input:checked')){var f=fs.querySelector('input');if(f)f.checked=true}toOpts(x);draw();try{history.replaceState(history.state,'','?from='+s)}catch(_){}})});
 d.querySelector('.acb').addEventListener('change',function(){if(X)draw();else load(F.value)});
 R.addEventListener('change',function(){X?draw():load(F.value)});TO.addEventListener('change',function(){X?draw():load(F.value)});
 function relay(){X?draw():load(F.value)}if(PH.addEventListener)PH.addEventListener('change',relay);
@@ -2469,7 +2491,7 @@ function gearPage(g, rv) {
   const what = { brush: 'how it holds a point, how long it lasted and what you used it for', drybrush: 'how soft it is and how it lasts', airbrush: 'spray, cleaning and clogging', compressor: 'noise, pressure and reliability', cutter: 'how clean it cuts and how long it stays sharp' }[g.c] || 'how well it works and whether it lasted';
   const body = `<h1>${esc(name)}</h1><div class="panel hero"><div class="big gearic" aria-hidden="true">${C.i}</div><dl><dt>Brand</dt><dd>${esc(g.b || 'Not given')}</dd><dt>Kind</dt><dd><a href="/gear">${esc(C.t)}</a></dd>${g.s ? `<dt>Sizes</dt><dd>${g.s.map(esc).join(', ')}</dd>` : ''}</dl></div>
 ${reviewsBlock(name, rv, `gear=${encodeURIComponent(g.id)}`, what)}
-<p><a href="/gear">← All brushes and gear</a></p>`;
+<p><a class="bk" href="/gear">← All brushes and gear</a></p>`;
   const html = page({ title, desc, path, body, crumbs: [['Gear', '/gear'], [name, path]], ld: [webPage(path, title, desc)] });
   return rv && rv.n ? html : html.replace('<meta name="description"', '<meta name="robots" content="noindex, follow"><meta name="description"');
 }

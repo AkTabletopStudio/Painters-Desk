@@ -2317,7 +2317,7 @@ function mdBox(el){if(!el)return;if(MD_FO===null)MD_FO=matchMedia('(min-width:70
 function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).length,sc=HSC[x.sch]||{};CUR={x,R};
  const top=x.mood?`<div class="mdd"><div class="mdw">${mdWheel(x)}</div><div><p class="s mdk">${esc(sc.n||'')} · lead colour ${x.c[0].q}%</p>${strip(x)}<p class="lead">${esc(x.b)}</p>${sc.why?`<p><b>${esc(sc.n)}:</b> ${esc(sc.why)}</p>`:''}<p><b>Tip:</b> ${esc(x.c.length===2?MD_TIP2:MD_TIP)}</p></div></div>`
   :`${strip(x)}<p class="lead">${esc(x.b)}</p><p><b>Tip:</b> ${esc(x.tip)}</p>`;
- el.innerHTML=`${window.pdCommHead?pdCommHead('palette'):''}<p><a href="#/recipes/palette">← All palettes</a></p><h2 class="plh">${esc(x.n)}</h2>${top}`+bar()+
+ el.innerHTML=`${window.pdCommHead?pdCommHead('palette'):''}<p><a class="bk" href="#/recipes/palette">← All palettes</a></p><h2 class="plh">${esc(x.n)}</h2>${top}`+bar()+
  `<div class="panel plrows">`+R.map((r,ci)=>`<div class="phr">${r.c.q?`<span class="mdq">${r.c.q}%</span>`:''}<span class="phs" style="background:${r.c.h}" title="Target colour"></span><div class="plcol"><b>${esc(r.c.r)}</b> <span class="s">${esc(r.c.u)}${r.c.m?' (metallic)':''}</span><div class="chips">`+
   (r.m.length?r.m.map(m=>`<button type="button" class="chip${r.pick&&m.p===r.pick.p?' on':''}" data-c="${ci}" data-i="${m.p.i}" aria-pressed="${!!(r.pick&&m.p===r.pick.p)}" title="${esc(GL[m.p.g])} · ΔE ${m.d.toFixed(1)}"><i style="background:${m.p.h}"></i><span>${star(m.p)}${esc(m.p.n)}<em>${esc(BRANDS[BR_OF[m.p.g]][0].split(' / ')[0])} · ${esc(GL[m.p.g])} · ΔE ${m.d.toFixed(0)}</em></span></button>`).join(''):'<span class="s">No paints of this kind here. Try All brands.</span>')+
   `</div>${mine()&&r.m.length&&!r.m.some(m=>own(m.p))?'<p class="s">None of your paints is close to this colour, so these are the nearest paints to buy.</p>':''}</div>${r.pick&&!r.c.m?`<button type="button" class="btn sm" data-bl="${ci}" title="Open a shadow, mid and highlight for this colour in Blends">Blend</button>`:''}</div>`).join('')+
@@ -2345,11 +2345,11 @@ function paintLink(){const m=location.hash.match(/^#\/?\?(?:[^#]*&)?paint=([^&]*
  if(/[?&]own=1/.test(location.hash)){window.pdOwnAsk=k;window.pdOwnNow&&pdOwnNow()}
  // &want=1 (Add to shopping list on the paint pages and their pop-up) puts it on the shopping list (account.js pdWantNow).
  if(/[?&]want=1/.test(location.hash)){window.pdWantAsk=k;window.pdWantNow&&pdWantNow()}
- history.replaceState(null,'','#/');const p=P.find(q=>q.k===k);if(!p)return;if(MODE!=='col')setMode('col');if(!p.on){p.on=true;sync()}
+ history.replaceState(history.state,'','#/');const p=P.find(q=>q.k===k);if(!p)return;if(MODE!=='col')setMode('col');if(!p.on){p.on=true;sync()}
  if(CH.includes(p)){if(sel!==p)pick(p)}else neutralShow(p);document.getElementById('w').scrollIntoView({block:'start'})}
 paintLink();addEventListener('hashchange',paintLink);
 // Links from the technique guides (/guides/...) open the wheel at #/?ramp=<technique>: Ramps mode on that technique.
-function rampLink(){const m=location.hash.match(/[?&]ramp=(\w+)/);if(!m)return;const bm=location.hash.match(/[?&]base=([^&]+)/);history.replaceState(null,'','#/');if(!TQ[m[1]])return;
+function rampLink(){const m=location.hash.match(/[?&]ramp=(\w+)/);if(!m)return;const bm=location.hash.match(/[?&]base=([^&]+)/);history.replaceState(history.state,'','#/');if(!TQ[m[1]])return;
  NMO.q=m[1];nmmSkip=[];if(MODE!=='nmm')setMode('nmm');else{nmmSave();nmmUI();draw()}
  // &base=<paint key> (from Suggested paints) builds the ramp on that paint straight away.
  if(bm){let k='';try{k=decodeURIComponent(bm[1])}catch(e){}const p=P.find(q=>q.k===k);if(p){if(!p.on){p.on=true;sync()}showP(p)}}
