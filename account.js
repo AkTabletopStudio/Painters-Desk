@@ -64,7 +64,7 @@ function shopText(){const by={};[...WANT].map(k=>BYKEY.get(k)).filter(Boolean).f
 // #/paints?shop=1 (the "See list" link on paint pages and brand lists, worker/seo.js WANT_JS) opens the shopping list and scrolls to it.
 function renderShop(){const el=$('shopP');if(!el)return;const wr=$('shopd')||el;if(!WANTOK){wr.hidden=true;return}wr.hidden=false;
  renderWish();
- if(/[?&]shop=1/.test(location.hash)){history.replaceState(null,'','#/paints');if(wr.tagName==='DETAILS')wr.open=true;setTimeout(()=>wr.scrollIntoView({block:'start'}),0)}
+ if(/[?&]shop=1/.test(location.hash)){history.replaceState(history.state,'','#/paints');if(wr.tagName==='DETAILS')wr.open=true;setTimeout(()=>wr.scrollIntoView({block:'start'}),0)}
  const ps=[...WANT].map(k=>BYKEY.get(k)).filter(Boolean),by={};ps.forEach(p=>{const b=BRANDS[BR_OF[p.g]][0];(by[b]=by[b]||[]).push(p)});
  if($('shopN'))$('shopN').textContent=ps.length?`(${ps.length})`:'';
  el.innerHTML=(ps.length?`<div class="row shb"><button type="button" class="btn" id="shopCopy">Copy list</button><button type="button" class="btn" id="shopWheel">Show on wheel</button><span class="s" id="shopM"></span></div>`+
@@ -305,12 +305,31 @@ document.addEventListener('visibilitychange',()=>{const busy=pend.add.size||pend
 // First-time visitors (nothing remembered in this browser) land on the welcome page and get the theme picker; everyone else on the wheel.
 // PREV starts as the page being loaded, so opening chat before the account has loaded keeps you on it.
 let FIRST=false,PREV=/^#\/?chat/.test(location.hash)?'':location.hash;try{FIRST=!localStorage.getItem('pd-seen')&&!localStorage.getItem(WK);localStorage.setItem('pd-seen','1')}catch(e){}
+// Back and scroll: each history entry holds pdd (how many of this site's pages are behind it) and pdk (the key its scroll
+// is saved under in sessionStorage pd-scroll). Back, forward or a reload puts the page back where it was; a new page starts at the top.
+history.scrollRestoration='manual';
+let HE=null,HY=0,yT=0;
+const yMap=()=>{try{return JSON.parse(sessionStorage.getItem('pd-scroll'))||{}}catch(e){return {}}};
+const saveY=()=>{if(!HE||HY)return;const m=yMap();m[HE.pdk]=Math.round(scrollY);try{sessionStorage.setItem('pd-scroll',JSON.stringify(m))}catch(e){}};
+addEventListener('scroll',()=>{clearTimeout(yT);yT=setTimeout(saveY,200)},{passive:true});addEventListener('pagehide',saveY);
+// Views fill in after a fetch: wait (up to 2.5 s) until the page is tall enough, then scroll. A touch, wheel or key stops it.
+const stopY=()=>{cancelAnimationFrame(HY);HY=0};
+['pointerdown','wheel','keydown'].forEach(t=>addEventListener(t,stopY,{passive:true}));
+function keepY(y){const end=Date.now()+2500;stopY();(function f(){HY=0;if(document.documentElement.scrollHeight-innerHeight>=y||Date.now()>end)scrollTo(0,y);else HY=requestAnimationFrame(f)})()}
+// ← links (a.bk): back to the page you came from, where you left it, when it was on this site; else to the link's own page.
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a.bk');if(!a||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!(history.state?.pdd>0))return;e.preventDefault();history.back()});
+// After a form saves: the saved page takes the form's place, so ← from it doesn't open the form again. An edit (opened from the page) goes back to it.
+const showSaved=(h,edit)=>{if(edit&&history.state?.pdd>0)history.back();else{history.replaceState(history.state,'',h);route()}};
 function route(){
- if(FIRST){FIRST=false;if(!location.hash.replace(/^#\/?/,''))history.replaceState(null,'','#/welcome');window.pdThemeFirst&&pdThemeFirst()}
+ const s=history.state||{};let y=null;
+ if(!HE||s.pdk!==HE.pdk){saveY();stopY();
+  if(s.pdk){HE=s;y=yMap()[s.pdk]??null}
+  else{HE={...s,pdd:HE?HE.pdd+1:document.referrer.startsWith(location.origin+'/')&&history.length>1?1:0,pdk:Math.random().toString(36).slice(2,10)};history.replaceState(HE,'')}}
+ if(FIRST){FIRST=false;if(!location.hash.replace(/^#\/?/,''))history.replaceState(history.state,'','#/welcome');window.pdThemeFirst&&pdThemeFirst()}
  const h=location.hash.replace(/^#\/?/,''),[v,id,sub]=h.split(/[/?]/);
  // #/chat links open the chat popup over the page you were on.
- if(v==='chat'){const mm=h.match(/[?&]m=([\w-]+)/);history.replaceState(null,'',PREV||'#/');if(!id&&!mm&&CT.open)chatHide();else chatShow(id,mm?.[1]);if(PREV)return;return route()}
- if(v==='collection'){history.replaceState(null,'',colSide());return route()}
+ if(v==='chat'){const mm=h.match(/[?&]m=([\w-]+)/);history.replaceState(history.state,'',PREV||'#/');if(!id&&!mm&&CT.open)chatHide();else chatShow(id,mm?.[1]);if(PREV)return;return route()}
+ if(v==='collection'){history.replaceState(history.state,'',colSide());return route()}
  PREV=location.hash||'#/';
  let view=v||'wheel';
  if(view==='recipe'&&sub==='edit')view='edit';else if(view==='new')view='edit';else if(view==='u')view='profile';
@@ -337,7 +356,7 @@ function route(){
  else if(view==='backlog')renderBacklog();
  else if(view==='mygear')renderMyGear();
  else if(view==='notes')renderNotes();
- if(view!=='wheel')scrollTo(0,0)}
+ if(y!=null)keepY(y);else if(!HY&&view!=='wheel')scrollTo(0,0)}
 addEventListener('hashchange',route);
 // Anonymous view count for the site's daily traffic report: just the view name and, once, the site that linked here. No cookies.
 let REF=document.referrer;
@@ -396,7 +415,7 @@ function renderAccount(){
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{authMode=b.dataset.m;renderAccount()});
   $('pwForm').onsubmit=async e=>{e.preventDefault();$('aGo').disabled=true;$('aErr').textContent='';
    try{await api(up?'/auth/register':'/auth/password',{method:'POST',body:{email:$('aEmail').value,password:$('aPw').value,name:up?$('aName').value:undefined,updates:up?!!$('aUpd')?.checked:undefined}});
-    authMode='in';await loadMe();if(up){history.replaceState(null,'','#/account?welcome');renderAccount()}else location.hash='#/'}
+    authMode='in';await loadMe();if(up){history.replaceState(history.state,'','#/account?welcome');renderAccount()}else location.hash='#/'}
    catch(e){$('aErr').textContent=e.message;$('aGo').disabled=false}};
   if(INFO.devLogin)$('devGo').onclick=()=>location.href=`/api/auth/dev?name=${encodeURIComponent($('devName').value)}&return=${ret}`;
   return}
@@ -545,16 +564,16 @@ function renderReset(token){
  <label class="f"><span>New password (at least 8 characters)</span><input type="password" class="inp" id="rsPw" minlength="8" maxlength="200" autocomplete="new-password" required></label>
  <div class="row"><button class="btn pri" type="submit" id="rsGo">Save new password</button><span class="err" id="rsErr"></span></div></form></div>`;
  $('rsForm').onsubmit=async e=>{e.preventDefault();$('rsGo').disabled=true;$('rsErr').textContent='';
-  try{await api('/auth/reset',{method:'POST',body:{token,password:$('rsPw').value}});await loadMe();history.replaceState(null,'','#/account?verify=done');route()}
+  try{await api('/auth/reset',{method:'POST',body:{token,password:$('rsPw').value}});await loadMe();history.replaceState(history.state,'','#/account?verify=done');route()}
   catch(e){$('rsErr').textContent=e.message;$('rsGo').disabled=false}}}
 
 /* ---------- public profile ---------- */
 async function renderProfile(id){
  const el=$('v-profile');el.innerHTML='<p class="s">Loading…</p>';
- let d;try{d=await api('/users/'+encodeURIComponent(id))}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p><a href="#/recipes">Back to recipes</a>`;return}
+ let d;try{d=await api('/users/'+encodeURIComponent(id))}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p><a class="bk" href="#/recipes">Back to recipes</a>`;return}
  const p=d.profile,mine=ME&&ME.id===p.id;
  const F=p.follows,fc=n=>`${n} follower${n===1?'':'s'}`;
- el.innerHTML=`<div class="prof">${avHTML(p,'av huge')}<div><h1>${esc(p.name)}</h1><p class="s">Painting with us since ${fmtDate(p.created_at)}${F?` · <span id="pFc">${fc(F.followers)}</span> · following ${F.following}`:''}</p>
+ el.innerHTML=`<p><a class="bk" href="#/people">← Back</a></p><div class="prof">${avHTML(p,'av huge')}<div><h1>${esc(p.name)}</h1><p class="s">Painting with us since ${fmtDate(p.created_at)}${F?` · <span id="pFc">${fc(F.followers)}</span> · following ${F.following}`:''}</p>
  ${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener nofollow ugc">${esc(p.link.replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,''))}</a></p>`:''}
  ${mine?'<a class="btn" href="#/account">Edit profile</a>':`${(F&&INFO.follows)||(p.canMessage&&INFO.messages)?`<p class="row">${F&&INFO.follows?(ME?`<button class="btn${F.followed?'':' pri'}" type="button" id="pFol" aria-pressed="${F.followed}">${F.followed?'✓ Following':'+ Follow'}</button>`:'<a class="btn pri" href="#/account">+ Follow</a>'):''}${p.canMessage&&INFO.messages?`<a class="btn" href="#/inbox/u/${esc(p.id)}">✉ Message</a>`:''}</p>`:''}<button class="lnk rpb" type="button" id="pRep">⚑ Report this profile</button>`}</div></div>
  ${p.bio?`<div class="panel"><div class="steps">${linkify(p.bio)}</div></div>`:''}
@@ -819,7 +838,7 @@ function planRow(t){const mineP=P.filter(q=>!q.mix&&q.g!=='B'&&OWN.has(q.k)&&plK
   const a=c[0],m=c.find(x=>myB.has(BR_OF[x.q.g]));buy=(m&&a&&m.d<=a.d+4?m:a||{}).q||null}
  return{t,st:'buy',buy,best}}
 function renderPlan(){const box=$('pln');if(!box||!OWN)return;let v='';try{v=localStorage.getItem('pd-plan')||''}catch(e){}
- const m=location.hash.match(/[?&]plan=([^&]+)/);if(m){try{v=decodeURIComponent(m[1])}catch(e){}history.replaceState(null,'','#/paints');try{localStorage.setItem('pd-plan',v)}catch(e){}$('plnd').open=true}
+ const m=location.hash.match(/[?&]plan=([^&]+)/);if(m){try{v=decodeURIComponent(m[1])}catch(e){}history.replaceState(history.state,'','#/paints');try{localStorage.setItem('pd-plan',v)}catch(e){}$('plnd').open=true}
  const pals=typeof PALETTES==='undefined'?[]:PALETTES,rs=PLRECS?[...PLRECS.values()]:[],opt=(val,t)=>`<option value="${esc(val)}"${val===v?' selected':''}>${esc(t)}</option>`;
  const kn={tutorial:'Tutorial',recipe:'Recipe',palette:'Palette',challenge:'Challenge',desk:'Showcase'},mine=rs.filter(r=>r.author&&ME&&r.author.id===ME.id),sv=rs.filter(r=>!mine.includes(r));
  const sel=`<label class="plnl">Project <select id="plnS"><option value="">Pick an army, palette, tutorial or recipe…</option>${ARMS&&ARMS.length?`<optgroup label="Army schemes">${ARMS.map(x=>opt('arm:'+x.s,x.n)).join('')}</optgroup>`:''}<optgroup label="Inspiration palettes">${pals.map(x=>opt('pal:'+x.s,x.n)).join('')}</optgroup>${v.startsWith('mod:')&&planTargets(v)?`<optgroup label="Colour circles">${opt(v,planTargets(v).title)}</optgroup>`:''}`+
@@ -1010,7 +1029,7 @@ function renderPaints(){
  // Set up your desk: each way to add paints, from the start pop-up (#/paints?start=<how>) or the empty-collection panel.
  const stWays={set:()=>$('pSet').click(),scan:scanStart,tick:()=>colOpen(),csv:csvOpen};
  $('ptip').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b&&stWays[b.dataset.st]){if(stGet()!=='done')stSet('go');stWays[b.dataset.st]()}});
- {const sm=location.hash.match(/[?&]start=(\w+)/);if(sm){history.replaceState(null,'','#/paints');if(stWays[sm[1]])setTimeout(stWays[sm[1]],0)}}
+ {const sm=location.hash.match(/[?&]start=(\w+)/);if(sm){history.replaceState(history.state,'','#/paints');if(stWays[sm[1]])setTimeout(stWays[sm[1]],0)}}
  $('pbr').addEventListener('click',e=>{const c=e.target.closest('[data-bi]');if(c)colOpen(+c.dataset.bi)});
  renderShop();renderCustom();renderMixes();renderPlan();loadPlanRecs();loadArmies().then(()=>{renderPlan();renderCan()});renderCan();stStep2();{const d=$('cand');try{d.open=localStorage.getItem('pd-cand')!=='0'}catch(e){d.open=true}d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-cand',d.open?'1':'0')}catch(e){}})}{const d=$('plnd');if(!d.open)try{d.open=localStorage.getItem('pd-plnd')==='1'}catch(e){}d.addEventListener('toggle',()=>{try{localStorage.setItem('pd-plnd',d.open?'1':'0')}catch(e){}})}const tr=$('ptree');
  // The collection tree (every paint in the database, tens of thousands of elements) is only built the first time the pop-up
@@ -1478,7 +1497,7 @@ async function renderRecipes(k){
  const hp=hv('paint'),hg=hv('gear'),ht=hv('type');
  if(hp!==null){rPaint=hp;rGear=null;rType=''}if(ht!==null)rType=['paint','set','gear'].includes(ht)?ht:'';
  if(hg!==null){rGear={id:hg,n:'this gear'};rType='gear';rPaint='';gearList().then(L=>{const it=L.items.find(x=>x.id===hg);if(it&&rGear&&rGear.id===hg){rGear.n=it.n;const c=$('rGearN');if(c)c.textContent=it.n}}).catch(()=>{})}
- if(hp!==null||hg!==null||ht!==null)history.replaceState(null,'','#/recipes/'+rKind);
+ if(hp!==null||hg!==null||ht!==null)history.replaceState(history.state,'','#/recipes/'+rKind);
  if(rKind!=='review'){rType='';rGear=null}
  if(!ME)rScope='public';
  // Accounts unreachable (e.g. a preview build with no database): keep the chips and the Inspiration palettes, ask to sign in for the rest.
@@ -1608,7 +1627,7 @@ function voteHTML(r,mine){
 /* ---------- one recipe / tutorial + comments ---------- */
 async function renderRecipe(id){
  const el=$('v-recipe');el.innerHTML='<p class="s">Loading…</p>';
- let d;try{d=await api('/recipes/'+encodeURIComponent(id))}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p><a href="#/recipes">Back to recipes</a>`;return}
+ let d;try{d=await api('/recipes/'+encodeURIComponent(id))}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p><a class="bk" href="#/recipes">Back to recipes</a>`;return}
  const r=d.recipe;r.paints=r.paints.filter(k=>k!==WATER.k);const mine=ME&&ME.id===r.author.id,canMod=c=>ME&&(ME.id===c.author.id||mine||ME.admin);
  // A Showcase post reads as photos: the main one, any others under it, then what they wrote and the paints they tagged.
  const rvw=r.kind==='review',dsk=r.kind==='desk',rec=r.kind!=='tutorial'&&!dsk&&!rvw,pal=r.kind==='palette'||r.kind==='challenge',chl=r.kind==='challenge',K=kindOf(r),L=d.linked||{};
@@ -1616,7 +1635,7 @@ async function renderRecipe(id){
  const layersHTML=(ls,cls='',W='Layer')=>`<ol class="layers ${cls}">${ls.map((s,i)=>{const h=layerHex(s.mix);return `<li><span class="lc"${h?` style="background:${h}"`:''}></span><div><b>${esc(s.title||W+' '+(i+1))}</b>${mixHTML(s.mix)}${s.text?`<div class="steps s">${linkify(s.text)}</div>`:''}${s.image?`<a href="${imgURL(s.image)}" target="_blank" data-big="${esc(s.image)}"><img class="ph" src="${imgURL(s.image)}" alt="${esc(s.title||'Layer '+(i+1))}" loading="lazy"></a>`:''}</div></li>`}).join('')}</ol>`;
  const linkHTML=id=>{const l=L[id];return l?`<div class="lrec"><a href="#/recipe/${esc(l.id)}">${stripHTML(l.layers.map(x=>x.mix))}<b>Recipe: ${esc(l.title)}</b> <span class="s">by ${esc(l.author.name)}</span></a>${layersHTML(l.layers,'sm')}</div>`:'<p class="s">This step used a recipe that is no longer shared.</p>'};
  const spec=rvw?d.spec||await revSpec().catch(()=>null):null;
- el.innerHTML=`<p>${dsk?'<a href="#/recipes/desk">← Showcase</a>':rvw?'<a href="#/recipes/review">← Reviews</a>':'<a href="#/recipes">← Community</a>'}</p><h1>${esc(r.title)}</h1>
+ el.innerHTML=`<p>${dsk?'<a class="bk" href="#/recipes/desk">← Showcase</a>':rvw?'<a class="bk" href="#/recipes/review">← Reviews</a>':'<a class="bk" href="#/recipes">← Community</a>'}</p><h1>${esc(r.title)}</h1>
  <p class="s"><span class="tag ${K.c}">${K.t}</span><span class="tag">${r.visibility==='public'?'Public':'Private'}</span>${chl?chalTags(r.meta):rec||rvw?'':metaTags(r.meta)}by ${who(r.author)} · ${rvw?'':'updated '}${fmtDate(rvw?r.created_at:r.updated_at)}</p>
  ${rvw&&spec?rvTop(r,spec):''}
  ${rvw&&r.body?`<div class="panel"><div class="steps">${linkify(r.body)}</div></div>`:''}
@@ -1711,7 +1730,7 @@ async function renderEdit(id,kind){
   const seen=new Set();return myRecs=[...a,...b].filter(x=>!seen.has(x.id)&&seen.add(x.id)&&x.id!==id)};
 
  function draw(){const pal=r.kind==='palette',rec=r.kind==='recipe'||pal,T=KIND[r.kind].t.toLowerCase();
- el.innerHTML=`<p><a href="${back}">← Back</a></p><h1>${id?'Edit':'New'} ${T}</h1><div class="panel">
+ el.innerHTML=`<p><a class="bk" href="${back}">← Back</a></p><h1>${id?'Edit':'New'} ${T}</h1><div class="panel">
  <div class="f"><span>What are you making?</span><div class="kpick">
   <label class="${rec&&!pal?'on':''}"><input type="radio" name="eKind" value="recipe"${rec&&!pal?' checked':''}><b><span class="tag trec">Recipe</span> One colour</b><small>The paints for one look, like bone or purple robes, as a short list of layers from base to highlight.</small></label>
   <label class="${rec?'':'on'}"><input type="radio" name="eKind" value="tutorial"${rec?'':' checked'}><b><span class="tag ttut">Tutorial</span> A whole model</b><small>Step by step with photos and video. A step can use one of your recipes.</small></label>
@@ -1802,7 +1821,7 @@ async function renderEdit(id,kind){
 
  // A challenge post: the palette is fixed (it's what the painter was given), so the form only asks for the photo and a few words.
  function drawChal(){const sc=window.pdChal&&pdChal.scheme(r.meta.scheme);
-  el.innerHTML=`<p><a href="${id?back:'#/recipes/challenge'}">← Back</a></p><h1>${id?'Edit your':'Post your'} challenge model</h1><div class="panel">
+  el.innerHTML=`<p><a class="bk" href="${id?back:'#/recipes/challenge'}">← Back</a></p><h1>${id?'Edit your':'Post your'} challenge model</h1><div class="panel">
   <h2 style="font-size:16px">The palette you were given${sc?': '+esc(sc.n):''}</h2>${stripHTML(r.steps.map(s=>s.mix),'tall')}
   <div class="chips">${r.steps.map(s=>s.mix[0]?pchip(s.mix[0].k):'').join('')}</div>
   <div class="f"><span>Photo of your finished model (needed)</span><div id="eCover"></div></div>
@@ -1823,7 +1842,7 @@ async function renderEdit(id,kind){
    $('eSave').disabled=true;er.textContent='';
    const b={kind:'challenge',title:r.title.trim()||`${sc?sc.n:'Random palette'} challenge`,summary:r.summary,body:r.body,link:'',cover,
     meta:{scheme:r.meta.scheme||'',model:r.meta.model||''},steps:r.steps,paints:[],visibility:r.visibility};
-   try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});if(!id){CHAL=null;chalSave()}location.hash='#/recipe/'+d.recipe.id}
+   try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});if(!id){CHAL=null;chalSave()}showSaved('#/recipe/'+d.recipe.id,id)}
    catch(e){er.textContent=e.message;$('eSave').disabled=false}}}
  async function save(){if(busy){$('eErr').textContent='Please wait for photos to finish uploading.';return}
   $('eSave').disabled=true;$('eErr').textContent='';
@@ -1831,13 +1850,13 @@ async function renderEdit(id,kind){
   // A recipe or palette keeps no video, tutorial extras or recipe links (the server drops them too).
   const b={kind:r.kind,title:r.title,summary:r.summary,body:r.body,link:rec?'':r.link.trim(),cover,meta:rec?{}:r.meta,
    steps:steps.map(s=>({title:s.title,text:s.text,image:s.image,mix:s.mix,recipe:rec?'':s.recipe})),paints:extra,visibility:r.visibility};
-  try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});RFOR.clear();location.hash='#/recipe/'+d.recipe.id}
+  try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});RFOR.clear();showSaved('#/recipe/'+d.recipe.id,id)}
   catch(e){$('eErr').textContent=e.message;$('eSave').disabled=false}}
 
  // Showcase: only a photo is needed. Up to 6 photos (the first leads), and an optional title, model, description and paint tags.
  const DESK_MAX=6;let dph=r.kind==='desk'||r.kind==='review'?[r.cover,...r.steps.map(s=>s.image)].filter(Boolean):[];
  function drawDesk(){const bk=id?back:'#/recipes/desk';
-  el.innerHTML=`<p><a href="${bk}">← Back</a></p><h1>${id?'Edit your post':'Post a model'}</h1><p class="s">Show something from your desk: a finished model, one still in progress, a whole army. Only the photo is needed; everything else is up to you.</p><div class="panel">
+  el.innerHTML=`<p><a class="bk" href="${bk}">← Back</a></p><h1>${id?'Edit your post':'Post a model'}</h1><p class="s">Show something from your desk: a finished model, one still in progress, a whole army. Only the photo is needed; everything else is up to you.</p><div class="panel">
   <div class="f"><span>Photos (the first one leads, up to ${DESK_MAX})</span><div id="dPh"></div></div>
   <label class="f"><span>Title (optional)</span><input type="text" id="eTitle" maxlength="120" placeholder="e.g. Finally finished my warboss"></label>
   <label class="f"><span>Model or army (optional)</span><input type="text" id="eModel" maxlength="120" placeholder="e.g. Ork Warboss"></label>
@@ -1856,7 +1875,7 @@ async function renderEdit(id,kind){
    const t=r.body.trim().replace(/\s+/g,' '),sum=t.length>300?t.slice(0,297).replace(/\s+\S*$/,'')+'…':t;
    const b={kind:'desk',title:r.title.trim(),summary:sum,body:r.body,link:'',cover:dph[0],meta:{model:r.meta.model||''},
     steps:dph.slice(1).map(image=>({title:'',text:'',image,mix:[]})),paints:extra,visibility:r.visibility};
-   try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});location.hash='#/recipe/'+d.recipe.id}
+   try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});showSaved('#/recipe/'+d.recipe.id,id)}
    catch(e){er.textContent=e.message;$('eSave').disabled=false}}}
  // The photo row: each photo with ◀ ▶ to change the order and × to take it off, then Add photos (several at once is fine).
  function drawPh(){const box=$('dPh');if(!box)return;
@@ -1877,7 +1896,7 @@ async function renderEdit(id,kind){
   if(!id){const k=hp('paint');if(BYKEY.get(k))r.paints=[k];r.visibility='public';const g=hp('gear');
    if(g){try{const it=(await gearList()).items.find(x=>x.id===g);if(it)m.gear={id:it.id,n:it.n,b:it.b,c:it.c,...(it.pending?{pending:1}:{})}}catch(e){}}}
   let type=m.gear?'gear':m.set?'set':!id&&hp('type')==='gear'?'gear':'paint',dupe=null,gCat='';const bk=id?back:'#/recipes/review';
-  el.innerHTML=`<p><a href="${bk}">← Back</a></p><h1>${id?'Edit your review':'Write a review'}</h1><div class="panel rvform">
+  el.innerHTML=`<p><a class="bk" href="${bk}">← Back</a></p><h1>${id?'Edit your review':'Write a review'}</h1><div class="panel rvform">
   <section class="rvst1"><h2><span class="rvn">1</span>What are you reviewing?</h2><div class="rvseg" role="radiogroup" aria-label="Product type">${[['paint','A paint'],['set','A paint set'],['gear','A brush or tool']].map(([v,t])=>`<button type="button" role="radio" data-ty="${v}">${t}</button>`).join('')}</div><div id="rvP"></div><p class="s" id="rvDupe" hidden></p></section>
   <section><h2><span class="rvn">2</span>Your rating</h2><div class="rvsp" id="rvStars" role="radiogroup" aria-label="Stars"></div><p class="s" id="rvStarL"></p>
    <details class="rvdet" open><summary>Rate the details (optional)</summary><div id="rvAsp"></div></details></section>
@@ -1954,7 +1973,7 @@ async function renderEdit(id,kind){
    const t=r.body.trim().replace(/\s+/g,' '),sum=t.length>300?t.slice(0,297).replace(/\s+\S*$/,'')+'…':t,P=prodP(pr);
    const b={kind:'review',title:r.title.trim()||P.n,summary:sum,body:r.body,link:'',cover:dph[0]||'',steps:dph.slice(1).map(image=>({title:'',text:'',image,mix:[]})),
     paints:pr.k?[pr.k]:[],meta:{rating:m.rating,aspects:m.aspects,tags:m.tags,used:pr.gear?[]:m.used,had:m.had,...(pr.set?{set:pr.set}:{}),...(pr.gear?{gear:{id:pr.gear.id}}:{})},visibility:r.visibility};
-   try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});location.hash='#/recipe/'+d.recipe.id}
+   try{const d=await api(id?'/recipes/'+id:'/recipes',{method:id?'PUT':'POST',body:b});showSaved('#/recipe/'+d.recipe.id,id)}
    catch(e){er.textContent=e.message;$('eSave').disabled=false}}}
  if(r.kind==='challenge')drawChal();else if(r.kind==='desk')drawDesk();else if(r.kind==='review')drawReview();else draw()}
 
@@ -2240,10 +2259,10 @@ async function inboxWith(uid){
  if(!ME){el.innerHTML='<h1>Messages</h1>'+signInLink('You need an account to message other painters.');return}
  el.innerHTML='<h1>Messages</h1><p class="s">Loading…</p>';
  let d;try{d=await api('/conversations/with/'+encodeURIComponent(uid))}catch(e){el.innerHTML=`<h1>Messages</h1><p class="err">${esc(e.message)}</p>`;return}
- if(d.id){history.replaceState(null,'','#/inbox/'+d.id);return inboxConv(d.id)}
- el.innerHTML=`<p><a href="#/inbox">← All messages</a></p><div class="prof">${avHTML(d.other,'av big')}<div><h1>${esc(d.other.name)}</h1><p><a href="#/u/${esc(d.other.id)}">See their profile</a></p></div></div>
+ if(d.id){history.replaceState(history.state,'','#/inbox/'+d.id);return inboxConv(d.id)}
+ el.innerHTML=`<p><a class="bk" href="#/inbox">← All messages</a></p><div class="prof">${avHTML(d.other,'av big')}<div><h1>${esc(d.other.name)}</h1><p><a href="#/u/${esc(d.other.id)}">See their profile</a></p></div></div>
  ${d.why?`<p class="s">${esc(d.why)}</p>`:composeHTML(`Your first message to ${d.other.name}. Be kind, and keep to the <a href="terms" target="_blank">site rules</a>: they can block or report you.`)}`;
- wireCompose(async(text,images)=>{const r=await api('/conversations/with/'+encodeURIComponent(uid),{method:'POST',body:{message:text,images,website:$('mWeb').value}});history.replaceState(null,'','#/inbox/'+r.id);inboxConv(r.id)})}
+ wireCompose(async(text,images)=>{const r=await api('/conversations/with/'+encodeURIComponent(uid),{method:'POST',body:{message:text,images,website:$('mWeb').value}});history.replaceState(history.state,'','#/inbox/'+r.id);inboxConv(r.id)})}
 // Photos can go with a message once the server has them switched on (msgPhotos) and the writer is signed in,
 // since uploads need an account. Up to M_PHOTOS a message, shrunk and checked like every other upload.
 const M_PHOTOS=4,msgPhotosOn=()=>!!(INFO&&INFO.msgPhotos&&ME);
@@ -2280,7 +2299,7 @@ async function inboxConv(id,asTeam){
   :fb?'<p class="s">You sent this with the Feedback button. Replies come from The Painters Desk team.</p>':direct&&w.id&&!w.gone?`<p><a href="#/u/${esc(w.id)}">See their profile</a></p>`:'';
  const pics=m=>m.images&&m.images.length?`<div class="mpg">${m.images.map((id,i)=>`<a href="${imgURL(id)}" target="_blank" rel="noopener" data-big="${esc(id)}"><img src="${imgURL(id)}" alt="Photo ${i+1}" loading="lazy"></a>`).join('')}</div>`:'';
  const msg=m=>`<div class="msg ${m.mine?'me':'them'}">${linkify(m.body)}${pics(m)}<span class="mtm">${m.mine?'You':esc(fb&&!team?'The Painters Desk team':w.name)} · ${ago(m.created_at)}${direct&&!m.mine?` · <button class="lnk" type="button" data-rep="${esc(m.id)}">Report</button>`:''}</span></div>`;
- el.innerHTML=`<p><a href="${back}">← ${team?'All feedback':'All messages'}</a></p><div class="prof">${avHTML(w,'av big')}<div><h1>${esc(title)}</h1>${team?(c.status==='done'?'<span class="tag">dealt with</span>':'<span class="tag warn">open</span>'):''}</div></div>${info}
+ el.innerHTML=`<p><a class="bk" href="${back}">← ${team?'All feedback':'All messages'}</a></p><div class="prof">${avHTML(w,'av big')}<div><h1>${esc(title)}</h1>${team?(c.status==='done'?'<span class="tag">dealt with</span>':'<span class="tag warn">open</span>'):''}</div></div>${info}
  <div class="msgs" id="mList">${d.messages.map(msg).join('')}</div>
  ${d.why?`<p class="s">${esc(d.why)}</p>`:composeHTML('')}
  <div class="row">${team?`<button class="btn" type="button" id="mDone">${c.status==='done'?'Reopen':'Mark as dealt with'}</button>`:''}
@@ -2375,9 +2394,9 @@ async function forumList(cid,following){
  let off=0,first=true;
  async function load(more){
   let d;try{d=await api(`/forum/threads?c=${encodeURIComponent(cid)}&sort=${fSort}&offset=${off}${following?'&following=1':''}`)}
-  catch(e){el.innerHTML=`<p><a href="#/forum">← Forum</a></p><p class="err">${esc(e.message)}</p>`;return}
+  catch(e){el.innerHTML=`<p><a class="bk" href="#/forum">← Forum</a></p><p class="err">${esc(e.message)}</p>`;return}
   if(first){first=false;const c=d.category;
-   el.innerHTML=`<p><a href="#/forum">← Forum</a></p><h1>${following?'Threads I follow':esc(c.name)}</h1>${c?.description?`<p class="s">${linkify(c.description)}</p>`:''}
+   el.innerHTML=`<p><a class="bk" href="#/forum">← Forum</a></p><h1>${following?'Threads I follow':esc(c.name)}</h1>${c?.description?`<p class="s">${linkify(c.description)}</p>`:''}
    ${following?'<p class="s">You follow threads you start or reply to, and any you press Follow on. New replies show in Messages.</p>':''}
    <div class="row">${sb('active','Latest activity')}${sb('new','Newest')}${sb('top','Most upvoted')}<span class="sp" style="flex:1"></span>${ME?`<a class="btn pri" href="#/forum/new${c?'/'+esc(c.id):''}">+ New thread</a>`:'<a class="btn" href="#/account">Sign in to post</a>'}</div>
    <div class="convs" id="fList"></div><div class="row" id="fMoreR" hidden><button class="btn" type="button" id="fMore">Show more</button></div>`;
@@ -2436,8 +2455,8 @@ async function forumNew(cid){
  const el=$('v-forum');
  if(!ME){el.innerHTML='<h1>New thread</h1>'+signInLink('Threads are posted from your account.');return}
  let cats;try{cats=await forumCats()}catch(e){el.innerHTML=`<p class="err">${esc(e.message)}</p>`;return}
- el.innerHTML=`<p><a href="#/forum${cid?'/c/'+esc(cid):''}">← ${cid?esc(cats.find(c=>c.id===cid)?.name||'Forum'):'Forum'}</a></p><h1>New thread</h1><div id="fNew"></div>`;
- forumComposer($('fNew'),{},{cats,cat:cid,title:'',label:'What do you want to say?',go:'Post thread'},async d=>{const r=await api('/forum/threads',{method:'POST',body:d});fCats=null;location.hash='#/forum/t/'+r.id})}
+ el.innerHTML=`<p><a class="bk" href="#/forum${cid?'/c/'+esc(cid):''}">← ${cid?esc(cats.find(c=>c.id===cid)?.name||'Forum'):'Forum'}</a></p><h1>New thread</h1><div id="fNew"></div>`;
+ forumComposer($('fNew'),{},{cats,cat:cid,title:'',label:'What do you want to say?',go:'Post thread'},async d=>{const r=await api('/forum/threads',{method:'POST',body:d});fCats=null;showSaved('#/forum/t/'+r.id)})}
 
 // One post: who and when, the text, photos, tagged paints and recipes, then upvote and the author/moderator buttons.
 function postHTML(p,th){
@@ -2459,10 +2478,10 @@ function postHTML(p,th){
 
 async function forumThread(id){
  const el=$('v-forum');
- let d;try{d=await api('/forum/threads/'+encodeURIComponent(id))}catch(e){el.innerHTML=`<p><a href="#/forum">← Forum</a></p><p class="err">${esc(e.message)}</p>`;return}
+ let d;try{d=await api('/forum/threads/'+encodeURIComponent(id))}catch(e){el.innerHTML=`<p><a class="bk" href="#/forum">← Forum</a></p><p class="err">${esc(e.message)}</p>`;return}
  const th=d.thread,own=ME&&th.author.id===ME.id,admin=!!ME?.admin,F=d.follow;
  const replies=d.posts.filter(p=>!p.first).length;
- el.innerHTML=`<p><a href="#/forum/c/${esc(th.category.id)}">← ${esc(th.category.name)}</a></p>
+ el.innerHTML=`<p><a class="bk" href="#/forum/c/${esc(th.category.id)}">← ${esc(th.category.name)}</a></p>
  <h1 id="fTt">${esc(th.title)}</h1>
  <p class="s">${th.pinned?'<span class="tag tpin">📌 Pinned</span>':''}${th.locked?'<span class="tag">🔒 Locked</span>':''}<span class="tag fcat">${esc(th.category.name)}</span>started ${fmtDate(th.created_at)} · ${nReplies(replies)}</p>
  <div class="row">${ME?`<button class="btn${F?' on':''}" type="button" id="fFol" aria-pressed="${!!F}">${F?'★ Following':'☆ Follow thread'}</button>${d.mail&&ME.email?`<label class="s" id="fMailL"${F?'':' hidden'}><input type="checkbox" id="fMail"${F?.mail?' checked':''}> Email me about new replies</label>`:''}`:'<a class="btn" href="#/account">☆ Sign in to follow</a>'}
