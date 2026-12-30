@@ -2755,7 +2755,7 @@ function chatComposer(){
  // @mentions: painters online or recently talking here first, then anyone on the Painters list.
  let at=null,hits=[],pick=0,seq=0,tm=0;
  const close=()=>{at=null;A.hidden=true};
- const show=()=>{if(!hits.length){A.hidden=true;return}A.hidden=false;A.innerHTML=hits.map((u,i)=>`<div class="pi${i===pick?' on':''}" data-i="${i}" style="${i===pick?'background:var(--yel);color:#1b1b1b':''}">${avHTML(u)}<span>${esc(u.name)}</span></div>`).join('');
+ const show=()=>{if(!hits.length){A.hidden=true;return}A.hidden=false;A.innerHTML=hits.map((u,i)=>`<div class="pi${i===pick?' on':''}" data-i="${i}" style="${i===pick?'background:var(--yel);color:var(--on-yel)':''}">${avHTML(u)}<span>${esc(u.name)}</span></div>`).join('');
   A.querySelectorAll('[data-i]').forEach(x=>x.onmousedown=e=>{e.preventDefault();choose(+x.dataset.i)})};
  const choose=i=>{const u=hits[i];if(!u||!at)return;const v=T.value,c=T.selectionStart;T.value=v.slice(0,at.start)+'@'+u.name+' '+v.slice(c);CT.ment.set(u.id,u.name);
   const p=at.start+u.name.length+2;T.setSelectionRange(p,p);close();T.focus()};
