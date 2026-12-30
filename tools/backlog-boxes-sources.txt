@@ -109,6 +109,77 @@ Battleforce: Plaguesworn Host	https://www.wargamer.com/warhammer-age-of-sigmar/2
 Battleforce: Grunta Stampede	https://www.wargamer.com/warhammer-age-of-sigmar/2026-battleforce
 Battleforce: Court of the Undying King	https://www.wargamer.com/warhammer-age-of-sigmar/2026-battleforce
 Battleforce: Legion of Damnation	https://www.wargamer.com/warhammer-age-of-sigmar/2026-battleforce
+Legiones Astartes: Combat Force	https://www.belloflostsouls.net/2025/08/horus-heresy-new-combat-forces-to-jumpstart-your-next-army.html
+Legiones Astartes: Heavy Assault Battle Group	https://www.warhammer-community.com/en-gb/articles/nuc8rzsm/new-horus-heresy-battle-group-boxes/
+Legiones Astartes: Maximus Battle Group	https://taleofpainters.com/2026/06/horus-heresy-maximus-battle-group-whirlwind-reviewed-big-box-small-compromises/
+Legiones Astartes: Vanguard Assault Battle Group	https://www.warhammer-community.com/en-gb/articles/nuc8rzsm/new-horus-heresy-battle-group-boxes/
+The Horus Heresy: Age of Darkness	https://www.belloflostsouls.net/?p=437334 https://taleofpainters.com/2022/06/review-the-horus-heresy-age-of-darkness-launch-set-2/
+The Horus Heresy: Betrayal at Calth	https://www.belloflostsouls.net/?p=100512
+The Horus Heresy: Burning of Prospero	https://miniset.net/sets/gw-60020101011 https://spikeybits.com/ruin-has-come-burning-of-prospero-unboxed/ (sides: https://www.belloflostsouls.net/?p=142419 says one player has the Thousand Sons, the other the Space Wolves, Sisters of Silence and Custodian Guard, so the 10 loyalist Veterans are Space Wolves and the 20 traitors Thousand Sons; the Tartaros side is not stated)
+The Horus Heresy: Saturnine	https://frontlinegaming.org/2025/05/23/saturnine-unboxed-everything-inside-the-new-age-of-darkness-set/ (year: https://www.gamesradar.com/tabletop-gaming/warhammer-the-horus-heresy-third-edition-saturnine-guide)
+Legio Custodes: Battle Group	https://www.maelstromgames.co.uk/products/horus-heresy-legio-custodes-battle-group
+Legio Custodes: Support Battle Group	https://taleofpainters.com/2026/08/legio-custodes-support-battle-group-review-gorgeous-but-complex-builds/
+Mechanicum: Combat Force	https://www.belloflostsouls.net/2025/08/horus-heresy-new-combat-forces-to-jumpstart-your-next-army.html (page says "Thrallax", the unit is Thallax)
+Mechanicum: Skitarii Battle Group	https://www.nobleknight.com/P/2148400872/Mechanicum-Skitarii-Battle-Group
+Solar Auxilia: Combat Force	https://www.belloflostsouls.net/2025/08/horus-heresy-new-combat-forces-to-jumpstart-your-next-army.html
+Kill Team: Armageddon	https://icv2.com/articles/news/view/63993/games-workshop-reveals-new-warhammer-40-000-kill-team
+Kill Team: Blood and Zeal	https://www.waylandgames.co.uk/kill-team-blood-and-zeal-english-60010199073
+Kill Team: Brutal and Cunning	https://taleofpainters.com/2024/12/review-kill-team-brutal-and-cunning/
+Kill Team: Dead Silence	https://taleofpainters.com/2025/11/review-kill-team-dead-silence/
+Kill Team: Exodite	https://taleofpainters.com/2026/07/kill-team-exodite-review-space-elves-on-dinosaurs-at-last/
+Kill Team: Hivestorm	https://www.waylandgames.co.uk/kill-team-hivestorm-english-60010199070
+Kill Team: Shadowhunt	https://taleofpainters.com/2026/01/review-kill-team-shadowhunt/
+Kill Team: Starter Set	https://www.nobleknight.com/P/2148213779/Kill-Team---Starter-Set
+Kill Team: Termination	https://www.waylandgames.co.uk/kill-team-termination-english-60010199066
+Kill Team: Terror on Devlan	https://taleofpainters.com/2026/05/red-terror-respawned-kill-team-terror-on-devlan-unboxing/
+Kill Team: Tomb World	https://www.nobleknight.com/P/2148344111/Kill-Team---Tomb-World
+Kill Team: Typhon	https://www.waylandgames.co.uk/kill-team-typhon-english-60010199074
+Kill Team: Sanctifiers	https://www.nobleknight.com/P/2148317259/Sanctifiers
+Kill Team: Battleclade	https://www.waylandgames.co.uk/kill-team-battleclade-99120116048
+Kill Team: Inquisitorial Agents	https://www.waylandgames.co.uk/kill-team-inquisitorial-agents-99120108110
+Kill Team: Death Korps	https://www.waylandgames.co.uk/kill-team-death-korps-99120105134
+Kill Team: Kasrkin	https://www.waylandgames.co.uk/kill-team-kasrkin-99120105133
+Kill Team: Ratlings	https://www.nobleknight.com/P/2148286610/Ratlings
+Kill Team: Tempestus Aquilons	https://www.miniaturemarket.com/kill-team-tempestus-aquilons-gw-103-52.html
+Kill Team: Fellgor Ravagers	https://www.nobleknight.com/P/2148239650/Fellgor-Ravagers
+Kill Team: Nemesis Claw	https://www.waylandgames.co.uk/kill-team-nemesis-claw-99120102182
+Kill Team: Hearthkyn Salvagers	https://www.nobleknight.com/P/2148239658/Hearthkyn-Salvagers
+Kill Team: Hernkyn Yaegirs	https://www.nobleknight.com/P/2148198368/Hernkyn-Yaegirs
+Kill Team: Canoptek Circle	https://www.nobleknight.com/P/2148373788/Canoptek-Circle
+Kill Team: Wrecka Krew	https://www.waylandgames.co.uk/kill-team-wrecka-krew-99120103123
+Kill Team: Farstalker Kinband	https://www.nobleknight.com/P/2148239646/Farstalker-Kinband
+Kill Team: Vespid Stingwings	https://www.nobleknight.com/P/2148239661/Vespid-Stingwings
+Kill Team: Raveners	https://www.waylandgames.co.uk/kill-team-raveners-99120106083
+Kill Team: Goremongers	https://www.waylandgames.co.uk/kill-team-goremongers-99120102208
+Warhammer: The Old World Core Set	https://taleofpainters.com/2026/07/this-warhammer-the-old-world-core-set-has-the-best-chaos-warriors-gw-have-ever-made-review/
+Battalion: Beastmen Brayherds	https://www.nobleknight.com/P/2148312157/Battalion---Beastmen-Brayherds
+Battle March Army: Beastmen Brayherds	https://www.warhammer-community.com/en-gb/articles/5fnlyqhl/new-battle-march-boxes-bring-compact-fantasy-warfare-to-the-old-world/ https://spikeybits.com/old-world-battle-march-boxes-5-new-armies-hitting-shelves/
+Battalion: Dwarfen Mountain Holds	https://www.waylandgames.co.uk/dwarfen-mountain-holds-battalion-99122705010
+Battalion: Empire of Man	https://waylandgames.co.uk/empire-of-man-battalion-99122702018
+Battle March Army: Empire of Man	https://www.warhammer-community.com/en-gb/articles/5fnlyqhl/new-battle-march-boxes-bring-compact-fantasy-warfare-to-the-old-world/ https://spikeybits.com/old-world-battle-march-boxes-5-new-armies-hitting-shelves/
+Battalion: Grand Cathay	https://taleofpainters.com/2025/06/review-grand-cathay-battalion/
+Battle March Army: Grand Cathay	https://spikeybits.com/old-world-battle-march-boxes-5-new-armies-hitting-shelves/ https://www.miniaturemarket.com/Warhammer-The-Old-World-Grand-Cathay-Battle-March-Army/GW-06-217-2026
+Battalion: High Elf Realms	https://waylandgames.co.uk/high-elf-realms-battalion-99122710012
+Battle March Army: High Elf Realms	https://www.warhammer-community.com/en-gb/articles/5fnlyqhl/new-battle-march-boxes-bring-compact-fantasy-warfare-to-the-old-world/ https://spikeybits.com/old-world-battle-march-boxes-5-new-armies-hitting-shelves/
+Core Set: Kingdom of Bretonnia	https://techraptor.net/tabletop/news/warhammer-old-world-core-boxes-announced
+Battalion: Orc & Goblin Tribes	https://spikeybits.com/warhammer-old-world/orcs-goblins-army-battalion-box-value-is-pretty-shocking/ https://elementgames.co.uk/games-workshop/warhammer-the-old-world/battalion-orc-and-goblin-tribes
+Battle March Army: Orc & Goblin Tribes	https://www.warhammer-community.com/en-gb/articles/5fnlyqhl/new-battle-march-boxes-bring-compact-fantasy-warfare-to-the-old-world/ https://spikeybits.com/old-world-battle-march-boxes-5-new-armies-hitting-shelves/
+Core Set: Tomb Kings of Khemri	https://techraptor.net/tabletop/news/warhammer-old-world-core-boxes-announced
+Battalion: Warriors of Chaos	https://spikeybits.com/old-world-warriors-of-chaos-battalion-box-guide/
+Battle March Army: Warriors of Chaos	https://spikeybits.com/old-world-battle-march-boxes-5-new-armies-hitting-shelves/
+Battalion: Wood Elf Realms	https://www.frontlinehobbies.com.au/warhammer-the-old-world-wood-elf-realms-battalion https://www.waylandgames.co.uk/wood-elf-realms-battalion-99122704001
+Battle March Army: Wood Elf Realms	https://www.warhammer-community.com/en-gb/articles/5fnlyqhl/new-battle-march-boxes-bring-compact-fantasy-warfare-to-the-old-world/ https://spikeybits.com/old-world-battle-march-boxes-5-new-armies-hitting-shelves/
+Army tags on two-army Kill Team boxes (Hivestorm, Blood and Zeal, Armageddon, Brutal and Cunning) name the faction each kill team belongs to; the pages name the teams, not the factions. Deathwatch goes under Agents of the Imperium, as in Combat Patrol: Deathwatch.
+StarCraft: Two-Player Starter Set (Founders Edition)	https://www.miniaturemarket.com/StarCraft-Two-Player-Starter-Set-Founders-Edition/ASSCMG0002 (year: https://icv2.com/articles/news/view/61833/starcraft-the-miniatures-game-two-player-starter-set-incoming)
+StarCraft: Protoss Starter Set (Founders Edition)	https://www.miniaturemarket.com/StarCraft-Protoss-Starter-Set-Founders-Edition/ASSCMG0003 (year: https://godisageek.com/?p=311715)
+StarCraft: Terran Starter Set	https://www.miniaturemarket.com/StarCraft-Terran-Starter-Set/ASSCMG0006 (year: https://godisageek.com/?p=311715)
+StarCraft: Zerg Starter Set	https://www.miniaturemarket.com/StarCraft-Zerg-Starter-Set/ASSCMG0005 (year: https://godisageek.com/?p=311715)
+Trench Crusade: Carcass Front	https://taleofpainters.com/2026/08/carcass-front-review-leviathan-rises-in-trench-crusades-ambitious-new-campaign-box/ (Naval Raiders are Heretic Legion, the Procession is Trench Pilgrims: https://www.wargamer.com/trench-crusade/carcass-front-box-set)
+Trench Crusade: Heretic Legions Warband	https://www.nobleknight.com/P/2148457476
+Trench Crusade: Trench Pilgrims Warband	https://www.nobleknight.com/P/2148457485/Trench-Pilgrims-Warband
+Trench Crusade: Prussian Stosstruppen Warband	https://www.miniaturemarket.com/Trench-Crusade-Prussian-Stosstruppen-Warband/ACHTCPM2012 (page calls Prussia a New Antioch variant)
+Trench Crusade: Leper Pilgrims	https://www.wargamer.com/trench-crusades/leper-pilgrims-naval-raiders (5 models; Procession of the Sacred Affliction, a Trench Pilgrims warband)
+Trench Crusade: Heretic Raiders	https://www.wargamer.com/trench-crusades/leper-pilgrims-naval-raiders (5 models; Heretic Naval Raiders)
 
 Left out
 Warhammer Age of Sigmar, Spearhead: Slaves to Darkness (Bloodwind Legion)	units read on ageofminiatures.com, but no page read gave its release year
@@ -118,7 +189,11 @@ Warhammer Age of Sigmar, Swampskulka Gang	not a box of its own: the models came 
 Warhammer Age of Sigmar, Vigilant Brotherhood and Gnawfeast Clawpack	not boxes of their own: both are inside the Ultimate Starter Set and Skaventide
 Warhammer Age of Sigmar, City of Ash	the page read gave no unit counts
 Warhammer 40,000, replaced Combat Patrols (such as Custodes 2022 and 2024)	no longer the current box for their faction
-Warhammer 40,000: Kill Team, all boxes	no contents page read
+Kill Team: XV26 Stealth Battlesuits	NK page contradicts itself: eight Stealth Battlesuits vs five Deathwatch text
+Kill Team: Deathwatch / Celestian Insidiants / Murderwing (single boxes)	product pages failed to load; no contents read
+Kill Team: Mandrakes	fetched page lists no contents
+Octarius, Chalnath, Nachmund, Moroch, Into the Dark, Shadowvaults, Soulshackle, Gallowfall, Ashes of Faith	previous edition; fetched page names the teams but gives no model counts
+StarCraft: 2 Player Starter Set (Purification Edition)	the page lists the models but not which faction each belongs to
 
 Release year read on a different page from the contents
 All Combat Patrols and Getting Started sets without a year on the page above	https://spikeybits.com/guides/warhammer-40k-combat-patrol-boxes/
