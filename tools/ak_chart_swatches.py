@@ -2,7 +2,11 @@
 
 Usage:
   python3 -I tools/ak_chart_swatches.py <acrylics-3gen-2024.pdf> <online-swatches folder>          report only
-  python3 -I tools/ak_chart_swatches.py <acrylics-3gen-2024.pdf> <online-swatches folder> --apply  set group Ť
+  python3 -I tools/ak_chart_swatches.py <acrylics-3gen-2024.pdf> <online-swatches folder> --apply  set maker values
+
+--apply sets group Ť (Color Punch) and the 39 card-replaced AK 3rd Gen swatches to AK's chips, and the 8 card-replaced
+AMMO IONIC swatches back to the AMMO IONIC leaflet fills they held before the card (owner's choice 2026-12-30).
+Pro Acryl, Two Thin Coats and Vallejo card values stay: no maker chart on hand.
 
 Source: AK Interactive 3rd Gen Acrylics dossier 2024 (project files data/ak/dossiers-2026-11/acrylics-3gen-2024.pdf).
 Its equivalence table has a vector colour chip in the "Color" column of each row, read here as exact fill values.
@@ -67,18 +71,23 @@ def main(pdf_path, folder, apply=None):
     chip = chips(pdf_path)
     s, a0, b0, lines = read_raw()
     rows = list(site_rows(lines))
+    rep = json.load(open(folder + '/replacements.json', encoding='utf-8'))
     if apply:
+        # Maker value for each card-sourced swatch that has one: AK's chip, or the AMMO IONIC leaflet fill
+        # the swatch held before the card.
+        target = {(r['g'], r['name'], r['code']): chip.get(r['code']) for r in rep if r['src'] == 'AK 3rd Gen'}
+        target.update({(r['g'], r['name'], r['code']): r['old'].lower() for r in rep if r['src'] == 'AMMO IONIC'})
         n = 0
         for i, g, p in rows:
-            if g == 'Ť' and p[1] in chip and p[2].lower() != chip[p[1]]:
-                p[2] = chip[p[1]]
+            want = chip.get(p[1]) if g == 'Ť' else target.get((g, p[0], p[1]))
+            if want and p[2].lower() != want:
+                p[2] = want
                 lines[i] = '|'.join(p)
                 n += 1
         open('data.js', 'w', encoding='utf-8').write(s[:a0] + '\n'.join(lines) + s[b0:])
-        print(n, 'Color Punch swatches set from the AK chart')
+        print(n, 'swatches set to maker values')
         return
     now = {(g, p[0], p[1]): p[2].lower() for _, g, p in rows}
-    rep = json.load(open(folder + '/replacements.json', encoding='utf-8'))
     new = json.load(open(folder + '/new-paints.json', encoding='utf-8'))
     items = [(r['src'], r['g'], r['name'], r['code'], r['old'], r['new']) for r in rep]
     items += [('AK new', 'Ť', n, c, None, h) for n, c, h in new['ak']]
