@@ -2135,17 +2135,17 @@ Ice Yellow|AK11036|#fff08e
 Pale Yellow|AK11038|#fedd58
 Purulent Yellow|AK11039|#e7cf4a
 Sahara Yellow|AK11040|#b1940f
-Golden Yellow|AK11041|#fbd14f
+Golden Yellow|AK11041|#f9b14c
 Volcanic Yellow|AK11042|#f09215
 Dirty Yellow|AK11043|#eca630
-Yellow|AK11044|#f6d10e
+Yellow|AK11044|#fab712
 Radiant Yellow|AK11046|#ffd407
 Lemon Yellow|AK11047|#ffe21b
 Laser Yellow|AK11048|#eae84b
 Fluorescent Yellow|AK11049|#e8e73c
 Light Flesh|AK11050|#f5ece4
 Luminous Flesh|AK11051|#ebbc7f
-Basic Skin Tone|AK11052|#fbd6a6
+Basic Skin Tone|AK11052|#f8b57c
 Radiant Flesh|AK11053|#faad5e
 Medium Flesh Tone|AK11054|#c4803a
 Sunny Skin Tone|AK11055|#f9a45a
@@ -2169,7 +2169,7 @@ Blood Red|AK11089|#c82e2a
 Vermillion|AK11090|#c4553e
 Carmine|AK11091|#b8462f
 Matt Red|AK11092|#b33a27
-Brick Red|AK11093|#d44136
+Brick Red|AK11093|#9e4529
 Bordeaux Red|AK11094|#9d4038
 Dirty Red|AK11095|#7a1515
 Wine Red|AK11096|#630a0f
@@ -2183,7 +2183,7 @@ Green Ochre|AK11122|#9c7d3e
 Japanese Brown|AK11123|#966e1b
 Middle Stone|AK11124|#8a7029
 Grey-Brown|AK11125|#65543b
-Green-Brown|AK11126|#9d752c
+Green-Brown|AK11126|#705a22
 British Khaki|AK11127|#5d4820
 Luminous Green|AK11128|#c2d954
 Fluorescent Green|AK11129|#8fc740
@@ -2195,7 +2195,7 @@ Faded Green|AK11135|#738571
 Frog Green|AK11136|#91bc3e
 Lime Green|AK11137|#7e9f3d
 Interior Yellow Green|AK11138|#aca316
-Golden Olive|AK11139|#7ca629
+Golden Olive|AK11139|#747c26
 Mint Green|AK11143|#008d61
 Emerald|AK11144|#096242
 Lizard Green|AK11145|#185a32
@@ -2260,7 +2260,7 @@ Medium Orange|AK11078|#f3703e
 Burn Orange|AK11079|#dd663a
 Deep Orange|AK11080|#f26931
 Deep Brown|AK11102|#a64b27
-Medium Rust|AK11103|#bd4529
+Medium Rust|AK11103|#9e4b30
 Saddle Brown|AK11104|#61372c
 Light Rust|AK11105|#dd6026
 Mahogany Brown|AK11106|#622b0f
