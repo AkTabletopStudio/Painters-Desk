@@ -38,7 +38,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Take a photo of your miniature or a scene to build a paint palette from it, or to add to a tutorial.</string>
+	<string>Scan the labels and barcodes on your paint pots to add them to your collection, or take a photo to build a paint palette or add to a tutorial, review or post.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos to build a paint palette or to add to your tutorials and messages.</string>
 	<key>UIApplicationSceneManifest</key>

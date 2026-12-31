@@ -10,7 +10,7 @@
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#0b0224",
+    "backgroundColor": "#f2ebdb",
     "limitsNavigationsToAppBoundDomains": true
   }
 }
