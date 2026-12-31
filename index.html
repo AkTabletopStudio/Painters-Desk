@@ -369,6 +369,10 @@ dialog.clb img{display:block;max-width:calc(100vw - 30px);max-height:calc(100dvh
 .av.big{width:64px;height:64px;border-width:3px;font-size:28px}.av.huge{width:112px;height:112px;border-width:3px;font-size:48px;box-shadow:5px 5px 0 var(--sh);flex:none;object-fit:cover;margin:0}
 img.av{object-fit:cover}
 .prof{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}.prof h1{margin:0 0 4px}
+.socl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.soc,.slic{flex:none;display:grid;place-items:center;width:42px;height:42px;box-sizing:border-box;border:2px solid var(--ink);border-radius:50%;background:var(--card);color:var(--fg)}.soc .si,.slic .si{width:20px;height:20px}
+.soc{transition:background .12s,color .12s}@media (hover:hover){.soc:hover{background:var(--yel);color:var(--on-yel)}}.soc:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn .si{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:6px}.slrow{display:flex;align-items:center;gap:8px;margin:0 0 8px}.f .slrow input{flex:1;min-width:0}.slrow .btn{min-width:40px;min-height:40px}.slic.empty{opacity:.35}
+:root:is([data-look=ink],[data-look^=classic]) :is(.soc,.slic){border-width:1px}
 .plink{color:inherit;font-weight:700;text-decoration:none}.plink:hover{text-decoration:underline}
 .or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;font-weight:700;margin:14px 0 4px}.or::before,.or::after{content:'';flex:1;border-top:3px dashed var(--ink)}
 .panel h3{font-size:15px;margin:16px 0 4px}
@@ -1144,6 +1148,7 @@ var bn=document.createElement('span');bn.className='an';bn.textContent=bm.name;b
 <h1>What's new</h1>
 <p class="s">The main changes to The Painters Desk, newest first. Found a bug or have an idea? Use the Feedback button on any page.</p>
 <div class="panel cl"><h2>31 December 2026</h2><ul>
+<li data-a="account"><span class="tg nw">New</span><b>All your socials on your profile.</b> On your account page, add up to 8 links under <b>Your socials</b>: Instagram, TikTok, YouTube, Bluesky, Patreon, Etsy, your own website and more. Each one shows on your public profile as a round button with that site's icon, and links in a commission listing get the same icons.</li>
 <li data-a="community"><span class="tg up">Better</span><b>NicPro and Golden Maple gear.</b> 52 more brushes, drybrushes, wet palettes, painting handles and hobby tools to review and tick in My collection › Gear, including the NicPro Stay Wet Palette a painter asked for. The gear list grows from 280 to 332 items.</li>
 <li data-a="paints"><span class="tg pt">Paints</span><b>114 more NicPro paints.</b> The colours from NicPro's newer Model Paint sets, from the 100-colour set down to the 8-colour Fluorescent set: 56 colours, 11 washes and shades, 8 fluorescents, 3 metallics, the Wood Effect and Dark Rust effect colours, and 34 Fast Contrast paints. Swatches are sampled from NicPro's colour charts. All 23 NicPro sets are in Find my set.</li>
 <li data-a="paints"><span class="tg pt">Paints</span><b>Golden Maple.</b> Golden Maple as a new brand: 91 paints with their GM codes, from the Basic, Face &amp; Skin Tones, Metallic, Contrast, Game Color and NMM Master Series sets. Colours come from the colour cards in Golden Maple's product photos, so they are estimates. All 8 boxed sets are in Find my set.</li>

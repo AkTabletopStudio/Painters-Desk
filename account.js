@@ -420,16 +420,16 @@ function renderAccount(){
   if(INFO.devLogin)$('devGo').onclick=()=>location.href=`/api/auth/dev?name=${encodeURIComponent($('devName').value)}&return=${ret}`;
   return}
  const linked=new Set(INFO.logins),more=INFO.providers.filter(p=>!linked.has(p.id)),hasPw=linked.has('email');
- let fav=[...ME.favourites],icon=ME.avatar_image,busy=0;
+ let fav=[...ME.favourites],icon=ME.avatar_image,busy=0,links=ME.links.length?[...ME.links]:[''];
  const h=location.hash,note=/verify=done/.test(h)?'<p class="ok">Thanks, your email is confirmed.</p>':/verify=expired/.test(h)?'<p class="err">That confirmation link has expired or was already used. Send a new one below.</p>':/welcome/.test(h)&&INFO.mail&&!ME.email_verified?`<p class="ok">Welcome! We've sent a confirmation link to ${esc(ME.email)}.</p>`:'';
  el.innerHTML=`<h1>${avHTML(ME)}${esc(ME.name)}</h1>${note}
  <p><a href="#/u/${esc(ME.id)}">View your public profile →</a></p>
  ${ME.findable!==undefined?`<p><label><input type="checkbox" id="pFind"${ME.findable?' checked':''}> Show me in the <a href="#/people">Painters list</a> and its name search</label> <span class="s" id="pFindM"></span></p>`:''}
- <div class="panel"><h2>Your profile</h2><p class="s">Everything here is public: anyone can see your icon, name, about text, link, favourite paints and your public recipes and tutorials. Your email is never shown.</p>
+ <div class="panel"><h2>Your profile</h2><p class="s">Everything here is public: anyone can see your icon, name, about text, links, favourite paints and your public recipes and tutorials. Your email is never shown.</p>
  <div class="f"><span>Icon</span><div id="pIcon"></div></div>
  <label class="f"><span>Display name</span><input type="text" id="pName" maxlength="40"></label>
  <label class="f"><span>About you</span><textarea id="pBio" maxlength="500" style="min-height:80px" placeholder="What you paint, your favourite armies, how long you've been painting…"></textarea></label>
- <label class="f"><span>Link (optional, e.g. your Instagram or YouTube)</span><input type="url" id="pLink" maxlength="300" placeholder="https://"></label>
+ <div class="f"><span>Your socials (optional, up to 8 links)</span><div id="pLinks"></div></div>
  <div class="f"><span>Favourite paints (up to 24)</span><div id="pFav"></div></div>
  <div class="row"><button class="btn pri" id="pSave" type="button">Save profile</button><span class="s" id="pMsg"></span></div></div>
  <div class="panel"><h2>Signing in</h2>
@@ -466,7 +466,17 @@ function renderAccount(){
  <div class="panel"><p class="s">${OWN.size} paints in your collection.</p>
  <div class="row"><button class="btn" id="out" type="button">Sign out</button><button class="btn dan" id="del" type="button">Delete my account</button></div>
  <div id="delc" hidden class="row"><span class="err">This deletes your profile, collection, recipes and comments for good.</span><button class="btn dan" id="del2" type="button">Yes, delete everything</button></div></div>`;
- $('pName').value=ME.name;$('pBio').value=ME.bio;$('pLink').value=ME.link;
+ $('pName').value=ME.name;$('pBio').value=ME.bio;
+ // One row per link; the icon follows what's typed.
+ const linkIcon=(box,v)=>{const s=socialOf(fixLink(v));box.innerHTML=socialSvg(s);box.title=v.trim()?s.name:'';box.classList.toggle('empty',!v.trim())};
+ const drawLinks=()=>{const box=$('pLinks');
+  box.innerHTML=links.map((l,i)=>`<div class="slrow"><span class="slic"></span><input type="url" maxlength="300" value="${esc(l)}" placeholder="instagram.com/yourname" aria-label="Link ${i+1}"><button class="btn sm" type="button" aria-label="Remove link ${i+1}">✕</button></div>`).join('')
+   +(links.length<8?'<button class="btn sm" type="button" data-add>+ Add a link</button>':'');
+  box.querySelectorAll('.slrow').forEach((r,i)=>{const ic=r.firstChild,inp=r.querySelector('input');linkIcon(ic,links[i]);
+   inp.oninput=()=>{links[i]=inp.value;linkIcon(ic,inp.value)};
+   r.querySelector('button').onclick=()=>{links.splice(i,1);if(!links.length)links=[''];drawLinks()}});
+  const add=box.querySelector('[data-add]');if(add)add.onclick=()=>{links.push('');drawLinks();box.querySelectorAll('input')[links.length-1].focus()}};
+ drawLinks();
  const drawIcon=()=>{const box=$('pIcon');
   box.innerHTML=`<div class="row">${avHTML({name:ME.name,avatar:icon?imgURL(icon):ME.provider_avatar},'av big')}<label class="btn">Upload a picture<input type="file" accept="image/*" hidden></label>${icon?'<button class="btn" type="button" data-rm>Remove</button>':''}<span class="s" data-st></span></div>${icon?'':'<p class="s">Without an upload, your picture from Google, Discord or GitHub is used (or your first letter).</p>'}`;
   box.querySelector('input').onchange=async e=>{const f=e.target.files[0];if(!f)return;const st=box.querySelector('[data-st]');st.textContent='Uploading…';busy++;
@@ -479,7 +489,7 @@ function renderAccount(){
  drawFav();
  $('pSave').onclick=async()=>{if(busy){$('pMsg').textContent='Please wait for the picture to finish uploading.';return}
   $('pSave').disabled=true;$('pMsg').className='s';$('pMsg').textContent='Saving…';
-  try{ME=(await api('/me/profile',{method:'PUT',body:{name:$('pName').value,bio:$('pBio').value,link:$('pLink').value.trim(),favourites:fav,icon}})).user;INFO.user=ME;
+  try{ME=(await api('/me/profile',{method:'PUT',body:{name:$('pName').value,bio:$('pBio').value,links:links.map(fixLink).filter(Boolean),favourites:fav,icon}})).user;INFO.user=ME;
    $('acct').innerHTML=avHTML(ME)+'<span class="an">'+esc(ME.name)+'</span>';$('acct').title=ME.name;renderAccount();$('pMsg').textContent='Saved.'}
   catch(e){$('pMsg').className='err';$('pMsg').textContent=e.message;$('pSave').disabled=false}};
  $('pwSet').onsubmit=async e=>{e.preventDefault();$('sGo').disabled=true;$('sMsg').className='s';$('sMsg').textContent='';
@@ -609,7 +619,7 @@ async function renderProfile(id){
  const p=d.profile,mine=ME&&ME.id===p.id;
  const F=p.follows,fc=n=>`${n} follower${n===1?'':'s'}`;
  el.innerHTML=`<p><a class="bk" href="#/people">← Back</a></p><div class="prof">${avHTML(p,'av huge')}<div><h1>${esc(p.name)}</h1><p class="s">Painting with us since ${fmtDate(p.created_at)}${F?` · <span id="pFc">${fc(F.followers)}</span> · following ${F.following}`:''}</p>
- ${p.link?`<p><a href="${esc(p.link)}" target="_blank" rel="noopener nofollow ugc">${esc(p.link.replace(/^https?:\/\/(www\.)?/i,'').replace(/\/$/,''))}</a></p>`:''}
+ ${p.links.length?`<p class="socl">${p.links.map(l=>{const s=socialOf(l),t=esc(s.name+': '+linkLabel(l));return`<a class="soc" href="${esc(l)}" target="_blank" rel="noopener nofollow ugc" aria-label="${t}" title="${t}">${socialSvg(s)}</a>`}).join('')}</p>`:''}
  ${mine?'<a class="btn" href="#/account">Edit profile</a>':`${(F&&INFO.follows)||(p.canMessage&&INFO.messages)?`<p class="row">${F&&INFO.follows?(ME?`<button class="btn${F.followed?'':' pri'}" type="button" id="pFol" aria-pressed="${F.followed}">${F.followed?'✓ Following':'+ Follow'}</button>`:'<a class="btn pri" href="#/account">+ Follow</a>'):''}${p.canMessage&&INFO.messages?`<a class="btn" href="#/inbox/u/${esc(p.id)}">✉ Message</a>`:''}</p>`:''}<button class="lnk rpb" type="button" id="pRep">⚑ Report this profile</button>`}</div></div>
  ${p.bio?`<div class="panel"><div class="steps">${linkify(p.bio)}</div></div>`:''}
  ${d.commission?commissionHTML(d.commission,p,mine):''}
@@ -2074,7 +2084,7 @@ function commissionHTML(c,p,mine){
  <dl class="cmf">${c.styles?`<dt>Styles</dt><dd>${linkify(c.styles)}</dd>`:''}${c.price?`<dt>Prices</dt><dd>${linkify(c.price)}</dd>`:''}${c.turnaround?`<dt>Turnaround</dt><dd>${linkify(c.turnaround)}</dd>`:''}</dl>
  ${c.photos.length?`<div class="pgal">${c.photos.map(id=>`<a href="${imgURL(id)}" target="_blank" rel="noopener" data-big="${esc(id)}"><img src="${imgURL(id)}" alt="Painted by ${esc(p.name)}" loading="lazy"></a>`).join('')}</div>`:''}
  <div class="row">${mine?'<a class="btn" href="#/account?commission">Edit your listing</a>':c.contact?(ME?`<button class="btn pri" type="button" id="cmMsg">✉ Message ${esc(p.name)}</button>`:`<a class="btn pri" href="#/account">Sign in to message ${esc(p.name)}</a>`):''}
- ${c.links.map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener nofollow ugc">${esc(linkLabel(l))} ↗</a>`).join('')}</div>
+ ${c.links.map(l=>`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener nofollow ugc">${socialSvg(socialOf(l))}${esc(linkLabel(l))} ↗</a>`).join('')}</div>
  <p class="s">Agreements, payment and shipping are between you and the painter. The Painters Desk doesn't take part or check painters.</p></div>`}
 
 // The message form: sent to the painter's email with Reply-To set to the sender's, so neither address is shown here.
