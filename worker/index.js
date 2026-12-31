@@ -413,7 +413,7 @@ async function currentUser(request, env) {
   if (nts) { row.digest = !!row.digest; row.notes_off = row.notes_off ? row.notes_off.split(',') : []; }
   if (frm) row.forum_mail = !!row.forum_mail;
   row.favourites = JSON.parse(row.favourites || '[]');
-  return row;
+  return withLinks(row);
 }
 
 async function requireUser(request, env) {
@@ -948,10 +948,22 @@ async function resetPassword(request, env, url) {
 
 /* ---------- profiles ---------- */
 
+// users.link holds a painter's social links, one per line, so an older single link is a one-item list.
+// Replies carry them as links; link stays the first one for pages cached from before the list.
+const PROFILE_LINKS = 8;
+function cleanLinks(v) {
+  const links = [...new Set(v.map(l => str(l, 300, 'Link')).filter(Boolean))];
+  if (links.length > PROFILE_LINKS) throw new HttpError(400, `Up to ${PROFILE_LINKS} links`);
+  for (const l of links) if (!/^https?:\/\/\S+$/i.test(l)) throw new HttpError(400, 'Each link must be a web address starting with http:// or https://');
+  return links;
+}
+// Older saves checked only the start of the link, so every line is checked again before it becomes a link.
+const withLinks = row => { row.links = (row.link || '').split('\n').filter(l => /^https?:\/\//i.test(l)); row.link = row.links[0] || ''; return row; };
+
 async function saveProfile(request, env) {
   const u = await requireUser(request, env), b = await body(request);
-  const name = cleanName(b.name), bio = str(b.bio, 500, 'About you'), link = str(b.link, 300, 'Link');
-  if (link && !/^https?:\/\//i.test(link)) throw new HttpError(400, 'Link must start with http:// or https://');
+  // A page cached from before the list sends one link.
+  const name = cleanName(b.name), bio = str(b.bio, 500, 'About you'), links = cleanLinks(Array.isArray(b.links) ? b.links : [b.link]);
   const favourites = paintKeys(b.favourites, 24);
   // icon: an uploaded image id, '' to go back to the sign-in picture, or left out to keep the current one.
   let icon = u.avatar_image;
@@ -962,17 +974,18 @@ async function saveProfile(request, env) {
     icon = b.icon;
   }
   await env.DB.prepare('UPDATE users SET name = ?, bio = ?, link = ?, favourites = ?, avatar_image = ? WHERE id = ?')
-    .bind(name, bio, link, JSON.stringify(favourites), icon, u.id).run();
+    .bind(name, bio, links.join('\n'), JSON.stringify(favourites), icon, u.id).run();
   if (u.avatar_image && u.avatar_image !== icon) await deleteImages(env, [u.avatar_image]);
   return json({ user: await currentUser(request, env) });
 }
 
-// Anyone can see a profile: icon, name, bio, link, favourite paints and public recipes & tutorials. Never the email.
+// Anyone can see a profile: icon, name, bio, links, favourite paints and public recipes & tutorials. Never the email.
 async function getProfile(request, env, id) {
   const p = await env.DB.prepare(`SELECT u.id, u.name, ${AVATAR} AS avatar, u.bio, u.link, u.favourites, u.blocked, u.created_at FROM users u WHERE u.id = ?`).bind(id).first();
   if (!p) throw new HttpError(404, 'Painter not found');
   // A blocked account's profile shows only its name.
   if (p.blocked) { p.bio = ''; p.link = ''; p.favourites = '[]'; }
+  withLinks(p);
   const blocked = !!p.blocked;
   delete p.blocked;
   p.favourites = JSON.parse(p.favourites || '[]');
