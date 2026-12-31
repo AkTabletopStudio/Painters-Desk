@@ -324,7 +324,7 @@ const label = p => p.n + (p.c ? ' (' + p.c + ')' : '');
 const closeness = d => d < 1.5 ? 'perfect' : d < 4 ? 'very close' : d < 7 ? 'close' : d < 11 ? 'fair' : d < 15 ? 'loose' : d < 22 ? 'very loose' : 'poor';
 const CLOSE_TXT = 'under 1.5 is a perfect match (you’d struggle to tell them apart), under 4 very close, under 7 close, under 11 fair, under 15 loose, under 22 very loose, and 22 or more a poor match';
 
-const OG_IMAGE = SITE + '/icons/og-image-09eb6d98.jpg';
+const OG_IMAGE = SITE + '/icons/og-image-5b37186d.jpg';
 const SITE_LD = { '@type': 'WebSite', '@id': SITE + '/#site', name: 'The Painters Desk', url: SITE + '/', publisher: { '@id': SITE + '/#org' } };
 const FB_PAGE = 'https://www.facebook.com/profile.php?id=61596527891779';
 const ORG = { '@type': 'Organization', '@id': SITE + '/#org', name: 'AK Tabletop Studio', url: SITE + '/', logo: SITE + '/icons/icon-512.png', sameAs: [FB_PAGE] };
@@ -1254,7 +1254,7 @@ function findPaints(L, q, max) {
   var A = { 'Pro Acryl': 'monument hobbies', 'Citadel': 'games workshop gw warhammer', 'Army Painter': 'the army painter tap warpaints',
     'Vallejo': 'acrylicos vallejo', 'AK Interactive': 'ak', 'AMMO by Mig': 'mig jimenez', 'Mr. Hobby': 'gsi creos mr color mr hobby',
     'Formula P3': 'privateer press p3', 'Scale75': 'scale 75 scalecolor', 'Green Stuff World': 'gsw', 'Two Thin Coats': 'duncan rhodes ttc',
-    'Turbo Dork': 'turbodork', 'Warcolours': 'war colours warcolors', 'Kimera Kolors': 'kimera', 'FolkArt': 'folk art plaid', 'NicPro': 'nic pro',
+    'Turbo Dork': 'turbodork', 'Warcolours': 'war colours warcolors', 'Kimera Kolors': 'kimera', 'FolkArt': 'folk art plaid', 'Golden Maple': 'goldenmaple artgoldenmaple', 'NicPro': 'nic pro',
     'Golden': 'golden artist colors', 'Ultracryl': 'ultracryl ultra cryl ultracril', 'Mini Colour': 'mini color minicolour minicolor', 'Reaper': 'reaper miniatures', 'Nocturna Models': 'nocturna', 'Mission Models': 'mmp mission paints', 'Liquitex': 'liquitex professional basics', 'Wargames Foundry': 'foundry paint system', 'Humbrol': 'humbrol enamel acrylic hornby', 'Revell': 'revell aqua color email color', 'Hataka': 'hataka hobby red line blue line orange line', 'Lifecolor': 'life color lifecolour astromodel', 'Darkstar': 'darkstar molten metals darkstar mini', 'Coat d’Arms': 'coat d arms coat darms coat d\'arms black hat' };
   var w = norm(q), ws = w.split(' ').filter(Boolean), out = [];
   if (!ws.length) return out;
@@ -1331,6 +1331,7 @@ const BRAND_INFO = {
   warcolours: 'Warcolours is a miniature paint brand. Its Layer range is built as 18 hue families with 5 tones each, from lightest (1) to darkest (5), plus White and Black, so a ramp is just the next number down. Antithesis is its one-coat contrast range, and it also makes Onecoat basecoats, Glazes, Transparents, Inkredible inks, Metallics, Fluorescents, Gems, Pearlescents and SHADE gel washes, and Nostalgia \'88 and \'94 recreate the original 1988 and 1994 miniature paint colours, with Nostalgia Colours Rackham doing the same for the 100 Confrontation-era Rackham paints.',
   'gilded-goblin': 'Gilded Goblin is a small miniature paint maker. Its Complete Paint Collection has 18 water based acrylics in 18 ml dropper bottles: three core colours (Titanium White, Castle Gray, Void Black), four natural tones, five fantasy colours and the six-colour Arcane Expansion.',
   nicpro: 'NicPro makes budget acrylic Model Paint for miniatures and models in dropper bottles, sold in sets of 8 to 100 colours: matte colours, washes and shades, metallics, fluorescents and special effect colours such as Orange Rust and Fresh Blood. It also makes a Fast Contrast range. No paint codes are printed, so paints are listed by name.',
+  'golden-maple': 'Golden Maple sells budget 20 ml acrylic miniature paints in boxed sets: an 18-colour Basic set, Face & Skin Tones, Metallics, one-coat Contrast paints, two 16-colour Game Color sets with metallics, and Gold and Silver non-metallic metal (NMM) Master Series sets. Every bottle carries a GM code.',
   meeden: 'MEEDEN makes water-based, ready-to-spray airbrush paints in 30 ml dropper bottles, sold as a 60-colour set with fluorescent and metallic colours. No paint codes are printed, so paints are listed by name.',
   liquitex: 'Liquitex made the first water-based artist acrylic in 1955. Its paints are artist-grade, mostly single-pigment colours with the pigments and lightfastness on every tube, so they mix cleanly. Listed here: Heavy Body and Soft Body Acrylic, Acrylic Gouache, Acrylic Ink, Acrylic Marker, Spray Paint, the student Basics and Basics Fluid ranges and the Bio-Based Heavy acrylics. Many miniature painters use Soft Body and the Inks for glazing and airbrushing.',
   'humbrol': 'Humbrol is a British model paint brand, owned by Hornby. Its numbered colours come in 14 ml enamel tinlets and 14 ml acrylic pots, in matt, gloss, satin and metallic finishes, with many military aircraft, armour and railway colours. Swatches use the HEX codes from Humbrol\'s own shade chart and are estimates.',
