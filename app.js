@@ -611,6 +611,8 @@ if(MODE==='mix'){document.getElementById('sel').innerHTML='<b>Tap the first pain
 document.getElementById('sel').innerHTML=sel?`<b>Selected:</b> <div class="chips">${chip(sel)}</div><p class="s okl" title="OKLCH: lightness, chroma (how vivid) and hue angle, worked out from the swatch estimate">${okTxt(sel.h)}</p><h2>Complements (opposite on the wheel)</h2><div class="chips">${comp.length?comp.map(chip).join(''):'<span class="s">Neutral: no true opposite. Try a cool or warm grey.</span>'}</div><h2>Analogous neighbors</h2><div class="chips">${ana.map(chip).join('')}</div><p class="s">Underpainting tip: complements make strong shadow or contrast underlayers and tone down saturation; analogous neighbors make smooth glazes and transitions.</p>`+matchHTML(sel):SEL0;if(sel){wireMatch(sel);window.pdRecipesFor&&pdRecipesFor(sel)}}
 function pick(p){window.pdHaptic&&pdHaptic();if(MODE==='mix'&&blendFill(p))return;sel=p===sel?null:p;NB=sel;nmmSkip=[];draw()}
 document.getElementById('lab').onchange=draw;
+// Labels button (Show row) drives the hidden #lab checkbox that the drawing reads.
+document.getElementById('labB').onclick=e=>{const c=document.getElementById('lab'),b=e.currentTarget;c.checked=!c.checked;b.classList.toggle('pri',c.checked);b.setAttribute('aria-pressed',c.checked);c.dispatchEvent(new Event('change'))};
 (()=>{const t=document.getElementById('trad');if(!t)return;t.value=CHW?'ch':OKW?'ok':TRAD?'1':'';t.onchange=()=>{const v=t.value;TRAD=v==='1';OKW=v==='ok'||v==='ch';CHW=v==='ch';try{v?localStorage.setItem('pd-trad',v):localStorage.removeItem('pd-trad')}catch(e){}P.forEach(p=>p.W=wH(p.H,p.h));layout();draw()}})();
 function renderNeu(){document.getElementById('neu').innerHTML=NE.map((p,i)=>`<span class="chip" data-i="${p.i}"><i style="background:${p.h}"></i>${star(p)}${p.n} <span style="color:var(--mut)">${p.c}</span></span>`).join('');
 document.querySelectorAll('#neu .chip').forEach(e=>e.onclick=()=>neutralShow(P[+e.dataset.i]));neuMark()}
@@ -857,7 +859,18 @@ const WAS={'S||Tidal Wave':'S||Tidal Navy','d||Golgfag Brown':'d||Golfag Brown',
 function selApply(w){const g=new Set(w.g||[]),k=new Set(w.k||[]);P.forEach(p=>p.on=g.has(p.g)||k.has(p.k)||k.has(WAS[p.k])||wasK(p)&&(g.has('k')||k.has('k'+p.k.slice(1))))}
 // u = the account a saved selection belongs to ('' = picked while signed out), so signing in can tell guest picks from the account's own.
 let onSelSave=null,SEL_U='';
-function remember(){const w=selNow();w.u=SEL_U;try{localStorage.setItem(WK,JSON.stringify(w))}catch(e){}if(onSelSave)onSelSave(w)}
+// What the wheel shows. Only 'picks' is the painter's saved selection; the others are views that never write to it.
+// {kind:'picks'} | {kind:'coll'} (My paints) | {kind:'tmp',name,from,keys} (one slot: a new set replaces the old one). Not kept over a reload.
+let VIEW={kind:'picks'},PICKS=null;// PICKS = selNow() taken when leaving 'picks', put back on return
+function remember(){if(VIEW.kind!=='picks')return;const w=selNow();w.u=SEL_U;try{localStorage.setItem(WK,JSON.stringify(w))}catch(e){}if(onSelSave)onSelSave(w)}
+// keep: the set on the wheel becomes the painter's picks (Make these my picks) instead of putting the old picks back.
+function setView(v,keep){
+ if(VIEW.kind==='picks'&&v.kind!=='picks')PICKS=selNow();
+ if(v.kind==='picks'){if(!keep&&PICKS)selApply(PICKS);PICKS=null}
+ else{const s=new Set(v.kind==='coll'?OWN:v.keys);P.forEach(p=>p.on=s.has(p.k))}
+ // The note above the wheel (Clear's Undo, the sign-in merge) acts on the picks, so it goes when they are put away.
+ if(v.kind!=='picks')document.getElementById('wNote').hidden=true;
+ VIEW=v;boxes();refresh();if(keep)remember()}
 const W0=selLocal();if(W0){selApply(W0);if(W0.u)SEL_U=W0.u}else P.forEach(p=>p.on=!!on[p.g]);
 // The Change paints list (every paint, tens of thousands of elements) is only built the first time the pop-up opens:
 // building it with the page made every page slow to open on phones.
@@ -894,10 +907,24 @@ function wChips(tot){
  const m=document.getElementById('wMore');if(m)m.onclick=openPick;
  // Screen readers hear what the wheel actually shows (the default is Citadel Tone Pro, not a fixed brand).
  const ls=WCH.slice(0,3).map(c=>c.l).join(', ')+(WCH.length>3?' and more':'');
- svg.setAttribute('aria-label',tot?'Colour wheel: '+tot+(tot>1?' paints':' paint')+' ('+ls+') arranged by hue and lightness':'Colour wheel, no paints picked yet')}
+ svg.setAttribute('aria-label',tot?'Colour wheel: '+tot+(tot>1?' paints':' paint')+' ('+ls+') arranged by hue and lightness':'Colour wheel, no paints picked yet');
+ renderWShow(tot)}
+/* Tabs over the wheel: My picks, My collection (signed in) and one temporary set (a palette, tutorial, compare...) with ✕.
+   Hidden when My picks would be the only tab. The picks row (chips, Clear) shows only on My picks. */
+const nPaints=n=>n+(n===1?' paint':' paints');
+function renderWShow(tot){const k=VIEW.kind,$=id=>document.getElementById(id),on=(id,v)=>{const b=$(id);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)};
+ $('wtabs').hidden=!OWN&&k!=='tmp';$('wtC').hidden=!OWN;$('wtT').hidden=k!=='tmp';
+ let np=tot;if(k!=='picks'){const g=new Set(PICKS?PICKS.g:[]),ks=new Set(PICKS?PICKS.k:[]);np=P.filter(p=>!p.mix&&(g.has(p.g)||ks.has(p.k))).length}
+ put($('wtPn'),nPaints(np));on('wtP',k==='picks');
+ if(OWN){put($('wtCn'),nPaints(P.filter(p=>!p.mix&&OWN.has(p.k)).length));on('wtC',k==='coll')}
+ if(k==='tmp'){put($('wtTn'),VIEW.name);put($('wtTf'),'from '+VIEW.from);$('wtTb').title=VIEW.name+' ('+nPaints(tot)+')';$('wtX').setAttribute('aria-label','Close '+VIEW.name+' and go back to my picks')}
+ $('wshow').classList.toggle('wview',k!=='picks');$('wKeep').hidden=k!=='tmp'}
+document.getElementById('wtP').onclick=()=>{if(VIEW.kind!=='picks')setView({kind:'picks'})};
+document.getElementById('wtX').onclick=()=>setView({kind:'picks'});
+document.getElementById('wKeep').onclick=()=>setView({kind:'picks'},true);
 document.getElementById('wchips').addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(!b)return;WCH[+b.dataset.wc].ps.forEach(i=>P[i].on=false);sync()});
 const pickDlg=document.getElementById('pickDlg');
-function openPick(){if(!TR){treeBuild();boxes()}pickDlg.showModal();document.getElementById('q').focus()}
+function openPick(){if(VIEW.kind!=='picks')setView({kind:'picks'});if(!TR){treeBuild();boxes()}pickDlg.showModal();document.getElementById('q').focus()}
 document.getElementById('pickBtn').onclick=openPick;
 document.getElementById('pickOk').onclick=()=>pickDlg.close();
 
@@ -2205,7 +2232,7 @@ window.pdThemeFirst=()=>{FV=true;ttl.textContent='Pick a look';txt.textContent='
    (k-means, fixed seed so the same photo gives the same palette), and each colour matched to the nearest paints by ΔE,
    using the paint types shown on the wheel and, if ticked, only the signed-in user's paints. Swatches are estimates. */
 {const $=id=>document.getElementById(id),dlg=$('phDlg'),cv=$('phCv'),cx=cv.getContext('2d',{willReadFrequently:true});
-let PX=null,COLS=[],prev=null,tm=0;
+let PX=null,COLS=[];
 const hx=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function load(f){if(!f)return;window.pdPhotoFile=f;const u=URL.createObjectURL(f),im=new Image();
@@ -2241,27 +2268,21 @@ $('phBtn').onclick=()=>{$('phMineL').hidden=!OWN||!OWN.size;$('phSave').hidden=f
 // The Palettes tab of Tutorials & Community opens the same pop-up in place, without going to the wheel.
 window.pdPhotoPalette=()=>$('phBtn').onclick();
 $('phNo').onclick=()=>dlg.close();
-const bar=$('phUndo');
 // Save as palette card: opens the palette editor (account.js) filled with one colour per chosen paint. The photo is only uploaded if the painter adds it there.
 $('phSave').onclick=()=>{const cs=COLS.filter(c=>c.pick);if(!cs.length)return;
  NMM_DRAFT={kind:'palette',title:'',steps:cs.map(c=>({title:'',text:'',image:'',recipe:'',mix:[{k:c.pick.k,parts:1}]}))};dlg.close();location.hash='#/new/palette'};
-// Shows just these paints on the wheel (Colours mode) with an Undo bar; also used by the Palettes page.
+// Shows just these paints on the wheel (Colours mode) in a temporary tab, lbl={name,from}; the painter's picks are left alone.
+// Also used by the Palettes page and the theory wheel.
 // o (optional, see pdWheelFocus): which paint to select and which scheme or blend to open, so the wheel shows what the button came from.
-window.pdShowSet=(ps,msg,o)=>{prev={on:P.filter(p=>p.on).map(p=>p.i),m:MODE,s:SCH,t:HTOL,a:HANC,sel,NB,BL};P.forEach(p=>p.on=false);ps.forEach(p=>p.on=true);if(MODE!=='col'&&!(o&&o.blend))setMode('col');sync();pdWheelFocus(o);
- $('phUndoM').textContent=msg;bar.hidden=false;clearTimeout(tm);tm=setTimeout(()=>bar.hidden=true,15000);
+window.pdShowSet=(ps,lbl,o)=>{if(MODE!=='col'&&!(o&&o.blend))setMode('col');setView({kind:'tmp',name:lbl.name,from:lbl.from,keys:ps.map(p=>p.k)});pdWheelFocus(o);
  document.getElementById('w').scrollIntoView({behavior:'smooth',block:'start'})};
 $('phGo').onclick=()=>{const ps=[...new Set(COLS.map(c=>c.pick).filter(Boolean))];if(!ps.length)return;dlg.close();
- const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from your photo.`,{sel:ps[0]});
- if($('v-wheel').hidden){location.hash='#/';setTimeout(go,60)}else go()};
-// ✕ closes the bar without undoing; leaving the wheel closes it too.
-$('phUndoX').onclick=()=>{clearTimeout(tm);bar.hidden=true;prev=null};
-addEventListener('hashchange',()=>{if(!bar.hidden&&!/^(#\/?)?(\?|$)/.test(location.hash)){clearTimeout(tm);bar.hidden=true;prev=null}});
-$('phUndoB').onclick=()=>{clearTimeout(tm);bar.hidden=true;if(!prev)return;const v=prev,s=new Set(v.on);P.forEach(p=>p.on=s.has(p.i));prev=null;sync();
- SCH=v.s;HTOL=v.t;HANC=v.a;{const t=$('schTol'),tv=$('schTolV');if(t)t.value=HTOL;if(tv)tv.textContent='±'+HTOL+'°'}schUI();sel=v.sel;NB=v.NB;BL=v.BL;if(MODE!==v.m)setMode(v.m);else draw()}}
+ const go=()=>pdShowSet(ps,{name:'Your photo',from:'a photo'},{sel:ps[0]});
+ if($('v-wheel').hidden){location.hash='#/';setTimeout(go,60)}else go()}}
 /* Show on wheel focus: after a palette, recipe, challenge or theory-wheel set is put on the wheel, select its main paint and open
    the view it came from. o={sel:paint or [paints], sch:harmony scheme key, blend:[paints in layer order]}; all optional.
    - blend (2+ paints): Blends mode with exactly those paints as fixed steps, darkest to lightest, sel as the base.
-   - sch: Colours mode on that harmony scheme (not saved as the painter's default scheme; Undo puts the old one back).
+   - sch: Colours mode on that harmony scheme (not saved as the painter's default scheme).
    - sel: selected like a tap, so its harmonies and matches show; a grey/neutral opens in the neutrals panel. */
 function pdWheelFocus(o){if(!o)return;const ok=p=>p&&P.includes(p)&&p.on&&shown(p);
  // sel can be a list (a tutorial's or plan's paints in order): the first colourful one wins, else the first grey.
@@ -2403,9 +2424,9 @@ function detail(el,x){const R=matchAll(x),hv=R.filter(r=>r.pick&&own(r.pick.p)).
   if(b.dataset.bl!==undefined){const m=R[+b.dataset.bl].pick.p,band=pool({}).filter(p=>hd(p.W,m.W)<=20),bl=hBlend(m,band,p=>!mine()||own(p));
    bl.forEach(p=>{if(p)p.on=true});sync();location.hash='#/';setTimeout(()=>hOpenBlend(bl),60);return}
   if(b.dataset.c===undefined)return;(PK[x.s]=PK[x.s]||{})[+b.dataset.c]=P[+b.dataset.i].k;detail(el,x)};
- $('plShow').onclick=()=>{const ps=[...new Set(R.filter(r=>r.pick).map(r=>r.pick.p))],hid=ps.filter(p=>!shown(p)).length;location.hash='#/';
+ $('plShow').onclick=()=>{const ps=[...new Set(R.filter(r=>r.pick).map(r=>r.pick.p))];location.hash='#/';
   const m=R[0]&&R[0].pick&&R[0].pick.p;
-  setTimeout(()=>pdShowSet(ps,`Showing the ${x.n} palette (${ps.length} paints).`+(hid?` ${hid} hidden by Paint types.`:''),x.mood?{sel:R.filter(r=>r.pick).map(r=>r.pick.p),sch:x.sch}:{sel:m}),60)};
+  setTimeout(()=>pdShowSet(ps,{name:x.n,from:'Palettes'},x.mood?{sel:R.filter(r=>r.pick).map(r=>r.pick.p),sch:x.sch}:{sel:m}),60)};
  // Shares the palette's guide page, which has its own swatch picture for link previews.
  const Sh=$('plShare');if(Sh)Sh.onclick=async()=>{const C=window.Capacitor,o=C&&C.isNativePlatform&&C.isNativePlatform()||!/^https?:$/.test(location.protocol)?'https://paintersdesk.com':location.origin;
   const m=await pdShare({title:x.n+' colour scheme',text:`${x.n} colour scheme for miniatures on The Painters Desk`,url:o+'/guides/palettes/'+x.s});$('plShM').textContent=m==='copied'?'Link copied.':m==='fail'?'Could not share here.':''};
@@ -2521,7 +2542,7 @@ const TOUR_ON=false;
   {t:'Choose your paints',x:'Tap <b>＋ Change paints</b>, tick the ranges you own or want to compare, then <b>Show on wheel</b>. You can mix any brands.',d:7600,run(){base({paints:false});
    mv(500,'.tuchg');tap(1300,()=>pop('.tupick',true));mv(2100,'.tuck[data-r="0"]');tap(2800,()=>q('.tuck[data-r="0"]').classList.add('on'));mv(3300,'.tuck[data-r="1"]');tap(4000,()=>q('.tuck[data-r="1"]').classList.add('on'));
    mv(4600,'.tuok');tap(5400,()=>{pop('.tupick',false);S.paints=true;st.classList.add('tuin');render();setTimeout(()=>st.classList.remove('tuin'),1600)})}},
-  {t:'Save them to My paints',x:'Signed in? <b>Add ticked paints to my collection</b> saves the ticked paints to <b>My paints</b>. After that, <b>Show my collection</b> puts just your own paints on the wheel.',d:6400,run(){base({});
+  {t:'Save them to My paints',x:'Signed in? <b>Add ticked paints to my collection</b> saves the ticked paints to <b>My paints</b>. After that, the <b>My collection</b> tab above the wheel shows just your own paints.',d:6400,run(){base({});
    mv(500,'.tuchg');tap(1300,()=>pop('.tupick',true));mv(2200,'.tuadd');tap(3100,()=>{const a=q('.tuadd');a.textContent='Added 140 paints ✓';a.classList.add('ok');toast('Saved to My paints')});mv(4300,'.tuok');tap(5100,()=>pop('.tupick',false))}},
   {t:'Tap any paint',x:'Its <b>complements</b> sit opposite and its <b>neighbours</b> either side. The panel lists <b>matches</b> from other brands and mixes from your own paints.',d:6000,run(){base({});
    mv(600,()=>dot(202.5,1).c);tap(1600,()=>{S.sel=202.5;render()})}},
@@ -2596,7 +2617,7 @@ const TOUR_ON=false;
   {el:()=>document.querySelector('#v-wheel .nmode'),t:'More ways to use it',
    x:()=>'<b>Ramps</b> builds a shadow-to-highlight ramp (NMM, OSL, skin, gems). <b>Blends</b> fills in the steps between and around two paints you tap. <b>Scheme</b> switches the colour harmony. A short tip pops up the first time you open each one.'},
   {el:()=>navPaints(),t:'Your own paints',
-   x:()=>'Open <b>Paints</b> and tick what you own in <b>My paints</b>. Sign in to keep your collection, then <b>Show my collection</b> puts just your paints on the wheel. Replay this tour any time with <b>? Tour</b>.'}];
+   x:()=>'Open <b>Paints</b> and tick what you own in <b>My paints</b>. Sign in to keep your collection, then the <b>My collection</b> tab above the wheel shows just your paints, and your picks stay as they were. Replay this tour any time with <b>? Tour</b>.'}];
  let cur=-1,raf=0,last='';
  const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
  function place(){if(o.hidden){raf=0;return}const s=ST[cur],e=s&&s.el();
@@ -2656,9 +2677,9 @@ const TOUR_ON=false;
   'Tap two paints on the wheel. The blend fills in the steps between them and one past each end with real paints. In the panel, tap a slot, then a paint on the wheel to swap it. <b>📌</b> pins a step, and the rest fill in around your pins.')));
  $('hSch').addEventListener('click',()=>{const d=$('schDlg');const w=()=>d.open?setTimeout(w,300):later(()=>tip('scheme',$('hSch'),'Colour schemes',
   'The wheel now marks a hue band for each colour in the scheme and suggests a paint for each one. Tap another paint to rebuild the scheme around it.'));setTimeout(w,300)});
- $('trad').addEventListener('change',e=>{const v=e.target.value;if(v==='1')later(()=>tip('trad',e.target.closest('label'),'Traditional wheel',
+ $('trad').addEventListener('change',e=>{const v=e.target.value;if(v==='1')later(()=>tip('trad',e.target.closest('.wsty'),'Traditional wheel',
   'This is the screen-colour wheel, where red sits opposite cyan and yellow opposite blue. Pick Painter\'s to go back to the red, yellow and blue wheel, where red sits opposite green.'));
-  if(v==='ok')later(()=>tip('okw',e.target.closest('label'),'OKLab wheel',
+  if(v==='ok')later(()=>tip('okw',e.target.closest('.wsty'),'OKLab wheel',
   'Hues are spaced the way eyes see colour, so complements and triads land on balanced colours. Yellow sits opposite blue-violet and blue opposite orange. Pick Painter\'s to go back.'))});
  new MutationObserver(()=>{if($('w').classList.contains('zm'))tip('zoom',document.querySelector('#wzw .wzb'),'Zoomed in',
   'Drag to move around the wheel, '+(matchMedia('(pointer:coarse)').matches?'pinch':'use Ctrl + scroll')+' or the <b>+</b> and <b>−</b> buttons to zoom, and <b>⤢</b> shows the whole wheel again.')}).observe($('w'),{attributes:true,attributeFilter:['class']});
@@ -2739,7 +2760,7 @@ const TOUR_ON=false;
  g('twList').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const p=P.find(q=>q.k===b.dataset.k);if(!p)return;
   if(window.pdPaintLook)pdPaintLook(p,{onWheel:()=>dlg.close()});else{dlg.close();if(!p.on){p.on=true;sync()}showP(p)}};
  g('twGo').onclick=()=>{const ps=[...new Set(SHOWN)];if(!ps.length)return;dlg.close();
-  const go=()=>pdShowSet(ps,`Showing ${ps.length} paint${ps.length===1?'':'s'} from the theory wheel.`,{sel:MAIN||ps[0],sch:S.s});
+  const go=()=>pdShowSet(ps,{name:HSC[S.s].n,from:'Theory wheel'},{sel:MAIN||ps[0],sch:S.s});
   if(document.getElementById('v-wheel').hidden){location.hash='#/';setTimeout(go,60)}else go()};
  btn.onclick=()=>{g('twRing').innerHTML=ring();g('twType').textContent=OKW?'OKLab (perceptual) wheel: hues spaced the way eyes see them, so scheme points land on balanced colours: yellow opposite blue-violet.':TRAD?'Traditional (screen colour) wheel: red opposite cyan.':'Painter\'s wheel: red, yellow and blue primaries, red opposite green.';
   // Start on the selected paint's slice when one is picked on the wheel.

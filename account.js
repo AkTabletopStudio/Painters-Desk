@@ -72,7 +72,7 @@ function renderShop(){const el=$('shopP');if(!el)return;const wr=$('shopd')||el;
   '<p class="s">Tap <b>Got it</b> when you buy one: it moves into your collection. A <b>↻ Restock</b> paint is already in your collection, so it just comes off the list.<span class="amz"> <b>🛒 Amazon</b> searches Amazon for that paint (paid link: as an Amazon Associate we earn from qualifying purchases).</span></p>'
   :'<p class="s">Nothing on your list yet. Tap <b>☆ Add to shopping list</b> on a suggested paint below, on a paint page, or on any paint you select on the wheel. Run out of a paint you own? Tap it in <b>My paints list</b> and choose <b>↻ Ran out / running low</b>.</p>');
  const c=$('shopCopy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(shopText());$('shopM').textContent='Copied.'}catch(e){$('shopM').textContent='Could not copy here.'}};
- const w=$('shopWheel');if(w)w.onclick=()=>showOnWheel([...WANT]);
+ const w=$('shopWheel');if(w)w.onclick=()=>showOnWheel([...WANT],{name:'Shopping list',from:'Shopping list'});
  el.querySelectorAll('[data-wrm]').forEach(b=>b.onclick=()=>setWant([b.dataset.wrm],false));
  el.querySelectorAll('[data-got]').forEach(b=>b.onclick=()=>{const k=b.dataset.got;if(OWN&&OWN.has(k)){setWant([k],false);return}setOwned([k],true);setWant([k],false);if(paintsRedraw)paintsRedraw()})}
 window.pdApi=()=>API; // the wheel's From a photo offers Save as palette card only when accounts work
@@ -191,7 +191,7 @@ function pdCompare(a,b){const d=$('cmpDlg');if(!d||!a)return;let slot=b?null:'b'
 ${ck?`<p>The ${esc(MSRC[ck[1]])} says these are the same paint under two names.</p>`:''}
 <p class="s">ΔE is the colour difference between our two swatch estimates (${MQ_TXT}). Swatch colours are estimates, so check the real paints side by side before you commit.</p>
 <div class="row pqa"><a class="btn pri" href="paints/find?k=${encodeURIComponent(a.k)}&amp;vs=${encodeURIComponent(b.k)}">Full comparison page</a><a class="btn" href="#/" id="cmpW">Show both on wheel</a></div>`;
-  $('cmpW').onclick=ev=>{ev.preventDefault();d.close();showOnWheel([a.k,b.k],{sel:a.k})}}
+  $('cmpW').onclick=ev=>{ev.preventDefault();d.close();showOnWheel([a.k,b.k],{name:a.n.trim()+' + '+b.n.trim(),from:'Compare'},{sel:a.k})}}
  q.oninput=()=>{const hs=cmpFind(q.value,[a,b].filter(Boolean));R.innerHTML=q.value.trim()?(hs.length?hs.map(p=>`<li><button type="button" class="chip" data-ci="${p.i}"><i style="background:${p.h}"></i>${esc(p.n)}${p.c&&p.c!==p.n?` (${esc(p.c)})`:''} <em>${esc(brn(p))} · ${esc(GL[p.g])}</em></button></li>`).join(''):'<li class="s">No paints match</li>'):''};
  q.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();const f=R.querySelector('[data-ci]');if(f)f.click()}};
  R.onclick=ev=>{const c=ev.target.closest('[data-ci]');if(!c)return;const p=P[+c.dataset.ci];if(slot==='a')a=p;else b=p;slot=null;q.value='';R.innerHTML='';draw()};
@@ -201,8 +201,9 @@ window.pdCompare=pdCompare;
 // Only a tap outside the frame counts, not one on its padding. Forms and confirm boxes are left out so typed text isn't lost.
 document.addEventListener('click',e=>{const d=e.target;if(!(d instanceof HTMLDialogElement)||!d.open||!d.matches('.pqd,.pickdlg,.th,.phd'))return;
  const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()});
+// Opens the wheel on these paints in a temporary tab named lbl={name,from}; the painter's picks are left alone (app.js setView).
 // o (optional): what to focus once the wheel is showing, as paint keys: {sel:key or [keys], sch:scheme, blend:[keys]} (app.js pdWheelFocus).
-function showOnWheel(keys,o){const s=new Set(keys);P.forEach(p=>p.on=s.has(p.k));sync();location.hash='#/';if(!o||!window.pdWheelFocus)return;
+function showOnWheel(keys,lbl,o){setView({kind:'tmp',name:lbl.name,from:lbl.from,keys});location.hash='#/';if(!o||!window.pdWheelFocus)return;
  const g=k=>BYKEY.get(k)||P.find(p=>p.k===k)||null,G=l=>(l||[]).map(g).filter(Boolean);
  setTimeout(()=>pdWheelFocus({sel:Array.isArray(o.sel)?G(o.sel):g(o.sel),sch:o.sch||null,blend:G(o.blend)}),60)}
 
@@ -239,20 +240,10 @@ let wNoteT=0;
 function wheelNote(msg,lbl,fn){const n=$('wNote');if(!n)return;$('wNoteM').textContent=msg;const b=$('wNoteB');b.hidden=!lbl;b.textContent=lbl||'';
  b.onclick=()=>{n.hidden=true;if(fn)fn()};$('wNoteX').onclick=()=>n.hidden=true;n.hidden=false;clearTimeout(wNoteT);wNoteT=setTimeout(()=>n.hidden=true,20000)}
 
-// Show my collection keeps whatever was on the wheel before (in this browser), and the button turns into Back to my picks to put it back.
-const WPK='pd-wprev';
-function wPrev(){try{const w=JSON.parse(localStorage.getItem(WPK));return selHas(w)?w:null}catch(e){return null}}
-function mineLbl(){const b=$('mineBtn'),u=$('useMine'),back=!!wPrev();
- b.textContent=back?'↩ Back to my picks':'Show my collection';b.title=back?'Put back the paints you had on the wheel before showing your collection':'Show only the paints in My paints';
- u.textContent=back?'↩ Back to my picks':'Show my collection'}
-function showMine(){if(!OWN)return;
- if(!OWN.size){addTicked(true);return}
- if(!wPrev()){const w=selNow();if(selHas(w)&&!P.every(p=>p.mix||p.g==='B'||p.on===OWN.has(p.k)))try{localStorage.setItem(WPK,JSON.stringify(w))}catch(e){}}
- showOnWheel([...OWN]);mineLbl()}
-function backToPicks(){const w=wPrev();try{localStorage.removeItem(WPK)}catch(e){}if(w){selApply(w);sync()}mineLbl()}
-const mineTap=()=>wPrev()?backToPicks():showMine();
+// My collection tab, from the collection page and the setup steps: an empty collection explains instead of showing an empty wheel.
+function showMine(){if(!OWN)return;if(!OWN.size){addTicked(true);return}setView({kind:'coll'});location.hash='#/'}
 
-function wheelReset(){try{localStorage.removeItem(WK);localStorage.removeItem(WPK)}catch(e){}P.forEach(p=>p.on=!!on[p.g]);boxes();refresh()}
+function wheelReset(){try{localStorage.removeItem(WK)}catch(e){}VIEW={kind:'picks'};PICKS=null;P.forEach(p=>p.on=!!on[p.g]);boxes();refresh()}
 // The account's collection, wheel, mixes, shopping list, chat rooms and blocks come in the same reply as who is signed in
 // (/api/me?boot=1); the first page load uses the copy index.html started asking for before the scripts arrived.
 let BOOT=null,NOTEN=0;
@@ -266,6 +257,8 @@ async function loadMe(){
  NOTEN=BOOT&&typeof BOOT.notes==='number'?BOOT.notes:0;// read now: chatStart() clears BOOT
  // Remember who is signed in (name and picture only) so the next page load shows it in the nav straight away (inline script in index.html).
  if(got)try{if(ME)localStorage.setItem('pd-me',JSON.stringify({name:ME.name||'',avatar:ME.avatar||'',chat:!!INFO.chat}));else localStorage.removeItem('pd-me')}catch(e){}
+ // The wheel goes back to the picks before they are merged with the account's or the collection tab goes away.
+ if(VIEW.kind!=='picks')setView({kind:'picks'});
  if(ME){
   // The account's collection, wheel, mixes and shopping list load side by side, so the page settles sooner.
   const no=()=>null,B=BOOT||{},got=(k,path)=>B[k]?Promise.resolve(B[k]):api(path).catch(no);
@@ -281,7 +274,7 @@ async function loadMe(){
  window.pdSetExtras&&pdSetExtras(MIXES,CUS);release&&release();
  document.querySelectorAll('#v-welcome [data-api]').forEach(a=>a.hidden=!API);
  $('acct').innerHTML=ME?avHTML(ME)+'<span class="an">'+esc(ME.name)+'</span>':'Sign in';$('acct').title=ME?ME.name:'';
- $('mine').hidden=!ME;$('mineBtn').hidden=!ME;if(ME)mineLbl();
+ $('mine').hidden=!ME;boxes();
  $('navForum').hidden=!INFO?.forum;
  chatStart();
  $('fbBtn').hidden=!API;
@@ -628,7 +621,7 @@ async function renderProfile(id){
  <h2>Public recipes &amp; tutorials</h2>
  <div class="dwall cwall">${d.recipes.map(cardHTML).join('')||`<p class="s">${mine?'Nothing public yet. Make a recipe or tutorial public to show it here.':'Nothing shared yet.'}</p>`}</div>`;
  el.querySelectorAll('#fp .chip').forEach(c=>c.onclick=()=>{const q=BYKEY.get(c.dataset.k);if(q)paintLook(q)});
- if($('fWheel'))$('fWheel').onclick=()=>showOnWheel(p.favourites);
+ if($('fWheel'))$('fWheel').onclick=()=>showOnWheel(p.favourites,{name:'Favourites',from:p.name});
  if($('pRep'))$('pRep').onclick=()=>openReport('user',p.id,p.name);
  if($('pFol'))$('pFol').onclick=async()=>{const b=$('pFol');b.disabled=true;
   try{const r=await api('/follows/'+encodeURIComponent(p.id),{method:'PUT',body:{on:!F.followed}});Object.assign(F,r);
@@ -903,7 +896,7 @@ function renderPlan(){const box=$('pln');if(!box||!OWN)return;let v='';try{v=loc
  <p class="s">Close enough and mixes are within ΔE 6 of the colour. Swatches are estimates, so test mixes and check paints in person.</p>`;
  wirePlan();
  const w=$('plnWant');if(w)w.onclick=()=>{setWant(buys.filter(k=>!WANT.has(k)),true);w.textContent='Added to your shopping list';w.disabled=true};
- $('plnWheel').onclick=()=>{const ks=[...new Set(R.flatMap(r=>r.st==='own'?[r.t.p.k]:r.st==='close'?[r.best.q.k]:r.st==='mix'?r.mix.m.map(x=>x[0].k):r.buy?[r.buy.k]:[]))];showOnWheel(ks,{sel:ks})}}
+ $('plnWheel').onclick=()=>{const ks=[...new Set(R.flatMap(r=>r.st==='own'?[r.t.p.k]:r.st==='close'?[r.best.q.k]:r.st==='mix'?r.mix.m.map(x=>x[0].k):r.buy?[r.buy.k]:[]))];showOnWheel(ks,{name:T.title,from:'Plan'},{sel:ks})}}
 function wirePlan(){const s=$('plnS');if(s)s.onchange=()=>{try{localStorage.setItem('pd-plan',s.value)}catch(e){}renderPlan()};
  const b=$('pln');if(b&&!b.dataset.w){b.dataset.w=1;b.addEventListener('click',e=>{const a=e.target.closest('[data-sa]');if(!a)return;setOwned([a.dataset.sa],true);if(paintsRedraw)paintsRedraw();renderPlan()})}}
 async function loadPlanRecs(){if(PLRECS)return;const m=new Map();
@@ -1232,11 +1225,9 @@ function renderPaints(){
  counts();filt()}
 
 // Wheel page buttons for signed-in users.
-// Show my collection / Back to my picks (wheel bar and Change paints pop-up).
-$('useMine').onclick=mineTap;
-$('mineBtn').onclick=mineTap;
+$('wtC').onclick=()=>{if(VIEW.kind!=='coll')showMine()};
 const addLbl=t=>{$('addMine').textContent=t;setTimeout(()=>$('addMine').textContent='Add ticked paints to my collection',2500)};
-// empty = came from Show my collection with nothing in My paints yet: explain instead of clearing the wheel.
+// empty = came from the My collection tab with nothing in My paints yet: explain instead of clearing the wheel.
 /* ---------- backlog ("pile of shame", #/backlog) ---------- */
 // The models a painter still has to build and paint, for any game. Each entry is free text (game, faction, model or
 // unit) with how many models and how many sit at each stage. Suggestions come from backlog-names.js (names only,
@@ -1452,14 +1443,14 @@ function addTicked(empty){if(!OWN)return;const ks=P.filter(p=>p.on&&!p.mix&&p.g!
  d.onclose=()=>{if(d.returnValue!=='ok')return;setOwned(nw,true);addLbl(`Added ${n} paint${s} ✓`);if(empty)wheelNote(`Added ${n} paint${s} to My paints.`);renderNeu();draw();if(paintsRedraw)paintsRedraw()};d.showModal();$('addNo').focus()}
 $('addMine').onclick=()=>addTicked(false);
 // Clear all (wheel bar and Change paints pop-up): asks first when BULK or more paints are on the wheel, or when what's on it isn't
-// the signed-in user's collection (that can't be got back with Show my collection). Undo puts the old picks back either way.
+// the signed-in user's collection (that can't be got back with the My collection tab). Undo puts the old picks back either way.
 function clearWheel(){const ps=P.filter(p=>p.on&&!p.mix),n=ps.length;if(!n)return;
  const coll=!!OWN&&OWN.size>0&&P.every(p=>p.mix||p.g==='B'||p.on===OWN.has(p.k)),s=n===1?'':'s';
  const go=()=>{const w=selNow();P.forEach(p=>p.on=false);sync();
   wheelNote(`Cleared ${n} paint${s} from the wheel.`,'Undo',()=>{selApply(w);sync()})};
  if(n<BULK&&(coll||!OWN))return go();
  const d=$('clrDlg');
- $('clrDlgM').textContent=`This takes all ${n} paint${s} off the wheel.`+(OWN&&!coll?" They aren't your collection, so Show my collection won't bring them back.":'')+' You can Undo straight after.';
+ $('clrDlgM').textContent=`This takes all ${n} paint${s} off the wheel.`+(OWN&&!coll?" They aren't your collection, so the My collection tab won't bring them back.":'')+' You can Undo straight after.';
  d.returnValue='';d.onclose=()=>{if(d.returnValue==='ok')go()};d.showModal();$('clrNo').focus()}
 window.pdClearWheel=clearWheel;
 $('wClr').onclick=clearWheel;
@@ -1526,7 +1517,7 @@ function chalBox(box){
  const s=q('chS');if(s)s.onchange=()=>{chalWant=s.value;CHAL=null;re()};
  const a=q('chAll');if(a)a.onchange=()=>{chalAll=a.checked;CHAL=null;re()};
  on('chGo',()=>{CHAL.acc=Date.now();chalSave();re()});
- on('chWheel',()=>{const d=box.closest('dialog');if(d)d.close();showOnWheel(CHAL.items.map(x=>x.k),{sel:CHAL.b,sch:CHAL.s})});
+ on('chWheel',()=>{const d=box.closest('dialog');if(d)d.close();showOnWheel(CHAL.items.map(x=>x.k),{name:(pdChal.name(CHAL.s)||'Palette')+' challenge',from:'Challenge'},{sel:CHAL.b,sch:CHAL.s})});
  on('chQuit',()=>{const b=q('chQuit');if(!b.dataset.c){b.dataset.c=1;b.textContent='Click again to give up';return}CHAL=null;chalSave();re()})}
 // The wheel's 🎲 Challenge button: the same palette in a pop-up, so you never leave the wheel. Links inside it close it.
 (()=>{const b=$('chBtn'),d=$('chDlg');if(!b||!d)return;
@@ -1710,7 +1701,7 @@ async function renderRecipe(id){
  // picked, a palette or tutorial with its first colour picked.
  if($('rWheel'))$('rWheel').onclick=()=>{const ks=r.steps.map(s=>(s.mix.find(m=>m.k!=='water')||{}).k).filter(Boolean),
   main=chl&&(r.steps.find(s=>/^main$/i.test((s.title||'').split(':')[0].trim()))||{}).mix;
-  showOnWheel(r.paints,rec&&!pal&&ks.length>1?{sel:ks[0],blend:ks}:chl?{sel:main&&main[0]?[main[0].k,...ks]:ks,sch:r.meta&&r.meta.scheme}:{sel:ks.length?ks:r.paints})};
+  showOnWheel(r.paints,{name:r.title||K.t,from:'a '+K.t.toLowerCase()},rec&&!pal&&ks.length>1?{sel:ks[0],blend:ks}:chl?{sel:main&&main[0]?[main[0].k,...ks]:ks,sch:r.meta&&r.meta.scheme}:{sel:ks.length?ks:r.paints})};
  if($('rTake'))$('rTake').onclick=()=>chalTake(r);
  if($('rShare'))$('rShare').onclick=async()=>{const m=await pdShare({title:r.title,text:`${r.title} by ${r.author.name} on The Painters Desk`,url:shareURL(r.id)});$('rShM').textContent=m==='copied'?'Link copied.':m==='fail'?'Could not share here.':''};
  if($('rRep'))$('rRep').onclick=()=>openReport('recipe',r.id,r.title);
