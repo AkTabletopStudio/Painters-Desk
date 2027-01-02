@@ -861,16 +861,17 @@ function selApply(w){const g=new Set(w.g||[]),k=new Set(w.k||[]);P.forEach(p=>p.
 let onSelSave=null,SEL_U='';
 // What the wheel shows. Only 'picks' is the painter's saved selection; the others are views that never write to it.
 // {kind:'picks'} | {kind:'coll'} (My paints) | {kind:'tmp',name,from,keys} (one slot: a new set replaces the old one). Not kept over a reload.
-let VIEW={kind:'picks'},PICKS=null;// PICKS = selNow() taken when leaving 'picks', put back on return
+let VIEW={kind:'picks'},PICKS=null,TMP=null;// TMP = the temporary tab; it stays until ✕ or Make these my picks, so you can flip between it and your picks// PICKS = selNow() taken when leaving 'picks', put back on return
 function remember(){if(VIEW.kind!=='picks')return;const w=selNow();w.u=SEL_U;try{localStorage.setItem(WK,JSON.stringify(w))}catch(e){}if(onSelSave)onSelSave(w)}
 // keep: the set on the wheel becomes the painter's picks (Make these my picks) instead of putting the old picks back.
 function setView(v,keep){
  if(VIEW.kind==='picks'&&v.kind!=='picks')PICKS=selNow();
+ if(VIEW.kind==='tmp'&&v!==VIEW)VIEW.keys=P.filter(p=>p.on&&!p.mix).map(p=>p.k);// paints added while looking stay with the temporary tab
  if(v.kind==='picks'){if(!keep&&PICKS)selApply(PICKS);PICKS=null}
  else{const s=new Set(v.kind==='coll'?OWN:v.keys);P.forEach(p=>p.on=s.has(p.k))}
  // The note above the wheel (Clear's Undo, the sign-in merge) acts on the picks, so it goes when they are put away.
  if(v.kind!=='picks')document.getElementById('wNote').hidden=true;
- VIEW=v;boxes();refresh();if(keep)remember()}
+ if(v.kind==='tmp')TMP=v;VIEW=v;boxes();refresh();if(keep)remember()}
 const W0=selLocal();if(W0){selApply(W0);if(W0.u)SEL_U=W0.u}else P.forEach(p=>p.on=!!on[p.g]);
 // The Change paints list (every paint, tens of thousands of elements) is only built the first time the pop-up opens:
 // building it with the page made every page slow to open on phones.
@@ -913,15 +914,16 @@ function wChips(tot){
    Hidden when My picks would be the only tab. The picks row (chips, Clear) shows only on My picks. */
 const nPaints=n=>n+(n===1?' paint':' paints');
 function renderWShow(tot){const k=VIEW.kind,$=id=>document.getElementById(id),on=(id,v)=>{const b=$(id);b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)};
- $('wtabs').hidden=!OWN&&k!=='tmp';$('wtC').hidden=!OWN;$('wtT').hidden=k!=='tmp';
+ $('wtabs').hidden=!OWN&&!TMP;$('wtC').hidden=!OWN;$('wtT').hidden=!TMP;
  let np=tot;if(k!=='picks'){const g=new Set(PICKS?PICKS.g:[]),ks=new Set(PICKS?PICKS.k:[]);np=P.filter(p=>!p.mix&&(g.has(p.g)||ks.has(p.k))).length}
  put($('wtPn'),nPaints(np));on('wtP',k==='picks');
  if(OWN){put($('wtCn'),nPaints(P.filter(p=>!p.mix&&OWN.has(p.k)).length));on('wtC',k==='coll')}
- if(k==='tmp'){put($('wtTn'),VIEW.name);put($('wtTf'),'from '+VIEW.from);$('wtTb').title=VIEW.name+' ('+nPaints(tot)+')';$('wtX').setAttribute('aria-label','Close '+VIEW.name+' and go back to my picks')}
+ if(TMP){put($('wtTn'),TMP.name);put($('wtTf'),'from '+TMP.from);$('wtTb').title=TMP.name+' ('+nPaints(TMP.keys.length)+')';$('wtT').classList.toggle('on',k==='tmp');$('wtTb').setAttribute('aria-pressed',k==='tmp');$('wtX').setAttribute('aria-label','Close '+TMP.name+' and go back to my picks')}
  $('wshow').classList.toggle('wview',k!=='picks');$('wKeep').hidden=k!=='tmp'}
 document.getElementById('wtP').onclick=()=>{if(VIEW.kind!=='picks')setView({kind:'picks'})};
-document.getElementById('wtX').onclick=()=>setView({kind:'picks'});
-document.getElementById('wKeep').onclick=()=>setView({kind:'picks'},true);
+document.getElementById('wtX').onclick=()=>{TMP=null;setView({kind:'picks'})};
+document.getElementById('wtTb').onclick=()=>{if(TMP&&VIEW!==TMP)setView(TMP)};
+document.getElementById('wKeep').onclick=()=>{TMP=null;setView({kind:'picks'},true)};
 document.getElementById('wchips').addEventListener('click',e=>{const b=e.target.closest('[data-wc]');if(!b)return;WCH[+b.dataset.wc].ps.forEach(i=>P[i].on=false);sync()});
 const pickDlg=document.getElementById('pickDlg');
 function openPick(){if(VIEW.kind!=='picks')setView({kind:'picks'});if(!TR){treeBuild();boxes()}pickDlg.showModal();document.getElementById('q').focus()}

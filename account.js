@@ -243,7 +243,7 @@ function wheelNote(msg,lbl,fn){const n=$('wNote');if(!n)return;$('wNoteM').textC
 // My collection tab, from the collection page and the setup steps: an empty collection explains instead of showing an empty wheel.
 function showMine(){if(!OWN)return;if(!OWN.size){addTicked(true);return}setView({kind:'coll'});location.hash='#/'}
 
-function wheelReset(){try{localStorage.removeItem(WK)}catch(e){}VIEW={kind:'picks'};PICKS=null;P.forEach(p=>p.on=!!on[p.g]);boxes();refresh()}
+function wheelReset(){try{localStorage.removeItem(WK)}catch(e){}VIEW={kind:'picks'};PICKS=null;TMP=null;P.forEach(p=>p.on=!!on[p.g]);boxes();refresh()}
 // The account's collection, wheel, mixes, shopping list, chat rooms and blocks come in the same reply as who is signed in
 // (/api/me?boot=1); the first page load uses the copy index.html started asking for before the scripts arrived.
 let BOOT=null,NOTEN=0;

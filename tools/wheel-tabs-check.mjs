@@ -56,6 +56,11 @@ const tmpB = await cmp(pg, 3000);
 ok(await onKeys(pg) === tmpB && (await text(pg, 'wtT')).includes('from Compare'), '(a) showOnWheel replaces the temporary tab');
 ok(await saved(pg) === w0, '(a) pd-wheel unchanged after showOnWheel');
 
+// flipping: My picks and the temporary tab swap back and forth, the temporary tab stays until ✕
+await pg.click('#wtP'); await pg.waitForTimeout(150);
+ok(await view(pg) === 'picks' && await onKeys(pg) === picks && await vis(pg, 'wtT'), 'flip: My picks shows the picks, temporary tab still there');
+await pg.click('#wtTb'); await pg.waitForTimeout(150);
+ok(await view(pg) === 'tmp' && await onKeys(pg) === tmpB && await saved(pg) === w0, 'flip: back on the temporary tab with the same paints, nothing saved');
 // (b) ✕ puts the picks back exactly
 await pg.click('#wtX');
 ok(await view(pg) === 'picks' && await onKeys(pg) === picks, '(b) ✕: back on My picks with the same paints');
