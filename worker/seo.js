@@ -486,8 +486,8 @@ ${THEME.js}
 @media (prefers-color-scheme:dark){:root:not([data-look]){--bg:#1d1a15;--fg:#f6eedd;--mut:#c2b69e;--card:#2b2720;--ink:#e9dcc0;--line:#e9dcc0;--soft:#24211b}}
 *{box-sizing:border-box}
 /* In the iPhone app the page runs under the status bar: keep everything below it (and clear of the notch sideways), with a strip of page colour behind the clock. */
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Rubik,system-ui,-apple-system,Segoe UI,sans-serif;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-html{scroll-padding-top:env(safe-area-inset-top,0px);touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Rubik,system-ui,-apple-system,Segoe UI,sans-serif;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+html{padding-top:env(safe-area-inset-top,0px);scroll-padding-top:env(safe-area-inset-top,0px);touch-action:manipulation}
 html::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:2147483000;pointer-events:none}
 body::before{content:"";display:block;height:12px;margin:0 calc(-1 * max(16px,env(safe-area-inset-right,0px))) 14px calc(-1 * max(16px,env(safe-area-inset-left,0px)));background:linear-gradient(90deg,var(--red) 0 16.66%,var(--org) 0 33.33%,var(--yel) 0 50%,var(--tea) 0 66.66%,var(--blu) 0 83.33%,var(--pur) 0)}
 .wrap{max-width:960px;margin:auto}.navw{max-width:1100px}@media (min-width:1000px){.navw{max-width:1440px}}
@@ -582,7 +582,7 @@ ol.ramp em{display:block;font-style:normal;font-size:13px;color:var(--mut)}.mine
 .sch h3{margin:0 0 6px;font-size:17px}.sch svg{display:block;margin:0 auto 6px;color:var(--ink);max-width:100%;height:auto}.sch p{margin:0 0 8px;font-size:15px}
 svg.wheel{width:100%;max-width:340px;height:auto;color:var(--ink);flex:none}
 .prose h3{font-size:17px;margin:4px 0 6px}.prose ul,.prose ol{margin:0 0 12px;padding-left:22px;max-width:720px}.prose li{margin:0 0 6px}
-figure{margin:0;flex:0 1 320px;text-align:center}svg.pic{width:100%;max-width:320px;height:auto;color:var(--ink);display:block;margin:0 auto 6px}svg.chart{width:100%;max-width:520px;height:auto;color:var(--fg);flex:none}
+figure{margin:0;flex:0 1 320px;text-align:center}svg.pic{width:100%;max-width:320px;height:auto;color:var(--ink);display:block;margin:0 auto 6px}svg.pic text{fill:var(--fg)}svg.chart{width:100%;max-width:520px;height:auto;color:var(--fg);flex:none}
 ol.steps li{padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}ol.steps li:first-child{border-top:0}ol.steps em{font-size:15px;color:var(--fg);margin-top:2px}ol.steps .sw{width:30px;height:30px}.chip.tall{height:32px;border-radius:12px;max-width:520px}
 dialog.pl{max-width:min(480px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(var(--card),var(--card)),var(--bg)}
 .plx{position:sticky;top:-10px;float:right;margin:-10px -10px 4px 8px;z-index:3;width:36px;height:36px;border-radius:50%;border:3px solid var(--ink);background:var(--card);color:var(--fg);font:700 20px/1 Rubik,sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--sh)}
