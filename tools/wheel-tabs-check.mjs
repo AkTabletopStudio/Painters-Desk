@@ -129,8 +129,17 @@ await pg.evaluate(() => document.getElementById('addDlg').close());
 const ph = await open({width: 390, height: 844});
 await ph.evaluate(() => { OWN = new Set(P.filter(p => !p.mix).slice(100, 130).map(p => p.k)); boxes(); pdShowSet(P.filter(p => !p.mix).slice(2000, 2010), {name: 'Autumn palette', from: 'Palettes'}); });
 await ph.waitForTimeout(600); await ph.evaluate(() => scrollTo(0, 0)); await ph.waitForTimeout(300);
-ok(await ph.evaluate(() => [...document.querySelectorAll('.nmode .lrow:not(.nopt)')].every(r => r.scrollHeight <= 60)), 'phone: each tool row is one line');
+// Every control fits on screen (rows wrap, nothing needs a sideways swipe), in Colours and in Ramps mode.
+const fits = () => ph.evaluate(() => { const W = innerWidth, els = [...document.querySelectorAll('#v-wheel .nmode .lrow > *, #v-wheel .nmode .lrow button, #v-wheel .nmode .lrow select')].filter(e => e.offsetParent);
+  return {bad: els.filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > W + 1; }).map(e => e.id || e.textContent.trim().slice(0, 20)), scroll: [...document.querySelectorAll('#v-wheel .lrow')].some(r => r.scrollWidth > r.clientWidth + 1), page: document.documentElement.scrollWidth > W + 1}; });
+let f = await fits();
+ok(!f.bad.length && !f.scroll && !f.page, 'phone, Colours: every control on screen, no sideways scroll ' + JSON.stringify(f));
 await ph.screenshot({path: OUT + '/built-phone.png'});
+await ph.click('#mNmm'); await ph.waitForTimeout(400);
+f = await fits();
+ok(!f.bad.length && !f.scroll && !f.page, 'phone, Ramps: every control on screen, no sideways scroll ' + JSON.stringify(f));
+await ph.evaluate(() => scrollTo(0, 0)); await ph.screenshot({path: OUT + '/built-phone-ramps.png', fullPage: false});
+await ph.click('#mCol');
 
 // Other pages load without errors.
 for (const h of ['#/collection', '#/paints']) await open({width: 1366, height: 900}, h);
