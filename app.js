@@ -619,7 +619,7 @@ document.querySelectorAll('#neu .chip').forEach(e=>e.onclick=()=>neutralShow(P[+
 // Marks the neutrals list chips that the ramp or blend on the wheel uses, and counts them in the panel header.
 function neuMark(w){const ins=new Set(OFF.map(x=>x[0].i));let n=0;document.querySelectorAll('#neu .chip').forEach(e=>{const h=ins.has(+e.dataset.i);e.classList.toggle('inr',h);n+=h});
 document.getElementById('neuN').textContent=(NE.length===1?'(1 paint':`(${NE.length} paints`)+(n?` · ${n} in this ${w||'ramp'})`:')')}
-function tyUI(){const b=document.getElementById('hTy'),n=HIDE_T.size;b.textContent=n?`Paint types (${n} hidden)`:'Paint types';b.setAttribute('aria-pressed',n>0)}
+function tyUI(){const b=document.getElementById('hTy'),n=HIDE_T.size;b.innerHTML=n?`<span class="wlg">Paint types (${n} hidden)</span><span class="wsh" aria-hidden="true">Types · ${n} off</span>`:'<span class="wlg">Paint types</span><span class="wsh" aria-hidden="true">Types</span>';b.setAttribute('aria-pressed',n>0)}
 (()=>{const d=document.getElementById('tyDlg'),cnt={};P.forEach(p=>{if(p.g==='B'||p.mix)return;const t=paintType(p);cnt[t]=(cnt[t]||0)+1});
 document.getElementById('tyList').innerHTML=`<label class="tyr"><input type="checkbox" checked disabled><span><b>Base & layer paints</b> <em>${cnt.op}</em><small>Opaque paints, always shown</small></span></label>`+
  PTYPES.map(([k,t,h])=>`<label class="tyr"><input type="checkbox" data-ty="${k}"${HIDE_T.has(k)?'':' checked'}><span><b>${t}</b> <em>${cnt[k]||0}</em><small>${h}</small></span></label>`).join('');
